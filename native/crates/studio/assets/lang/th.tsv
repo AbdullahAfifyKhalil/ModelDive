@@ -21248,3 +21248,15 @@ users	ผู้ใช้
 x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x คูณ sigmoid(x): เรียบ ใช้ใน EfficientNet, UNet ดิฟฟิวชัน และ SwiGLU
 xLSTM (mLSTM) block	บล็อก xLSTM (mLSTM)
 Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	ใช้ Elo ไปก่อน · {} คะแนนโหวต Bradley–Terry ต้องให้ทุกฝ่ายมีทั้งแพ้และชนะ
+Worlds	โลกต่าง ๆ
+More	เพิ่มเติม
+Move around	เดินไปมา
+Places	สถานที่
+What is this?	นี่คืออะไร
+Point at anything and I say what it is	ชี้ไปที่อะไรก็ได้ แล้วจะบอกว่าคืออะไร
+To where you stood before	กลับไปยังจุดที่ยืนอยู่ก่อนหน้านี้
+The one before this in the list	รายการก่อนหน้านี้
+The one after this in the list	รายการถัดไป
+Easier to follow, step by step	ตามได้ง่ายขึ้น ทีละขั้น
+Back to the usual speed	กลับสู่ความเร็วปกติ
+Through the long parts quickly	ผ่านช่วงยาว ๆ ไปอย่างรวดเร็ว

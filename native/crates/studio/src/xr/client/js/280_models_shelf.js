@@ -17,7 +17,7 @@
   // does, so it can be told from the others without reading.
   const cardsOn = () => /^(quick|rooms|tools)$/.test(S.vtab || 'quick');
   const shelfOn = () => S.vtab === 'pick' && (worldOf(S.state.view) || 'Live') === 'Live';
-  const MOTIONS = { language: '#7db4ff', digits: '#ff7a59', autoencoder: '#c77dff', dense: '#38d6e8', text: '#ff8fb1', wave: '#5fd6a8', transformer: '#ffb454', graph: '#6ee7b7', molecule: '#fda4af', diffusion: '#e879f9', audio: '#34d399', embed: '#93c5fd', tree: '#a3e635', image: '#ff7a59', experts: '#ffb454', code: '#7dd3fc', chat: '#8fd0ff', look: '#c4a2ff', map: '#c4a2ff', keys: '#9fb4ff', tools: '#fbbf24', enter: '#7de3ff', leave: '#7de3ff', fly: '#7de3ff', centre: '#7de3ff', journey: '#ffd479', alone: '#ff8fb1', maths: '#ffd479', lesson: '#5fd6a8', ask: '#c4a2ff', run: '#7de3a0', size: '#fbbf24', cut: '#ff7a7a', save: '#5fd6a8', eye: '#93c5fd', lock: '#fbbf24', helix: '#ff8fb1', bars: '#ffb454', cloud: '#5fd6a8', weights: '#e879f9', words: '#7db4ff' };
+  const MOTIONS = { language: '#7db4ff', digits: '#ff7a59', autoencoder: '#c77dff', dense: '#38d6e8', text: '#ff8fb1', wave: '#5fd6a8', transformer: '#ffb454', graph: '#6ee7b7', molecule: '#fda4af', diffusion: '#e879f9', audio: '#34d399', embed: '#93c5fd', tree: '#a3e635', image: '#ff7a59', experts: '#ffb454', code: '#7dd3fc', chat: '#8fd0ff', look: '#c4a2ff', map: '#c4a2ff', keys: '#9fb4ff', tools: '#fbbf24', enter: '#7de3ff', leave: '#7de3ff', fly: '#7de3ff', centre: '#7de3ff', journey: '#ffd479', alone: '#ff8fb1', maths: '#ffd479', lesson: '#5fd6a8', ask: '#c4a2ff', run: '#7de3a0', pause: '#7de3a0', slow: '#7de3a0', pace: '#7de3a0', fast: '#7de3a0', prev: '#9fb4ff', next: '#9fb4ff', size: '#fbbf24', cut: '#ff7a7a', save: '#5fd6a8', eye: '#93c5fd', lock: '#fbbf24', helix: '#ff8fb1', bars: '#ffb454', cloud: '#5fd6a8', weights: '#e879f9', words: '#7db4ff' };
   function motionOf(m) {
     if (m.example) return MOTIONS[m.id] ? m.id : 'dense';
     const k = ((m.purpose || m.kind) + ' ' + m.name).toLowerCase(), has = (r) => r.test(k);
@@ -116,6 +116,12 @@
       const k = t / 4 % 1; box(52, 12, 196, 80, 10, 'rgba(95,214,168,0.16)'); const P = []; for (let i = 0; i <= 30 * Math.min(1, k * 1.4); i++) P.push([70 + i * 5.3, 74 - 48 * (1 - Math.exp(-i / 9))]); if (P.length > 1) line(P, col, 4); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(22, 40); c.lineTo(40, 52); c.lineTo(22, 64); c.fill();
     } else if (id === 'ask') {
       const k = t / 3.4 % 1 * 1.3; ball(48, 52, 22, 'rgba(196,162,255,0.35)', 0.8); words('?', 48, 53, 32, '#ffffff'); if (k > 0.25) for (let i = 0; i < 3; i++) { const e = cl((k - 0.25) * 4 - i); if (e > 0) box(100, 24 + i * 23, (i === 2 ? 110 : 176) * e, 11, 5, i ? 'rgba(196,162,255,0.6)' : col); }
+    } else if (id === 'pause') {
+      const k = t / 3 % 1, hold = k > 0.45, a = 40 + 220 * Math.min(k, 0.45) / 0.45 * 0.55; line([[30, 52], [270, 52]], faint, 4); ball(a, 52, 10, '#ffffff', hold ? 0 : 1); if (hold) { box(214, 30, 14, 44, 4, col); box(238, 30, 14, 44, 4, col); }
+    } else if (id === 'slow' || id === 'pace' || id === 'fast') {
+      const v = { slow: 0.22, pace: 0.6, fast: 1.7 }[id], n = { slow: 1, pace: 2, fast: 3 }[id]; line([[30, 76], [270, 76]], faint, 4); ball(30 + 240 * (t * v % 1), 76, 10, '#ffffff', 1); for (let i = 0; i < 3; i++) { const a = 118 + i * 26; c.fillStyle = i < n ? col : 'rgba(140,170,215,0.25)'; c.beginPath(); c.moveTo(a, 18); c.lineTo(a + 20, 32); c.lineTo(a, 46); c.fill(); }
+    } else if (id === 'prev' || id === 'next') {
+      const s = id === 'next' ? -1 : 1, g = ease(t / 1.8 % 1 * 1.8), n = Math.floor(t / 1.8), C = ['#7db4ff', '#ffb454', '#5fd6a8', '#ff8fb1', '#c4a2ff']; for (let i = -2; i <= 2; i++) { const X = 150 + (i + s * g - s) * 84, k = cl(1 - Math.abs(X - 150) / 170); c.globalAlpha = 0.25 + 0.75 * k; box(X - 20 - 14 * k, 52 - 22 - 14 * k, 40 + 28 * k, 44 + 28 * k, 9, C[(((i - s * n) % 5) + 5) % 5]); c.globalAlpha = 1; }
     } else if (id === 'run') {
       const k = t / 2.6 % 1 * 1.25; line([[30, 52], [270, 52]], faint, 4); [30, 90, 150, 210, 270].forEach((X, i) => ball(X, 52, 11, k * 4 >= i ? col : '#5b7ba6', cl(1 - Math.abs(k * 4 - i)))); ball(30 + 240 * cl(k), 52, 6, '#ffffff', 1);
     } else if (id === 'size') {

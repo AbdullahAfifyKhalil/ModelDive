@@ -214,7 +214,7 @@
     c.save();
     c.setTransform(mcanvas.width / W, 0, 0, mcanvas.height / H, 0, 0);
     c.clearRect(0, 0, W, H);
-    c.fillStyle = S.lightTheme ? 'rgba(246,248,250,0.98)' : 'rgba(20,32,54,0.985)'; rr(0, 0, W, H, 32); c.fill();
+    c.fillStyle = S.lightTheme ? 'rgb(246,248,250)' : 'rgb(20,32,54)'; rr(0, 0, W, H, 32); c.fill();
     c.strokeStyle = S.lightTheme ? 'rgba(15,23,42,0.14)' : 'rgba(86,204,255,0.95)'; c.lineWidth = 6; rr(2, 2, W - 4, H - 4, 30); c.stroke();
     // Words that mix Arabic with numbers and Latin names keep their order.
     c.direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'; c.textAlign = 'left'; c.textBaseline = 'middle';

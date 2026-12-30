@@ -21249,3 +21249,15 @@ users	користувачі
 x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x, помножений на sigmoid(x): гладка функція, використовується в EfficientNet, дифузійних UNet і SwiGLU.
 xLSTM (mLSTM) block	Блок xLSTM (mLSTM)
 Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	Поки що Elo · голосів: {}. Для Bradley–Terry кожна сторона має і вигравати, і програвати.
+Worlds	Світи
+More	Ще
+Move around	Рух
+Places	Місця
+What is this?	Що це?
+Point at anything and I say what it is	Наведіть на будь-що, і я скажу, що це
+To where you stood before	Туди, де ви стояли раніше
+The one before this in the list	Попереднє у списку
+The one after this in the list	Наступне у списку
+Easier to follow, step by step	Легше стежити, крок за кроком
+Back to the usual speed	Повернутися до звичайної швидкості
+Through the long parts quickly	Швидко пройти довгі частини

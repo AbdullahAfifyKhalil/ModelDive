@@ -276,9 +276,9 @@
         gl.viewport(vp.x, vp.y, vp.width, vp.height);
         if (S.mode === 'immersive-ar') occludeWithDepth(frame, view);
         drawScene(view.projectionMatrix, view.transform.inverse.matrix, extraLines);
-        drawPlaces(view.projectionMatrix, view.transform.inverse.matrix, now / 1000); drawGuide(view.projectionMatrix, view.transform.inverse.matrix);
-        if (!inLobby()) { drawInOut(view.projectionMatrix, view.transform.inverse.matrix); drawStep(view.projectionMatrix, view.transform.inverse.matrix); drawData(view.projectionMatrix, view.transform.inverse.matrix); drawNetSay(view.projectionMatrix, view.transform.inverse.matrix); drawTok(view.projectionMatrix, view.transform.inverse.matrix); drawKey(view.projectionMatrix, view.transform.inverse.matrix); drawRun(view.projectionMatrix, view.transform.inverse.matrix); drawJourney(view.projectionMatrix, view.transform.inverse.matrix); }
-        drawDock(view.projectionMatrix, view.transform.inverse.matrix);
+        const P = view.projectionMatrix, V = view.transform.inverse.matrix; drawPlaces(P, V, now / 1000);
+        if (S.menuOpen) { drawMenu(P, V); drawBodies(P, V); drawExtra(P, V, extraLines); }
+        else { drawGuide(P, V); if (!inLobby()) for (const f of [drawInOut, drawStep, drawData, drawNetSay, drawTok, drawKey, drawRun, drawJourney]) f(P, V); drawDock(P, V); }
         drawRadial(view.projectionMatrix, view.transform.inverse.matrix);
         drawNote(view.projectionMatrix, view.transform.inverse.matrix);
         if (comfort.k > 0.02) drawComfort(comfort.k);

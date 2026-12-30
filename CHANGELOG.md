@@ -36,6 +36,9 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### The 3-D world in a headset
 
+- **The board at your hands was made again.** The assistant is always on it and says what you point at; one press asks it what you are looking at. Below it the buttons stand in four groups, and each has a moving picture, a name and what it does.
+- **Nothing lies on top of the open menu any more.** Names, cards and explanations were drawn over it; it now comes last, on a dimmed scene.
+- The four worlds of the entrance stand further away, all in view at once, and the AI models are the one that is lifted when you arrive.
 - In VR you stand at the entrance of the world, at your own size, also when it was open already. Language models begin at the text.
 - **Press the path, or the bare floor, to walk there.** Hands and gaze (Apple Vision Pro) have no stick; now they can walk too.
 - What the model reads and the strength of each layer hang beside and over the way: nothing stands in front of whoever walks. The best answer is always named.

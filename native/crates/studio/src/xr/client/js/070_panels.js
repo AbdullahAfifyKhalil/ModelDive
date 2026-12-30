@@ -107,9 +107,8 @@
     // In a headset the lens is read from its labels; its small cards, and the wall panels meant for
     // standing inside, only cover the model.
     const list = inLobby() ? [] : S.session ? panelNodes().filter((n) => !/^LT/.test(n.id) && ((inside.on && !dive.on) || !/^P\./.test(n.id))) : panelNodes();
-    const menu = S.menuOpen && S.session ? [menuQuad()] : [];
     const lectern = S.session && vcon.on && vcon.pose && S.mode !== '2d' && hall.on && !lobby.on ? vcon.pose : null;
-    if (!list.length && !menu.length && !lectern && !wbOn()) return;
+    if (!list.length && !lectern && !wbOn()) return;
     gl.useProgram(quadProg.p);
     gl.uniformMatrix4fv(quadProg.u.uProj, false, proj);
     gl.uniformMatrix4fv(quadProg.u.uView, false, view);
@@ -151,21 +150,21 @@
       gl.uniform3fv(quadProg.u.uC, lectern.c); gl.uniform3fv(quadProg.u.uU, lectern.u); gl.uniform3fv(quadProg.u.uV, lectern.v);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
-    if (menu.length) {
-      const q = menu[0];
-      const nowM = performance.now();
-      const menuAnimating = !!(S.pendingCalls > 0 || (S.state && S.state.busy) || !S.connected || (S.menuFlash && nowM - S.menuFlash.at < 480) || shelfOn() || cardsOn() || S.vtab === 'ask'); boardTick();
-      if (menuAnimating && nowM - (S.lastMenuPaint || 0) > 55) S.menuDirty = true;
-      gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident());
-      gl.uniform1i(quadProg.u.uBill, 0);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, menuTexture());
-      gl.uniform1f(quadProg.u.uAlpha, 0.97);
-      gl.uniform3fv(quadProg.u.uC, q.c); gl.uniform3fv(quadProg.u.uU, q.u); gl.uniform3fv(quadProg.u.uV, q.v);
-      gl.disable(gl.DEPTH_TEST);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-      gl.enable(gl.DEPTH_TEST);
-    }
+  }
+  // The open menu comes after everything else in the picture, over a dimmed scene: names and cards
+  // drawn later used to lie on top of it. It leaves its own depth, so a hand and its beam still
+  // stop at it.
+  function drawMenu(proj, view) {
+    if (!S.menuOpen || !S.session) return;
+    if (S.mode === 'immersive-vr') drawComfort(1, 0.55);
+    const q = menuQuad(), now = performance.now();
+    const moves = !!(S.pendingCalls > 0 || (S.state && S.state.busy) || !S.connected || (S.menuFlash && now - S.menuFlash.at < 480) || shelfOn() || cardsOn() || S.vtab === 'ask'); boardTick();
+    if (moves && now - (S.lastMenuPaint || 0) > 55) S.menuDirty = true;
+    gl.activeTexture(gl.TEXTURE0); const tex = menuTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.useProgram(quadProg.p); gl.uniformMatrix4fv(quadProg.u.uProj, false, proj); gl.uniformMatrix4fv(quadProg.u.uView, false, view); gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident());
+    gl.uniform1f(quadProg.u.uScale, 1); gl.uniform1i(quadProg.u.uBill, 0); gl.uniform1f(quadProg.u.uAlpha, 1); gl.uniform1i(quadProg.u.uTex, 0);
+    gl.uniform3fv(quadProg.u.uC, q.c); gl.uniform3fv(quadProg.u.uU, q.u); gl.uniform3fv(quadProg.u.uV, q.v); gl.bindVertexArray(labels.vao);
+    gl.depthFunc(gl.ALWAYS); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthFunc(gl.LESS);
   }
 
   // Compare: run A pinned, drawn as ghosts beside the live run (B).

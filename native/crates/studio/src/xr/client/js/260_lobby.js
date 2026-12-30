@@ -1,6 +1,6 @@
   // The entrance: four doors, each to a world of its own. Inside a world there is only that world;
   // Home brings you back to the doors.
-  const PLACES = [['Live', 'AI models', -48, '#7db4ff'], ['Algorithms', 'Algorithms', -16, '#ffb454'], ['Datasets 3-D', 'Datasets', 16, '#5fd6a8'], ['Bioinformatics', 'Bioinformatics', 48, '#ff8fb1']], AWAY = 3.4;
+  const PLACES = [['Algorithms', 'Algorithms', -42, '#ffb454'], ['Live', 'AI models', -14, '#7db4ff'], ['Datasets 3-D', 'Datasets', 14, '#5fd6a8'], ['Bioinformatics', 'Bioinformatics', 42, '#ff8fb1']], AWAY = 4.5;
   const exhibits = new Map(), asked3d = new Set(), lobby = { on: false };
   // Networks that are not language models have their live view under another name.
   const modelView = () => { const v = S.state.views || []; return v.includes('Live network') && !v.includes('Live') ? 'Live network' : 'Live'; };
@@ -111,9 +111,11 @@
     const dots = v === 'Datasets 3-D' ? rest.filter((n) => n.k === 'point').slice(0, 220).map((n) => ({ p: n.p.map((z, i) => (z - c[i]) * k * 0.9), c: hex(n.c) })) : []; if (dots.length) { out.ball = []; for (const d of dots) out.ball.push(...d.p, 0.026, 0.026, 0.026, ...d.c, 1.35, ...d.p, 0.026, 0.026, 0.026, 0); }
     return [figure(v, dots), mk(ringMesh(), out.ring), mk(algo ? pillarMesh() : cubeFlat(), out.box), mk(icosphere(1), out.ball)].filter(Boolean);
   }
+  const placeWords = () => ({ Live: T('Different kinds of models: see how each one thinks'), Algorithms: T('Watch each step as it happens'), 'Datasets 3-D': T('Every row is a point you can hold'), Bioinformatics: T('DNA, RNA and proteins at work, letter by letter') });
   const placesOn = () => inLobby() && !ar.placing, stands = new Map();
-  // The live one stands right before you; you are in the middle of the others.
-  const placeAt = (v) => placeDir(v).map((x) => x * (S.mode === 'immersive-ar' ? 2.4 : AWAY));
+  // Far enough to see all four at once. The models stand where a resting hand points, and are the
+  // one that is lifted until another is pointed at.
+  const placeAt = (v) => placeDir(v).map((x) => x * (S.mode === 'immersive-ar' ? 2.9 : AWAY));
   function drawPlaces(proj, view, time) {
     if (!placesOn()) return;
     gl.useProgram(meshProg.p); gl.uniform1i(meshProg.u.uHi, -1); gl.uniform1i(meshProg.u.uSel, -1); gl.uniform1f(meshProg.u.uMorph, 1); gl.uniform1f(meshProg.u.uWave, -99);
@@ -122,11 +124,11 @@
       const p = placeAt(v), stand = stands.get(v) || stands.set(v, figure('/' + c, [])).get(v); sheet(stand, M.trs(p, 0, 1));
       const x = exhibits.get(v); if (!x) continue;
       // It stands on its stand: turning, never drifting off it; the mind keeps both halves in view. Pointed at, it grows from its foot.
-      const k = S.placeHover === v ? 1.1 : 1, at = M.trs([p[0], 0.485 + 0.665 * k, p[2]], v === 'Live' ? Math.atan2(-p[0], -p[2]) + 0.75 * Math.sin(time * 0.3) : time * 0.12, k); gl.uniformMatrix4fv(meshProg.u.uModel, false, at);
+      const k = (v === 'Live' ? 1.18 : 1) * ((S.placeHover || 'Live') === v ? 1.1 : 1), at = M.trs([p[0], 0.485 + 0.665 * k, p[2]], v === 'Live' ? Math.atan2(-p[0], -p[2]) + 0.75 * Math.sin(time * 0.3) : time * 0.12, k); gl.uniformMatrix4fv(meshProg.u.uModel, false, at);
       for (const m of x) { if (m.sheet) { sheet(m, at); continue; } if (m.step) m.step(time); gl.bindVertexArray(m.vao); gl.drawArraysInstanced(gl.TRIANGLES, 0, m.count, m.n); }
     }
-    const says = { Live: T('Different kinds of models: see how each one thinks'), Algorithms: T('Watch each step as it happens'), 'Datasets 3-D': T('Every row is a point you can hold'), Bioinformatics: T('DNA, RNA and proteins at work, letter by letter') };
-    for (const [v, name, , c] of PLACES) { const p = placeAt(v); drawTag(proj, view, 'at:' + v, S.placeHover === v ? '▶  ' + T('Go in') : ' ', T(name), c, [p[0], 2.02, p[2]], 0.15, true); drawTag(proj, view, 'say:' + v, ' ', says[v], c, [p[0], 1.87, p[2]], 0.07, true); }
+    const says = placeWords();
+    for (const [v, name, , c] of PLACES) { const p = placeAt(v); drawTag(proj, view, 'at:' + v, S.placeHover === v ? '▶  ' + T('Go in') : ' ', T(name), c, [p[0], 2.09, p[2]], 0.2, true); drawTag(proj, view, 'say:' + v, ' ', says[v], c, [p[0], 1.88, p[2]], 0.108, true); }
   }
   // The place a beam points at.
   function pickPlace(o, d) {

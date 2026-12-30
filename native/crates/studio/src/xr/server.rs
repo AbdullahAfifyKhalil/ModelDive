@@ -195,7 +195,9 @@ pub const PAGE_STRINGS: &[&str] = &[
     mark("Start here"), mark("AI from zero, one small step at a time"), mark("The ideas behind what you see"), mark("Why?"), mark("Equations"), mark("What is being calculated now, with the real numbers"), mark("Run something first: its calculation appears here"), mark("Next lesson"), mark("Ready models"), mark("From Hugging Face, checked to run here"), mark("Mine"),
     mark("Connecting…"), mark("Reconnecting…"), mark("Connected"), mark("Not paired"), mark("Enter VR"), mark("Enter passthrough AR"), mark("View in your room"),
     mark("Pair this headset"), mark("Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code."), mark("Pair"), mark("Paired"), mark("Pairing failed"),
-    mark("The app said no"), mark("Could not start"), mark("This browser has no WebGL 2"), mark("This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR."),
+    mark("The app said no"), mark("Could not start"),
+    mark("Buttons"), mark("Press the stick, or the small button, to bring the buttons back"), mark("The numbers of this layer, on the wall beside you"),
+    mark("The headset has not answered yet. Look for a question from the browser or the headset, answer it, then press again."), mark("This browser has no WebGL 2"), mark("This page is not a secure context: headsets need HTTPS (or the USB cable link) for VR."),
     mark("layer"), mark("head"), mark("token"), mark("unit"),
     // The console at your hands.
     mark("Worlds"), mark("More"), mark("Move around"), mark("Places"), mark("What is this?"), mark("Point at anything and I say what it is"), mark("To where you stood before"), mark("The one before this in the list"), mark("The one after this in the list"), mark("Easier to follow, step by step"), mark("Back to the usual speed"), mark("Through the long parts quickly"), mark("Assistant"), mark("Read"), mark("Learn"),

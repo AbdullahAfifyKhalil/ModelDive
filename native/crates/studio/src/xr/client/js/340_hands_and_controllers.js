@@ -237,9 +237,9 @@
           if (hit && hit.node) hover = hit.node.id; lits.set(src, { hit: hit && hit.node ? hit : null, at: performance.now() });
           const l = dk ? dk.t : hit ? (mh ? hit.t : hit.t * place.scale) : 1.5;
           const end = [ray.o[0] + ray.d[0] * l, ray.o[1] + ray.d[1] * l, ray.o[2] + ray.d[2] * l];
-          const c = mh ? [0.45, 0.88, 1.0] : hit ? [1.0, 0.84, 0.5] : [0.8, 0.88, 1.0], from = [ray.o[0] + ray.d[0] * 0.06, ray.o[1] + ray.d[1] * 0.06, ray.o[2] + ray.d[2] * 0.06];
-          if (jump.src !== src && (hit || !src.hand)) extraLines.push(...from, ...c, 0.75, ...end, ...c, hit ? 0.35 : 0);
-          if (hit) bodies.push({ p: end, r: Math.max(0.003, l * 0.0045), col: c });
+          const c = mh || dk ? [0.45, 0.88, 1.0] : hit ? [1.0, 0.84, 0.5] : [0.8, 0.88, 1.0], from = [ray.o[0] + ray.d[0] * 0.06, ray.o[1] + ray.d[1] * 0.06, ray.o[2] + ray.d[2] * 0.06];
+          if (jump.src !== src && (hit || !src.hand)) extraLines.push(...from, ...c, 0.75, ...end, ...c, dk ? 0.8 : hit ? 0.35 : 0);
+          if (dk) bodies.push({ p: end, r: 0.0055, col: [1, 1, 1] }); else if (hit) bodies.push({ p: end, r: Math.max(0.003, l * 0.0045), col: c });
         }
         drawControllerOrHand(src, frame, extraLines);
       }
@@ -278,7 +278,7 @@
         drawScene(view.projectionMatrix, view.transform.inverse.matrix, extraLines);
         const P = view.projectionMatrix, V = view.transform.inverse.matrix; drawPlaces(P, V, now / 1000);
         if (S.menuOpen) { drawMenu(P, V); drawBodies(P, V); drawExtra(P, V, extraLines); }
-        else { drawGuide(P, V); if (!inLobby()) for (const f of [drawInOut, drawStep, drawData, drawNetSay, drawTok, drawKey, drawRun, drawJourney]) f(P, V); drawDock(P, V); }
+        else { drawGuide(P, V); if (!inLobby()) for (const f of [drawInOut, drawStep, drawData, drawNetSay, drawTok, drawKey, drawRun, drawJourney]) f(P, V); drawDock(P, V); if (beamsLast()) { drawBodies(P, V); drawExtra(P, V, extraLines); } }
         drawRadial(view.projectionMatrix, view.transform.inverse.matrix);
         drawNote(view.projectionMatrix, view.transform.inverse.matrix);
         if (comfort.k > 0.02) drawComfort(comfort.k);

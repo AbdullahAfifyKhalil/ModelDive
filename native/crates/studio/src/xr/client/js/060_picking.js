@@ -6,7 +6,7 @@
   // thousand parts that took most of the frame.)
   const near = { key: '', n: [], ball: new Float32Array(0), box: null };
   function shownParts() {
-    const key = S.rebuilds + '|' + S.nodes.size + '|' + (S.scenes || 0) + '|' + inside.on + '|' + room.kind + '|' + hall.on + '|' + !!hall.wall + '|' + !!S.session;
+    const key = S.rebuilds + '|' + S.nodes.size + '|' + (S.scenes || 0) + '|' + inside.on + '|' + room.kind + '|' + hall.on + '|' + !!hall.wall + '|' + !!S.session + !!S.charts;
     if (key === near.key) return near;
     near.key = key; near.box = null; near.n = [];
     for (const n of S.nodes.values()) if (n.p && visible(n)) near.n.push(n);
@@ -25,7 +25,7 @@
     const d = M.dir(inv, dir);
     const dl = len(d);
     const dn = [d[0] / dl, d[1] / dl, d[2] / dl];
-    let best = null, bestT = Infinity, solidOne = null, solidT = Infinity, close = null, closeBy = AIM, closeT = 0;
+    let best = null, bestT = Infinity, solidOne = null, solidT = Infinity, ground = null, groundT = Infinity, close = null, closeBy = AIM, closeT = 0;
     const minR = 0.02 / modelScale();
     const all = shownParts(), ball = all.ball, [dx, dy, dz] = dn, moved = new Map();
     for (const g of phys.values()) if (len(g.x) > 1e-4) for (const id of g.ids) moved.set(id, sub(from, g.x));
@@ -68,10 +68,13 @@
         if (t < 0) continue;
       }
       if (t < bestT) { bestT = t; best = n; }
+      if (n.k === 'terrain' && t < groundT) { groundT = t; ground = n; }
       if (t < solidT && !(n.a < 0.5)) { solidT = t; solidOne = n; }
     }
     // Through glass, what stands behind it is meant.
     if (best && best.a < 0.5 && solidOne) { best = solidOne; bestT = solidT; }
+    // So it is through a haze of points: the weights at the bottom could not be reached from outside.
+    if (best && ground && /^(field|rope)$/.test(best.k)) { best = ground; bestT = groundT; }
     if (!best && close) { best = S.nodes.get(close) || null; bestT = closeT; }
     // An atom, or the ball round it, is asked about as the amino acid it belongs to.
     if (best && /^(atom|attention|surface|mutation)$/.test(best.k) && S.nodes.has('ca0')) best = residueOf(best);

@@ -9,7 +9,7 @@
 
   // The session the browser holds, from the moment it is given: a start that failed half way, or a
   // second press, must not leave one open that nothing can close (every later start is refused).
-  let held = null, entering = false;
+  let held = null, entering = 0;
   async function leaveXR() { const old = held; held = null; if (old) await Promise.race([old.end().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]); }
   async function askXR(mode, opts) {
     await leaveXR();
@@ -17,8 +17,12 @@
     for (let i = 0; ; i++) try { return await navigator.xr.requestSession(mode, opts); } catch (e) { if (i > 3 || e.name !== 'InvalidStateError') throw e; await new Promise((r) => setTimeout(r, 400)); }
   }
   async function enterXR(mode) {
-    if (!navigator.xr || entering) return;
-    entering = true;
+    // A start the headset never answers (its question is waiting somewhere) is said, and does not
+    // swallow every later press.
+    if (!navigator.xr || entering && performance.now() - entering < 5000) return;
+    const mine = entering = performance.now(); let own = null;
+    toast(T('Opening {}').replace('{}', mode === 'immersive-ar' ? 'AR' : 'VR'), 5000);
+    const slow = setTimeout(() => { if (entering === mine) toast(T('The headset has not answered yet. Look for a question from the browser or the headset, answer it, then press again.'), 15000); }, 5000);
     try {
       const opts = { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking', 'anchors'] };
       if (mode === 'immersive-ar') {
@@ -27,7 +31,7 @@
         opts.optionalFeatures.push('hit-test', 'plane-detection', 'light-estimation');
         ar.dim = 0;
       }
-      const session = await askXR(mode, opts); held = session; session.addEventListener('end', () => { if (held === session) held = null; });
+      const session = await askXR(mode, opts); clearTimeout(slow); if (held) { session.end().catch(() => {}); return; } own = held = session; session.addEventListener('end', () => { if (held === session) held = null; });
       ar.features = session.enabledFeatures ? [...session.enabledFeatures] : [];
       ar.camera = ar.features.includes('camera-access'); ar.depth = ar.features.includes('depth-sensing'); ar.binding = null;
       S.caps.features = ar.features;
@@ -67,9 +71,10 @@
       session.addEventListener('squeezeend', (e) => { if (dropMenu(e.inputSource)) return; const g = partGrabs.get(e.inputSource); if (g) { if (!wbGrabEnd(g, e.inputSource, e.frame)) releasePart(g); partGrabs.delete(e.inputSource); } if (grabs.delete(e.inputSource)) savePlacement(); });
       session.requestAnimationFrame(frameXR);
     } catch (err) {
+      if (held && held !== own) return;   // another press got in
       await leaveXR(); S.session = null; S.mode = '2d';
       toast(T('Could not start') + ': ' + err.message);
-    } finally { entering = false; }
+    } finally { clearTimeout(slow); if (entering === mine) entering = 0; }
   }
   // Nothing stays in a hand, in the air or half spoken when a visit ends: what a hand held
   // belongs to that visit, and asking about it in the next one is an error on every frame.

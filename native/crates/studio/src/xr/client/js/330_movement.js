@@ -249,10 +249,12 @@
         } else if (jump.src === src && Math.abs(y) < 0.3) { if (jump.to) { blinkNow(); haptic(src, 0.4); rigTo(jump.to[0], jump.to[2]); } jump.src = jump.to = null; }
         // B goes up, A goes down, for as long as they are held.
         if (solo && both) { const down = !!(gp.buttons[3] && gp.buttons[3].pressed); if (down && !st.stickWas) { if (inside.on) popOut(); else if (!inLobby() && !ar.lockMe) goDive(); } st.stickWas = down; }
+        // With two controllers, pressing a stick puts the board of buttons away and brings it back.
+        if (!solo && both && !S.menuOpen) { const down = !!(gp.buttons[3] && gp.buttons[3].pressed); if (down && !st.stickWas) dockShut(!dock.shut); st.stickWas = down; }
         // One controller alone: its B, tapped, is the menu button; held, it goes up.
         const b5 = both && gp.buttons[5].pressed; if (b5 && !st.b5At) st.b5At = performance.now(); if (!b5 && st.b5At) { if (solo && performance.now() - st.b5At < 280) toggleMenu(); st.b5At = 0; }
         const lift = ar.lockMe ? 0 : both ? (b5 && !(solo && performance.now() - st.b5At < 280) ? 1 : 0) - (gp.buttons[4].pressed && menuAim(src) < 0 ? 1 : 0) : 0;
-        if (lift && dive.on) S.diveUp = lift; else if (lift && !inside.on) rise(lift * 1.1 * dt); else if (lift && !st.lifted && layerCount() > 1) elevator(lift); st.lifted = !!lift;
+        if (lift && dive.on) S.diveUp = lift; else if (lift && !inside.on) rise(lift * 1.1 * dt); else if (lift && sink(lift * 1.1 * dt)) { /* below the lowest floor */ } else if (lift && !st.lifted && layerCount() > 1) elevator(lift); st.lifted = !!lift;
       }
       const ax = !!(gp.buttons[4] && gp.buttons[4].pressed);
       if (ax && !st.axWas) {
@@ -285,7 +287,7 @@
       // Towards the model when it is in front of you, else where you look; sideways goes round it.
       // Pointed up (or looking well up), forwards is also upwards, straight up when you point there;
       // pointed steeply down, it is downwards.
-      const tip = walk[1] ? steep(h, frame) : 0, along = walk[1] * Math.sqrt(1 - tip * tip); if (tip) { const d = -walk[1] * tip * 1.8 * dt; if (!inside.on) rise(d); else { S.floors = (S.floors || 0) + d; if (Math.abs(S.floors) > 0.9 && layerCount() > 1) { elevator(Math.sign(S.floors)); S.floors = 0; } } }
+      const tip = walk[1] ? steep(h, frame) : 0, along = walk[1] * Math.sqrt(1 - tip * tip); if (tip) { const d = -walk[1] * tip * 1.8 * dt; if (!inside.on) rise(d); else if (!sink(d)) { S.floors = (S.floors || 0) + d; if (Math.abs(S.floors) > 0.9 && layerCount() > 1) { elevator(Math.sign(S.floors)); S.floors = 0; } } }
       const m = toModel(), ahead = !inside.on && m && dot(m.dir, h.fw) > 0.35, v = (inside.on ? Math.max(1.8, Math.min(6, 0.3 * place.scale)) : 1.8) * dt;
       if (ahead) { closer(-along * v, m, Math.abs(tip) > 0.35); if (walk[0] && !dive.on) rigOrbit(walk[0] * dt * 1.1, toModel()); }
       else rigMove([(-h.fw[2] * walk[0] - h.fw[0] * along) * v, 0, (h.fw[0] * walk[0] - h.fw[2] * along) * v]);
@@ -304,7 +306,12 @@
   // Walk round it, still facing it.
   function rigOrbit(a, m) { const h = S.lastHeadPose; if (!h || !m || !a) return; const q = turned([h.p[0] - m.c[0], 0, h.p[2] - m.c[2]], a); rigMove([m.c[0] + q[0] - h.p[0], 0, m.c[2] + q[2] - h.p[2]]); rigTurn(a); }
   // Up to the top of what stands there, however tall it is.
-  function rise(d) { const b = hall.on || S.nodes.size ? modelBox() : null, top = b && Number.isFinite(b.hi) ? place.pos[1] + b.hi * place.scale : 0, y = Math.max(-2.2, Math.min(Math.max(2.6, Math.min(30, top)), rig.pos[1] + d)); if (y !== rig.pos[1]) rigMove([0, y - rig.pos[1], 0]); }
+  function rise(d) { const b = hall.on || S.nodes.size ? modelBox() : null, top = b && Number.isFinite(b.hi) ? place.pos[1] + b.hi * place.scale : 0, low = b && Number.isFinite(b.lo) ? place.pos[1] + b.lo * place.scale - 2.2 : 0, y = Math.max(Math.min(-2.2, Math.max(-30, low)), Math.min(Math.max(2.6, Math.min(30, top)), rig.pos[1] + d)); if (y !== rig.pos[1]) rigMove([0, y - rig.pos[1], 0]); }
+  // Inside, under the lowest floor, lies what the model has learned: down there you go freely.
+  function sink(d) {
+    if (dive.on || !hall.on || inside.layer > 0) return false; const under = rig.pos[1] < -0.01; if (d > 0 && !under) return false;
+    const most = 0.16 * place.scale + 0.9, y = Math.max(-most, Math.min(0, rig.pos[1] + d * 1.6)); rigMove([0, y - rig.pos[1], 0]); S.floors = 0; return true;
+  }
   // How far up (1) or down (-1) the hand that pushes its stick points; a resting hand is neither.
   function steep(h, frame) {
     let up = h.look && h.look[1] > 0.45 ? h.look[1] : 0;

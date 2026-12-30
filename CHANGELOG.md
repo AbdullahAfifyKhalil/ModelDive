@@ -41,6 +41,10 @@ adheres to [Semantic Versioning](https://semver.org/).
 - The four worlds of the entrance stand further away, all in view at once, and the AI models are the one that is lifted when you arrive.
 - **The connections are thin, translucent threads.** From near, or with the model enlarged, they grew into thick solid cables that hid everything behind them; the more there are, the lighter each one is now.
 - **Point up and push the stick, and you go up**; point down, and you go down, also without the dive mode. Inside a language model it takes you from floor to floor.
+- **The beam and its dot are seen on the board of buttons**, which used to cover them. "Hide" puts the board away; a press of the stick, or the small button left in its place, brings it back.
+- **Go right down to what the model has learned.** Under the lowest floor you now move freely, and the hills of weights there can be pointed at and pressed: a card says what each one does, also from outside.
+- The charts inside a language model come when you ask for them (Learn → Charts); they no longer stand there by themselves.
+- Entering VR says so at once. When the headset does not answer, the page tells you to look for its question, and the next press tries again; it used to ignore every press after the first.
 - In VR you stand at the entrance of the world, at your own size, also when it was open already. Language models begin at the text.
 - **Press the path, or the bare floor, to walk there.** Hands and gaze (Apple Vision Pro) have no stick; now they can walk too.
 - What the model reads and the strength of each layer hang beside and over the way: nothing stands in front of whoever walks. The best answer is always named.

@@ -5,7 +5,7 @@
     if (tok.on) return false;   // four steps one can read stand in its place
     if (n.hid || S.hidden.has(n.id) || (n.s === 0 && n.id.startsWith('HUD.')) || n.id === 'IMG.g' || n.id === 'IMG.b') return false;
     if (S.session && n.id === 'legend' && n.k === 'panel') return false;   // four counts: the swatches and names say them
-    if ((hall.on || (room.kind && room.kind !== 'room')) && !(S.session && inside.on) && !hall.wall && n.k === 'panel' && n.id.charCodeAt(0) === 80 && n.id.charCodeAt(1) === 46) return false;
+    if ((hall.on || (room.kind && room.kind !== 'room')) && !(S.session && inside.on && (S.charts || !hall.on)) && !hall.wall && n.k === 'panel' && n.id.charCodeAt(0) === 80 && n.id.charCodeAt(1) === 46) return false;
     if (S.kinds[n.k] === false) return false;
     if (S.isolate && !S.isolate.has(n.id) && n.id.charCodeAt(0) !== 126) return false;
     if (S.isolate && S.session && hall.on && focus.stack.length && n.id.charCodeAt(0) === 126 && (n.k === 'kvtrunk' || n.k === 'sink' || n.k === 'mark' && n.id.slice(3) !== focus.stack[focus.stack.length - 1].id.slice(1))) return false;   // what belongs to the other parts
@@ -433,7 +433,7 @@
     gl.uniform4fv(meshProg.u.uFog, fog); gl.uniform3fv(meshProg.u.uEye, eyeP); gl.uniform1f(meshProg.u.uTone, tone); gl.uniform1f(meshProg.u.uTime, time);
     gl.uniform1f(meshProg.u.uMorph, Math.min(1, (performance.now() - morph.start) / 350));
     gl.uniform1i(meshProg.u.uOffTex, 3); gl.uniform1f(meshProg.u.uWave, hallWave());
-    if (inLobby()) { drawPanels(proj, view, model); if (!S.menuOpen) { drawBodies(proj, view); drawExtra(proj, view, extraLines); } gl.bindVertexArray(null); return; }
+    if (inLobby()) { drawPanels(proj, view, model); if (!beamsLast()) { drawBodies(proj, view); drawExtra(proj, view, extraLines); } gl.bindVertexArray(null); return; }
     if (surf.n) {
       gl.useProgram(surfProg.p); gl.uniform1f(surfProg.u.uSwell, S.swell || 0); gl.uniform1f(surfProg.u.uTime, time);
       for (const [k, v] of [['uProj', proj], ['uView', view], ['uModel', model]]) gl.uniformMatrix4fv(surfProg.u[k], false, v);
@@ -483,7 +483,7 @@
     if (!S.session) drawExtra(proj, view, extraLines);
     drawPanels(proj, view, model); if (rich.kind === 'data') drawRows(proj, view, model);
     // In a headset hands and beams come after the panels, so the dot of a beam sits on the menu.
-    if (S.session && !S.menuOpen) { drawBodies(proj, view); drawExtra(proj, view, extraLines); }
+    if (S.session && !beamsLast()) { drawBodies(proj, view); drawExtra(proj, view, extraLines); }
     // Round nine: on the 2-D page the labels are drawn after the post effects (bloom, depth of
     // field and fog used to run over the text and blur it); in a headset there are none.
     if (S.deferLabels) S.labelArgs = [proj, view, model]; else drawLabels(proj, view, model);

@@ -9751,7 +9751,7 @@ Completed recently	הושלמו לאחרונה
 Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	העמידו מושג חיובי מול שלילי באותה שכבה והשוו זה לצד זה פלט רגיל ופלט מוכוון.
 Datasets & Tracks	מערכי נתונים ומסלולים
 Dedicated VRAM	VRAM ייעודי
-Download & open v{}	הורדה ופתיחה של v{}
+Download & open v{}	הורדה ופתיחה של ⁦v{}⁩
 Downloaded & verified {}	{} הורד ואומת
 Downloading & verifying installer…	מוריד ומאמת את קובץ ההתקנה…
 Downloading ModelDive update	מוריד עדכון ל-ModelDive
@@ -9770,7 +9770,7 @@ GPU VRAM	זיכרון GPU
 GitHub-ready Markdown tables with metrics, prompt & notes	טבלאות Markdown מוכנות ל-GitHub עם מדדים, פרומפט והערות
 Inside	בפנים
 Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	בחינת נתונים, הערכת VRAM ל-LoRA/DPO, מדידת איכות וייצוא GGUF
-Installed: ModelDive v{}	מותקן: ModelDive v{}
+Installed: ModelDive v{}	מותקן: ⁦ModelDive v{}⁩
 Jobs	משימות
 Jobs & downloads	משימות והורדות
 Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	תור המשימות וההורדות: השהיה, המשך או ביטול של הורדות ומשימות רקע
@@ -9890,7 +9890,7 @@ IMDB Reviews	ביקורות IMDB
 IOI (Mary / John)	IOI (מרי / ג׳ון)
 Import workspace bundle, model, notes or recipes (⇧⌘I)	ייבוא חבילת סביבת עבודה, מודל, הערות או מתכונים (⇧⌘I)
 Inspector	מפקח
-Install & restart v{}	התקנת v{} והפעלה מחדש
+Install & restart v{}	התקנת ⁦v{}⁩ והפעלה מחדש
 Installing ModelDive update	מתקין עדכון ל-ModelDive
 Integrated	משולב
 Iris · UCI	Iris · UCI
@@ -10045,7 +10045,7 @@ The encoder could not align a repeated token sequence within its context window.
 This SAE has no features.	ל-SAE זה אין תכונות.
 This model has no attention layers to classify.	למודל זה אין שכבות קשב לסיווג.
 Top-5 Next Token	5 הטוקנים הבאים המובילים
-Update available (v{})	עדכון זמין (v{})
+Update available (v{})	עדכון זמין (⁦v{}⁩)
 Update cancelled.	העדכון בוטל.
 Video recording requires macOS	הקלטת וידאו דורשת macOS
 View-aware assistant	עוזר מודע לתצוגה
@@ -10109,7 +10109,7 @@ Detected hardware	חומרה שזוהתה
 Dismiss for now	הסתרה בינתיים
 Download on GitHub	הורדה מ-GitHub
 Download package directly from GitHub Releases	הורדת החבילה ישירות מ-GitHub Releases
-Download, verify SHA-256, and install ModelDive v{}	הורדה, אימות SHA-256 והתקנה של ModelDive v{}
+Download, verify SHA-256, and install ModelDive v{}	הורדה, אימות SHA-256 והתקנה של ⁦ModelDive v{}⁩
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	גררו כדי לסובב מודל תלת-ממד של שכבות הרשת. כל בלוק זוהר הוא טנסור אמיתי בקובץ.
 Each token lives as a point in space — words with similar meanings sit close together.	כל טוקן הוא נקודה במרחב — מילים בעלות משמעות דומה נמצאות קרוב זו לזו.
 Enable layer guesses	הפעלת ניחושי שכבות
@@ -10137,7 +10137,7 @@ Hub cache	מטמון Hub
 Inspect & Debug	בחינה וניפוי שגיאות
 Inspect & Interpret	בחינה ופרשנות
 Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	בחינת מבני חלבון תלת-ממדיים של AlphaFold ומודלי AI ביולוגיים, ישירות במחשב שלכם.
-Installed v{} → latest v{} on GitHub Releases	מותקן v{} ← עדכני v{} ב-GitHub Releases
+Installed v{} → latest v{} on GitHub Releases	מותקן ⁦v{}⁩ ← עדכני ⁦v{}⁩ ב-GitHub Releases
 Interactive Course & ML Algorithms	קורס אינטראקטיבי ואלגוריתמי ML
 Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	מדריך אינטראקטיבי, מילון מונחים, הסבר על המסך, מעבדות מודרכות ו-1,041 אלגוריתמים
 Just starting out	רק בתחילת הדרך
@@ -10156,7 +10156,7 @@ Maximum local disk space used to cache streamed Hugging Face weights.	שטח ה�
 Mechanistic interpretability, tensors, circuits & full controls	פרשנות מכניסטית, טנסורים, מעגלים ושליטה מלאה
 Meet a Neural Network	הכירו רשת עצבית
 Minimise	מזעור
-ModelDive v{} is available	ModelDive v{} זמין
+ModelDive v{} is available	⁦ModelDive v{}⁩ זמין
 Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	בדיקת GitHub Releases בהפעלה וברקע, כדי לגלות גרסאות חדשות של ModelDive.
 More sampling controls (Advanced)	עוד בקרי דגימה (מתקדם)
 NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	זוהה כרטיס NVIDIA GPU, אך מנהל ההתקן NVIDIA CUDA לא נמצא. התקינו את מנהל ההתקן של NVIDIA ואת CUDA Toolkit להפעלת האצת GPU.
@@ -10222,7 +10222,7 @@ Skip this version	דילוג על הגרסה הזו
 Snap layers together visually to see how depth and width change model size.	חברו שכבות באופן חזותי וראו איך העומק והרוחב משנים את גודל המודל.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	הרכיבו אבני בניין לרשת עצבית משלכם וראו מיד כמה פרמטרים וכמה זיכרון היא דורשת.
 Start ModelDive in	פתיחת ModelDive ב-
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	מתחילים בתוך שניות עם AI להדגמה, מובנה ובלי אינטרנט — ראו מילים הופכות לטוקנים, צפו בתחזיות חיות, והכירו יותר מ-100 שיעורי ML חזותיים, בלי שום הכנה.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	מתחילים בתוך שניות עם AI להדגמה, מובנה ובלי אינטרנט — ראו מילים הופכות לטוקנים, צפו בתחזיות חיות, והכירו יותר מ-200 שיעורי ML חזותיים, בלי שום הכנה.
 Start learning ML & AI — step by step	מתחילים ללמוד ML ו-AI — צעד אחר צעד
 Start screen	מסך פתיחה
 Start with plain-English animated concept cards — click any ML term to see how it works.	התחילו עם כרטיסי מושגים מונפשים בפשטות — לחצו על כל מושג ML לראות איך הוא עובד.
@@ -10248,7 +10248,7 @@ Type any sentence to see how an AI splits text into numbered token pieces.	כת�
 Understand AI from the inside out	להבין AI מבפנים החוצה
 Update	עדכון
 Update now	עדכון עכשיו
-Update v{}	עדכון ל-v{}
+Update v{}	עדכון ל-⁦v{}⁩
 View on GitHub	צפייה ב-GitHub
 Visual Glossary	מילון חזותי
 Watch Live	צפייה חיה
@@ -10264,7 +10264,7 @@ Workspace layout	פריסת סביבת עבודה
 Workspace modules	מודולי סביבת עבודה
 Your workspace is ready	סביבת העבודה שלכם מוכנה
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	רווח מפעיל ומשהה · ← → צעד · Home / End קפיצה · 1–{} החלפת תצוגות
-v{} → v{}	v{} ← v{}
+v{} → v{}	⁦v{}⁩ ← ⁦v{}⁩
 {} / {} completed	{} / {} הושלמו
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O פתיחת מודל · ⌘K חיפוש בכול · ⇧⌘A פשוט/מתקדם · ⌘\\ תצוגה מפוצלת · ⌘1–9 מעבר לתצוגה · ⌘J עוזר
 Ask AI about what's on screen	שאלו את ה-AI על מה שמופיע במסך
@@ -21264,3 +21264,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	כפתורים
 Press the stick, or the small button, to bring the buttons back	לחצו על הסטיק או על הכפתור הקטן כדי להחזיר את הכפתורים
 The numbers of this layer, on the wall beside you	המספרים של השכבה הזו, על הקיר לידכם
+Unpin from top	ביטול ההצמדה למעלה
+Explain attention…	הסבר לי על קשב…
+Install in Cursor	התקנה ב-Cursor
+Connect AI Agents (MCP)	חיבור סוכני AI ‏(MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	חברו את יותר מ-690 הכלים של ModelDive ל-Cursor, ‏Claude Code, ‏Antigravity, ‏Codex או OpenCode.
+No paired headsets yet — enter the 6-digit code to pair.	אין עדיין משקפיים משויכים. הזינו את הקוד בן 6 הספרות כדי לשייך.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	מדריך מהיר ופקדים (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	פתיחת הקישור
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	הקלידו את קישור ה-HTTPS בדפדפן המשקפיים ← מתקדם ← המשך, פעם אחת.
+Pair & Enter	שיוך וכניסה
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	הזינו את הקוד בן 6 הספרות ולחצו על כניסה ל-VR או ל-AR (תצוגת החדר).
+Walk & Pinch	הליכה וצביטה
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	סטיק שמאלי להליכה · סטיק ימני לסיבוב · הדק או צביטה לבחירת שכבות וטוקנים.
+attention weights: each row sums to 1	משקלי הקשב: סכום כל שורה הוא 1
+keys	מפתחות
+logits	לוגיטים
+narrows back	חוזר לרוחב המקורי
+projects to the inner width twice: the stream u and the gate z	מטיל פעמיים אל הרוחב הפנימי: הזרם u והשער z
+the (negative) decay rates, −exp(A_log), one per channel and state	קצבי הדעיכה (השליליים), −exp(A_log), אחד לכל ערוץ ומצב
+the block's write	מה שהבלוק כותב
+the convolved input	הקלט אחרי הקונבולוציה
+the embedding table: one row per token id	טבלת השיבוצים: שורה לכל מזהה טוקן
+the id of token t	המזהה של טוקן t
+the learned per-channel bias	ההיסט הנלמד לכל ערוץ
+the learned per-channel gain	ההגבר הנלמד לכל ערוץ
+the normalised row	השורה המנורמלת
+the recurrent state	המצב החוזר
+the residual stream	הזרם השיורי
+the residual stream entering layer 0	הזרם השיורי הנכנס לשכבה 0
+the residual stream entering the norm, one row per token	הזרם השיורי הנכנס לנרמול, שורה לכל טוקן
+the skip connection per channel	חיבור הדילוג לכל ערוץ
+values mixed by the weights	הערכים מעורבבים לפי המשקלים
+writes the heads back into the residual stream	כותב את הראשים בחזרה לזרם השיורי
+Wait (test job)	המתנה (משימת בדיקה)
+Open a model	פתיחת מודל
+Recently opened models	מודלים שנפתחו לאחרונה
+Open an example model	פתיחת מודל לדוגמה
+Open a recent model again	פתיחה מחדש של מודל אחרון
+Close the model	סגירת המודל
+Model config	תצורת המודל
+Hardware estimate	אומדן חומרה
+List views	רשימת הדפים
+Current view	הדף הנוכחי
+Read a view	קריאת דף
+Keep a view's result	שמירת תוצאה של דף
+A view's 3-D scene	הסצנה התלת-ממדית של דף
+Open a view	פתיחת דף
+Read the Workspace	קריאת סביבת העבודה
+Set the Workspace	הגדרת סביבת העבודה
+List jobs	רשימת המשימות
+Read a job	קריאת משימה
+Cancel a job	ביטול משימה
+List results	רשימת התוצאות
+Read a result	קריאת תוצאה
+Compare results	השוואת תוצאות
+Snapshot a view	צילום של דף
+Open the assistant	פתיחת העוזר
+Assistant state	מצב העוזר
+The idea behind a view	הרעיון שמאחורי דף
+Progress in the course	ההתקדמות בקורס
+The running equations as a picture	המשוואות הרצות כתמונה
+Ask the assistant about what is shown	שאלת העוזר על מה שמוצג
+Start a ready model	הפעלת מודל מוכן
+Play the introduction film	הקרנת סרט הפתיחה
+Take the tour	יציאה לסיור
+Light or dark	בהיר או כהה
+Read settings	קריאת ההגדרות
+Change a setting	שינוי הגדרה
+Search Kaggle	חיפוש ב-Kaggle
+Kaggle page	דף Kaggle
+Keep a Kaggle copy	שמירת עותק מ-Kaggle
+Use a model now	שימוש במודל עכשיו
+Download a model	הורדת מודל
+Search the Hub	חיפוש ב-Hub
+Hub repository	מאגר ב-Hub
+List tensors	רשימת הטנזורים
+Tensor statistics	סטטיסטיקת טנזור
+Tensor values	ערכי טנזור
+Time Complexity	סיבוכיות זמן
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	איך מספר הצעדים גדל עם גודל הקלט n. הדף סופר את הצעדים ומצייר אותם לצד העקומה שהתאוריה חוזה.
+Space Complexity	סיבוכיות מקום
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	זיכרון העבודה הנוסף שנדרש מעבר לקלט עצמו, מ-O(1) במיון במקום ועד O(n) במיזוג עם חוצץ.
+Algorithm Race	מרוץ אלגוריתמים
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	מריץ את כל האלגוריתמים לאותה בעיה על אותו קלט בדיוק, זה לצד זה, כדי שתראו את הבדלי היעילות בזמן אמת.
+The pieces of text a language model reads and writes. A common word is usually one token.	חלקי הטקסט שמודל שפה קורא וכותב. מילה נפוצה היא בדרך כלל טוקן אחד.
+Logits & Probabilities	לוגיטים והסתברויות
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	ציוני ביטחון גולמיים ש-softmax הופך להסתברויות למילה הבאה, שסכומן 100%.
+How each word looks back at earlier words to gather context before deciding what comes next.	איך כל מילה מביטה לאחור במילים הקודמות כדי לאסוף הקשר לפני שמחליטים מה יבוא אחריה.
+pLDDT Confidence	ביטחון pLDDT
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	רמת הביטחון במבנה של כל שייר (חומצה אמינית), מ-0 עד 100: מעל 90 הדיוק גבוה מאוד, ומתחת ל-50 מדובר לעיתים קרובות באזורים גמישים או לא מסודרים.
+PAE (Aligned Error)	PAE (שגיאת יישור)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	בכמה אנגסטרם עלול לטעות המיקום של שני שיירים זה ביחס לזה. גושים כהים הם חלקים שמחזיקים יחד.
+TM-score & RMSD	TM-score ו-RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	מדדי דמיון מבני שמשווים קיפולים חזויים למבנים ניסיוניים מ-PDB ‏(TM-score > 0.5 מעיד על אותו קיפול).
+Token Length Distribution	התפלגות אורכים בטוקנים
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	כמה טוקנים יש בכל דוגמה. שורות ארוכות מאוד נחתכות באימון, ושורות קצרות מאוד הן לעיתים קרובות פגומות.
+Deduplication	הסרת כפילויות
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	מוצא שורות כפולות וכמעט כפולות, כדי שהמודל ילמד להכליל במקום לשנן דוגמאות אימון שחוזרות על עצמן.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	ממקם דוגמאות טקסט בקואורדינטות דו-ממדיות או תלת-ממדיות, כך שנושאים דומים מתקבצים לנגד העיניים.
+VRAM & Unified Memory	VRAM וזיכרון מאוחד
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	הזיכרון המהיר שמחזיק את המודל בזמן שהוא רץ. הגודל שלו קובע איזה גודל של מודל המחשב הזה יכול להריץ.
+Quantisation Preset	הגדרת קוונטיזציה
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	דחיסת משקלים מ-16 ביט ל-4 או 8 ביט (`Q4_K_M`, `Q8_0`) מקטינה את צריכת ה-RAM פי 2–4 עם פגיעה מזערית באיכות.
+Memory Bandwidth	רוחב פס זיכרון
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	כמה מהר אפשר לקרוא את המשקלים. כל טוקן חדש קורא את כולם פעם אחת, ולכן זה בדרך כלל מה שמגביל את המהירות.
+GGUF & MLX	GGUF ו-MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	שני פורמטים של קבצים להרצת מודל במחשב שלכם: GGUF רץ כמעט בכל מקום, ו-MLX נבנה לשבבים של Apple.
+Importance Matrix (imatrix)	מטריצת חשיבות (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	נתוני כיול ששומרים על המשקלים הרגישים ביותר בקוונטיזציה למעט ביטים.
+Streaming Conversion	המרה בהזרמה
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	ממיר טנסור אחר טנסור ישירות מהדיסק, כך שגם מודלים שגדולים מה-RAM של המחשב מומרים בלי תקלות.
+Layer Stack	ערימת שכבות
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	בלוקים חוזרים של שכבות קשב עצמי והזנה קדמית (MLP) שהופכים הטמעות של טוקנים לתחזיות.
+Tensor Shape	צורת הטנסור
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	כמה שורות ועמודות יש בגוש של מספרים. מהצורות אפשר ללמוד על רוחב המודל, הראשים ואוצר המילים שלו.
+Skip (Residual) Stream	זרם הדילוג (השיורי)
+The highway running from input to output that every layer reads from and writes updates into.	הכביש המהיר מהקלט לפלט, שכל שכבה קוראת ממנו וכותבת אליו עדכונים.
+Parameter Count	מספר הפרמטרים
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	כמה מספרים נלמדים יש במודל, מחצי מיליארד ועד מאות מיליארדים. יותר פרמטרים יכולים להכיל יותר, ודורשים יותר זיכרון.
+Hardware Fit Check	בדיקת התאמה לחומרה
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	משווה את הזיכרון שכל מודל מקוונטז צריך ל-RAM ולזיכרון ה-GPU שפנויים בפועל במחשב שלכם.
+Open Weights	משקלים פתוחים
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	מודלים שכל אחד יכול להוריד את הקבצים שלהם, להריץ, להציץ פנימה ולכוונן. רובם מגיעים מ-Hugging Face.
+Everything the page shows is computed here. The model's files are not sent anywhere.	כל מה שהדף מציג מחושב כאן. קובצי המודל לא נשלחים לשום מקום.
+Ask about this page	שאלו על הדף הזה
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	העוזר רואה את המספרים שבדף, כך שאפשר לשאול בדיוק על מה שמולכם.
+Simple and Advanced	פשוט ומתקדם
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	המתג למעלה קובע כמה כל דף מציג. ״פשוט״ משאיר את העיקר, ״מתקדם״ מציג את כל הפקדים.
+List pipelines	רשימת הצינורות
+Check a pipeline	בדיקת צינור
+Run a pipeline	הרצת צינור
+Export a pipeline as a script	ייצוא צינור כסקריפט
+Run a pipeline script	הרצת סקריפט של צינור
+List client tokens	רשימת מפתחות הגישה
+Make a client token	יצירת מפתח גישה
+Rename a client token	שינוי שם של מפתח גישה
+Change a token's scopes	שינוי ההרשאות של מפתח גישה
+Revoke a client token	ביטול מפתח גישה
+Generate text	יצירת טקסט
+Next-token guesses	ניחושים לטוקן הבא
+Attention summary	סיכום הקשב
+Tokenize	פירוק לטוקנים
+Detokenize	מטוקנים לטקסט
+Encode text	קידוד טקסט
+Classify a picture	סיווג תמונה
+Predict on rows	חיזוי לפי שורות
+Tokenization space: tokenize	מרחב הטוקנים: פירוק
+Tokenization space: vocabulary forest	מרחב הטוקנים: יער אוצר המילים
+Embedding space: ask	מרחב השיבוצים: שאלה
+Model anatomy: circuits	אנטומיית המודל: מעגלים

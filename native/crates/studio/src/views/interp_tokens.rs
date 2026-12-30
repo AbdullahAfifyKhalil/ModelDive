@@ -299,6 +299,8 @@ impl View for InspectTokens {
         ui.label(Rect::new(main.x, main.y, main.w, 20.0), &if b.parent.is_none() { trf("{} tokens. Each surprised the model by {} bits on average: pale ones it saw coming, strong ones it did not.", &[&b.ids.len(), &format!("{:.1}", b.mean_surprisal())]) } else { trf("Fork {}: {} tokens, {} bits of surprise per written token", &[&cur, &b.ids.len(), &format!("{:.1}", b.mean_surprisal())]) }, 12.0, Font::Bold, t.ink2);
         let fill = |i: usize| -> Color {
             match b.rows[i].surprisal {
+                // On the dark page too the more surprising is the stronger colour, not the paler one.
+                Some(s) if t.dark => t.inset.mix(t.series, 0.06 + 0.74 * (s / 12.0).clamp(0.0, 1.0)),
                 Some(s) => t.sequential((s / 12.0).clamp(0.0, 1.0)),
                 None => t.muted.with_alpha(0.15),
             }

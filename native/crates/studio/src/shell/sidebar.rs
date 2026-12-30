@@ -813,7 +813,7 @@ impl Studio {
                             let scol = if star_hov { t.series_strong } else { t.series };
                             super::icons::draw(ui, super::icons::Icon::Star, Rect::new(star_r.x + 4.0, star_r.y + 4.0, 12.0, 12.0), scol);
                             if star_hov {
-                                ui.tooltip(star_r, "Unpin from top".to_string());
+                                ui.tooltip(star_r, tr("Unpin from top"));
                             }
                         }
                         if star_hov && ui.clicked(star_r) {

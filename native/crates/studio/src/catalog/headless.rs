@@ -33,6 +33,9 @@ pub fn spawn(model: Option<PathBuf>, load_engine: bool) -> Result<Headless, Stri
             let mut studio = Studio::new(model);
             studio.headless = true;
             let Some(handle) = studio.api_handle() else { return };
+            // The catalog is ready before anyone may ask for it: a client that lists the tools at once
+            // gets them all.
+            studio.api_tick();
             let _ = tx.send(handle);
             // Drawing the unseen window (which moves some views along) takes far longer than a
             // headset update, so with a viewer watching it is done at most every 120 ms.

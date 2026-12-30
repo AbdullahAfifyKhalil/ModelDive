@@ -28,7 +28,7 @@ is an OpenAPI 3.1 document generated from the catalog.
   JSON-RPC is written to stdout, logs go to stderr.
 
 The server listens on **127.0.0.1 only**. One port carries three things: the OpenAI-compatible
-routes (`/v1/models`, `/v1/chat/completions`, `/v1/completions`, `/tokenize`, `/detokenize`),
+routes (`/v1/models`, `/v1/chat/completions`, `/v1/completions`, `/v1/embeddings`, `/tokenize`, `/detokenize`),
 the capability API (`/v1/...`, `/openapi.json`) and MCP (`/mcp`). Every route but `/health`
 needs a client token.
 
@@ -65,7 +65,7 @@ needs a client token.
   off by default. Only the OpenAI-compatible routes open up; the API and MCP still need tokens.
 - Requests with an `Origin` header that is not this computer are refused (403), against DNS
   rebinding. No CORS headers are sent; `MODELDIVE_API_CORS=<origin>` allows exactly one origin.
-- Limits: request head 32 KB, 100 headers, body 16 MB (413 beyond), 15 s to send a request,
+- Limits: request head 32 KB, 100 headers, body 16 MB (413 beyond), 5 s to send the head and 30 s for the body,
   32 connections at once, 1,200 calls a minute (429 beyond). Every argument is checked against
   the capability's schema (unknown keys, types, ranges, enums) before the app sees it.
 - Files: paths to read must exist (anything the app could open from its own open panel; never

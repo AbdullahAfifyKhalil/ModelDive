@@ -388,7 +388,7 @@ impl View for TrainingRuns {
         let sm_lbl = tr("Smoothing");
         let sm_lw = (ui.text_width(&sm_lbl, 11.5, Font::Regular) + 8.0).min(80.0);
         let log_lbl = tr("Log scale");
-        let log_w = (ui.text_width(&log_lbl, 12.0, Font::Regular) + 28.0).min(120.0);
+        let log_w = (ui.text_width(&log_lbl, 13.0, Font::Regular) + 34.0).min(160.0);
         let x0 = dd_w + 10.0;
         let val_w = 36.0;
         let slider_w = (bar.w - x0 - sm_lw - val_w - log_w - 22.0).clamp(40.0, 140.0);

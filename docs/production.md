@@ -72,7 +72,7 @@ rest are listed openly. Sections with a date in the title are measurements of th
   release key (`RELEASE_ED25519.pub`, compiled in) and the installer matches its SHA-256 there.
 - Local API / MCP: `127.0.0.1` only, bearer tokens with scopes read / run / modify / files /
   network / admin, Origin check, rate/size/time limits, in-window confirmation (see
-  ARCHITECTURE "Who may call").
+  "Auth and safety" in `native/docs/api_guide.md`).
 - **Headset server** (`studio/src/xr/server.rs`) listens on `0.0.0.0` (HTTPS/WSS, LAN) plus
   `127.0.0.1`. A device pairs with the QR link or a 6-digit code (ten minutes, one use, replaced
   after five wrong tries); pairing tokens get **read + modify** only, so prompt runs and interventions from a

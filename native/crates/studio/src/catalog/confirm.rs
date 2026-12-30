@@ -198,6 +198,20 @@ impl Gate {
     }
 }
 
+/// The scopes alone, before anything is said about the arguments: a caller without the scope is
+/// told so, and not whether a file it named exists.
+pub fn scopes_ok(caller: Option<&Caller>, cap: &Capability, args: &Json) -> Result<(), CallError> {
+    let Some(c) = caller else { return Ok(()) };
+    let mut need = scopes::required_for(cap, args);
+    // `authorize` decides about the network (paired headsets have an exception there).
+    need.retain(|s| *s != scopes::Scope::Network);
+    let miss = scopes::missing(&need, &c.scopes);
+    if miss.is_empty() {
+        return Ok(());
+    }
+    Err(CallError::new("forbidden", format!("client \"{}\" lacks the scope {} needed for {}", c.name, scopes::list_string(&miss), cap.name)))
+}
+
 /// May this caller make this call? Scopes, then the window's confirmation.
 pub fn authorize(caller: &Caller, cap: &Capability, args: &Json, clients: Option<&Clients>, confirm: Option<&Confirmer>) -> Result<(), CallError> {
     // External (non-trusted) callers may never programmatically approve assistant tool confirmations.

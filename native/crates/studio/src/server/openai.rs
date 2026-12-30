@@ -261,6 +261,11 @@ fn serve_embeddings(stream: &mut TcpStream, engine: &Engine, name: &str, body: &
         let rec = modeldive_engine::model::Record { states: true, ..Default::default() };
         let ctrl = modeldive_engine::model::Controls::default();
         let mut trace = modeldive_engine::model::Trace::default();
+        let window = engine.model.max_positions;
+        if window > 0 && ids.len() > window {
+            error_typed(stream, 400, &format!("the input is {} tokens and the model's context window holds {window}", ids.len()), "invalid_request_error", Some("input"), Some("context_length_exceeded"), cors);
+            return (400, total_tokens);
+        }
         if let Err(e) = engine.model.forward_last(&ids, &mut cache, &ctrl, rec, &mut trace) {
             error_typed(stream, 500, &e.to_string(), "server_error", None, None, cors);
             return (500, total_tokens);
@@ -444,6 +449,19 @@ fn opt_whole(j: &Json, key: &'static str, lo: f64, hi: f64) -> Result<Option<usi
         Some(v) if v.fract() != 0.0 => Err(ApiErr::bad_param(format!("{key} must be a whole number"), key, Some("invalid_type"))),
         v => Ok(v.map(|v| v as usize)),
     }
+}
+
+/// `stop`: one text or a list of texts; anything else is refused rather than ignored.
+fn stop_of(j: &Json) -> Result<Vec<String>, ApiErr> {
+    let bad = || ApiErr::bad_param("stop must be a string or a list of strings".to_string(), "stop", Some("invalid_type"));
+    let mut out = match j.get("stop") {
+        None | Some(Json::Null) => Vec::new(),
+        Some(Json::Str(s)) => vec![s.clone()],
+        Some(Json::Array(a)) => a.iter().map(|v| v.as_str().map(String::from).ok_or_else(bad)).collect::<Result<_, _>>()?,
+        Some(_) => return Err(bad()),
+    };
+    out.retain(|s| !s.is_empty());
+    Ok(out)
 }
 
 /// The conversation as the prompt template takes it: an assistant's earlier `tool_calls` written
@@ -774,6 +792,11 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
     let (offered, must) = offered_tools(j);
     let tools = chat && !offered.is_empty();
     let mut json_mode = false;
+    // A picture for a model that cannot see is refused, not dropped.
+    let pictures = |m: &Json| m.get("content").and_then(Json::as_array).is_some_and(|parts| parts.iter().any(|p| p.get("image_url").is_some() || p.get("image").is_some()));
+    if chat && j.get("messages").and_then(Json::as_array).is_some_and(|m| m.iter().any(pictures)) {
+        return Err(ApiErr::bad_param("this model reads text only; open a vision-language model to send pictures", "messages", Some("unsupported_content")));
+    }
     let prompts = if chat {
         let messages = j.get("messages").and_then(Json::as_array).ok_or_else(|| ApiErr::bad_param("messages is missing", "messages", None))?;
         let mut system: Vec<String> = format_tools_prompt(&offered).into_iter().collect();
@@ -793,6 +816,10 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
         }
         prompts_of(&engine.tokenizer, engine.model.vocab, j)?
     };
+    let window = engine.model.max_positions;
+    if let Some(p) = prompts.iter().find(|p| window > 0 && p.ids.len() > window) {
+        return Err(ApiErr::bad_param(format!("the prompt is {} tokens and the model's context window holds {window}", p.ids.len()), if chat { "messages" } else { "prompt" }, Some("context_length_exceeded")));
+    }
     // 0 only scores a prompt (`echo` with `logprobs`); a chat always answers.
     let least = if chat { 1.0 } else { 0.0 };
     let max = match opt_finite(j, "max_tokens", least, 32768.0)? {
@@ -815,11 +842,7 @@ fn complete(stream: &mut TcpStream, engine: &Engine, name: &str, j: &Json, chat:
         chat,
         max: max.unwrap_or(512.0) as usize,
         sampling: sampling_of(j)?,
-        stop_texts: match j.get("stop") {
-            Some(Json::Str(s)) if !s.is_empty() => vec![s.clone()],
-            Some(Json::Array(a)) => a.iter().filter_map(Json::as_str).filter(|s| !s.is_empty()).map(String::from).collect(),
-            _ => Vec::new(),
-        },
+        stop_texts: stop_of(j)?,
         stop_ids,
         logprobs: on.unwrap_or(false) || count.is_some_and(|c| c > 0 || !chat),
         top: opt_whole(j, "top_logprobs", 0.0, 20.0)?.or(count).unwrap_or(0),
@@ -1096,11 +1119,7 @@ fn complete_vlm(stream: &mut TcpStream, vlm: &modeldive_engine::vlm::Vlm, name: 
     let sampling = sampling_of(j)?;
     let stream_out = j.get("stream").and_then(Json::as_bool).unwrap_or(false);
     let include_usage = j.at(&["stream_options", "include_usage"]).and_then(Json::as_bool).unwrap_or(false);
-    let stop_texts: Vec<String> = match j.get("stop") {
-        Some(Json::Str(s)) if !s.is_empty() => vec![s.clone()],
-        Some(Json::Array(a)) => a.iter().filter_map(Json::as_str).filter(|s| !s.is_empty()).map(String::from).collect(),
-        _ => Vec::new(),
-    };
+    let stop_texts: Vec<String> = stop_of(j)?;
     let hold = stop_texts.iter().map(String::len).max().unwrap_or(0).saturating_sub(1);
     let text = vlm.chat_text(&turns).map_err(|e| ApiErr::server(e.to_string()))?;
     let prompt = vlm.prepare(&text, &images).map_err(|e| ApiErr::server(e.to_string()))?;

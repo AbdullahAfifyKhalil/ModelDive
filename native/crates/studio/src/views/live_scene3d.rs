@@ -155,6 +155,8 @@ pub struct Scene3d {
     pub double_focus: bool,
     /// The page shows what is chosen itself: no card over the stage.
     pub quiet: bool,
+    /// The page writes its own line about moving around: only the number of parts is said here.
+    pub guided: bool,
     eye: [f32; 3],
     look: (f32, f32),
     // Edits.
@@ -240,6 +242,7 @@ impl Default for Scene3d {
             first_person: false,
             double_focus: false,
             quiet: false,
+            guided: false,
             eye: [0.0, 0.6, 2.2],
             look: (std::f32::consts::PI, 0.0),
             edit: Edit::default(),
@@ -1484,7 +1487,7 @@ impl Scene3d {
         let (y, rtl) = (r.bottom() - 24.0, ui.state.rtl || crate::lang::rtl());
         let mut room = r.w - 150.0;
         let mut x = if rtl { r.right() - 10.0 } else { r.x + 10.0 };
-        for (k, p) in parts.iter().enumerate() {
+        for (k, p) in parts.iter().enumerate().take(if self.guided { 1 } else { 4 }) {
             let p = if k > 0 { format!("·  {p}") } else { p.clone() };
             let w = ui.text_width(&p, 11.0, Font::Regular).ceil() + 4.0;
             room -= w + 6.0;

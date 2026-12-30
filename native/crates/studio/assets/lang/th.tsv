@@ -10222,7 +10222,7 @@ Skip this version	ข้ามเวอร์ชันนี้
 Snap layers together visually to see how depth and width change model size.	ต่อเลเยอร์เข้าด้วยกันแบบเห็นภาพ เพื่อดูว่าความลึกและความกว้างเปลี่ยนขนาดโมเดลอย่างไร
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	ต่อบล็อกออกแบบโครงข่ายประสาทของคุณเอง แล้วเห็นจำนวนพารามิเตอร์และหน่วยความจำทันที
 Start ModelDive in	เริ่ม ModelDive ที่หน้า
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	เริ่มได้ในไม่กี่วินาทีด้วย AI สาธิตแบบออฟไลน์ในตัว — ดูว่าคำกลายเป็นโทเค็นอย่างไร ดูการทำนายสดๆ และสำรวจบทเรียน ML แบบภาพกว่า 100 บทโดยไม่ต้องตั้งค่าอะไร
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	เริ่มได้ในไม่กี่วินาทีด้วย AI สาธิตแบบออฟไลน์ในตัว — ดูว่าคำกลายเป็นโทเค็นอย่างไร ดูการทำนายสดๆ และสำรวจบทเรียน ML แบบภาพกว่า 200 บทโดยไม่ต้องตั้งค่าอะไร
 Start learning ML & AI — step by step	เริ่มเรียนรู้ ML และ AI — ทีละขั้น
 Start screen	หน้าจอเริ่มต้น
 Start with plain-English animated concept cards — click any ML term to see how it works.	เริ่มจากการ์ดแนวคิดแอนิเมชันภาษาง่ายๆ — คลิกศัพท์ ML คำใดก็ได้เพื่อดูวิธีทำงาน
@@ -21264,3 +21264,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	ปุ่ม
 Press the stick, or the small button, to bring the buttons back	กดก้านควบคุมหรือปุ่มเล็กเพื่อเรียกปุ่มกลับมา
 The numbers of this layer, on the wall beside you	ตัวเลขของชั้นนี้บนผนังข้างตัวคุณ
+Unpin from top	เลิกปักหมุดจากด้านบน
+Explain attention…	อธิบายแอทเทนชัน…
+Install in Cursor	ติดตั้งใน Cursor
+Connect AI Agents (MCP)	เชื่อมต่อเอเจนต์ AI (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	เชื่อมเครื่องมือกว่า 690 รายการของ ModelDive เข้ากับ Cursor, Claude Code, Antigravity, Codex หรือ OpenCode
+No paired headsets yet — enter the 6-digit code to pair.	ยังไม่มีเฮดเซ็ตที่จับคู่ ป้อนรหัส 6 หลักเพื่อจับคู่
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	คู่มือย่อและการควบคุม (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	เปิดลิงก์
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	พิมพ์ลิงก์ HTTPS ในเบราว์เซอร์ของเฮดเซ็ต → ขั้นสูง → ดำเนินการต่อ เพียงครั้งเดียว
+Pair & Enter	จับคู่แล้วเข้าไป
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	ป้อนรหัส 6 หลัก แล้วกดเข้า VR หรือ AR (มองทะลุ)
+Walk & Pinch	เดินและหยิบ
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	ก้านซ้ายเดิน · ก้านขวาหมุน · ไกหรือการหยิบนิ้วเลือกเลเยอร์และโทเคน
+attention weights: each row sums to 1	น้ำหนักแอทเทนชัน: แต่ละแถวรวมกันได้ 1
+keys	คีย์
+logits	ลอจิต
+narrows back	กลับสู่ความกว้างเดิม
+projects to the inner width twice: the stream u and the gate z	ฉายไปยังความกว้างด้านในสองครั้ง: กระแส u และเกต z
+the (negative) decay rates, −exp(A_log), one per channel and state	อัตราการสลาย (ค่าลบ) −exp(A_log) หนึ่งค่าต่อช่องและสถานะ
+the block's write	สิ่งที่บล็อกเขียน
+the convolved input	อินพุตหลังคอนโวลูชัน
+the embedding table: one row per token id	ตารางเอ็มเบดดิง: หนึ่งแถวต่อ id ของโทเคน
+the id of token t	id ของโทเคน t
+the learned per-channel bias	ไบแอสที่เรียนรู้ต่อช่อง
+the learned per-channel gain	อัตราขยายที่เรียนรู้ต่อช่อง
+the normalised row	แถวที่ปรับมาตรฐานแล้ว
+the recurrent state	สถานะรีเคอร์เรนต์
+the residual stream	กระแสเรซิดวล
+the residual stream entering layer 0	กระแสเรซิดวลที่เข้าสู่เลเยอร์ 0
+the residual stream entering the norm, one row per token	กระแสเรซิดวลที่เข้าสู่การปรับมาตรฐาน หนึ่งแถวต่อโทเคน
+the skip connection per channel	การเชื่อมข้ามต่อช่อง
+values mixed by the weights	ค่าที่ผสมตามน้ำหนัก
+writes the heads back into the residual stream	เขียนผลของเฮดกลับลงกระแสเรซิดวล
+Wait (test job)	รอ (งานทดสอบ)
+Open a model	เปิดโมเดล
+Recently opened models	โมเดลที่เพิ่งเปิด
+Open an example model	เปิดโมเดลตัวอย่าง
+Open a recent model again	เปิดโมเดลล่าสุดอีกครั้ง
+Close the model	ปิดโมเดล
+Model config	การตั้งค่าโมเดล
+Hardware estimate	ประเมินฮาร์ดแวร์
+List views	รายการหน้า
+Current view	หน้าปัจจุบัน
+Read a view	อ่านหน้า
+Keep a view's result	เก็บผลของหน้า
+A view's 3-D scene	ฉาก 3-D ของหน้า
+Open a view	เปิดหน้า
+Read the Workspace	อ่านพื้นที่ทำงาน
+Set the Workspace	ตั้งค่าพื้นที่ทำงาน
+List jobs	รายการงาน
+Read a job	อ่านงาน
+Cancel a job	ยกเลิกงาน
+List results	รายการผลลัพธ์
+Read a result	อ่านผลลัพธ์
+Compare results	เปรียบเทียบผลลัพธ์
+Snapshot a view	บันทึกภาพหน้า
+Open the assistant	เปิดผู้ช่วย
+Assistant state	สถานะผู้ช่วย
+The idea behind a view	แนวคิดเบื้องหลังหน้า
+Progress in the course	ความคืบหน้าในคอร์ส
+The running equations as a picture	สมการที่กำลังทำงานเป็นภาพ
+Ask the assistant about what is shown	ถามผู้ช่วยเกี่ยวกับสิ่งที่แสดง
+Start a ready model	เริ่มโมเดลพร้อมใช้
+Play the introduction film	เล่นภาพยนตร์แนะนำ
+Take the tour	เริ่มทัวร์
+Light or dark	สว่างหรือมืด
+Read settings	อ่านการตั้งค่า
+Change a setting	เปลี่ยนการตั้งค่า
+Search Kaggle	ค้นหาใน Kaggle
+Kaggle page	หน้า Kaggle
+Keep a Kaggle copy	เก็บสำเนาจาก Kaggle
+Use a model now	ใช้โมเดลตอนนี้
+Download a model	ดาวน์โหลดโมเดล
+Search the Hub	ค้นหาใน Hub
+Hub repository	คลังบน Hub
+List tensors	รายการเทนเซอร์
+Tensor statistics	สถิติเทนเซอร์
+Tensor values	ค่าเทนเซอร์
+Time Complexity	ความซับซ้อนด้านเวลา
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	จำนวนขั้นตอนเพิ่มขึ้นอย่างไรเมื่อขนาดข้อมูลเข้า n ใหญ่ขึ้น หน้านี้นับขั้นตอนแล้ววาดเทียบกับเส้นโค้งที่ทฤษฎีคาดไว้
+Space Complexity	ความซับซ้อนด้านพื้นที่
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	หน่วยความจำทำงานที่ต้องใช้เพิ่มนอกเหนือจากข้อมูลเข้า ตั้งแต่การเรียงลำดับในที่เดิมแบบ O(1) ไปจนถึงการผสานที่ใช้บัฟเฟอร์แบบ O(n)
+Algorithm Race	แข่งอัลกอริทึม
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	รันทุกอัลกอริทึมที่แก้ปัญหาเดียวกันด้วยข้อมูลเข้าชุดเดียวกันแบบเคียงข้างกัน ให้คุณเห็นความต่างของประสิทธิภาพแบบสดๆ
+The pieces of text a language model reads and writes. A common word is usually one token.	ชิ้นส่วนข้อความที่โมเดลภาษาใช้อ่านและเขียน คำที่พบบ่อยมักเป็นหนึ่งโทเค็น
+Logits & Probabilities	Logits และความน่าจะเป็น
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	คะแนนความมั่นใจดิบที่ softmax แปลงเป็นความน่าจะเป็นของคำถัดไป ซึ่งรวมกันได้ 100%
+How each word looks back at earlier words to gather context before deciding what comes next.	วิธีที่แต่ละคำมองย้อนไปยังคำก่อนหน้าเพื่อเก็บบริบท ก่อนตัดสินใจว่าคำต่อไปคืออะไร
+pLDDT Confidence	ความมั่นใจ pLDDT
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	ความมั่นใจในโครงสร้างของแต่ละเรซิดิว ตั้งแต่ 0–100: สูงกว่า 90 คือแม่นยำมาก ต่ำกว่า 50 มักหมายถึงบริเวณที่ยืดหยุ่นหรือไม่เป็นระเบียบ
+PAE (Aligned Error)	PAE (ความคลาดเคลื่อนเมื่อจัดแนว)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	ตำแหน่งของเรซิดิวสองตัวเมื่อเทียบกันอาจคลาดเคลื่อนได้กี่อังสตรอม บล็อกสีเข้มคือส่วนที่เกาะกันเป็นกลุ่มเดียว
+TM-score & RMSD	TM-score และ RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	ค่าวัดความคล้ายของโครงสร้าง เปรียบเทียบการพับที่ทำนายได้กับโครงสร้างจากการทดลองใน PDB (TM-score > 0.5 หมายถึงพับแบบเดียวกัน)
+Token Length Distribution	การกระจายความยาวโทเค็น
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	แต่ละตัวอย่างใช้กี่โทเค็น แถวที่ยาวมากจะถูกตัดตอนฝึก ส่วนแถวที่สั้นมากมักมีปัญหา
+Deduplication	การลบข้อมูลซ้ำ
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	หาแถวที่ซ้ำกันทุกประการและแถวที่เกือบซ้ำ เพื่อให้โมเดลเรียนรู้หลักทั่วไปแทนการท่องจำตัวอย่างที่ซ้ำๆ
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	วางตัวอย่างข้อความลงบนพิกัด 2D/3D ให้เห็นหัวข้อที่คล้ายกันรวมกลุ่มกัน
+VRAM & Unified Memory	VRAM และหน่วยความจำรวม
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	หน่วยความจำความเร็วสูงที่เก็บโมเดลไว้ขณะรัน ขนาดของมันกำหนดว่าคอมพิวเตอร์เครื่องนี้รันโมเดลได้ใหญ่แค่ไหน
+Quantisation Preset	ค่าสำเร็จรูปของการควอนไทซ์
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	การบีบอัดน้ำหนักจาก 16 บิตเป็น 4 หรือ 8 บิต (`Q4_K_M`, `Q8_0`) ช่วยลดการใช้ RAM ลง 2–4 เท่า โดยคุณภาพแทบไม่ลดลง
+Memory Bandwidth	แบนด์วิดท์หน่วยความจำ
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	ความเร็วในการอ่านน้ำหนัก โทเค็นใหม่ทุกตัวต้องอ่านน้ำหนักทั้งหมดหนึ่งรอบ สิ่งนี้จึงมักเป็นตัวจำกัดความเร็ว
+GGUF & MLX	GGUF และ MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	รูปแบบไฟล์สองแบบสำหรับรันโมเดลบนคอมพิวเตอร์ของคุณเอง: GGUF รันได้แทบทุกที่ ส่วน MLX สร้างมาเพื่อชิป Apple
+Importance Matrix (imatrix)	เมทริกซ์ความสำคัญ (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	สถิติจากการปรับเทียบที่ช่วยปกป้องน้ำหนักที่อ่อนไหวที่สุดเมื่อควอนไทซ์เป็นบิตต่ำ
+Streaming Conversion	การแปลงแบบสตรีม
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	แปลงทีละเทนเซอร์จากดิสก์โดยตรง โมเดลที่ใหญ่กว่า RAM ของเครื่องจึงแปลงได้อย่างราบรื่น
+Layer Stack	ชั้นเลเยอร์ที่ซ้อนกัน
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	บล็อกของเลเยอร์เซลฟ์แอตเทนชันและฟีดฟอร์เวิร์ด (MLP) ที่ซ้ำกันหลายชั้น ทำหน้าที่เปลี่ยน embeddings ของโทเค็นให้เป็นคำทำนาย
+Tensor Shape	รูปร่างเทนเซอร์
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	บล็อกตัวเลขหนึ่งมีกี่แถวกี่คอลัมน์ จากรูปร่างคุณอ่านได้ว่าโมเดลกว้างเท่าไร มีกี่เฮด และคลังคำใหญ่แค่ไหน
+Skip (Residual) Stream	สตรีมข้าม (residual)
+The highway running from input to output that every layer reads from and writes updates into.	ทางหลวงที่ทอดจากข้อมูลเข้าไปถึงผลลัพธ์ ทุกเลเยอร์อ่านจากที่นี่และเขียนการปรับปรุงกลับลงไป
+Parameter Count	จำนวนพารามิเตอร์
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	จำนวนตัวเลขที่โมเดลเรียนรู้มา ตั้งแต่ห้าร้อยล้านไปจนถึงหลายแสนล้าน ยิ่งมากยิ่งเก็บได้มาก และยิ่งใช้หน่วยความจำมาก
+Hardware Fit Check	ตรวจว่าเครื่องรันไหวไหม
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	เทียบหน่วยความจำที่แต่ละโมเดลใช้หลังควอนไทซ์กับ RAM และหน่วยความจำ GPU ที่เครื่องของคุณมีให้ใช้จริง
+Open Weights	โมเดลเปิดน้ำหนัก
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	โมเดลที่ใครก็ดาวน์โหลดไฟล์มารัน ดูข้างใน และปรับแต่งได้ ส่วนใหญ่มาจาก Hugging Face
+Everything the page shows is computed here. The model's files are not sent anywhere.	ทุกอย่างที่หน้านี้แสดงคำนวณบนเครื่องนี้ ไฟล์ของโมเดลไม่ถูกส่งไปที่ใด
+Ask about this page	ถามเกี่ยวกับหน้านี้
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	ผู้ช่วยเห็นตัวเลขบนหน้านี้ คุณจึงถามถึงสิ่งที่อยู่ตรงหน้าได้เลย
+Simple and Advanced	เรียบง่ายและขั้นสูง
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	สวิตช์ด้านบนใช้เปลี่ยนว่าแต่ละหน้าจะแสดงมากแค่ไหน เรียบง่ายแสดงเฉพาะสิ่งสำคัญ ขั้นสูงแสดงตัวควบคุมทั้งหมด
+List pipelines	รายการไปป์ไลน์
+Check a pipeline	ตรวจสอบไปป์ไลน์
+Run a pipeline	รันไปป์ไลน์
+Export a pipeline as a script	ส่งออกไปป์ไลน์เป็นสคริปต์
+Run a pipeline script	รันสคริปต์ไปป์ไลน์
+List client tokens	รายการโทเคนการเข้าถึง
+Make a client token	สร้างโทเคนการเข้าถึง
+Rename a client token	เปลี่ยนชื่อโทเคนการเข้าถึง
+Change a token's scopes	เปลี่ยนสิทธิ์ของโทเคนการเข้าถึง
+Revoke a client token	เพิกถอนโทเคนการเข้าถึง
+Generate text	สร้างข้อความ
+Next-token guesses	การเดาโทเคนถัดไป
+Attention summary	สรุปแอทเทนชัน
+Tokenize	แบ่งเป็นโทเคน
+Detokenize	แปลงโทเคนเป็นข้อความ
+Encode text	เข้ารหัสข้อความ
+Classify a picture	จำแนกภาพ
+Predict on rows	ทำนายจากแถวข้อมูล
+Tokenization space: tokenize	พื้นที่โทเคน: แบ่งข้อความ
+Tokenization space: vocabulary forest	พื้นที่โทเคน: ป่าแห่งคำศัพท์
+Embedding space: ask	พื้นที่เอ็มเบดดิง: ถาม
+Model anatomy: circuits	กายวิภาคของโมเดล: วงจร

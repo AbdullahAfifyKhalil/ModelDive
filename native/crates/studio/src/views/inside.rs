@@ -468,6 +468,16 @@ impl View for Attention {
             }
             "select" => {
                 let n = |k: &str| args.get(k).and_then(modeldive_core::Json::as_i64).map(|v| v.max(0) as usize);
+                // A layer or head the model does not have is said, not kept.
+                if let Some(e) = ctx.model.as_mut().filter(|m| m.kind == crate::ModelKind::TextGeneration).and_then(|m| m.engine()) {
+                    let (layers, heads) = (e.model.blocks.len(), e.model.heads());
+                    if let Some(l) = n("layer").filter(|l| *l >= layers) {
+                        return Some(format!("there is no layer {l}: the model has {layers}, counted from 0"));
+                    }
+                    if let Some(h) = n("head").filter(|h| *h >= heads) {
+                        return Some(format!("there is no head {h}: each layer has {heads}, counted from 0"));
+                    }
+                }
                 ctx.ws.layer = n("layer").or(ctx.ws.layer);
                 ctx.ws.head = n("head").or(ctx.ws.head);
                 if let Some(p) = args.get("part").and_then(modeldive_core::Json::as_str) {
@@ -590,7 +600,8 @@ impl View for Attention {
         // With room beside the map, the chosen token's row stands there and the map takes the height.
         let beside = d.w - label_w - (d.h - 64.0) > 240.0;
         let side = (d.w - label_w).min(if beside { d.h - 64.0 } else { d.h - 230.0 }).max(120.0);
-        let hm = if rtl { Rect::new(d.x, d.y + 20.0, side, side) } else { Rect::new(d.x + label_w, d.y + 20.0, side, side) };
+        // The map stands on the reading side, its labels outside it.
+        let hm = if rtl { Rect::new(d.right() - label_w - side, d.y + 20.0, side, side) } else { Rect::new(d.x + label_w, d.y + 20.0, side, side) };
         ui.label(Rect::new(d.x, d.y - 4.0, d.w, 20.0), &trf("Layer {}, head {}", &[&li, &head]), 13.5, Font::Bold, t.ink);
         if let (Some((kept, all, share)), None) = (res.cut, &res.pass) {
             // The image tokens are subsampled: say so, and that rows were renormalised.
@@ -622,7 +633,7 @@ impl View for Attention {
         if step >= 9.0 {
             draw_rows(ui, hm, &mut clicked);
         } else {
-            let view = Rect::new(d.x, hm.y, d.w.min(side + label_w + 8.0), side);
+            let view = ui.at(d, 0.0, d.w.min(side + label_w + 8.0), hm.y, side);
             let content = row_h * n as f32;
             ui.scroll(id("att-rows"), view, |ui, a| {
                 let big = if rtl { Rect::new(a.x, a.y, side, content) } else { Rect::new(a.x + label_w, a.y, side, content) };

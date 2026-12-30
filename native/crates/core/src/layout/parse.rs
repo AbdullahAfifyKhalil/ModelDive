@@ -221,10 +221,10 @@ fn plain_size(dtype: &str) -> Option<u64> {
 
 fn bytes_of(dtype: &str, numel: u64) -> u64 {
     if let Some(s) = plain_size(dtype) {
-        return s * numel;
+        return s.saturating_mul(numel);
     }
     if let Some(q) = super::gguf_block(dtype) {
-        return numel.div_ceil(q.weights as u64) * q.bytes as u64;
+        return numel.div_ceil(q.weights as u64).saturating_mul(q.bytes as u64);
     }
     0
 }
@@ -302,11 +302,13 @@ fn gguf(l: &mut Layout, blob: &Blob) -> Result<()> {
     for (name, dtype, shape, off) in infos {
         let numel = crate::readers::common::product(&shape);
         let len = bytes_of(&dtype, numel);
-        let start = data_start + off;
-        let mut r = Region::new(start, len.min(blob.len().saturating_sub(start)), Kind::Tensor, name.clone(), format!("{dtype} {shape:?}"));
+        let Some(start) = data_start.checked_add(off).filter(|s| *s <= blob.len()) else {
+            bail!("{}: tensor {name} begins past the end of the file", blob.name());
+        };
+        let mut r = Region::new(start, len.min(blob.len() - start), Kind::Tensor, name.clone(), format!("{dtype} {shape:?}"));
         r.tensor = Some(name.clone());
         f.regions.push(r);
-        ranges.push((start, start + len));
+        ranges.push((start, start.saturating_add(len)));
         l.place(&name, &dtype, shape, Some(fi), start, len);
     }
     padding_between(&mut f, ranges, "alignment between tensors");

@@ -10223,7 +10223,7 @@ Skip this version	Version überspringen
 Snap layers together visually to see how depth and width change model size.	Setze Schichten visuell zusammen und sieh, wie Tiefe und Breite die Modellgröße verändern.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Stapele Bausteine zu deinem eigenen neuronalen Netz und sieh sofort Parameterzahl und Speicher.
 Start ModelDive in	ModelDive starten in
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Leg in Sekunden los mit der eingebauten Offline-Demo-KI – sieh, wie aus Wörtern Tokens werden, verfolge Vorhersagen live und entdecke über 100 visuelle ML-Lektionen, ganz ohne Einrichtung.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	Leg in Sekunden los mit der eingebauten Offline-Demo-KI – sieh, wie aus Wörtern Tokens werden, verfolge Vorhersagen live und entdecke über 200 visuelle ML-Lektionen, ganz ohne Einrichtung.
 Start learning ML & AI — step by step	ML und KI lernen – Schritt für Schritt
 Start screen	Startbildschirm
 Start with plain-English animated concept cards — click any ML term to see how it works.	Fang mit anschaulichen, animierten Karten an: Klicke auf einen beliebigen ML-Begriff.
@@ -21265,3 +21265,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	Tasten
 Press the stick, or the small button, to bring the buttons back	Stick oder kleine Taste drücken, um die Tasten zurückzuholen
 The numbers of this layer, on the wall beside you	Die Zahlen dieser Schicht an der Wand neben Ihnen
+Unpin from top	Oben lösen
+Explain attention…	Erkläre Attention…
+Install in Cursor	In Cursor installieren
+Connect AI Agents (MCP)	KI-Agenten verbinden (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	Verbinden Sie die über 690 Werkzeuge von ModelDive mit Cursor, Claude Code, Antigravity, Codex oder OpenCode.
+No paired headsets yet — enter the 6-digit code to pair.	Noch kein Headset gekoppelt. Geben Sie zum Koppeln den 6-stelligen Code ein.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	Kurzanleitung und Steuerung (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	Link öffnen
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	HTTPS-Link im Browser des Headsets eingeben → „Erweitert“ → einmal „Weiter“.
+Pair & Enter	Koppeln und eintreten
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	6-stelligen Code eingeben, dann VR oder AR (Passthrough) starten.
+Walk & Pinch	Gehen und greifen
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	Linker Stick geht · rechter Stick dreht · Trigger oder Fingergriff wählt Schichten und Token.
+attention weights: each row sums to 1	Attention-Gewichte: jede Zeile ergibt 1
+keys	Keys
+logits	Logits
+narrows back	zurück auf die ursprüngliche Breite
+projects to the inner width twice: the stream u and the gate z	projiziert zweimal auf die innere Breite: den Strom u und das Gate z
+the (negative) decay rates, −exp(A_log), one per channel and state	die (negativen) Abklingraten, −exp(A_log), eine je Kanal und Zustand
+the block's write	was der Block schreibt
+the convolved input	die gefaltete Eingabe
+the embedding table: one row per token id	die Embedding-Tabelle: eine Zeile je Token-ID
+the id of token t	die ID von Token t
+the learned per-channel bias	der gelernte Bias je Kanal
+the learned per-channel gain	die gelernte Verstärkung je Kanal
+the normalised row	die normalisierte Zeile
+the recurrent state	der rekurrente Zustand
+the residual stream	der Residualstrom
+the residual stream entering layer 0	der Residualstrom vor Schicht 0
+the residual stream entering the norm, one row per token	der Residualstrom vor der Normalisierung, eine Zeile je Token
+the skip connection per channel	die Skip-Verbindung je Kanal
+values mixed by the weights	die mit den Gewichten gemischten Values
+writes the heads back into the residual stream	schreibt die Heads zurück in den Residualstrom
+Wait (test job)	Warten (Testaufgabe)
+Open a model	Modell öffnen
+Recently opened models	Zuletzt geöffnete Modelle
+Open an example model	Beispielmodell öffnen
+Open a recent model again	Letztes Modell erneut öffnen
+Close the model	Modell schließen
+Model config	Modellkonfiguration
+Hardware estimate	Hardware-Schätzung
+List views	Seiten auflisten
+Current view	Aktuelle Seite
+Read a view	Seite lesen
+Keep a view's result	Ergebnis einer Seite behalten
+A view's 3-D scene	3-D-Szene einer Seite
+Open a view	Seite öffnen
+Read the Workspace	Arbeitsbereich lesen
+Set the Workspace	Arbeitsbereich setzen
+List jobs	Aufgaben auflisten
+Read a job	Aufgabe lesen
+Cancel a job	Aufgabe abbrechen
+List results	Ergebnisse auflisten
+Read a result	Ergebnis lesen
+Compare results	Ergebnisse vergleichen
+Snapshot a view	Bild einer Seite
+Open the assistant	Assistenten öffnen
+Assistant state	Zustand des Assistenten
+The idea behind a view	Die Idee hinter einer Seite
+Progress in the course	Fortschritt im Kurs
+The running equations as a picture	Die laufenden Gleichungen als Bild
+Ask the assistant about what is shown	Den Assistenten zum Gezeigten fragen
+Start a ready model	Fertiges Modell starten
+Play the introduction film	Einführungsfilm abspielen
+Take the tour	Tour starten
+Light or dark	Hell oder dunkel
+Read settings	Einstellungen lesen
+Change a setting	Einstellung ändern
+Search Kaggle	Kaggle durchsuchen
+Kaggle page	Kaggle-Seite
+Keep a Kaggle copy	Kaggle-Kopie behalten
+Use a model now	Modell jetzt verwenden
+Download a model	Modell herunterladen
+Search the Hub	Hub durchsuchen
+Hub repository	Hub-Repository
+List tensors	Tensoren auflisten
+Tensor statistics	Tensor-Statistik
+Tensor values	Tensorwerte
+Time Complexity	Zeitkomplexität
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	Wie die Zahl der Schritte mit der Größe n der Eingabe wächst. Die Seite zählt die Schritte und zeichnet sie neben die Kurve, die die Theorie vorhersagt.
+Space Complexity	Speicherkomplexität
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	Zusätzlicher Arbeitsspeicher über die Eingabe hinaus, von In-Place-Sortierungen mit O(1) bis zum Mischen über Puffer mit O(n).
+Algorithm Race	Algorithmen-Rennen
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	Lässt alle Algorithmen für dasselbe Problem mit genau derselben Eingabe nebeneinander laufen, sodass du die Unterschiede in der Effizienz live siehst.
+The pieces of text a language model reads and writes. A common word is usually one token.	Die Textstücke, die ein Sprachmodell liest und schreibt. Ein häufiges Wort ist meist ein einziges Token.
+Logits & Probabilities	Logits und Wahrscheinlichkeiten
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	Rohe Punktzahlen, die Softmax in Wahrscheinlichkeiten für das nächste Wort umrechnet, zusammen 100 %.
+How each word looks back at earlier words to gather context before deciding what comes next.	Wie jedes Wort auf frühere Wörter zurückblickt und Kontext sammelt, bevor sich entscheidet, was als Nächstes kommt.
+pLDDT Confidence	pLDDT-Konfidenz
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	Wie sicher die Struktur an jedem Rest ist, von 0 bis 100: Über 90 ist sie sehr genau, unter 50 ist der Bereich oft beweglich oder ungeordnet.
+PAE (Aligned Error)	PAE (Fehler nach Ausrichtung)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	Um wie viele Ångström die Lage zweier Reste zueinander danebenliegen kann. Dunkle Blöcke sind Teile, die fest zusammenhalten.
+TM-score & RMSD	TM-score und RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	Maße für die Ähnlichkeit von Strukturen: Sie vergleichen vorhergesagte Faltungen mit experimentellen PDB-Strukturen (TM-score > 0.5 bedeutet dieselbe Faltung).
+Token Length Distribution	Verteilung der Tokenlängen
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	Wie viele Token jedes Beispiel braucht. Sehr lange Zeilen werden im Training abgeschnitten, sehr kurze sind oft fehlerhaft.
+Deduplication	Deduplizierung
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	Findet gleiche und fast gleiche Zeilen, damit Modelle verallgemeinern, statt wiederholte Trainingsbeispiele auswendig zu lernen.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	Überträgt Textbeispiele in 2-D-/3-D-Koordinaten, sodass ähnliche Themen sichtbar beieinanderliegen.
+VRAM & Unified Memory	VRAM und gemeinsamer Speicher
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	Der schnelle Speicher, in dem das Modell liegt, während es läuft. Seine Größe bestimmt, wie groß ein Modell auf diesem Computer sein darf.
+Quantisation Preset	Quantisierungs-Voreinstellung
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	16-Bit-Gewichte auf 4 oder 8 Bit zu komprimieren (`Q4_K_M`, `Q8_0`) senkt den RAM-Bedarf auf die Hälfte bis ein Viertel, bei minimalem Qualitätsverlust.
+Memory Bandwidth	Speicherbandbreite
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	Wie schnell die Gewichte gelesen werden können. Jedes neue Token liest sie alle einmal, deshalb begrenzt meist das die Geschwindigkeit.
+GGUF & MLX	GGUF und MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	Zwei Dateiformate, um ein Modell auf dem eigenen Computer auszuführen: GGUF läuft fast überall, MLX ist für Apple-Chips gemacht.
+Importance Matrix (imatrix)	Wichtigkeitsmatrix (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	Kalibrierungsstatistiken, die die empfindlichsten Gewichte bei der Quantisierung auf wenige Bits schützen.
+Streaming Conversion	Streaming-Konvertierung
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	Konvertiert Tensor für Tensor direkt von der Festplatte, sodass auch Modelle, die größer als der RAM sind, sauber konvertiert werden.
+Layer Stack	Schichtstapel
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	Sich wiederholende Blöcke aus Self-Attention- und Feed-Forward-Schichten (MLP), die Token-Embeddings in Vorhersagen verwandeln.
+Tensor Shape	Tensorform
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	Wie viele Zeilen und Spalten ein Zahlenblock hat. An den Formen kannst du die Breite des Modells, seine Köpfe und sein Vokabular ablesen.
+Skip (Residual) Stream	Skip-Strom (Residualstrom)
+The highway running from input to output that every layer reads from and writes updates into.	Die Hauptstraße vom Eingang zum Ausgang, aus der jede Schicht liest und in die sie ihre Änderungen schreibt.
+Parameter Count	Parameterzahl
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	Wie viele gelernte Zahlen das Modell hat, von einer halben Milliarde bis zu Hunderten Milliarden. Mit mehr davon kann es mehr Wissen fassen, braucht aber auch mehr Speicher.
+Hardware Fit Check	Hardware-Check
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	Vergleicht den Speicherbedarf jedes quantisierten Modells mit dem tatsächlich freien RAM und GPU-Speicher deines Rechners.
+Open Weights	Offene Gewichte
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	Modelle, deren Dateien jeder herunterladen, ausführen, von innen ansehen und anpassen darf, die meisten davon von Hugging Face.
+Everything the page shows is computed here. The model's files are not sent anywhere.	Alles, was die Seite zeigt, wird hier berechnet. Die Dateien des Modells werden nirgendwohin gesendet.
+Ask about this page	Zu dieser Seite fragen
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	Der Assistent sieht die Zahlen auf der Seite, also kannst du genau nach dem fragen, was du vor dir hast.
+Simple and Advanced	Einfach und Erweitert
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	Der Schalter oben legt fest, wie viel jede Seite zeigt. Einfach beschränkt sich auf das Wesentliche, Erweitert zeigt alle Bedienelemente.
+List pipelines	Pipelines auflisten
+Check a pipeline	Pipeline prüfen
+Run a pipeline	Pipeline ausführen
+Export a pipeline as a script	Pipeline als Skript exportieren
+Run a pipeline script	Pipeline-Skript ausführen
+List client tokens	Zugriffstoken auflisten
+Make a client token	Zugriffstoken erstellen
+Rename a client token	Zugriffstoken umbenennen
+Change a token's scopes	Rechte eines Zugriffstokens ändern
+Revoke a client token	Zugriffstoken widerrufen
+Generate text	Text erzeugen
+Next-token guesses	Vermutungen zum nächsten Token
+Attention summary	Attention im Überblick
+Tokenize	In Token zerlegen
+Detokenize	Token zu Text
+Encode text	Text kodieren
+Classify a picture	Bild klassifizieren
+Predict on rows	Vorhersage aus Zeilen
+Tokenization space: tokenize	Token-Raum: zerlegen
+Tokenization space: vocabulary forest	Token-Raum: Wald des Vokabulars
+Embedding space: ask	Embedding-Raum: fragen
+Model anatomy: circuits	Modellanatomie: Schaltkreise

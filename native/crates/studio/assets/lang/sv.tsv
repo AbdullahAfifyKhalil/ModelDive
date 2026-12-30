@@ -10223,7 +10223,7 @@ Skip this version	Hoppa över den här versionen
 Snap layers together visually to see how depth and width change model size.	Klicka ihop lager och se hur djup och bredd ändrar modellens storlek.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Stapla byggblock för att designa ditt eget neurala nätverk och se direkt hur många parametrar det har och hur mycket minne det tar.
 Start ModelDive in	Starta ModelDive i
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Börja på några sekunder med den inbyggda demo-AI:n som fungerar offline: se hur ord blir tokens, följ förutsägelser live och utforska över 100 visuella ML-lektioner utan att ställa in något.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	Börja på några sekunder med den inbyggda demo-AI:n som fungerar offline: se hur ord blir tokens, följ förutsägelser live och utforska över 200 visuella ML-lektioner utan att ställa in något.
 Start learning ML & AI — step by step	Börja lära dig ML och AI, steg för steg
 Start screen	Startskärm
 Start with plain-English animated concept cards — click any ML term to see how it works.	Börja med animerade begreppskort på vanlig svenska: klicka på ett ML-begrepp för att se hur det fungerar.
@@ -21265,3 +21265,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	Knappar
 Press the stick, or the small button, to bring the buttons back	Tryck på spaken eller den lilla knappen för att få tillbaka knapparna
 The numbers of this layer, on the wall beside you	Det här lagrets siffror, på väggen bredvid dig
+Unpin from top	Ta bort från toppen
+Explain attention…	Förklara attention…
+Install in Cursor	Installera i Cursor
+Connect AI Agents (MCP)	Anslut AI-agenter (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	Koppla ModelDives över 690 verktyg till Cursor, Claude Code, Antigravity, Codex eller OpenCode.
+No paired headsets yet — enter the 6-digit code to pair.	Inget headset är parkopplat än. Ange den 6-siffriga koden för att parkoppla.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	Snabbguide och kontroller (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	Öppna länken
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	Skriv HTTPS-länken i headsetets webbläsare → Avancerat → Fortsätt, en gång.
+Pair & Enter	Parkoppla och gå in
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	Ange den 6-siffriga koden och starta sedan VR eller AR (passthrough).
+Walk & Pinch	Gå och nyp
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	Vänster spak går · Höger spak vrider · Avtryckare eller nyp väljer lager och token.
+attention weights: each row sums to 1	attention-vikter: varje rad summerar till 1
+keys	nycklar
+logits	logits
+narrows back	tillbaka till ursprunglig bredd
+projects to the inner width twice: the stream u and the gate z	projicerar två gånger till den inre bredden: strömmen u och grinden z
+the (negative) decay rates, −exp(A_log), one per channel and state	de (negativa) avklingningstakterna, −exp(A_log), en per kanal och tillstånd
+the block's write	det blocket skriver
+the convolved input	indata efter faltningen
+the embedding table: one row per token id	embeddingtabellen: en rad per token-id
+the id of token t	id för token t
+the learned per-channel bias	den inlärda förskjutningen per kanal
+the learned per-channel gain	den inlärda förstärkningen per kanal
+the normalised row	den normaliserade raden
+the recurrent state	det rekurrenta tillståndet
+the residual stream	residualströmmen
+the residual stream entering layer 0	residualströmmen in i lager 0
+the residual stream entering the norm, one row per token	residualströmmen in i normaliseringen, en rad per token
+the skip connection per channel	genvägskopplingen per kanal
+values mixed by the weights	värden blandade med vikterna
+writes the heads back into the residual stream	skriver tillbaka huvudena i residualströmmen
+Wait (test job)	Vänta (testjobb)
+Open a model	Öppna en modell
+Recently opened models	Nyligen öppnade modeller
+Open an example model	Öppna en exempelmodell
+Open a recent model again	Öppna en tidigare modell igen
+Close the model	Stäng modellen
+Model config	Modellkonfiguration
+Hardware estimate	Uppskattning av hårdvara
+List views	Lista sidor
+Current view	Aktuell sida
+Read a view	Läs en sida
+Keep a view's result	Behåll en sidas resultat
+A view's 3-D scene	En sidas 3-D-scen
+Open a view	Öppna en sida
+Read the Workspace	Läs arbetsytan
+Set the Workspace	Ställ in arbetsytan
+List jobs	Lista jobb
+Read a job	Läs ett jobb
+Cancel a job	Avbryt ett jobb
+List results	Lista resultat
+Read a result	Läs ett resultat
+Compare results	Jämför resultat
+Snapshot a view	Bild av en sida
+Open the assistant	Öppna assistenten
+Assistant state	Assistentens tillstånd
+The idea behind a view	Idén bakom en sida
+Progress in the course	Framsteg i kursen
+The running equations as a picture	De pågående ekvationerna som bild
+Ask the assistant about what is shown	Fråga assistenten om det som visas
+Start a ready model	Starta en färdig modell
+Play the introduction film	Spela introduktionsfilmen
+Take the tour	Ta rundturen
+Light or dark	Ljust eller mörkt
+Read settings	Läs inställningar
+Change a setting	Ändra en inställning
+Search Kaggle	Sök på Kaggle
+Kaggle page	Kaggle-sida
+Keep a Kaggle copy	Behåll en Kaggle-kopia
+Use a model now	Använd en modell nu
+Download a model	Ladda ner en modell
+Search the Hub	Sök på Hub
+Hub repository	Hub-arkiv
+List tensors	Lista tensorer
+Tensor statistics	Tensorstatistik
+Tensor values	Tensorvärden
+Time Complexity	Tidskomplexitet
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	Hur antalet steg växer med indatans storlek n. Sidan räknar stegen och ritar dem bredvid kurvan som teorin förutsäger.
+Space Complexity	Minneskomplexitet
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	Extra arbetsminne som behövs utöver själva indatan, från O(1) för sortering på plats till O(n) för sammanslagning med buffert.
+Algorithm Race	Algoritmkapplöpning
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	Kör alla algoritmer för samma problem sida vid sida på exakt samma indata, så att du kan se skillnaderna i effektivitet live.
+The pieces of text a language model reads and writes. A common word is usually one token.	Textbitarna som en språkmodell läser och skriver. Ett vanligt ord är oftast en token.
+Logits & Probabilities	Logits och sannolikheter
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	Råa poäng som softmax gör om till sannolikheter för nästa ord, som tillsammans blir 100 %.
+How each word looks back at earlier words to gather context before deciding what comes next.	Hur varje ord ser tillbaka på tidigare ord för att samla sammanhang innan det avgörs vad som kommer härnäst.
+pLDDT Confidence	pLDDT-konfidens
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	Hur säker strukturen är för varje aminosyrarest, från 0 till 100: över 90 är mycket hög noggrannhet, under 50 tyder ofta på flexibla eller oordnade delar.
+PAE (Aligned Error)	PAE (justeringsfel)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	Hur många ångström fel två aminosyrarester kan ligga i förhållande till varandra. Mörka block är delar som håller ihop.
+TM-score & RMSD	TM-score och RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	Mått på strukturlikhet som jämför förutsagda veckningar med experimentella PDB-strukturer (TM-score > 0.5 betyder samma veckning).
+Token Length Distribution	Fördelning av tokenlängd
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	Hur många tokens varje exempel tar. Mycket långa rader kapas vid träning, och mycket korta är ofta trasiga.
+Deduplication	Ta bort dubbletter
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	Hittar identiska och nästan identiska rader, så att modellen generaliserar i stället för att lära sig upprepade exempel utantill.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	Placerar textexempel i 2D/3D-koordinater så att liknande ämnen syns som kluster.
+VRAM & Unified Memory	VRAM och enhetligt minne
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	Det snabba minnet där modellen ligger medan den körs. Storleken avgör hur stor modell den här datorn klarar.
+Quantisation Preset	Förval för kvantisering
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	Att komprimera 16-bitars vikter till 4 eller 8 bitar (`Q4_K_M`, `Q8_0`) minskar RAM-behovet 2–4× med minimal kvalitetsförlust.
+Memory Bandwidth	Minnesbandbredd
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	Hur snabbt vikterna kan läsas. Varje ny token läser alla vikter en gång, så det är oftast detta som begränsar hastigheten.
+GGUF & MLX	GGUF och MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	Två filformat för att köra en modell på din egen dator: GGUF fungerar nästan överallt, MLX är gjort för Apples chip.
+Importance Matrix (imatrix)	Viktighetsmatris (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	Kalibreringsstatistik som skyddar de känsligaste vikterna vid kvantisering till få bitar.
+Streaming Conversion	Strömmande konvertering
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	Konverterar en tensor i taget direkt från disken, så att även modeller som är större än datorns RAM går bra att konvertera.
+Layer Stack	Lagerstapel
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	Upprepade block av självuppmärksamhet och feed-forward-lager (MLP) som gör om tokeninbäddningar till förutsägelser.
+Tensor Shape	Tensorform
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	Hur många rader och kolumner ett block av tal har. Av formerna kan du utläsa modellens bredd, dess huvuden och dess ordförråd.
+Skip (Residual) Stream	Residualström (skip)
+The highway running from input to output that every layer reads from and writes updates into.	Motorvägen från indata till utdata som varje lager läser från och skriver sina ändringar till.
+Parameter Count	Antal parametrar
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	Hur många inlärda tal modellen har, från en halv miljard till hundratals miljarder. Fler rymmer mer, men kräver mer minne.
+Hardware Fit Check	Klarar datorn modellen?
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	Jämför hur mycket minne varje kvantiserad modell tar med det RAM och GPU-minne som faktiskt är ledigt på din dator.
+Open Weights	Öppna vikter
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	Modeller vars filer vem som helst får ladda ner, köra, titta inuti och finjustera, de flesta från Hugging Face.
+Everything the page shows is computed here. The model's files are not sent anywhere.	Allt som sidan visar beräknas här. Modellens filer skickas ingenstans.
+Ask about this page	Fråga om den här sidan
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	Assistenten ser siffrorna på sidan, så du kan fråga om precis det du har framför dig.
+Simple and Advanced	Enkel och Avancerad
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	Omkopplaren högst upp ändrar hur mycket varje sida visar. Enkel behåller det viktigaste, Avancerad visar alla reglage.
+List pipelines	Lista pipelines
+Check a pipeline	Kontrollera en pipeline
+Run a pipeline	Kör en pipeline
+Export a pipeline as a script	Exportera en pipeline som skript
+Run a pipeline script	Kör ett pipelineskript
+List client tokens	Lista åtkomsttoken
+Make a client token	Skapa en åtkomsttoken
+Rename a client token	Byt namn på en åtkomsttoken
+Change a token's scopes	Ändra behörigheter för en åtkomsttoken
+Revoke a client token	Återkalla en åtkomsttoken
+Generate text	Generera text
+Next-token guesses	Gissningar om nästa token
+Attention summary	Sammanfattning av attention
+Tokenize	Dela upp i token
+Detokenize	Från token till text
+Encode text	Koda text
+Classify a picture	Klassificera en bild
+Predict on rows	Förutsäg från rader
+Tokenization space: tokenize	Tokenrymden: dela upp
+Tokenization space: vocabulary forest	Tokenrymden: ordförrådets skog
+Embedding space: ask	Embeddingrymden: fråga
+Model anatomy: circuits	Modellens anatomi: kretsar

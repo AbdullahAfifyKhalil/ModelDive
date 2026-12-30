@@ -9754,7 +9754,7 @@ Completed recently	به‌تازگی تمام‌شده
 Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	مفهوم مثبت و منفی را در آن لایه مقایسه کنید و خروجی عادی و هدایت‌شده را کنار هم ببینید.
 Datasets & Tracks	مجموعه‌داده‌ها و مسیرها
 Dedicated VRAM	حافظهٔ گرافیکی اختصاصی
-Download & open v{}	دانلود و باز کردن v{}
+Download & open v{}	دانلود و باز کردن ⁦v{}⁩
 Downloaded & verified {}	{} دانلود و تأیید شد
 Downloading & verifying installer…	در حال دانلود و بررسی نصاب…
 Downloading ModelDive update	دانلود به‌روزرسانی ModelDive
@@ -9773,7 +9773,7 @@ GPU VRAM	حافظهٔ GPU
 GitHub-ready Markdown tables with metrics, prompt & notes	جدول‌های Markdown آماده GitHub همراه با معیارها، پرامپت و یادداشت‌ها
 Inside	درون
 Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	داده را بررسی کنید، VRAM لازم برای LoRA/DPO را برآورد کنید، ارزیابی کنید و سپس GGUF را برون‌ریزی کنید
-Installed: ModelDive v{}	نصب‌شده: ModelDive v{}
+Installed: ModelDive v{}	نصب‌شده: ⁦ModelDive v{}⁩
 Jobs	کارها
 Jobs & downloads	کارها و دانلودها
 Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	صف کارها و دانلودها: مکث، ادامه یا لغو دانلودها و کارهای پس‌زمینه
@@ -9893,7 +9893,7 @@ IMDB Reviews	نقدهای IMDB
 IOI (Mary / John)	IOI (مری / جان)
 Import workspace bundle, model, notes or recipes (⇧⌘I)	وارد کردن بسته فضای کاری، مدل، یادداشت‌ها یا دستورالعمل‌ها (⇧⌘I)
 Inspector	بازرس
-Install & restart v{}	نصب و راه‌اندازی مجدد v{}
+Install & restart v{}	نصب و راه‌اندازی مجدد ⁦v{}⁩
 Installing ModelDive update	در حال نصب به‌روزرسانی ModelDive
 Integrated	انتگرالی
 Iris · UCI	Iris · UCI
@@ -10048,7 +10048,7 @@ The encoder could not align a repeated token sequence within its context window.
 This SAE has no features.	این SAE هیچ ویژگی‌ای ندارد.
 This model has no attention layers to classify.	این مدل لایهٔ توجهی برای دسته‌بندی ندارد.
 Top-5 Next Token	۵ توکن بعدی برتر
-Update available (v{})	به‌روزرسانی موجود است (v{})
+Update available (v{})	به‌روزرسانی موجود است (⁦v{}⁩)
 Update cancelled.	به‌روزرسانی لغو شد.
 Video recording requires macOS	ضبط ویدیو به macOS نیاز دارد
 View-aware assistant	دستیار آگاه به نما
@@ -10112,7 +10112,7 @@ Detected hardware	سخت‌افزار شناسایی‌شده
 Dismiss for now	فعلاً پنهان شود
 Download on GitHub	دانلود در GitHub
 Download package directly from GitHub Releases	بسته را مستقیماً از انتشارهای GitHub دانلود کنید
-Download, verify SHA-256, and install ModelDive v{}	دانلود، بررسی SHA-256 و نصب ModelDive v{}
+Download, verify SHA-256, and install ModelDive v{}	دانلود، بررسی SHA-256 و نصب ⁦ModelDive v{}⁩
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	بکشید تا مدل سه‌بعدی لایه‌های شبکه بچرخد. هر بلوک درخشان یک تنسور واقعی در فایل است.
 Each token lives as a point in space — words with similar meanings sit close together.	هر توکن نقطه‌ای در فضاست — کلمه‌های هم‌معنا نزدیک یکدیگرند.
 Enable layer guesses	فعال‌سازی حدس‌های لایه
@@ -10140,7 +10140,7 @@ Hub cache	حافظهٔ نهان Hub
 Inspect & Debug	بررسی و اشکال‌زدایی
 Inspect & Interpret	بررسی و تفسیر
 Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	ساختارهای سه‌بعدی پروتئین AlphaFold و مدل‌های زیستی هوش مصنوعی را روی رایانه خود بررسی کنید.
-Installed v{} → latest v{} on GitHub Releases	نصب‌شده v{} ← جدیدترین v{} در انتشارهای GitHub
+Installed v{} → latest v{} on GitHub Releases	نصب‌شده ⁦v{}⁩ ← جدیدترین ⁦v{}⁩ در انتشارهای GitHub
 Interactive Course & ML Algorithms	دورهٔ تعاملی و الگوریتم‌های ML
 Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	آموزش تعاملی، واژه‌نامه، توضیح صفحه، آزمایشگاه‌های راهنما و ۱٬۰۴۱ الگوریتم
 Just starting out	تازه شروع کرده‌ام
@@ -10159,7 +10159,7 @@ Maximum local disk space used to cache streamed Hugging Face weights.	حداکث
 Mechanistic interpretability, tensors, circuits & full controls	تفسیرپذیری مکانیستی، تنسورها، مدارها و کنترل کامل
 Meet a Neural Network	آشنایی با شبکهٔ عصبی
 Minimise	کمینه کردن
-ModelDive v{} is available	ModelDive v{} در دسترس است
+ModelDive v{} is available	⁦ModelDive v{}⁩ در دسترس است
 Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	انتشارهای GitHub را هنگام اجرا و در پس‌زمینه برای نسخه‌های جدیدتر ModelDive بررسی کند.
 More sampling controls (Advanced)	کنترل‌های نمونه‌برداری بیشتر (پیشرفته)
 NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	کارت گرافیک NVIDIA شناسایی شد، اما درایور NVIDIA CUDA پیدا نشد. برای فعال‌سازی شتاب‌دهی گرافیکی، درایور NVIDIA و CUDA Toolkit را نصب کنید.
@@ -10225,7 +10225,7 @@ Skip this version	رد کردن این نسخه
 Snap layers together visually to see how depth and width change model size.	لایه‌ها را به‌صورت بصری کنار هم بگذارید تا ببینید عمق و عرض چگونه اندازهٔ مدل را تغییر می‌دهد.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	بلوک‌ها را روی هم بچینید تا شبکهٔ عصبی خود را طراحی کنید و فوراً تعداد پارامتر و حافظه را ببینید.
 Start ModelDive in	شروع ModelDive در حالت
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	در چند ثانیه با هوش مصنوعی نمایشی داخلی و بدون اینترنت شروع کنید — ببینید متن چگونه توکن می‌شود، پیش‌بینی‌های زنده را دنبال کنید و بیش از ۱۰۰ درس مصور را بدون هیچ راه‌اندازی ببینید.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	در چند ثانیه با هوش مصنوعی نمایشی داخلی و بدون اینترنت شروع کنید — ببینید متن چگونه توکن می‌شود، پیش‌بینی‌های زنده را دنبال کنید و بیش از ۲۰۰ درس مصور را بدون هیچ راه‌اندازی ببینید.
 Start learning ML & AI — step by step	یادگیری ماشین و هوش مصنوعی را گام‌به‌گام شروع کنید
 Start screen	صفحهٔ شروع
 Start with plain-English animated concept cards — click any ML term to see how it works.	با کارت‌های مفهومی متحرک و ساده شروع کنید — روی هر اصطلاح ML کلیک کنید.
@@ -10251,7 +10251,7 @@ Type any sentence to see how an AI splits text into numbered token pieces.	هر 
 Understand AI from the inside out	هوش مصنوعی را از درون بشناسید
 Update	به‌روزرسانی
 Update now	به‌روزرسانی اکنون
-Update v{}	به‌روزرسانی v{}
+Update v{}	به‌روزرسانی ⁦v{}⁩
 View on GitHub	مشاهده در GitHub
 Visual Glossary	واژه‌نامهٔ بصری
 Watch Live	تماشای زنده
@@ -10267,7 +10267,7 @@ Workspace layout	چیدمان فضای کاری
 Workspace modules	ماژول‌های فضای کاری
 Your workspace is ready	فضای کاری شما آماده است
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	فاصله پخش/مکث · ← → گام · Home / End پرش · 1–{} تغییر نماها
-v{} → v{}	v{} ← v{}
+v{} → v{}	⁦v{}⁩ ← ⁦v{}⁩
 {} / {} completed	{} / {} تکمیل شد
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O باز کردن مدل · ⌘K جستجو در همه چیز · ⇧⌘A ساده/پیشرفته · ⌘\\ نمای دوتایی · ⌘1–9 رفتن به نما · ⌘J نمایش یا پنهان کردن دستیار
 Ask AI about what's on screen	از هوش مصنوعی دربارهٔ آنچه روی صفحه است بپرسید
@@ -21267,3 +21267,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	دکمه‌ها
 Press the stick, or the small button, to bring the buttons back	برای بازگرداندن دکمه‌ها، استیک یا دکمهٔ کوچک را فشار دهید
 The numbers of this layer, on the wall beside you	عددهای این لایه روی دیوار کنار شما
+Unpin from top	برداشتن سنجاق از بالا
+Explain attention…	توجه را توضیح بده…
+Install in Cursor	نصب در Cursor
+Connect AI Agents (MCP)	اتصال عامل‌های هوش مصنوعی (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	بیش از 690 ابزار ModelDive را به Cursor، Claude Code، Antigravity، Codex یا OpenCode وصل کنید.
+No paired headsets yet — enter the 6-digit code to pair.	هنوز هدستی جفت نشده است. برای جفت کردن، کد 6 رقمی را وارد کنید.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	راهنمای سریع و کنترل‌ها (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	باز کردن پیوند
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	پیوند HTTPS را در مرورگر هدست بنویسید ← پیشرفته ← یک بار ادامه.
+Pair & Enter	جفت کنید و وارد شوید
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	کد 6 رقمی را وارد کنید، سپس دکمهٔ ورود به VR یا AR (نمای اتاق) را بزنید.
+Walk & Pinch	راه بروید و نیشگون بگیرید
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	دستهٔ چپ راه می‌رود · دستهٔ راست می‌چرخاند · ماشه یا نیشگون لایه‌ها و توکن‌ها را برمی‌گزیند.
+attention weights: each row sums to 1	وزن‌های توجه: جمع هر سطر ۱ است
+keys	کلیدها
+logits	لاجیت‌ها
+narrows back	به پهنای اصلی برمی‌گرداند
+projects to the inner width twice: the stream u and the gate z	دو بار به پهنای درونی می‌برد: جریان u و دروازهٔ z
+the (negative) decay rates, −exp(A_log), one per channel and state	نرخ‌های (منفی) واپاشی، −exp(A_log)، یکی برای هر کانال و حالت
+the block's write	نوشتهٔ بلوک
+the convolved input	ورودی پس از کانولوشن
+the embedding table: one row per token id	جدول تعبیه: یک سطر برای هر شناسهٔ توکن
+the id of token t	شناسهٔ توکن t
+the learned per-channel bias	بایاس آموخته‌شدهٔ هر کانال
+the learned per-channel gain	بهرهٔ آموخته‌شدهٔ هر کانال
+the normalised row	سطر نرمال‌شده
+the recurrent state	حالت بازگشتی
+the residual stream	جریان باقیمانده
+the residual stream entering layer 0	جریان باقیماندهٔ ورودی به لایهٔ 0
+the residual stream entering the norm, one row per token	جریان باقیماندهٔ ورودی به نرمال‌سازی، یک سطر برای هر توکن
+the skip connection per channel	اتصال میان‌بر هر کانال
+values mixed by the weights	مقدارها، آمیخته با وزن‌ها
+writes the heads back into the residual stream	سرها را در جریان باقیمانده بازمی‌نویسد
+Wait (test job)	انتظار (کار آزمایشی)
+Open a model	باز کردن مدل
+Recently opened models	مدل‌های تازه بازشده
+Open an example model	باز کردن یک مدل نمونه
+Open a recent model again	باز کردن دوبارهٔ مدل اخیر
+Close the model	بستن مدل
+Model config	پیکربندی مدل
+Hardware estimate	برآورد سخت‌افزار
+List views	فهرست صفحه‌ها
+Current view	صفحهٔ کنونی
+Read a view	خواندن یک صفحه
+Keep a view's result	نگه داشتن نتیجهٔ یک صفحه
+A view's 3-D scene	صحنهٔ سه‌بعدی یک صفحه
+Open a view	باز کردن یک صفحه
+Read the Workspace	خواندن فضای کار
+Set the Workspace	تنظیم فضای کار
+List jobs	فهرست کارها
+Read a job	خواندن یک کار
+Cancel a job	لغو یک کار
+List results	فهرست نتیجه‌ها
+Read a result	خواندن یک نتیجه
+Compare results	مقایسهٔ نتیجه‌ها
+Snapshot a view	عکس از یک صفحه
+Open the assistant	باز کردن دستیار
+Assistant state	وضعیت دستیار
+The idea behind a view	ایدهٔ پشت یک صفحه
+Progress in the course	پیشرفت در دوره
+The running equations as a picture	معادله‌های در حال اجرا به‌صورت تصویر
+Ask the assistant about what is shown	پرسیدن از دستیار دربارهٔ آنچه دیده می‌شود
+Start a ready model	شروع یک مدل آماده
+Play the introduction film	پخش فیلم معرفی
+Take the tour	شروع گشت
+Light or dark	روشن یا تیره
+Read settings	خواندن تنظیمات
+Change a setting	تغییر یک تنظیم
+Search Kaggle	جستجو در Kaggle
+Kaggle page	صفحهٔ Kaggle
+Keep a Kaggle copy	نگه داشتن نسخه‌ای از Kaggle
+Use a model now	استفاده از یک مدل همین حالا
+Download a model	دانلود یک مدل
+Search the Hub	جستجو در Hub
+Hub repository	مخزن Hub
+List tensors	فهرست تنسورها
+Tensor statistics	آمار تنسور
+Tensor values	مقدارهای تنسور
+Time Complexity	پیچیدگی زمانی
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	اینکه با بزرگ‌تر شدن اندازهٔ ورودی (n) تعداد گام‌ها چگونه زیاد می‌شود. این صفحه گام‌ها را می‌شمارد و کنار منحنی پیش‌بینی‌شدهٔ نظریه رسم می‌کند.
+Space Complexity	پیچیدگی فضایی
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	حافظهٔ کاری اضافه‌ای که جدا از خود ورودی لازم است؛ از O(1) در مرتب‌سازی‌های درجا تا O(n) در ادغام با بافر.
+Algorithm Race	مسابقهٔ الگوریتم‌ها
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	همهٔ الگوریتم‌های یک مسئله را کنار هم و روی ورودی کاملاً یکسان اجرا می‌کند تا تفاوت کارایی را زنده ببینید.
+The pieces of text a language model reads and writes. A common word is usually one token.	تکه‌های متنی که مدل زبانی می‌خواند و می‌نویسد. یک واژهٔ رایج معمولاً یک توکن است.
+Logits & Probabilities	لاجیت‌ها و احتمال‌ها
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	امتیازهای خام اطمینان که softmax آن‌ها را به احتمال واژهٔ بعدی تبدیل می‌کند؛ جمعشان 100% است.
+How each word looks back at earlier words to gather context before deciding what comes next.	اینکه هر واژه چگونه به واژه‌های قبلی نگاه می‌کند تا پیش از انتخاب واژهٔ بعدی، زمینه را دریابد.
+pLDDT Confidence	اطمینان pLDDT
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	میزان اطمینان به ساختار هر باقی‌مانده (اسید آمینه)، از 0 تا 100: بالای 90 یعنی دقت بسیار زیاد و زیر 50 اغلب نشانهٔ ناحیه‌های انعطاف‌پذیر یا بی‌نظم است.
+PAE (Aligned Error)	PAE (خطای هم‌ترازی)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	اینکه جای دو باقی‌مانده نسبت به هم چند آنگستروم ممکن است خطا داشته باشد. بلوک‌های تیره بخش‌هایی هستند که کنار هم ثابت می‌مانند.
+TM-score & RMSD	TM-score و RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	معیارهای شباهت ساختاری که تاخوردگی پیش‌بینی‌شده را با ساختارهای تجربی PDB مقایسه می‌کنند (TM-score > 0.5 یعنی تاخوردگی یکسان است).
+Token Length Distribution	توزیع طول بر حسب توکن
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	اینکه هر نمونه چند توکن می‌گیرد. سطرهای خیلی بلند در آموزش بریده می‌شوند و سطرهای خیلی کوتاه اغلب خراب‌اند.
+Deduplication	حذف تکراری‌ها
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	سطرهای تکراری و تقریباً تکراری را پیدا می‌کند تا مدل به‌جای حفظ کردن نمونه‌های تکراری آموزش، تعمیم دادن را یاد بگیرد.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	نمونه‌های متنی را به مختصات دوبعدی یا سه‌بعدی می‌برد تا موضوع‌های مشابه کنار هم دیده شوند.
+VRAM & Unified Memory	VRAM و حافظهٔ یکپارچه
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	حافظهٔ سریعی که مدل هنگام اجرا در آن قرار می‌گیرد. اندازه‌اش تعیین می‌کند این رایانه مدل تا چه اندازه بزرگی را می‌تواند اجرا کند.
+Quantisation Preset	پیش‌تنظیم کوانتیزاسیون
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	فشرده کردن وزن‌های 16 بیتی به 4 یا 8 بیت (`Q4_K_M`، `Q8_0`) مصرف RAM را با افت کیفیت ناچیز 2–4× کم می‌کند.
+Memory Bandwidth	پهنای باند حافظه
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	سرعت خواندن وزن‌ها. هر توکن جدید همهٔ آن‌ها را یک بار می‌خواند، پس معمولاً همین سرعت را محدود می‌کند.
+GGUF & MLX	GGUF و MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	دو قالب فایل برای اجرای مدل روی رایانهٔ خودتان: GGUF تقریباً همه‌جا اجرا می‌شود و MLX برای تراشه‌های Apple ساخته شده است.
+Importance Matrix (imatrix)	ماتریس اهمیت (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	آمار کالیبراسیون که هنگام کوانتیزاسیون با بیت‌های کم، از حساس‌ترین وزن‌ها محافظت می‌کند.
+Streaming Conversion	تبدیل جریانی
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	تنسورها را یکی‌یکی و مستقیم از دیسک تبدیل می‌کند تا مدل‌های بزرگ‌تر از RAM دستگاه هم بی‌دردسر تبدیل شوند.
+Layer Stack	پشتهٔ لایه‌ها
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	بلوک‌های تکرارشوندهٔ لایه‌های خودتوجهی و پیش‌خور (MLP) که تعبیهٔ توکن‌ها را به پیش‌بینی تبدیل می‌کنند.
+Tensor Shape	شکل تنسور
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	اینکه یک بلوک از عددها چند سطر و ستون دارد. از روی شکل‌ها می‌توانید پهنای مدل، هدها و واژگانش را بفهمید.
+Skip (Residual) Stream	جریان پرشی (باقی‌مانده)
+The highway running from input to output that every layer reads from and writes updates into.	بزرگراهی از ورودی تا خروجی که هر لایه از آن می‌خواند و تغییراتش را در آن می‌نویسد.
+Parameter Count	تعداد پارامترها
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	اینکه مدل چند عدد یادگرفته‌شده دارد؛ از نیم میلیارد تا صدها میلیارد. هرچه بیشتر باشد، چیزهای بیشتری در آن جا می‌شود و حافظهٔ بیشتری می‌خواهد.
+Hardware Fit Check	بررسی تناسب با سخت‌افزار
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	حافظهٔ لازم برای هر مدل کوانتیزه را با RAM و حافظهٔ GPU که واقعاً در دستگاه شما آزاد است مقایسه می‌کند.
+Open Weights	وزن‌های باز
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	مدل‌هایی که هر کسی می‌تواند فایل‌هایشان را دانلود و اجرا کند، درونشان را ببیند و تنظیمشان کند؛ بیشترشان از Hugging Face هستند.
+Everything the page shows is computed here. The model's files are not sent anywhere.	هر چه این صفحه نشان می‌دهد همین‌جا محاسبه می‌شود. فایل‌های مدل به هیچ جا فرستاده نمی‌شوند.
+Ask about this page	دربارهٔ این صفحه بپرسید
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	دستیار عددهای این صفحه را می‌بیند، پس می‌توانید دقیقاً دربارهٔ همان چیزی که جلوی شماست بپرسید.
+Simple and Advanced	ساده و پیشرفته
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	کلید بالای صفحه تعیین می‌کند هر صفحه چقدر جزئیات نشان دهد. «ساده» فقط موارد اصلی را نگه می‌دارد و «پیشرفته» همهٔ کنترل‌ها را نشان می‌دهد.
+List pipelines	فهرست خط‌های لوله
+Check a pipeline	بررسی یک خط لوله
+Run a pipeline	اجرای یک خط لوله
+Export a pipeline as a script	خروجی خط لوله به‌صورت اسکریپت
+Run a pipeline script	اجرای اسکریپت خط لوله
+List client tokens	فهرست کلیدهای دسترسی
+Make a client token	ساخت کلید دسترسی
+Rename a client token	تغییر نام کلید دسترسی
+Change a token's scopes	تغییر مجوزهای کلید دسترسی
+Revoke a client token	لغو کلید دسترسی
+Generate text	تولید متن
+Next-token guesses	حدس‌های توکن بعدی
+Attention summary	خلاصهٔ توجه
+Tokenize	شکستن متن به توکن
+Detokenize	تبدیل توکن‌ها به متن
+Encode text	رمزگذاری متن
+Classify a picture	دسته‌بندی تصویر
+Predict on rows	پیش‌بینی از روی سطرها
+Tokenization space: tokenize	فضای توکن‌ها: شکستن متن
+Tokenization space: vocabulary forest	فضای توکن‌ها: جنگل واژگان
+Embedding space: ask	فضای تعبیه: پرسش
+Model anatomy: circuits	کالبدشناسی مدل: مدارها

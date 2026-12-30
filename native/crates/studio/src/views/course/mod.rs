@@ -401,7 +401,7 @@ impl Course {
             ui.scroll(id("course-chapters"), list, |ui, a| {
                 let mut y = a.y;
                 for (i, name) in road() {
-                    if let Some(l) = LEVELS.iter().position(|l| l.1[0] == i && l.1.len() > 1) {
+                    if let Some(l) = LEVELS.iter().position(|l| l.1[0] == i) {
                         let title = format!("{} · {}", l + 1, tr_dyn(LEVELS[l].0));
                         let h = ui.paragraph_height(a.w - 28.0, &title, 11.5, Font::Bold);
                         ui.paragraph(ui.at(a, 10.0, a.w - 28.0, y + if y > a.y { 12.0 } else { 2.0 }, h), &title, 11.5, Font::Bold, t.muted);

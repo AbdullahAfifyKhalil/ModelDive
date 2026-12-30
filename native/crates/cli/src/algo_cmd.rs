@@ -18,7 +18,7 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
         .filter(|a| !KNOWN_KEYS.iter().any(|k| a.starts_with(k)))
         .map(String::as_str)
         .collect();
-    let usage = "usage: modeldive algo [list [QUERY] [family=] | table | show ID | run ID [generator=] [size=] [seed=] [input=JSON] [trace] | race ID | scaling ID [generator=] | add FILE.json | catalog [QUERY] [page=] [per=] | import FILE.algocat | rooms | catalog-bench [N]]";
+    let usage = "usage: modeldive algo [list [QUERY] [family=] | table | show ID | run ID [generator=] [size=] [seed=] [input=JSON] [trace] | race ID [RIVAL …] | scaling ID [generator=] | add FILE.json | catalog [QUERY] [page=] [per=] | import FILE.algocat | rooms | catalog-bench [N]]";
     let reg = algos::registry();
     let entry = |i: usize| -> Result<modeldive_analysis::algo::Entry> {
         let id = p.get(i).ok_or_else(|| Error::new(usage))?;
@@ -60,7 +60,21 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
         }
         "race" => {
             let x = entry(1)?;
-            Ok(algos::race_json(&reg, &x, &algos::input_from(&x, &a)))
+            let mut j = algos::race_json(&reg, &x, &algos::input_from(&x, &a));
+            // Named rivals: only those run against it.
+            if p.len() > 2 {
+                let mut ids = Vec::new();
+                for i in 1..p.len() {
+                    let y = entry(i)?;
+                    if y.problem != x.problem {
+                        return Err(Error::new(format!("{} and {} do not solve the same problem", x.id, y.id)));
+                    }
+                    ids.push(y.id.clone());
+                }
+                let kept: Vec<Json> = j.get("ranking").and_then(Json::as_array).map(|r| r.iter().filter(|e| ids.iter().any(|i| e.get("id").and_then(Json::as_str) == Some(i.as_str()))).cloned().collect()).unwrap_or_default();
+                j.insert("ranking", Json::Array(kept));
+            }
+            Ok(j)
         }
         "scaling" => Ok(algos::scaling_json(&entry(1)?, &opt(args, "generator").unwrap_or_else(|| "random".into()))),
         "add" => {

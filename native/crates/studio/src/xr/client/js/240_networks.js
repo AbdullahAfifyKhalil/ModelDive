@@ -211,7 +211,7 @@
     // To the left of the thing as you see it, turned to you.
     const m = toModel(); if (!m) return; const s = [m.dir[2], 0, -m.dir[0]], away = Math.max(0.7, m.far), q = away * 0.15, b = modelBox(), top = place.pos[1] + b.hi * place.scale, wide = m.r > 0.6 * away || rich.kind === 'network';
     // Beside a narrow thing; over the near end of one that fills the view.
-    const far = wide ? m.r * 0.72 : m.r + q * 1.5 + 0.08, p = [m.c[0] + s[0] * far, wide ? Math.min(h.p[1] + 0.9 * away, Math.max(h.p[1] + 0.1, top + q * 0.7 + (net.wordsAt && rich.kind === 'network' ? 0.16 : 0))) : h.p[1] + 0.05, m.c[2] + s[2] * far], f = norm([h.p[0] - p[0], 0, h.p[2] - p[2]]);
+    const far = wide ? m.r * (rich.kind === 'algorithm' ? 0.98 : 0.72) : m.r + q * 1.5 + 0.08, p = [m.c[0] + s[0] * far, wide ? Math.min(h.p[1] + 0.9 * away, Math.max(h.p[1] + 0.1, top + q * 0.7 + (net.wordsAt && rich.kind === 'network' ? 0.16 : 0))) : h.p[1] + 0.05, m.c[2] + s[2] * far], f = norm([h.p[0] - p[0], 0, h.p[2] - p[2]]);
     gl.useProgram(quadProg.p); gl.uniformMatrix4fv(quadProg.u.uProj, false, proj); gl.uniformMatrix4fv(quadProg.u.uView, false, view); gl.uniformMatrix4fv(quadProg.u.uModel, false, M.ident()); gl.uniform1f(quadProg.u.uScale, 1); gl.uniform1i(quadProg.u.uBill, 0); gl.uniform1f(quadProg.u.uAlpha, 1); gl.uniform1i(quadProg.u.uTex, 0);
     gl.uniform3fv(quadProg.u.uC, p); gl.uniform3fv(quadProg.u.uU, [f[2] * q * 1.5, 0, -f[0] * q * 1.5]); gl.uniform3fv(quadProg.u.uV, [0, q, 0]); gl.bindVertexArray(labels.vao); gl.depthMask(false); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.depthMask(true);
   }

@@ -60,10 +60,13 @@ pub(crate) fn facts(ui: &mut Ui, strip: Rect, end: f32, items: &[(String, String
         x += kw + fits + 22.0;
     }
     let rtl = crate::lang::rtl();
+    // Read from the right, they start at the right edge; the status stands at the left one.
+    let mut x = strip.x + 12.0;
     if rtl {
+        let all: f32 = shown.iter().map(|(_, _, kw, vw)| kw + vw + 22.0).sum();
+        x = strip.right() - 12.0 - all + 22.0;
         shown.reverse();
     }
-    let mut x = strip.x + 12.0;
     for (k, v, kw, vw) in shown {
         let (kx, vx) = if rtl { (x + vw + 6.0, x) } else { (x, x + kw + 6.0) };
         ui.label(Rect::new(kx, strip.y + 4.0, kw + 4.0, strip.h - 4.0), k, 9.5, Font::Mono, c(MUTED));

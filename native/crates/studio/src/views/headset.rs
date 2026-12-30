@@ -584,7 +584,7 @@ impl View for Headset {
             let mut dy = dc.y + 28.0;
             let rem_w = ui.button_width(&tr("Remove")).max(68.0);
             if devices.is_empty() {
-                ui.label(Rect::new(dc.x, dy, dc.w, 20.0), "No paired headsets yet — enter the 6-digit code to pair.", 11.5, Font::Regular, t.muted);
+                ui.label(Rect::new(dc.x, dy, dc.w, 20.0), &tr("No paired headsets yet — enter the 6-digit code to pair."), 11.5, Font::Regular, t.muted);
             } else {
                 for d in &devices {
                     ui.label(ui.at(dc, 0.0, (dc.w - rem_w - 8.0).max(40.0), dy, 22.0), d.name.trim_start_matches("Headset · "), 12.0, Font::Medium, t.ink);
@@ -604,11 +604,11 @@ impl View for Headset {
                 ui.canvas.stroke_round_rect(guide_card, 12.0, 1.0, t.border);
             }
             let gc = guide_card.inset(16.0);
-            ui.label(Rect::new(gc.x, gc.y, gc.w, 20.0), "Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)", 13.0, Font::Bold, t.ink);
+            ui.label(Rect::new(gc.x, gc.y, gc.w, 20.0), &tr("Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)"), 13.0, Font::Bold, t.ink);
             let mini_steps = [
-                ("1", "Open Link", "Type the HTTPS link in your headset browser → Advanced → Proceed once.", t.series),
-                ("2", "Pair & Enter", "Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).", t.palette[2]),
-                ("3", "Walk & Pinch", "Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.", t.good),
+                ("1", tr("Open Link"), tr("Type the HTTPS link in your headset browser → Advanced → Proceed once."), t.series),
+                ("2", tr("Pair & Enter"), tr("Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough)."), t.palette[2]),
+                ("3", tr("Walk & Pinch"), tr("Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens."), t.good),
             ];
             let mcols = if gc.w >= 520.0 { 3 } else { 1 };
             let mgap = 10.0;

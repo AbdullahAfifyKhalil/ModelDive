@@ -10223,7 +10223,7 @@ Skip this version	Bỏ qua phiên bản này
 Snap layers together visually to see how depth and width change model size.	Ghép các lớp trực quan để thấy độ sâu và độ rộng làm thay đổi kích thước mô hình ra sao.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Xếp các khối để tự thiết kế mạng nơ-ron và xem ngay số tham số cùng bộ nhớ cần dùng.
 Start ModelDive in	Mở ModelDive tại
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Bắt đầu trong vài giây với Demo AI ngoại tuyến có sẵn — xem từ biến thành token, xem dự đoán trực tiếp và khám phá hơn 100 bài học ML trực quan mà không cần thiết lập gì.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	Bắt đầu trong vài giây với Demo AI ngoại tuyến có sẵn — xem từ biến thành token, xem dự đoán trực tiếp và khám phá hơn 200 bài học ML trực quan mà không cần thiết lập gì.
 Start learning ML & AI — step by step	Bắt đầu học ML & AI — từng bước một
 Start screen	Màn hình khởi đầu
 Start with plain-English animated concept cards — click any ML term to see how it works.	Bắt đầu với các thẻ khái niệm hoạt họa dễ hiểu — nhấp thuật ngữ ML bất kỳ để xem cách hoạt động.
@@ -21265,3 +21265,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	Các nút
 Press the stick, or the small button, to bring the buttons back	Nhấn cần điều khiển hoặc nút nhỏ để hiện lại các nút
 The numbers of this layer, on the wall beside you	Các con số của lớp này, trên tường bên cạnh bạn
+Unpin from top	Bỏ ghim khỏi đầu trang
+Explain attention…	Giải thích cơ chế chú ý…
+Install in Cursor	Cài vào Cursor
+Connect AI Agents (MCP)	Kết nối tác nhân AI (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	Kết nối hơn 690 công cụ của ModelDive với Cursor, Claude Code, Antigravity, Codex hoặc OpenCode.
+No paired headsets yet — enter the 6-digit code to pair.	Chưa có kính nào được ghép nối. Nhập mã 6 chữ số để ghép nối.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	Hướng dẫn nhanh và điều khiển (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	Mở liên kết
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	Gõ liên kết HTTPS vào trình duyệt của kính → Nâng cao → Tiếp tục, chỉ một lần.
+Pair & Enter	Ghép nối và vào
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	Nhập mã 6 chữ số rồi bấm vào VR hoặc AR (nhìn xuyên).
+Walk & Pinch	Đi và chụm ngón tay
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	Cần trái để đi · Cần phải để xoay · Cò hoặc chụm ngón để chọn lớp và token.
+attention weights: each row sums to 1	trọng số chú ý: mỗi hàng có tổng bằng 1
+keys	khóa
+logits	logit
+narrows back	đưa về độ rộng ban đầu
+projects to the inner width twice: the stream u and the gate z	chiếu hai lần vào độ rộng bên trong: dòng u và cổng z
+the (negative) decay rates, −exp(A_log), one per channel and state	tốc độ suy giảm (âm), −exp(A_log), mỗi kênh và trạng thái một giá trị
+the block's write	phần khối ghi ra
+the convolved input	đầu vào sau tích chập
+the embedding table: one row per token id	bảng nhúng: mỗi id token một hàng
+the id of token t	id của token t
+the learned per-channel bias	độ lệch học được của mỗi kênh
+the learned per-channel gain	độ khuếch đại học được của mỗi kênh
+the normalised row	hàng đã chuẩn hóa
+the recurrent state	trạng thái hồi quy
+the residual stream	dòng dư
+the residual stream entering layer 0	dòng dư đi vào lớp 0
+the residual stream entering the norm, one row per token	dòng dư đi vào bước chuẩn hóa, mỗi token một hàng
+the skip connection per channel	kết nối tắt của mỗi kênh
+values mixed by the weights	các giá trị được trộn theo trọng số
+writes the heads back into the residual stream	ghi các đầu trở lại dòng dư
+Wait (test job)	Chờ (tác vụ thử)
+Open a model	Mở mô hình
+Recently opened models	Mô hình mở gần đây
+Open an example model	Mở mô hình ví dụ
+Open a recent model again	Mở lại mô hình gần đây
+Close the model	Đóng mô hình
+Model config	Cấu hình mô hình
+Hardware estimate	Ước tính phần cứng
+List views	Danh sách trang
+Current view	Trang hiện tại
+Read a view	Đọc một trang
+Keep a view's result	Giữ kết quả của trang
+A view's 3-D scene	Cảnh 3-D của trang
+Open a view	Mở một trang
+Read the Workspace	Đọc không gian làm việc
+Set the Workspace	Đặt không gian làm việc
+List jobs	Danh sách tác vụ
+Read a job	Đọc một tác vụ
+Cancel a job	Hủy một tác vụ
+List results	Danh sách kết quả
+Read a result	Đọc một kết quả
+Compare results	So sánh kết quả
+Snapshot a view	Chụp ảnh trang
+Open the assistant	Mở trợ lý
+Assistant state	Trạng thái trợ lý
+The idea behind a view	Ý tưởng đằng sau trang
+Progress in the course	Tiến độ khóa học
+The running equations as a picture	Các phương trình đang chạy dưới dạng hình
+Ask the assistant about what is shown	Hỏi trợ lý về nội dung đang hiển thị
+Start a ready model	Khởi động mô hình có sẵn
+Play the introduction film	Phát phim giới thiệu
+Take the tour	Bắt đầu tham quan
+Light or dark	Sáng hoặc tối
+Read settings	Đọc cài đặt
+Change a setting	Đổi một cài đặt
+Search Kaggle	Tìm trên Kaggle
+Kaggle page	Trang Kaggle
+Keep a Kaggle copy	Giữ bản sao Kaggle
+Use a model now	Dùng mô hình ngay
+Download a model	Tải mô hình
+Search the Hub	Tìm trên Hub
+Hub repository	Kho trên Hub
+List tensors	Danh sách tensor
+Tensor statistics	Thống kê tensor
+Tensor values	Giá trị tensor
+Time Complexity	Độ phức tạp thời gian
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	Số bước tăng thế nào theo kích thước n của đầu vào. Trang này đếm số bước và vẽ chúng cạnh đường cong mà lý thuyết dự đoán.
+Space Complexity	Độ phức tạp không gian
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	Bộ nhớ làm việc cần thêm ngoài chính đầu vào, từ sắp xếp tại chỗ O(1) đến trộn dùng bộ đệm O(n).
+Algorithm Race	Đua thuật toán
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	Chạy song song mọi thuật toán giải cùng một bài toán trên cùng một đầu vào, để bạn thấy trực tiếp chênh lệch về hiệu quả.
+The pieces of text a language model reads and writes. A common word is usually one token.	Những mẩu văn bản mà mô hình ngôn ngữ đọc và viết. Một từ thông dụng thường là một token.
+Logits & Probabilities	Logits và xác suất
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	Điểm tin cậy thô được softmax chuyển thành xác suất của từ tiếp theo, tổng bằng 100%.
+How each word looks back at earlier words to gather context before deciding what comes next.	Cách mỗi từ nhìn lại các từ trước để gom ngữ cảnh rồi mới quyết định điều gì đến tiếp theo.
+pLDDT Confidence	Độ tự tin pLDDT
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	Độ tự tin về cấu trúc của từng gốc axit amin, từ 0–100: trên 90 là độ chính xác rất cao; dưới 50 thường là vùng linh động hoặc không có trật tự.
+PAE (Aligned Error)	PAE (sai số căn chỉnh)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	Vị trí của hai gốc axit amin so với nhau có thể lệch bao nhiêu ångström. Các khối đậm màu là những phần gắn kết với nhau.
+TM-score & RMSD	TM-score và RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	Các chỉ số đo độ giống nhau về cấu trúc, so nếp gấp dự đoán với cấu trúc thực nghiệm trong PDB (TM-score > 0.5 nghĩa là cùng một nếp gấp).
+Token Length Distribution	Phân bố độ dài token
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	Mỗi mẫu chiếm bao nhiêu token. Hàng quá dài sẽ bị cắt khi huấn luyện, còn hàng quá ngắn thường bị lỗi.
+Deduplication	Loại bỏ trùng lặp
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	Tìm các hàng trùng hoàn toàn và gần trùng, để mô hình biết khái quát thay vì học thuộc những mẫu lặp lại.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	Chiếu các mẫu văn bản lên tọa độ 2D/3D để các chủ đề giống nhau tụ lại thành cụm dễ thấy.
+VRAM & Unified Memory	VRAM và bộ nhớ hợp nhất
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	Bộ nhớ nhanh chứa mô hình khi nó chạy. Dung lượng của nó quyết định máy này chạy được mô hình lớn đến đâu.
+Quantisation Preset	Mức lượng tử hóa có sẵn
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	Nén trọng số 16 bit xuống 4 bit hoặc 8 bit (`Q4_K_M`, `Q8_0`) giúp giảm RAM 2–4 lần mà chất lượng hầu như không giảm.
+Memory Bandwidth	Băng thông bộ nhớ
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	Tốc độ đọc trọng số. Mỗi token mới phải đọc toàn bộ trọng số một lần, nên đây thường là thứ giới hạn tốc độ.
+GGUF & MLX	GGUF và MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	Hai định dạng tệp để chạy mô hình trên máy của bạn: GGUF chạy được gần như ở mọi nơi, MLX dành cho chip Apple.
+Importance Matrix (imatrix)	Ma trận tầm quan trọng (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	Số liệu hiệu chuẩn giúp bảo vệ những trọng số nhạy cảm nhất khi lượng tử hóa xuống số bit thấp.
+Streaming Conversion	Chuyển đổi theo luồng
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	Chuyển đổi từng tensor trực tiếp từ ổ đĩa, nên mô hình lớn hơn RAM của máy vẫn chuyển đổi trơn tru.
+Layer Stack	Chồng lớp
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	Các khối lớp self-attention và truyền thẳng (MLP) lặp lại, biến embedding của token thành dự đoán.
+Tensor Shape	Hình dạng tensor
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	Một khối số có bao nhiêu hàng và cột. Từ hình dạng, bạn đọc được độ rộng, số head và từ vựng của mô hình.
+Skip (Residual) Stream	Luồng tắt (luồng dư)
+The highway running from input to output that every layer reads from and writes updates into.	Con đường chính chạy từ đầu vào đến đầu ra, nơi mọi lớp đọc dữ liệu và ghi cập nhật vào.
+Parameter Count	Số tham số
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	Mô hình có bao nhiêu con số học được, từ nửa tỷ đến hàng trăm tỷ. Càng nhiều thì chứa được càng nhiều, và càng cần nhiều bộ nhớ.
+Hardware Fit Check	Kiểm tra độ phù hợp phần cứng
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	So dung lượng bộ nhớ của từng mô hình sau khi lượng tử hóa với RAM và bộ nhớ GPU thực sự còn trống trên máy của bạn.
+Open Weights	Trọng số mở
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	Những mô hình mà ai cũng có thể tải tệp về, chạy, xem bên trong và tinh chỉnh, phần lớn đến từ Hugging Face.
+Everything the page shows is computed here. The model's files are not sent anywhere.	Mọi thứ trang này hiển thị đều được tính ngay trên máy này. Tệp của mô hình không được gửi đi đâu cả.
+Ask about this page	Hỏi về trang này
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	Trợ lý thấy các con số trên trang, nên bạn có thể hỏi đúng về những gì đang ở trước mắt.
+Simple and Advanced	Đơn giản và Nâng cao
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	Công tắc ở trên cùng thay đổi lượng nội dung mỗi trang hiển thị. Đơn giản chỉ giữ những gì cần thiết, Nâng cao hiện mọi điều khiển.
+List pipelines	Danh sách pipeline
+Check a pipeline	Kiểm tra pipeline
+Run a pipeline	Chạy pipeline
+Export a pipeline as a script	Xuất pipeline thành tập lệnh
+Run a pipeline script	Chạy tập lệnh pipeline
+List client tokens	Danh sách mã truy cập
+Make a client token	Tạo mã truy cập
+Rename a client token	Đổi tên mã truy cập
+Change a token's scopes	Đổi quyền của mã truy cập
+Revoke a client token	Thu hồi mã truy cập
+Generate text	Sinh văn bản
+Next-token guesses	Dự đoán token tiếp theo
+Attention summary	Tóm tắt chú ý
+Tokenize	Tách thành token
+Detokenize	Ghép token thành văn bản
+Encode text	Mã hóa văn bản
+Classify a picture	Phân loại ảnh
+Predict on rows	Dự đoán từ các hàng
+Tokenization space: tokenize	Không gian token: tách
+Tokenization space: vocabulary forest	Không gian token: khu rừng từ vựng
+Embedding space: ask	Không gian nhúng: hỏi
+Model anatomy: circuits	Giải phẫu mô hình: mạch

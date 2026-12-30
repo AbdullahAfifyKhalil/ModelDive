@@ -10223,7 +10223,7 @@ Skip this version	Пропустити версію
 Snap layers together visually to see how depth and width change model size.	З’єднуйте шари й дивіться, як глибина та ширина змінюють розмір моделі.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Складайте блоки, щоб спроєктувати власну нейромережу й одразу бачити параметри та пам’ять.
 Start ModelDive in	Під час запуску відкривати
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Почніть за кілька секунд із вбудованим офлайн-демо ШІ: дивіться, як слова стають токенами, стежте за передбаченнями наживо й пройдіть понад 100 наочних уроків ML без жодного налаштування.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	Почніть за кілька секунд із вбудованим офлайн-демо ШІ: дивіться, як слова стають токенами, стежте за передбаченнями наживо й пройдіть понад 200 наочних уроків ML без жодного налаштування.
 Start learning ML & AI — step by step	Почніть вивчати ML і ШІ — крок за кроком
 Start screen	Стартовий екран
 Start with plain-English animated concept cards — click any ML term to see how it works.	Почніть із простих анімованих карток — натисніть на будь-який термін ML, щоб зрозуміти його.
@@ -21265,3 +21265,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	Кнопки
 Press the stick, or the small button, to bring the buttons back	Натисніть стік або маленьку кнопку, щоб повернути кнопки
 The numbers of this layer, on the wall beside you	Числа цього шару на стіні поруч із вами
+Unpin from top	Відкріпити згори
+Explain attention…	Поясни увагу…
+Install in Cursor	Встановити в Cursor
+Connect AI Agents (MCP)	Під’єднати ШІ-агентів (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	Під’єднайте понад 690 інструментів ModelDive до Cursor, Claude Code, Antigravity, Codex або OpenCode.
+No paired headsets yet — enter the 6-digit code to pair.	Ще немає спарених шоломів. Введіть 6-значний код, щоб спарити.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	Короткий посібник і керування (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	Відкрийте посилання
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	Введіть посилання HTTPS у браузері шолома → Додатково → Продовжити (один раз).
+Pair & Enter	Спаруйте й увійдіть
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	Введіть 6-значний код, а потім увійдіть у VR або AR (наскрізний вид).
+Walk & Pinch	Ходіть і вибирайте щипком
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	Лівий стік — ходьба · Правий стік — поворот · Курок або щипок — вибір шарів і токенів.
+attention weights: each row sums to 1	ваги уваги: сума кожного рядка дорівнює 1
+keys	ключі
+logits	логіти
+narrows back	повертає початкову ширину
+projects to the inner width twice: the stream u and the gate z	двічі проєктує на внутрішню ширину: потік u і вентиль z
+the (negative) decay rates, −exp(A_log), one per channel and state	(від’ємні) швидкості згасання, −exp(A_log), по одній на канал і стан
+the block's write	те, що записує блок
+the convolved input	вхід після згортки
+the embedding table: one row per token id	таблиця ембедингів: рядок на кожен id токена
+the id of token t	id токена t
+the learned per-channel bias	вивчене зміщення каналу
+the learned per-channel gain	вивчене підсилення каналу
+the normalised row	нормований рядок
+the recurrent state	рекурентний стан
+the residual stream	залишковий потік
+the residual stream entering layer 0	залишковий потік на вході шару 0
+the residual stream entering the norm, one row per token	залишковий потік на вході нормалізації, рядок на токен
+the skip connection per channel	обхідне з’єднання каналу
+values mixed by the weights	значення, змішані за вагами
+writes the heads back into the residual stream	записує голови назад у залишковий потік
+Wait (test job)	Очікування (тестове завдання)
+Open a model	Відкрити модель
+Recently opened models	Нещодавно відкриті моделі
+Open an example model	Відкрити модель-приклад
+Open a recent model again	Знову відкрити нещодавню модель
+Close the model	Закрити модель
+Model config	Конфігурація моделі
+Hardware estimate	Оцінка обладнання
+List views	Список сторінок
+Current view	Поточна сторінка
+Read a view	Прочитати сторінку
+Keep a view's result	Зберегти результат сторінки
+A view's 3-D scene	3-D-сцена сторінки
+Open a view	Відкрити сторінку
+Read the Workspace	Прочитати робочу область
+Set the Workspace	Задати робочу область
+List jobs	Список завдань
+Read a job	Прочитати завдання
+Cancel a job	Скасувати завдання
+List results	Список результатів
+Read a result	Прочитати результат
+Compare results	Порівняти результати
+Snapshot a view	Знімок сторінки
+Open the assistant	Відкрити помічника
+Assistant state	Стан помічника
+The idea behind a view	Ідея, що стоїть за сторінкою
+Progress in the course	Поступ у курсі
+The running equations as a picture	Поточні рівняння як зображення
+Ask the assistant about what is shown	Запитати помічника про те, що показано
+Start a ready model	Запустити готову модель
+Play the introduction film	Показати вступний фільм
+Take the tour	Почати огляд
+Light or dark	Світла чи темна
+Read settings	Прочитати налаштування
+Change a setting	Змінити налаштування
+Search Kaggle	Пошук у Kaggle
+Kaggle page	Сторінка Kaggle
+Keep a Kaggle copy	Зберегти копію з Kaggle
+Use a model now	Використати модель зараз
+Download a model	Завантажити модель
+Search the Hub	Пошук у Hub
+Hub repository	Репозиторій Hub
+List tensors	Список тензорів
+Tensor statistics	Статистика тензора
+Tensor values	Значення тензора
+Time Complexity	Часова складність
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	Як зростає кількість кроків із розміром входу n. Сторінка рахує кроки й малює їх поруч із кривою, яку передбачає теорія.
+Space Complexity	Просторова складність
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	Скільки робочої пам’яті потрібно, крім самого входу: від O(1) у сортувань на місці до O(n) у злиттів із буфером.
+Algorithm Race	Перегони алгоритмів
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	Запускає всі алгоритми для однієї задачі пліч-о-пліч на тих самих даних, щоб різницю в ефективності було видно наживо.
+The pieces of text a language model reads and writes. A common word is usually one token.	Шматочки тексту, які мовна модель читає й пише. Поширене слово — зазвичай один токен.
+Logits & Probabilities	Логіти та ймовірності
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	Сирі оцінки впевненості, які softmax перетворює на ймовірності наступного слова; у сумі вони дають 100%.
+How each word looks back at earlier words to gather context before deciding what comes next.	Як кожне слово озирається на попередні й збирає контекст, перш ніж вирішити, що буде далі.
+pLDDT Confidence	Упевненість pLDDT
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	Упевненість у структурі для кожного залишку від 0 до 100: понад 90 — дуже висока точність, нижче 50 — часто гнучкі або невпорядковані ділянки.
+PAE (Aligned Error)	PAE (похибка вирівнювання)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	На скільки ангстремів може бути хибним положення двох залишків відносно один одного. Темні блоки — частини, що тримаються разом.
+TM-score & RMSD	TM-score і RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	Міри структурної подібності: порівнюють передбачену укладку з експериментальними структурами з PDB (TM-score > 0.5 означає ту саму укладку).
+Token Length Distribution	Розподіл довжини в токенах
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	Скільки токенів займає кожен приклад. Дуже довгі рядки під час навчання обрізаються, а дуже короткі часто зіпсовані.
+Deduplication	Видалення дублікатів
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	Знаходить точні й майже однакові рядки, щоб модель узагальнювала, а не заучувала повторювані приклади.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	Переводить тексти прикладів у 2D/3D-координати, і схожі теми наочно збираються в кластери.
+VRAM & Unified Memory	VRAM і об’єднана пам’ять
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	Швидка пам’ять, у якій модель перебуває під час роботи. Від її обсягу залежить, наскільки велику модель потягне цей комп’ютер.
+Quantisation Preset	Пресет квантування
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	Стиснення 16-бітних ваг до 4 або 8 біт (`Q4_K_M`, `Q8_0`) зменшує використання RAM у 2–4 рази майже без втрати якості.
+Memory Bandwidth	Пропускна здатність пам’яті
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	Як швидко можна читати ваги. Для кожного нового токена всі вони читаються один раз, тому швидкість зазвичай обмежує саме це.
+GGUF & MLX	GGUF і MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	Два формати файлів для запуску моделі на власному комп’ютері: GGUF працює майже всюди, MLX створено для чипів Apple.
+Importance Matrix (imatrix)	Матриця важливості (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	Калібрувальна статистика, що захищає найчутливіші ваги під час квантування до малої кількості бітів.
+Streaming Conversion	Потокова конвертація
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	Конвертує тензор за тензором просто з диска, тож упорується й із моделями, більшими за оперативну пам’ять.
+Layer Stack	Стос шарів
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	Повторювані блоки із самоуваги та шарів feed-forward (MLP), які перетворюють ембединги токенів на прогнози.
+Tensor Shape	Форма тензора
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	Скільки рядків і стовпців має блок чисел. За формами можна дізнатися ширину моделі, кількість голів і розмір словника.
+Skip (Residual) Stream	Залишковий потік (skip)
+The highway running from input to output that every layer reads from and writes updates into.	Магістраль від входу до виходу: кожен шар читає з неї та записує в неї свої зміни.
+Parameter Count	Кількість параметрів
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	Скільки вивчених чисел має модель: від пів мільярда до сотень мільярдів. Що їх більше, то більше модель може вмістити й то більше пам’яті потребує.
+Hardware Fit Check	Перевірка: чи потягне комп’ютер
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	Порівнює, скільки пам’яті займає кожна квантована модель, із реально доступною RAM і пам’яттю GPU на вашому комп’ютері.
+Open Weights	Відкриті ваги
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	Моделі, файли яких будь-хто може завантажити, запустити, дослідити зсередини й донавчити; більшість із них — із Hugging Face.
+Everything the page shows is computed here. The model's files are not sent anywhere.	Усе, що показує сторінка, обчислюється тут. Файли моделі нікуди не надсилаються.
+Ask about this page	Запитати про цю сторінку
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	Асистент бачить числа на сторінці, тож можна запитати саме про те, що зараз перед вами.
+Simple and Advanced	Простий і розширений
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	Перемикач угорі змінює, скільки показує кожна сторінка. «Простий» лишає головне, «Розширений» показує всі налаштування.
+List pipelines	Список конвеєрів
+Check a pipeline	Перевірити конвеєр
+Run a pipeline	Запустити конвеєр
+Export a pipeline as a script	Експортувати конвеєр як скрипт
+Run a pipeline script	Запустити скрипт конвеєра
+List client tokens	Список токенів доступу
+Make a client token	Створити токен доступу
+Rename a client token	Перейменувати токен доступу
+Change a token's scopes	Змінити права токена доступу
+Revoke a client token	Відкликати токен доступу
+Generate text	Згенерувати текст
+Next-token guesses	Здогади про наступний токен
+Attention summary	Підсумок уваги
+Tokenize	Розбити на токени
+Detokenize	Зібрати текст із токенів
+Encode text	Закодувати текст
+Classify a picture	Класифікувати зображення
+Predict on rows	Передбачити за рядками
+Tokenization space: tokenize	Простір токенів: розбити
+Tokenization space: vocabulary forest	Простір токенів: ліс словника
+Embedding space: ask	Простір ембедингів: запитати
+Model anatomy: circuits	Анатомія моделі: контури

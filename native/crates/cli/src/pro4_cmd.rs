@@ -20,8 +20,8 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
             let usage = "parity BASE CONVERTED [kl_tol=] [top1_min=] [chunks=] [ctx=] [text_file=] [images=DIR|clips=DIR]";
             let mut a = obj! { "base" => need(0, usage)?, "converted" => need(1, usage)? };
             for k in ["kl_tol", "top1_min", "chunks", "ctx"] {
-                if let Some(v) = opt(args, k).and_then(|v| v.parse::<f64>().ok()) {
-                    a.insert(k, v);
+                if let Some(v) = opt(args, k) {
+                    a.insert(k, v.parse::<f64>().map_err(|_| Error::new(format!("{k} is a number, not {v:?}")))?);
                 }
             }
             if let Some(f) = opt(args, "text_file") {
@@ -40,7 +40,13 @@ pub fn run(args: &[String]) -> Option<Result<Json>> {
             if std::env::var_os("MODELDIVE_QUIET").is_none() {
                 eprintln!();
             }
-            r
+            // A conversion that misses the tolerances ends with an error, so a script can stop on it.
+            let j = r?;
+            if j.get("pass").and_then(Json::as_bool) == Some(false) {
+                println!("{}", j.to_pretty());
+                return Err(Error::new("parity: the converted model does not pass"));
+            }
+            Ok(j)
         })(),
         // modeldive runs PATH [tag=loss] [points]
         "runs" => (|| {

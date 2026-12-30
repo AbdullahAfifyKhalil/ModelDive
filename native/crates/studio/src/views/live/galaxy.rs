@@ -147,7 +147,7 @@ impl LiveView {
                     ui.canvas.line(sx, sy, tx, ty, 0.6 + 1.6 * w.sqrt(), c(ORANGE).with_alpha((0.10 + 0.55 * w.sqrt()) * a));
                     ui.canvas.fill_circle(tx, ty, 2.5 + 4.0 * w.sqrt(), c(ORANGE).with_alpha(0.35 * a));
                     ui.canvas.line(sx, sy, lx, ly, 0.8, c(PINK).with_alpha(0.35 * a));
-                    let label = format!("{}  {:.0}%", self.tokens[k].text.trim(), w * 100.0);
+                    let label = format!("{}  {:.0}%", seen(&self.tokens[k].text), w * 100.0);
                     let lw = ui.text_width(&label, 10.5, Font::Mono) + 10.0;
                     let tag = Rect::new(lx, ly - 8.0, lw, 16.0);
                     ui.canvas.fill_round_rect(tag, 3.0, c(PINK).with_alpha((0.22 + 0.5 * w.sqrt()) * a));
@@ -448,3 +448,9 @@ impl LiveView {
     }
 }
 
+
+/// A token as it can be seen: one made only of spaces or a line break shows their signs.
+fn seen(text: &str) -> String {
+    let t = text.trim();
+    if t.is_empty() { text.replace(' ', "␣").replace('\n', "↵").replace('\t', "⇥") } else { t.to_string() }
+}

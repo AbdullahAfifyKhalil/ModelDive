@@ -1041,7 +1041,7 @@ impl Studio {
                 tr_s("Look inside a model")
             };
             let intro = if beginner_first && !advanced {
-                tr_s("Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.")
+                tr_s("Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.")
             } else {
                 tr_s("Open any AI model file or folder — or try the built-in instant demo to explore live chat, attention, quantisation, and 3-D views right away.")
             };

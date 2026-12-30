@@ -200,7 +200,7 @@ impl Convert {
         let times = 1.0 / ratio.max(0.001);
         let chips = [
             (tr(quality), Some(ok_col), tr("Quality")),
-            (format!("~{bpw:.1} bits/wt"), Some(accent), tr("Precision")),
+            (trf("{} bits", &[&format!("~{bpw:.1}")]), Some(accent), tr("Precision")),
             (format!("{:.0}%", ratio * 100.0), None, format!("{}: {times:.1}×", tr("Size Shrink"))),
         ];
         stagecraft::chips(ui, chips_area, 12.0, &chips);

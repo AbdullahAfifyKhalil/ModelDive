@@ -933,6 +933,9 @@ impl<'a> Ui<'a> {
     /// says so; plain Latin text (paths, model names) is left alone.
     fn based<'s>(&self, s: &'s str) -> std::borrow::Cow<'s, str> {
         let right_to_left = |c: char| matches!(c as u32, 0x0590..=0x08FF | 0xFB1D..=0xFDFF | 0xFE70..=0xFEFF);
+        if self.state.rtl {
+            crate::audit::said(s);
+        }
         if self.state.rtl && !s.starts_with('\u{200F}') && s.chars().any(right_to_left) {
             std::borrow::Cow::Owned(format!("\u{200F}{s}"))
         } else {

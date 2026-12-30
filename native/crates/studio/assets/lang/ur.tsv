@@ -9751,7 +9751,7 @@ Completed recently	حال ہی میں مکمل
 Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	اس لیئر پر مثبت اور منفی تصور کا موازنہ کریں اور سادہ اور اسٹیئر کی گئی تحریر ساتھ ساتھ دیکھیں۔
 Datasets & Tracks	ڈیٹاسیٹس اور ٹریکس
 Dedicated VRAM	مخصوص گرافکس میموری
-Download & open v{}	v{} ڈاؤن لوڈ اور کھولیں
+Download & open v{}	⁦v{}⁩ ڈاؤن لوڈ اور کھولیں
 Downloaded & verified {}	{} ڈاؤن لوڈ ہو گیا اور تصدیق ہو گئی
 Downloading & verifying installer…	انسٹالر ڈاؤن لوڈ ہو رہا ہے اور اس کی تصدیق ہو رہی ہے…
 Downloading ModelDive update	ModelDive اپ ڈیٹ ڈاؤن لوڈ ہو رہی ہے
@@ -9770,7 +9770,7 @@ GPU VRAM	GPU VRAM
 GitHub-ready Markdown tables with metrics, prompt & notes	پیمانوں، پرامپٹ اور نوٹس کے ساتھ GitHub کے لیے تیار Markdown جدولیں
 Inside	اندر
 Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	ڈیٹا دیکھیں، LoRA/DPO کے لیے VRAM کا اندازہ لگائیں، جانچیں اور پھر GGUF برآمد کریں
-Installed: ModelDive v{}	انسٹال شدہ: ModelDive v{}
+Installed: ModelDive v{}	انسٹال شدہ: ⁦ModelDive v{}⁩
 Jobs	کام
 Jobs & downloads	کام اور ڈاؤن لوڈز
 Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	کاموں اور ڈاؤن لوڈز کی قطار: ڈاؤن لوڈ اور پس منظر کے کام روکیں، جاری رکھیں یا منسوخ کریں
@@ -9890,7 +9890,7 @@ IMDB Reviews	IMDB تبصرے
 IOI (Mary / John)	IOI (میری / جان)
 Import workspace bundle, model, notes or recipes (⇧⌘I)	ورک اسپیس بنڈل، ماڈل، نوٹس یا ترکیبیں درآمد کریں (⇧⌘I)
 Inspector	انسپکٹر
-Install & restart v{}	v{} انسٹال کریں اور ری اسٹارٹ کریں
+Install & restart v{}	⁦v{}⁩ انسٹال کریں اور ری اسٹارٹ کریں
 Installing ModelDive update	ModelDive کی اپ ڈیٹ انسٹال ہو رہی ہے
 Integrated	انٹیگریٹڈ
 Iris · UCI	Iris · UCI
@@ -10045,7 +10045,7 @@ The encoder could not align a repeated token sequence within its context window.
 This SAE has no features.	اس SAE میں کوئی خصوصیات نہیں ہیں۔
 This model has no attention layers to classify.	اس ماڈل میں درجہ بندی کے لیے کوئی توجہ لیئر نہیں ہے۔
 Top-5 Next Token	سرفہرست 5 اگلے ٹوکن
-Update available (v{})	اپ ڈیٹ دستیاب (v{})
+Update available (v{})	اپ ڈیٹ دستیاب (⁦v{}⁩)
 Update cancelled.	اپ ڈیٹ منسوخ ہو گئی۔
 Video recording requires macOS	ویڈیو ریکارڈنگ کے لیے macOS درکار ہے
 View-aware assistant	منظر سے آگاہ اسسٹنٹ
@@ -10109,7 +10109,7 @@ Detected hardware	شناخت شدہ ہارڈویئر
 Dismiss for now	ابھی چھپائیں
 Download on GitHub	GitHub سے ڈاؤن لوڈ کریں
 Download package directly from GitHub Releases	براہِ راست GitHub Releases سے پیکج ڈاؤن لوڈ کریں
-Download, verify SHA-256, and install ModelDive v{}	ModelDive v{} ڈاؤن لوڈ، SHA-256 تصدیق اور انسٹال کریں
+Download, verify SHA-256, and install ModelDive v{}	⁦ModelDive v{}⁩ ڈاؤن لوڈ، SHA-256 تصدیق اور انسٹال کریں
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	نیٹ ورک کی لیئرز کا 3D ماڈل گھمانے کے لیے گھسیٹیں۔ ہر چمکتا بلاک فائل میں ایک حقیقی ٹینسر ہے۔
 Each token lives as a point in space — words with similar meanings sit close together.	ہر ٹوکن اسپیس میں ایک نقطہ ہے — ملتے جلتے معنی والے الفاظ ایک دوسرے کے قریب ہوتے ہیں۔
 Enable layer guesses	لیئر اندازے فعال کریں
@@ -10137,7 +10137,7 @@ Hub cache	Hub کیش
 Inspect & Debug	معائنہ اور ڈیبگ
 Inspect & Interpret	معائنہ اور تشریح
 Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	اپنے کمپیوٹر پر ہی AlphaFold کی 3D پروٹین ساختوں اور حیاتیاتی AI ماڈلز کا معائنہ کریں۔
-Installed v{} → latest v{} on GitHub Releases	انسٹال شدہ v{} ← GitHub Releases پر تازہ ترین v{}
+Installed v{} → latest v{} on GitHub Releases	انسٹال شدہ ⁦v{}⁩ ← GitHub Releases پر تازہ ترین ⁦v{}⁩
 Interactive Course & ML Algorithms	انٹرایکٹو کورس اور ML الگورتھم
 Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	انٹرایکٹو ٹیوٹوریل، لغت، اسکرین کی وضاحت، رہنمائی شدہ لیبز اور 1,041 الگورتھم
 Just starting out	ابھی شروعات ہے
@@ -10156,7 +10156,7 @@ Maximum local disk space used to cache streamed Hugging Face weights.	اسٹری
 Mechanistic interpretability, tensors, circuits & full controls	میکینسٹک تشریح، ٹینسرز، سرکٹس اور مکمل کنٹرولز
 Meet a Neural Network	نیورل نیٹ ورک سے ملیں
 Minimise	چھوٹا کریں
-ModelDive v{} is available	ModelDive v{} دستیاب ہے
+ModelDive v{} is available	⁦ModelDive v{}⁩ دستیاب ہے
 Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	ModelDive کے نئے ورژن کے لیے شروع ہوتے وقت اور پس منظر میں GitHub Releases چیک کرتا رہے۔
 More sampling controls (Advanced)	مزید سیمپلنگ کنٹرولز (ایڈوانسڈ)
 NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	NVIDIA GPU کا پتہ چل گیا، لیکن NVIDIA CUDA ڈرائیور نہیں ملا۔ GPU تیزی فعال کرنے کے لیے NVIDIA ڈرائیور اور CUDA Toolkit انسٹال کریں۔
@@ -10222,7 +10222,7 @@ Skip this version	یہ ورژن چھوڑیں
 Snap layers together visually to see how depth and width change model size.	لیئرز کو بصری طور پر جوڑیں اور دیکھیں کہ گہرائی اور چوڑائی ماڈل کا سائز کیسے بدلتی ہے۔
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	اپنا نیورل نیٹ ورک ڈیزائن کرنے کے لیے بلاکس جوڑیں اور فوراً پیرامیٹرز اور میموری دیکھیں۔
 Start ModelDive in	ModelDive اس میں شروع کریں
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	بلٹ ان آف لائن ڈیمو AI کے ساتھ سیکنڈوں میں شروع کریں — بغیر سیٹ اپ کے ٹوکنز، لائیو پیش گوئیاں اور 100+ بصری ML اسباق۔
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	بلٹ ان آف لائن ڈیمو AI کے ساتھ سیکنڈوں میں شروع کریں — بغیر سیٹ اپ کے ٹوکنز، لائیو پیش گوئیاں اور 200+ بصری ML اسباق۔
 Start learning ML & AI — step by step	مشین لرننگ اور AI سیکھنا شروع کریں — قدم بہ قدم
 Start screen	ابتدائی اسکرین
 Start with plain-English animated concept cards — click any ML term to see how it works.	آسان متحرک تصوراتی کارڈز سے شروع کریں — کسی بھی ML اصطلاح پر کلک کریں۔
@@ -10248,7 +10248,7 @@ Type any sentence to see how an AI splits text into numbered token pieces.	کو�
 Understand AI from the inside out	AI کو اندر سے سمجھیں
 Update	اپ ڈیٹ کریں
 Update now	ابھی اپ ڈیٹ کریں
-Update v{}	اپ ڈیٹ v{}
+Update v{}	اپ ڈیٹ ⁦v{}⁩
 View on GitHub	GitHub پر دیکھیں
 Visual Glossary	بصری لغت
 Watch Live	لائیو دیکھیں
@@ -10264,7 +10264,7 @@ Workspace layout	ورک اسپیس لے آؤٹ
 Workspace modules	ورک اسپیس ماڈیولز
 Your workspace is ready	آپ کا ورک اسپیس تیار ہے
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	اسپیس چلائیں/روکیں · ← → قدم · Home / End چھلانگ · 1–{} مناظر بدلیں
-v{} → v{}	v{} ← v{}
+v{} → v{}	⁦v{}⁩ ← ⁦v{}⁩
 {} / {} completed	{} / {} مکمل
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O ماڈل کھولیں · ⌘K سب کچھ تلاش کریں · ⇧⌘A سادہ/ایڈوانسڈ · ⌘\\ ساتھ ساتھ دو منظر · ⌘1–9 کسی منظر پر جائیں · ⌘J اسسٹنٹ دکھائیں یا چھپائیں
 Ask AI about what's on screen	اسکرین پر موجود چیزوں کے بارے میں AI سے پوچھیں
@@ -21264,3 +21264,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	بٹن
 Press the stick, or the small button, to bring the buttons back	بٹن واپس لانے کے لیے اسٹک یا چھوٹا بٹن دبائیں
 The numbers of this layer, on the wall beside you	اس تہہ کے اعداد، آپ کے ساتھ والی دیوار پر
+Unpin from top	اوپر سے پن ہٹائیں
+Explain attention…	اٹینشن سمجھائیں…
+Install in Cursor	Cursor میں انسٹال کریں
+Connect AI Agents (MCP)	AI ایجنٹس جوڑیں (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	ModelDive کے 690+ ٹولز کو Cursor، Claude Code، Antigravity، Codex یا OpenCode سے جوڑیں۔
+No paired headsets yet — enter the 6-digit code to pair.	ابھی کوئی ہیڈسیٹ جوڑا نہیں گیا۔ جوڑنے کے لیے 6 ہندسوں کا کوڈ درج کریں۔
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	مختصر رہنمائی اور کنٹرولز (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	لنک کھولیں
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	ہیڈسیٹ کے براؤزر میں HTTPS لنک لکھیں ← Advanced ← ایک بار Proceed۔
+Pair & Enter	جوڑیں اور داخل ہوں
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	6 ہندسوں کا کوڈ درج کریں، پھر VR یا AR (پاس تھرو) میں داخل ہونے کا بٹن دبائیں۔
+Walk & Pinch	چلیں اور چٹکی لیں
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	بائیں اسٹک سے چلیں · دائیں اسٹک سے مڑیں · ٹرگر یا چٹکی سے تہیں اور ٹوکن چنیں۔
+attention weights: each row sums to 1	اٹینشن ویٹس: ہر قطار کا مجموعہ 1 ہے
+keys	کیز
+logits	لاجٹس
+narrows back	اصل چوڑائی پر واپس لاتا ہے
+projects to the inner width twice: the stream u and the gate z	اندرونی چوڑائی پر دو بار ڈالتا ہے: دھارا u اور گیٹ z
+the (negative) decay rates, −exp(A_log), one per channel and state	(منفی) زوال کی شرحیں، −exp(A_log)، ہر چینل اور حالت کے لیے ایک
+the block's write	بلاک کی تحریر
+the convolved input	کنوولوشن کے بعد کا ان پٹ
+the embedding table: one row per token id	ایمبیڈنگ ٹیبل: ہر ٹوکن آئی ڈی کی ایک قطار
+the id of token t	ٹوکن t کی آئی ڈی
+the learned per-channel bias	ہر چینل کا سیکھا ہوا بائس
+the learned per-channel gain	ہر چینل کا سیکھا ہوا گین
+the normalised row	نارملائز کی گئی قطار
+the recurrent state	ریکرنٹ حالت
+the residual stream	ریزیڈوئل اسٹریم
+the residual stream entering layer 0	تہہ 0 میں داخل ہوتی ریزیڈوئل اسٹریم
+the residual stream entering the norm, one row per token	نارم میں داخل ہوتی ریزیڈوئل اسٹریم، ہر ٹوکن کی ایک قطار
+the skip connection per channel	ہر چینل کا اسکپ کنکشن
+values mixed by the weights	ویٹس سے ملائی گئی ویلیوز
+writes the heads back into the residual stream	ہیڈز کو واپس ریزیڈوئل اسٹریم میں لکھتا ہے
+Wait (test job)	انتظار (آزمائشی کام)
+Open a model	ماڈل کھولیں
+Recently opened models	حال میں کھولے گئے ماڈل
+Open an example model	مثالی ماڈل کھولیں
+Open a recent model again	حالیہ ماڈل دوبارہ کھولیں
+Close the model	ماڈل بند کریں
+Model config	ماڈل کی ترتیب
+Hardware estimate	ہارڈویئر کا اندازہ
+List views	صفحات کی فہرست
+Current view	موجودہ صفحہ
+Read a view	صفحہ پڑھیں
+Keep a view's result	صفحے کا نتیجہ رکھیں
+A view's 3-D scene	صفحے کا 3-D منظر
+Open a view	صفحہ کھولیں
+Read the Workspace	ورک اسپیس پڑھیں
+Set the Workspace	ورک اسپیس مقرر کریں
+List jobs	کاموں کی فہرست
+Read a job	کام پڑھیں
+Cancel a job	کام منسوخ کریں
+List results	نتائج کی فہرست
+Read a result	نتیجہ پڑھیں
+Compare results	نتائج کا موازنہ کریں
+Snapshot a view	صفحے کی تصویر لیں
+Open the assistant	معاون کھولیں
+Assistant state	معاون کی حالت
+The idea behind a view	صفحے کے پیچھے کا خیال
+Progress in the course	کورس میں پیش رفت
+The running equations as a picture	چلتی مساواتیں بطور تصویر
+Ask the assistant about what is shown	جو دکھ رہا ہے اس پر معاون سے پوچھیں
+Start a ready model	تیار ماڈل شروع کریں
+Play the introduction film	تعارفی فلم چلائیں
+Take the tour	ٹور شروع کریں
+Light or dark	ہلکا یا گہرا
+Read settings	ترتیبات پڑھیں
+Change a setting	ترتیب بدلیں
+Search Kaggle	Kaggle میں تلاش
+Kaggle page	Kaggle صفحہ
+Keep a Kaggle copy	Kaggle کی کاپی رکھیں
+Use a model now	ابھی ماڈل استعمال کریں
+Download a model	ماڈل ڈاؤن لوڈ کریں
+Search the Hub	Hub میں تلاش
+Hub repository	Hub ریپوزٹری
+List tensors	ٹینسروں کی فہرست
+Tensor statistics	ٹینسر کے اعداد و شمار
+Tensor values	ٹینسر کی قدریں
+Time Complexity	وقت کی پیچیدگی
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	ان پٹ کے سائز n کے ساتھ قدموں کی تعداد کیسے بڑھتی ہے۔ یہ صفحہ قدم گنتا ہے اور انہیں نظریے کے متوقع خط کے ساتھ دکھاتا ہے۔
+Space Complexity	جگہ کی پیچیدگی
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	خود ان پٹ کے علاوہ درکار اضافی میموری، اسی جگہ ترتیب دینے کے O(1) سے لے کر بفر والے مرج کے O(n) تک۔
+Algorithm Race	الگورتھم کی دوڑ
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	ایک ہی مسئلے کے تمام الگورتھم بالکل ایک جیسے ان پٹ پر ساتھ ساتھ چلاتا ہے تاکہ آپ کارکردگی کا فرق براہِ راست دیکھ سکیں۔
+The pieces of text a language model reads and writes. A common word is usually one token.	متن کے وہ ٹکڑے جو لینگویج ماڈل پڑھتا اور لکھتا ہے۔ عام لفظ اکثر ایک ہی ٹوکن ہوتا ہے۔
+Logits & Probabilities	لاجٹس اور احتمالات
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	اعتماد کے خام اسکور جنہیں softmax اگلے لفظ کے احتمالات میں بدلتا ہے، جن کا مجموعہ 100% ہوتا ہے۔
+How each word looks back at earlier words to gather context before deciding what comes next.	ہر لفظ پچھلے لفظوں کو دیکھ کر سیاق کیسے سمجھتا ہے، اس سے پہلے کہ اگلا لفظ طے ہو۔
+pLDDT Confidence	pLDDT اعتماد
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	ہر ریزیڈیو (امینو ایسڈ) کی ساخت پر اعتماد، 0 سے 100 تک: 90 سے اوپر بہت زیادہ درستی ہے؛ 50 سے نیچے اکثر لچکدار یا بے ترتیب حصے ہوتے ہیں۔
+PAE (Aligned Error)	PAE (الائنمنٹ کی غلطی)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	دو ریزیڈیوز کے باہمی مقام میں کتنے اینگسٹروم کی غلطی ہو سکتی ہے۔ گہرے بلاک وہ حصے ہیں جو آپس میں جڑے رہتے ہیں۔
+TM-score & RMSD	TM-score اور RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	ساختی مشابہت کے پیمانے جو پیش گوئی کردہ فولڈ کا تجرباتی PDB ساختوں سے موازنہ کرتے ہیں (TM-score > 0.5 کا مطلب ہے کہ فولڈ وہی ہے)۔
+Token Length Distribution	ٹوکنز میں لمبائی کی تقسیم
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	ہر مثال میں کتنے ٹوکن ہیں۔ بہت لمبی قطاریں ٹریننگ میں کٹ جاتی ہیں، اور بہت چھوٹی اکثر خراب ہوتی ہیں۔
+Deduplication	نقول ہٹانا
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	ہوبہو اور تقریباً نقل قطاریں ڈھونڈتا ہے تاکہ ماڈل بار بار آنے والی مثالیں رٹنے کے بجائے عمومی اصول سیکھے۔
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	متن کی مثالوں کو 2D یا 3D نقشے پر رکھتا ہے تاکہ ملتے جلتے موضوعات ایک ساتھ نظر آئیں۔
+VRAM & Unified Memory	VRAM اور یونیفائیڈ میموری
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	وہ تیز میموری جس میں ماڈل چلتے وقت رہتا ہے۔ اس کے سائز سے طے ہوتا ہے کہ یہ کمپیوٹر کتنا بڑا ماڈل چلا سکتا ہے۔
+Quantisation Preset	کوانٹائزیشن پری سیٹ
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	16-bit وزن کو 4-bit یا 8-bit (`Q4_K_M`، `Q8_0`) میں سکیڑنے سے RAM کا استعمال 2–4× کم ہو جاتا ہے اور معیار میں بہت کم فرق آتا ہے۔
+Memory Bandwidth	میموری بینڈوتھ
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	وزن کتنی تیزی سے پڑھے جا سکتے ہیں۔ ہر نیا ٹوکن ان سب کو ایک بار پڑھتا ہے، اس لیے رفتار عموماً اسی سے محدود ہوتی ہے۔
+GGUF & MLX	GGUF اور MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	اپنے کمپیوٹر پر ماڈل چلانے کے دو فائل فارمیٹ: GGUF تقریباً ہر جگہ چلتا ہے، MLX ایپل چپس کے لیے بنا ہے۔
+Importance Matrix (imatrix)	اہمیت کا میٹرکس (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	کیلیبریشن کے اعداد و شمار جو کم بٹ کی کوانٹائزیشن میں سب سے حساس وزن کو محفوظ رکھتے ہیں۔
+Streaming Conversion	اسٹریمنگ تبدیلی
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	ایک ایک ٹینسر کو براہِ راست ڈسک سے تبدیل کرتا ہے، اس لیے سسٹم کی RAM سے بڑے ماڈل بھی آسانی سے تبدیل ہو جاتے ہیں۔
+Layer Stack	لیئرز کا ڈھیر
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	خود توجہ اور فیڈ فارورڈ (MLP) لیئرز کے دہرائے جانے والے بلاک جو ٹوکن ایمبیڈنگز کو پیش گوئیوں میں بدلتے ہیں۔
+Tensor Shape	ٹینسر کی شکل
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	اعداد کے ایک بلاک میں کتنی قطاریں اور کالم ہیں۔ ان شکلوں سے آپ ماڈل کی چوڑائی، ہیڈز اور ذخیرۂ الفاظ جان سکتے ہیں۔
+Skip (Residual) Stream	اسکپ (ریزیڈوئل) اسٹریم
+The highway running from input to output that every layer reads from and writes updates into.	ان پٹ سے آؤٹ پٹ تک جاتی شاہراہ جس سے ہر لیئر پڑھتی ہے اور جس میں اپنی تبدیلیاں لکھتی ہے۔
+Parameter Count	پیرامیٹرز کی تعداد
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	ماڈل میں سیکھے ہوئے اعداد کی تعداد، نصف ارب سے لے کر سینکڑوں ارب تک۔ زیادہ پیرامیٹرز میں زیادہ کچھ سما سکتا ہے، اور میموری بھی زیادہ لگتی ہے۔
+Hardware Fit Check	ہارڈویئر سے مطابقت کی جانچ
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	ہر کوانٹائز شدہ ماڈل کو درکار میموری کا آپ کی مشین میں واقعی دستیاب RAM اور GPU میموری سے موازنہ کرتا ہے۔
+Open Weights	کھلے وزن
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	ایسے ماڈل جن کی فائلیں کوئی بھی ڈاؤن لوڈ کر سکتا ہے، چلا سکتا ہے، اندر سے دیکھ سکتا ہے اور ٹیون کر سکتا ہے؛ زیادہ تر Hugging Face سے ہیں۔
+Everything the page shows is computed here. The model's files are not sent anywhere.	یہ صفحہ جو کچھ دکھاتا ہے، سب یہیں حساب ہوتا ہے۔ ماڈل کی فائلیں کہیں نہیں بھیجی جاتیں۔
+Ask about this page	اس صفحے کے بارے میں پوچھیں
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	اسسٹنٹ صفحے کے اعداد دیکھ سکتا ہے، اس لیے آپ بالکل اسی چیز کے بارے میں پوچھ سکتے ہیں جو آپ کے سامنے ہے۔
+Simple and Advanced	سادہ اور ایڈوانسڈ
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	اوپر کا سوئچ طے کرتا ہے کہ ہر صفحہ کتنا کچھ دکھائے۔ ”سادہ“ صرف ضروری چیزیں رکھتا ہے، ”ایڈوانسڈ“ ہر کنٹرول دکھاتا ہے۔
+List pipelines	پائپ لائنوں کی فہرست
+Check a pipeline	پائپ لائن جانچیں
+Run a pipeline	پائپ لائن چلائیں
+Export a pipeline as a script	پائپ لائن کو اسکرپٹ کے طور پر نکالیں
+Run a pipeline script	پائپ لائن اسکرپٹ چلائیں
+List client tokens	رسائی ٹوکنز کی فہرست
+Make a client token	رسائی ٹوکن بنائیں
+Rename a client token	رسائی ٹوکن کا نام بدلیں
+Change a token's scopes	رسائی ٹوکن کی اجازتیں بدلیں
+Revoke a client token	رسائی ٹوکن منسوخ کریں
+Generate text	متن بنائیں
+Next-token guesses	اگلے ٹوکن کے اندازے
+Attention summary	اٹینشن کا خلاصہ
+Tokenize	ٹوکنز میں تقسیم کریں
+Detokenize	ٹوکنز سے متن
+Encode text	متن انکوڈ کریں
+Classify a picture	تصویر کی قسم پہچانیں
+Predict on rows	قطاروں سے پیش گوئی
+Tokenization space: tokenize	ٹوکنز کی دنیا: تقسیم کریں
+Tokenization space: vocabulary forest	ٹوکنز کی دنیا: ذخیرۂ الفاظ کا جنگل
+Embedding space: ask	ایمبیڈنگ کی دنیا: پوچھیں
+Model anatomy: circuits	ماڈل کی ساخت: سرکٹ

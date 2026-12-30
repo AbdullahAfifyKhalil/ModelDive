@@ -1175,7 +1175,7 @@ impl DataPrep {
         let side = if r.w >= 1000.0 { 250.0 } else { 0.0 };
         let cards = ncols > 0 && (r.w - side) / ncols as f32 >= 118.0 && r.h >= 470.0;
         let top = 38.0 + if cards { 132.0 } else { 24.0 };
-        let room = Rect::new(r.x, r.y + top, r.w - side, (r.h - top - 2.0).max(40.0));
+        let room = ui.at(r, 0.0, r.w - side, r.y + top, (r.h - top - 2.0).max(40.0));
         // As many rows as the height shows at four points each.
         let most = ((room.h - 16.0) / 4.0).floor().max(8.0) as usize;
         let key = (h.cursor, h.recipe.steps.len(), most);

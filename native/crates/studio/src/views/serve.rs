@@ -837,7 +837,7 @@ impl Serve {
             let note_r = Rect::new(a.x, y, col_w, 44.0);
             ui.canvas.fill_round_rect(note_r, 8.0, t.series.with_alpha(if t.dark { 0.13 } else { 0.07 }));
             ui.canvas.stroke_round_rect(note_r, 8.0, 1.0, t.series.with_alpha(0.26));
-            let cur_lbl = "Install in Cursor";
+            let cur_lbl = &tr("Install in Cursor");
             let cur_w = ui.button_width(cur_lbl).max(122.0);
             let cur_r = ui.at(note_r, note_r.w - cur_w - 10.0, cur_w, note_r.y + 8.0, 28.0);
             if ui.button(cur_r, cur_lbl, ButtonKind::Primary) {

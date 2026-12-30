@@ -9754,7 +9754,7 @@ Completed recently	مكتملة مؤخرًا
 Contrast a positive/negative concept at that layer and compare plain vs. steered generations.	قارن بين مفهوم وعكسه عند تلك الطبقة، ثم قارن التوليد العادي بالتوليد الموجَّه.
 Datasets & Tracks	مجموعات البيانات والمسارات
 Dedicated VRAM	ذاكرة فيديو مخصصة
-Download & open v{}	تنزيل وفتح v{}
+Download & open v{}	تنزيل وفتح ⁦v{}⁩
 Downloaded & verified {}	تم التنزيل والتحقق من {}
 Downloading & verifying installer…	جارٍ تنزيل المثبّت والتحقق منه…
 Downloading ModelDive update	تنزيل تحديث ModelDive
@@ -9773,7 +9773,7 @@ GPU VRAM	ذاكرة GPU
 GitHub-ready Markdown tables with metrics, prompt & notes	جداول Markdown جاهزة لـ GitHub مع المقاييس والموجّه والملاحظات
 Inside	الداخل
 Inspect data, estimate VRAM for LoRA/DPO, evaluate, and export GGUF	افحص البيانات، وقدّر الذاكرة اللازمة لـ LoRA/DPO، وقيّم، ثم صدّر GGUF
-Installed: ModelDive v{}	المثبّت: ModelDive v{}
+Installed: ModelDive v{}	المثبّت: ⁦ModelDive v{}⁩
 Jobs	المهام
 Jobs & downloads	المهام والتنزيلات
 Jobs & downloads queue: pause, resume, or cancel transfers and background tasks	قائمة المهام والتنزيلات: إيقاف مؤقت أو استئناف أو إلغاء التنزيلات والمهام الخلفية
@@ -9893,7 +9893,7 @@ IMDB Reviews	مراجعات IMDB
 IOI (Mary / John)	IOI (ماري / جون)
 Import workspace bundle, model, notes or recipes (⇧⌘I)	استيراد حزمة مساحة عمل أو نموذج أو ملاحظات أو وصفات (⇧⌘I)
 Inspector	الفاحص
-Install & restart v{}	تثبيت وإعادة تشغيل v{}
+Install & restart v{}	تثبيت وإعادة تشغيل ⁦v{}⁩
 Installing ModelDive update	جارٍ تثبيت تحديث ModelDive
 Integrated	متكامل
 Iris · UCI	Iris · UCI
@@ -10048,7 +10048,7 @@ The encoder could not align a repeated token sequence within its context window.
 This SAE has no features.	لا يحتوي هذا الـ SAE على أي سمات.
 This model has no attention layers to classify.	لا يحتوي هذا النموذج على طبقات انتباه لتصنيفها.
 Top-5 Next Token	أعلى 5 رموز تالية
-Update available (v{})	تحديث متاح (v{})
+Update available (v{})	تحديث متاح (⁦v{}⁩)
 Update cancelled.	تم إلغاء التحديث.
 Video recording requires macOS	يتطلب تسجيل الفيديو نظام macOS
 View-aware assistant	مساعد يعرف العرض المفتوح أمامك
@@ -10112,7 +10112,7 @@ Detected hardware	العتاد المكتشف
 Dismiss for now	إخفاء الآن
 Download on GitHub	التنزيل من GitHub
 Download package directly from GitHub Releases	نزّل الحزمة مباشرة من إصدارات GitHub
-Download, verify SHA-256, and install ModelDive v{}	تنزيل ModelDive v{} والتحقق من SHA-256 وتثبيته
+Download, verify SHA-256, and install ModelDive v{}	تنزيل ⁦ModelDive v{}⁩ والتحقق من SHA-256 وتثبيته
 Drag to orbit a 3-D model of the network's layers. Each glowing block is a real tensor inside the file.	اسحب للدوران حول نموذج ثلاثي الأبعاد لطبقات الشبكة. كل كتلة مضيئة هي تنسور حقيقي داخل الملف.
 Each token lives as a point in space — words with similar meanings sit close together.	يعيش كل رمز كنقطة في الفضاء — الكلمات المتشابهة في المعنى تقع متقاربة.
 Enable layer guesses	تفعيل تخمينات الطبقات
@@ -10140,7 +10140,7 @@ Hub cache	ذاكرة Hub المؤقتة
 Inspect & Debug	الفحص والتشخيص
 Inspect & Interpret	الفحص والتفسير
 Inspect 3-D AlphaFold protein structures and biological AI models right on your computer.	افحص بنى بروتينات AlphaFold ثلاثية الأبعاد ونماذج الذكاء الاصطناعي الحيوية مباشرة على جهازك.
-Installed v{} → latest v{} on GitHub Releases	المثبّت v{} ← الأحدث v{} على إصدارات GitHub
+Installed v{} → latest v{} on GitHub Releases	المثبّت ⁦v{}⁩ ← الأحدث ⁦v{}⁩ على إصدارات GitHub
 Interactive Course & ML Algorithms	دورة تفاعلية وخوارزميات تعلّم الآلة
 Interactive Tutorial, Glossary, Explain Screen, Guided Labs & 1,041 Algorithms	الدليل التفاعلي، والقاموس المصوّر، وشرح الشاشة، والمختبرات الموجّهة، و1,041 خوارزمية
 Just starting out	في بداية الطريق
@@ -10159,7 +10159,7 @@ Maximum local disk space used to cache streamed Hugging Face weights.	الحد �
 Mechanistic interpretability, tensors, circuits & full controls	قابلية التفسير الآلية، والتنسورات، والدوائر، وكامل أدوات التحكم
 Meet a Neural Network	تعرّف إلى الشبكة العصبية
 Minimise	تصغير
-ModelDive v{} is available	يتوفر ModelDive v{}
+ModelDive v{} is available	يتوفر ⁦ModelDive v{}⁩
 Monitor GitHub Releases on launch and in the background for newer desktop versions of ModelDive.	راقب إصدارات GitHub عند التشغيل وفي الخلفية للبحث عن إصدارات أحدث من ModelDive.
 More sampling controls (Advanced)	مزيد من خيارات التوليد (متقدم)
 NVIDIA GPU detected, but the NVIDIA CUDA driver was not found. Install the NVIDIA driver and CUDA Toolkit to enable GPU acceleration.	اكتُشفت بطاقة NVIDIA، لكن لم يُعثر على تعريف NVIDIA CUDA. ثبّت تعريف NVIDIA وحزمة CUDA Toolkit لتفعيل التسريع بمعالج الرسوميات.
@@ -10225,7 +10225,7 @@ Skip this version	تخطي هذا الإصدار
 Snap layers together visually to see how depth and width change model size.	ركّب الطبقات معًا بصريًا لترى كيف يغيّر العمق والعرض حجم النموذج.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	رصّ كتل البناء لتصمّم شبكتك العصبية، وشاهد فورًا عدد معاملاتها وحجمها في الذاكرة.
 Start ModelDive in	يبدأ ModelDive في
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	ابدأ خلال ثوانٍ بالذكاء الاصطناعي التجريبي المدمج دون إنترنت — شاهد الكلمات تتحول إلى رموز وتابع التوقعات الحية واستكشف أكثر من 100 درس بصري بلا إعداد.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	ابدأ خلال ثوانٍ بالذكاء الاصطناعي التجريبي المدمج دون إنترنت — شاهد الكلمات تتحول إلى رموز وتابع التوقعات الحية واستكشف أكثر من 200 درس بصري بلا إعداد.
 Start learning ML & AI — step by step	تعلّم الذكاء الاصطناعي وتعلّم الآلة — خطوة بخطوة
 Start screen	شاشة البداية
 Start with plain-English animated concept cards — click any ML term to see how it works.	ابدأ ببطاقات مفاهيم متحركة بلغة مبسّطة — انقر أي مصطلح لتشاهد كيف يعمل.
@@ -10251,7 +10251,7 @@ Type any sentence to see how an AI splits text into numbered token pieces.	اك�
 Understand AI from the inside out	افهم الذكاء الاصطناعي من الداخل
 Update	تحديث
 Update now	تحديث الآن
-Update v{}	تحديث v{}
+Update v{}	تحديث ⁦v{}⁩
 View on GitHub	عرض على GitHub
 Visual Glossary	القاموس المصوّر
 Watch Live	المشاهدة الحية
@@ -10267,7 +10267,7 @@ Workspace layout	تخطيط مساحة العمل
 Workspace modules	وحدات مساحة العمل
 Your workspace is ready	مساحة عملك جاهزة
 space plays and pauses · ← → step · Home / End jump · 1–{} switch views	المسافة للتشغيل والإيقاف · ← → خطوة · Home / End انتقال · 1–{} تبديل العروض
-v{} → v{}	v{} ← v{}
+v{} → v{}	⁦v{}⁩ ← ⁦v{}⁩
 {} / {} completed	{} / {} مكتمل
 ⌘O open a model · ⌘K search everything · ⇧⌘A Simple/Advanced · ⌘\\ toggle split view · ⌘1–9 jump to a view · ⌘J show or hide the assistant	⌘O فتح نموذج · ⌘K البحث في كل شيء · ⇧⌘A بسيط/متقدم · ⌘\\ تبديل العرض المقسّم · ⌘1–9 الانتقال إلى عرض · ⌘J إظهار المساعد أو إخفاؤه
 Ask AI about what's on screen	اسأل الذكاء الاصطناعي عمّا على الشاشة
@@ -21267,3 +21267,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	الأزرار
 Press the stick, or the small button, to bring the buttons back	اضغط العصا أو الزر الصغير لإعادة الأزرار
 The numbers of this layer, on the wall beside you	أرقام هذه الطبقة على الجدار بجانبك
+Unpin from top	إلغاء التثبيت من الأعلى
+Explain attention…	اشرح الانتباه…
+Install in Cursor	التثبيت في Cursor
+Connect AI Agents (MCP)	ربط وكلاء الذكاء الاصطناعي (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	اربط أكثر من 690 أداة من ModelDive بـ Cursor أو Claude Code أو Antigravity أو Codex أو OpenCode.
+No paired headsets yet — enter the 6-digit code to pair.	لا توجد نظارات مقترنة بعد. أدخل الرمز المكوّن من 6 أرقام للاقتران.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	دليل سريع وأزرار التحكم (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	افتح الرابط
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	اكتب رابط HTTPS في متصفح النظارة، ثم «خيارات متقدمة» ← «متابعة» مرة واحدة.
+Pair & Enter	اقترن وادخل
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	أدخل الرمز المكوّن من 6 أرقام، ثم اضغط زر الدخول إلى VR أو إلى AR (رؤية الغرفة).
+Walk & Pinch	امشِ وانقر بإصبعيك
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	العصا اليسرى للمشي · العصا اليمنى للدوران · الزناد أو ضمّ الإصبعين لاختيار الطبقات والرموز.
+attention weights: each row sums to 1	أوزان الانتباه: مجموع كل صف 1
+keys	المفاتيح
+logits	اللوجيتات
+narrows back	يعود إلى العرض الأصلي
+projects to the inner width twice: the stream u and the gate z	يُسقَط على العرض الداخلي مرتين: التيار u والبوابة z
+the (negative) decay rates, −exp(A_log), one per channel and state	معدلات الاضمحلال (السالبة)، −exp(A_log)، واحد لكل قناة وحالة
+the block's write	ما تكتبه الكتلة
+the convolved input	الدخل بعد الالتفاف
+the embedding table: one row per token id	جدول التضمين: صف لكل معرّف رمز
+the id of token t	معرّف الرمز t
+the learned per-channel bias	الإزاحة المتعلَّمة لكل قناة
+the learned per-channel gain	الكسب المتعلَّم لكل قناة
+the normalised row	الصف بعد التطبيع
+the recurrent state	الحالة المتكررة
+the residual stream	التيار المتبقي
+the residual stream entering layer 0	التيار المتبقي الداخل إلى الطبقة 0
+the residual stream entering the norm, one row per token	التيار المتبقي الداخل إلى التطبيع، صف لكل رمز
+the skip connection per channel	وصلة التخطي لكل قناة
+values mixed by the weights	القيم ممزوجة بالأوزان
+writes the heads back into the residual stream	يعيد كتابة الرؤوس في التيار المتبقي
+Wait (test job)	انتظار (مهمة اختبار)
+Open a model	فتح نموذج
+Recently opened models	النماذج المفتوحة حديثًا
+Open an example model	فتح نموذج مثال
+Open a recent model again	إعادة فتح نموذج حديث
+Close the model	إغلاق النموذج
+Model config	إعدادات النموذج
+Hardware estimate	تقدير العتاد
+List views	قائمة الصفحات
+Current view	الصفحة الحالية
+Read a view	قراءة صفحة
+Keep a view's result	حفظ نتيجة صفحة
+A view's 3-D scene	المشهد المجسّم لصفحة
+Open a view	فتح صفحة
+Read the Workspace	قراءة مساحة العمل
+Set the Workspace	ضبط مساحة العمل
+List jobs	قائمة المهام
+Read a job	قراءة مهمة
+Cancel a job	إلغاء مهمة
+List results	قائمة النتائج
+Read a result	قراءة نتيجة
+Compare results	مقارنة النتائج
+Snapshot a view	لقطة لصفحة
+Open the assistant	فتح المساعد
+Assistant state	حالة المساعد
+The idea behind a view	الفكرة وراء الصفحة
+Progress in the course	التقدم في الدورة
+The running equations as a picture	المعادلات الجارية كصورة
+Ask the assistant about what is shown	اسأل المساعد عن المعروض
+Start a ready model	بدء نموذج جاهز
+Play the introduction film	تشغيل الفيلم التعريفي
+Take the tour	ابدأ الجولة
+Light or dark	فاتح أو داكن
+Read settings	قراءة الإعدادات
+Change a setting	تغيير إعداد
+Search Kaggle	البحث في Kaggle
+Kaggle page	صفحة Kaggle
+Keep a Kaggle copy	الاحتفاظ بنسخة من Kaggle
+Use a model now	استخدام نموذج الآن
+Download a model	تنزيل نموذج
+Search the Hub	البحث في Hub
+Hub repository	مستودع Hub
+List tensors	قائمة الموترات
+Tensor statistics	إحصاءات الموتر
+Tensor values	قيم الموتر
+Time Complexity	التعقيد الزمني
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	كيف يزداد عدد الخطوات مع زيادة حجم الدخل n. تعدّ الصفحة الخطوات وترسمها بجانب المنحنى الذي تتوقعه النظرية.
+Space Complexity	التعقيد المكاني
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	الذاكرة الإضافية اللازمة للعمل فوق الدخل نفسه، من O(1) للفرز في المكان نفسه إلى O(n) للدمج باستخدام مخزن مؤقت.
+Algorithm Race	سباق الخوارزميات
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	يشغّل كل خوارزميات المسألة الواحدة على الدخل نفسه تمامًا جنبًا إلى جنب، لترى فروق الكفاءة مباشرة.
+The pieces of text a language model reads and writes. A common word is usually one token.	قطع النص التي يقرؤها نموذج اللغة ويكتبها. الكلمة الشائعة تكون عادةً رمزًا واحدًا.
+Logits & Probabilities	اللوجيتات والاحتمالات
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	درجات ثقة خام يحوّلها softmax إلى احتمالات للكلمة التالية مجموعها 100%.
+How each word looks back at earlier words to gather context before deciding what comes next.	كيف تنظر كل كلمة إلى الكلمات السابقة لتجمع السياق قبل تحديد ما يأتي بعدها.
+pLDDT Confidence	ثقة pLDDT
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	مدى الثقة في بنية كل حمض أميني، من 0 إلى 100: ما فوق 90 دقة عالية جدًا، وما دون 50 يدل غالبًا على مناطق مرنة أو غير منتظمة.
+PAE (Aligned Error)	PAE (خطأ المحاذاة)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	مقدار الخطأ المحتمل، بالأنغستروم، في موضع حمض أميني بالنسبة إلى آخر. الكتل الداكنة أجزاء متماسكة معًا.
+TM-score & RMSD	TM-score وRMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	مقاييس تشابه بنيوي تقارن الطيّات المتوقعة ببنى PDB التجريبية (TM-score > 0.5 يعني الطيّة نفسها).
+Token Length Distribution	توزيع الأطوال بالرموز
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	عدد الرموز في كل مثال. الصفوف الطويلة جدًا تُقتطع أثناء التدريب، والقصيرة جدًا كثيرًا ما تكون تالفة.
+Deduplication	إزالة التكرار
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	يعثر على الصفوف المكررة وشبه المكررة، ليتعلم النموذج التعميم بدل حفظ أمثلة التدريب المتكررة.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	يحوّل الأمثلة النصية إلى إحداثيات ثنائية أو ثلاثية الأبعاد، فتتجمع الموضوعات المتشابهة أمام عينيك.
+VRAM & Unified Memory	VRAM والذاكرة الموحّدة
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	الذاكرة السريعة التي تحمل النموذج أثناء تشغيله. حجمها يحدد أكبر نموذج يستطيع هذا الحاسوب تشغيله.
+Quantisation Preset	إعداد التكميم
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	ضغط الأوزان من 16 بت إلى 4 أو 8 بت (`Q4_K_M`، `Q8_0`) يقلّل استهلاك RAM بمقدار 2–4× مع خسارة طفيفة في الجودة.
+Memory Bandwidth	عرض نطاق الذاكرة
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	سرعة قراءة الأوزان. كل رمز جديد يقرؤها كلها مرة واحدة، ولذلك فهي عادةً ما يحدّ السرعة.
+GGUF & MLX	GGUF وMLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	صيغتا ملفات لتشغيل النماذج على حاسوبك: GGUF تعمل في كل مكان تقريبًا، وMLX مصمَّمة لشرائح Apple.
+Importance Matrix (imatrix)	مصفوفة الأهمية (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	إحصاءات معايرة تحمي الأوزان الأكثر حساسية عند التكميم إلى عدد قليل من البتات.
+Streaming Conversion	التحويل المتدفق
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	يحوّل تنسورًا تلو الآخر من القرص مباشرة، فتتحول النماذج الأكبر من ذاكرة RAM في الجهاز دون مشكلات.
+Layer Stack	مكدّس الطبقات
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	كتل متكررة من طبقات الانتباه الذاتي والتغذية الأمامية (MLP) تحوّل تضمينات الرموز إلى تنبؤات.
+Tensor Shape	شكل التنسور
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	عدد الصفوف والأعمدة في كتلة من الأرقام. من الأشكال يمكنك معرفة عرض النموذج ورؤوسه ومفرداته.
+Skip (Residual) Stream	تيار التخطي (المتبقي)
+The highway running from input to output that every layer reads from and writes updates into.	الطريق السريع الممتد من الدخل إلى الخرج، تقرأ منه كل طبقة وتكتب فيه تحديثاتها.
+Parameter Count	عدد المعاملات
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	عدد الأرقام التي تعلّمها النموذج، من نصف مليار إلى مئات المليارات. كلما زادت اتسع النموذج لمزيد من المعرفة واحتاج إلى ذاكرة أكبر.
+Hardware Fit Check	فحص ملاءمة الجهاز
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	يقارن ما يحتاجه كل نموذج مكمَّم من الذاكرة بما هو متاح فعلًا في جهازك من RAM وذاكرة GPU.
+Open Weights	الأوزان المفتوحة
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	نماذج يمكن لأي شخص تنزيل ملفاتها وتشغيلها واستكشاف داخلها وضبطها، ومعظمها من Hugging Face.
+Everything the page shows is computed here. The model's files are not sent anywhere.	كل ما تعرضه الصفحة يُحسب هنا. لا تُرسل ملفات النموذج إلى أي مكان.
+Ask about this page	اسأل عن هذه الصفحة
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	يرى المساعد الأرقام المعروضة في الصفحة، فيمكنك أن تسأل عمّا هو أمامك بالضبط.
+Simple and Advanced	بسيط ومتقدم
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	يغيّر المفتاح في الأعلى مقدار ما تعرضه كل صفحة. «بسيط» يُبقي الأساسيات، و«متقدم» يعرض كل عناصر التحكم.
+List pipelines	قائمة خطوط المعالجة
+Check a pipeline	فحص خط معالجة
+Run a pipeline	تشغيل خط معالجة
+Export a pipeline as a script	تصدير خط معالجة كسكربت
+Run a pipeline script	تشغيل سكربت خط معالجة
+List client tokens	قائمة رموز الوصول
+Make a client token	إنشاء رمز وصول
+Rename a client token	إعادة تسمية رمز وصول
+Change a token's scopes	تغيير صلاحيات رمز وصول
+Revoke a client token	إلغاء رمز وصول
+Generate text	توليد نص
+Next-token guesses	تخمينات الرمز التالي
+Attention summary	ملخص الانتباه
+Tokenize	تقسيم النص إلى رموز
+Detokenize	تجميع الرموز إلى نص
+Encode text	ترميز نص
+Classify a picture	تصنيف صورة
+Predict on rows	التنبؤ من صفوف
+Tokenization space: tokenize	فضاء الرموز: تقسيم النص
+Tokenization space: vocabulary forest	فضاء الرموز: غابة المفردات
+Embedding space: ask	فضاء التضمين: اسأل
+Model anatomy: circuits	تشريح النموذج: الدوائر

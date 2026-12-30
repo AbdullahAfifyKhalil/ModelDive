@@ -544,6 +544,7 @@ impl Text {
 
     /// Shared cached line-break result without cloning the underlying `Vec<String>`.
     pub(crate) fn wrap_shared(&mut self, s: &str, width: f32, size: f32, font: Font, scale: f32) -> Arc<[String]> {
+        crate::audit::whole(s);
         let scale = safe_scale(scale);
         let sc = (scale * 16.0).round().clamp(1.0, u16::MAX as f32) as u16;
         let w = (width * 4.0).max(0.0) as u32;
@@ -580,6 +581,7 @@ impl Text {
 
     /// Cached shared variant of `wrap_preserving`.
     pub(crate) fn wrap_preserving_shared(&mut self, para: &str, width: f32, size: f32, font: Font, scale: f32) -> Arc<[String]> {
+        crate::audit::whole(para);
         let scale = safe_scale(scale);
         let sc = (scale * 16.0).round().clamp(1.0, u16::MAX as f32) as u16;
         let w = (width * 4.0).max(0.0) as u32;

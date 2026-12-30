@@ -10222,7 +10222,7 @@ Skip this version	이 버전 건너뛰기
 Snap layers together visually to see how depth and width change model size.	레이어를 눈으로 보며 연결해 깊이와 너비가 모델 크기를 어떻게 바꾸는지 확인하세요.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	블록을 쌓아 나만의 신경망을 설계하고 파라미터 수와 메모리를 즉시 확인하세요.
 Start ModelDive in	ModelDive 시작 화면
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	내장 오프라인 데모 AI로 몇 초 만에 시작하세요 — 별도 설치 없이 토큰화, 실시간 예측, 100+ 시각 ML 수업을 체험할 수 있습니다.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	내장 오프라인 데모 AI로 몇 초 만에 시작하세요 — 별도 설치 없이 토큰화, 실시간 예측, 200+ 시각 ML 수업을 체험할 수 있습니다.
 Start learning ML & AI — step by step	ML과 AI 배우기 — 차근차근 시작
 Start screen	시작 화면
 Start with plain-English animated concept cards — click any ML term to see how it works.	쉬운 애니메이션 개념 카드로 시작하세요 — 궁금한 ML 용어를 클릭해 보세요.
@@ -21264,3 +21264,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	버튼
 Press the stick, or the small button, to bring the buttons back	스틱이나 작은 버튼을 누르면 버튼이 다시 나타납니다
 The numbers of this layer, on the wall beside you	이 층의 숫자를 옆 벽에 표시합니다
+Unpin from top	상단 고정 해제
+Explain attention…	어텐션을 설명해 줘…
+Install in Cursor	Cursor에 설치
+Connect AI Agents (MCP)	AI 에이전트 연결 (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	ModelDive의 690개가 넘는 도구를 Cursor, Claude Code, Antigravity, Codex, OpenCode에 연결하세요.
+No paired headsets yet — enter the 6-digit code to pair.	아직 페어링된 헤드셋이 없습니다. 6자리 코드를 입력해 페어링하세요.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	빠른 안내와 조작 (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	링크 열기
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	헤드셋 브라우저에 HTTPS 링크를 입력 → 고급 → 계속 진행을 한 번 누르세요.
+Pair & Enter	페어링하고 들어가기
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	6자리 코드를 입력한 뒤 VR 또는 AR(패스스루) 들어가기를 누르세요.
+Walk & Pinch	걷고 집기
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	왼쪽 스틱으로 걷기 · 오른쪽 스틱으로 돌기 · 트리거나 집기로 층과 토큰 선택.
+attention weights: each row sums to 1	어텐션 가중치: 각 행의 합은 1
+keys	키
+logits	로짓
+narrows back	원래 너비로 되돌림
+projects to the inner width twice: the stream u and the gate z	안쪽 너비로 두 번 투영: 흐름 u와 게이트 z
+the (negative) decay rates, −exp(A_log), one per channel and state	(음의) 감쇠율 −exp(A_log), 채널과 상태마다 하나
+the block's write	블록이 쓰는 값
+the convolved input	합성곱을 거친 입력
+the embedding table: one row per token id	임베딩 표: 토큰 ID마다 한 행
+the id of token t	토큰 t의 ID
+the learned per-channel bias	채널마다 학습한 편향
+the learned per-channel gain	채널마다 학습한 이득
+the normalised row	정규화한 행
+the recurrent state	순환 상태
+the residual stream	잔차 스트림
+the residual stream entering layer 0	층 0으로 들어가는 잔차 스트림
+the residual stream entering the norm, one row per token	정규화로 들어가는 잔차 스트림, 토큰마다 한 행
+the skip connection per channel	채널마다의 스킵 연결
+values mixed by the weights	가중치로 섞은 값
+writes the heads back into the residual stream	헤드 결과를 잔차 스트림에 다시 씀
+Wait (test job)	대기(시험용 작업)
+Open a model	모델 열기
+Recently opened models	최근에 연 모델
+Open an example model	예제 모델 열기
+Open a recent model again	최근 모델 다시 열기
+Close the model	모델 닫기
+Model config	모델 설정
+Hardware estimate	하드웨어 추정
+List views	페이지 목록
+Current view	현재 페이지
+Read a view	페이지 읽기
+Keep a view's result	페이지 결과 보관
+A view's 3-D scene	페이지의 3-D 장면
+Open a view	페이지 열기
+Read the Workspace	작업 공간 읽기
+Set the Workspace	작업 공간 설정
+List jobs	작업 목록
+Read a job	작업 읽기
+Cancel a job	작업 취소
+List results	결과 목록
+Read a result	결과 읽기
+Compare results	결과 비교
+Snapshot a view	페이지 화면 저장
+Open the assistant	도우미 열기
+Assistant state	도우미 상태
+The idea behind a view	페이지에 담긴 생각
+Progress in the course	강좌 진행 상황
+The running equations as a picture	실행 중인 수식을 그림으로
+Ask the assistant about what is shown	보이는 내용을 도우미에게 묻기
+Start a ready model	준비된 모델 시작
+Play the introduction film	소개 영상 재생
+Take the tour	둘러보기 시작
+Light or dark	밝게 또는 어둡게
+Read settings	설정 읽기
+Change a setting	설정 바꾸기
+Search Kaggle	Kaggle 검색
+Kaggle page	Kaggle 페이지
+Keep a Kaggle copy	Kaggle 사본 보관
+Use a model now	모델 바로 쓰기
+Download a model	모델 내려받기
+Search the Hub	Hub 검색
+Hub repository	Hub 저장소
+List tensors	텐서 목록
+Tensor statistics	텐서 통계
+Tensor values	텐서 값
+Time Complexity	시간 복잡도
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	입력 크기 n이 커질 때 단계 수가 어떻게 늘어나는지를 나타냅니다. 이 페이지는 단계를 세어 이론이 예측한 곡선과 나란히 그립니다.
+Space Complexity	공간 복잡도
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	입력 자체 외에 추가로 필요한 작업 메모리입니다. O(1) 제자리 정렬부터 O(n) 버퍼를 쓰는 병합까지 있습니다.
+Algorithm Race	알고리즘 경주
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	같은 문제를 푸는 모든 알고리즘을 똑같은 입력으로 나란히 실행해 효율 차이를 실시간으로 보여 줍니다.
+The pieces of text a language model reads and writes. A common word is usually one token.	언어 모델이 읽고 쓰는 텍스트 조각입니다. 흔한 단어는 보통 토큰 하나입니다.
+Logits & Probabilities	로짓과 확률
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	원래의 신뢰도 점수를 softmax로 변환해 합이 100%인 다음 단어 확률로 만든 것입니다.
+How each word looks back at earlier words to gather context before deciding what comes next.	다음에 올 말을 정하기 전에 각 단어가 앞의 단어들을 돌아보며 문맥을 모으는 방식입니다.
+pLDDT Confidence	pLDDT 신뢰도
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	잔기별 구조 신뢰도로 범위는 0–100입니다. 90을 넘으면 정확도가 매우 높고, 50 미만이면 유연하거나 무질서한 영역인 경우가 많습니다.
+PAE (Aligned Error)	PAE(정렬 오차)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	두 잔기의 상대 위치가 얼마나 어긋날 수 있는지를 옹스트롬 단위로 나타냅니다. 어두운 블록은 한 덩어리로 묶인 부분입니다.
+TM-score & RMSD	TM-score와 RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	예측한 접힘을 PDB의 실험 구조와 비교하는 구조 유사도 지표입니다(TM-score > 0.5이면 같은 접힘).
+Token Length Distribution	토큰 길이 분포
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	각 예시가 토큰을 몇 개 쓰는지 보여 줍니다. 너무 긴 행은 학습할 때 잘리고, 너무 짧은 행은 잘못된 경우가 많습니다.
+Deduplication	중복 제거
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	똑같은 행과 거의 같은 행을 찾아, 모델이 반복된 학습 예시를 외우지 않고 일반화하게 합니다.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	텍스트 예시를 2D/3D 좌표에 배치해 비슷한 주제끼리 모여 보이게 합니다.
+VRAM & Unified Memory	VRAM과 통합 메모리
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	모델이 실행되는 동안 모델을 담아 두는 빠른 메모리입니다. 그 크기에 따라 이 컴퓨터에서 실행할 수 있는 모델의 크기가 정해집니다.
+Quantisation Preset	양자화 프리셋
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	16비트 가중치를 4비트나 8비트(`Q4_K_M`, `Q8_0`)로 압축하면 품질 손실은 거의 없이 RAM 사용량이 1/2~1/4로 줄어듭니다.
+Memory Bandwidth	메모리 대역폭
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	가중치를 읽는 속도입니다. 새 토큰마다 가중치 전체를 한 번씩 읽으므로, 보통 이것이 속도의 한계를 정합니다.
+GGUF & MLX	GGUF와 MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	내 컴퓨터에서 모델을 실행하기 위한 두 가지 파일 형식입니다. GGUF는 거의 어디서나 실행되고, MLX는 Apple 칩용으로 만들어졌습니다.
+Importance Matrix (imatrix)	중요도 행렬(imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	낮은 비트로 양자화할 때 가장 민감한 가중치를 보호하는 보정 통계입니다.
+Streaming Conversion	스트리밍 변환
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	디스크에서 텐서를 하나씩 바로 변환하므로 시스템 RAM보다 큰 모델도 문제없이 변환됩니다.
+Layer Stack	레이어 스택
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	셀프 어텐션과 피드포워드(MLP) 레이어로 된 블록이 반복되며 토큰 임베딩을 예측으로 바꿉니다.
+Tensor Shape	텐서 모양
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	숫자 묶음의 행과 열이 몇 개인지 나타냅니다. 모양을 보면 모델의 너비, 헤드, 어휘를 알 수 있습니다.
+Skip (Residual) Stream	스킵(잔차) 흐름
+The highway running from input to output that every layer reads from and writes updates into.	입력에서 출력까지 이어지는 고속도로입니다. 모든 레이어가 여기서 읽고 업데이트를 써넣습니다.
+Parameter Count	파라미터 수
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	모델이 학습한 숫자의 개수로, 5억 개에서 수천억 개까지 있습니다. 많을수록 더 많이 담을 수 있고 메모리도 더 필요합니다.
+Hardware Fit Check	하드웨어 적합성 확인
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	각 모델의 양자화된 메모리 사용량을 이 컴퓨터에서 실제로 쓸 수 있는 RAM 및 GPU 메모리와 비교합니다.
+Open Weights	오픈 웨이트
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	누구나 파일을 내려받아 실행하고, 내부를 들여다보고, 조정할 수 있는 모델입니다. 대부분 Hugging Face에 있습니다.
+Everything the page shows is computed here. The model's files are not sent anywhere.	페이지에 보이는 모든 것은 이 컴퓨터에서 계산됩니다. 모델 파일은 어디로도 전송되지 않습니다.
+Ask about this page	이 페이지에 대해 질문하기
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	어시스턴트는 페이지의 숫자를 볼 수 있으므로, 지금 눈앞에 보이는 내용을 그대로 물어볼 수 있습니다.
+Simple and Advanced	간편과 고급
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	상단의 스위치로 각 페이지에 표시되는 양을 바꿉니다. 간편은 핵심만 남기고, 고급은 모든 컨트롤을 보여 줍니다.
+List pipelines	파이프라인 목록
+Check a pipeline	파이프라인 점검
+Run a pipeline	파이프라인 실행
+Export a pipeline as a script	파이프라인을 스크립트로 내보내기
+Run a pipeline script	파이프라인 스크립트 실행
+List client tokens	접근 토큰 목록
+Make a client token	접근 토큰 만들기
+Rename a client token	접근 토큰 이름 바꾸기
+Change a token's scopes	접근 토큰 권한 바꾸기
+Revoke a client token	접근 토큰 취소
+Generate text	글 생성
+Next-token guesses	다음 토큰 예상
+Attention summary	어텐션 요약
+Tokenize	토큰으로 나누기
+Detokenize	토큰을 글로
+Encode text	글 인코딩
+Classify a picture	그림 분류
+Predict on rows	행으로 예측
+Tokenization space: tokenize	토큰 공간: 나누기
+Tokenization space: vocabulary forest	토큰 공간: 어휘의 숲
+Embedding space: ask	임베딩 공간: 묻기
+Model anatomy: circuits	모델 해부: 회로

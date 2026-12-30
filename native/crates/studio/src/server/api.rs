@@ -56,6 +56,9 @@ impl Who<'_> {
     fn check(&self, h: &Handle, name: &str, args: &Json) -> Result<(), CallError> {
         // Run spec::validate & check_paths BEFORE Gate::check / Confirmer::ask so invalid args
         // or forbidden paths never prompt the user.
+        if let Some(cap) = h.meta().find(name) {
+            crate::catalog::confirm::scopes_ok(self.caller.as_ref(), cap, args).inspect_err(|e| h.log_refused(&self.origin(), &cap.name, args, e))?;
+        }
         let cap = h.preflight(name, args)?;
         self.gate
             .check(self.caller.as_ref(), &cap, args)

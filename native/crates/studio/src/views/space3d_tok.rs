@@ -363,7 +363,7 @@ fn build_scene_for(th: &Theme, main: TokModel<'_>, other: Option<(TokModel<'_>, 
                 at += nb;
             }
         }
-        if tok.merge_count() == 0 {
+        if tok.merge_count() == 0 && !bytes_only(tok) {
             lattice(th, tok, &row, &spans, *z, ti, &mut nodes);
         }
         if !name.is_empty() {
@@ -457,6 +457,16 @@ fn lattice(th: &Theme, tok: &Vocab<'_>, row: &Row, spans: &[(f32, f32)], z: f32,
         let x = spans.first().map_or(0.0, |s| s.0) - 0.08;
         nodes.push(Node::sphere(format!("latname{ti}"), "label", [x, 0.08, z + 0.07], 0.006, rgb(th.muted)).label(if wordpiece { tr("WordPiece: longest piece from the left") } else { tr("Unigram lattice: most probable path") }));
     }
+}
+
+/// A vocabulary of single bytes only (a small model taught from scratch): there is nothing to choose
+/// between, so no lattice of pieces is drawn.
+fn bytes_only(tok: &Vocab) -> bool {
+    let n = tok.vocab_size();
+    (0..n.min(2000)).all(|i| {
+        let t = tok.token(i as u32);
+        t.starts_with('<') || t.chars().count() <= 1
+    })
 }
 
 trait IntoColor {

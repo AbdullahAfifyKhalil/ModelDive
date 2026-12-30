@@ -234,7 +234,7 @@ pub fn with_analysis<R>(p: &Progress, f: impl FnOnce(&modeldive_analysis::progre
     let _ = std::thread::Builder::new().spawn(move || {
         while !d2.load(std::sync::atomic::Ordering::Relaxed) {
             let (k, msg, _) = watcher.snapshot();
-            pp.set(k as f32, msg);
+            pp.set(k as f32, crate::lang::tr_dyn(&msg));
             if pp.cancelled() {
                 watcher.cancel();
             }

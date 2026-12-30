@@ -12,8 +12,8 @@ crate dependencies cannot be merged.
 
 1. Install a stable Rust toolchain via [rustup.rs](https://rustup.rs). Nothing else is required to
    compile or run the full native test suite.
-   - On **Linux**, install X11 development headers (`libx11-dev` on Debian/Ubuntu, `libX11-devel` on
-     Fedora).
+   - On **Linux**, install the X11 and XKB development headers (`libx11-dev libxkbcommon-dev` on Debian/Ubuntu,
+     `libX11-devel libxkbcommon-devel` on Fedora).
 
 ## Running Local Checks
 

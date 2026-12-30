@@ -760,7 +760,7 @@ impl MathView {
                         studio::draw_pill(ui, sr, &clean, scol, bg, Some(scol.with_alpha(if sel { 0.65 } else { 0.30 })), 10.5, Font::Mono);
                         if hov {
                             ui.set_cursor(modeldive_ui::Cursor::Hand);
-                            ui.tooltip(sr, format!("{} — {}", clean, sym.meaning));
+                            ui.tooltip(sr, format!("{} — {}", clean, crate::lang::tr_dyn(&sym.meaning)));
                         }
                         if ui.clicked(sr) {
                             clicked_sym_chip = Some((i, sym.id.clone(), sym.tensor.clone()));
@@ -804,7 +804,7 @@ impl MathView {
                     }
                 }
                 if let Some(s) = b.eqs.iter().flat_map(|e| &e.syms).find(|s| s.id == h.id) {
-                    let mut tip = format!("{} — {}", s.tex, s.meaning);
+                    let mut tip = format!("{} — {}", s.tex, crate::lang::tr_dyn(&s.meaning));
                     if let Some(tn) = &s.tensor {
                         tip += &format!("\n{tn}  {:?}  {}", s.shape, s.dtype);
                     } else if !s.shape.is_empty() {
@@ -859,7 +859,7 @@ impl MathView {
                 let node = math_tex::parse(&format!("\\sym{{{}}}{{{}}}", s.id, s.tex));
                 let mut hits = Vec::new();
                 math_tex::formula(ui, &node, Rect::new(sym_box.x + 10.0, sym_box.y + 8.0, sym_box.w - 14.0, 28.0), 20.0, &st_tex, 1.0, &mut hits);
-                let mh = ui.paragraph(ui.at(a, 66.0, (a.w - 66.0).max(40.0), y, 88.0), &s.meaning, 11.5, Font::Regular, t.ink2);
+                let mh = ui.paragraph(ui.at(a, 66.0, (a.w - 66.0).max(40.0), y, 88.0), &crate::lang::tr_dyn(&s.meaning), 11.5, Font::Regular, t.ink2);
                 y += mh.max(46.0) + 10.0;
                 if let Some(tn) = &s.tensor {
                     ui.label(Rect::new(a.x, y, a.w, 18.0), tn, 11.0, Font::Mono, t.ink);

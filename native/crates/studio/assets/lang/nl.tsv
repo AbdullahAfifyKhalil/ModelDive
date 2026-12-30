@@ -5324,7 +5324,7 @@ Conv 3, batch norm	Conv 3, batchnorm
 16 synthetic image tokens, 4 text tokens, synthetic conditioning	16 synthetische beeldtokens, 4 teksttokens, synthetische conditionering
 0.1 s synthetic two-tone signal at 16 kHz	Synthetisch tweetonig signaal van 0,1 s bij 16 kHz
 A matrix is a machine that turns one list of numbers into another by weighted sums. Every layer of a network is mostly such machines.	Een matrix is een machine die met gewogen sommen de ene lijst getallen in een andere omzet. Elke laag van een netwerk bestaat grotendeels uit zulke machines.
-Matmul is a linear map; W_Q, W_K, W_V project the residual stream onto head subspaces; residual adds sum vectors; the SVD W = UΣVᵀ shows which directions a matrix stretches; LoRA adds a rank-r update BA.	Matmul is een lineaire afbeelding; W_Q, W_K, W_V projecteren de residustroom op head-deelruimten; residu-optelling telt vectoren op; de SVD W = UΣVᵀ toont in welke richtingen een matrix uitrekt; LoRA voegt een update BA van rang r toe.
+Matmul is a linear map; W_Q, W_K, W_V project the residual stream onto head subspaces; residual adds sum vectors; the SVD W = UΣVᵀ shows which directions a matrix stretches; LoRA adds a rank-r update BA.	Matmul is een lineaire afbeelding; W_Q, W_K, W_V projecteren de residuele stroom op head-deelruimten; residu-optelling telt vectoren op; de SVD W = UΣVᵀ toont in welke richtingen een matrix uitrekt; LoRA voegt een update BA van rang r toe.
 Rank and spectra bound what a layer can express; orthogonal rotations (QuaRot, Hadamard) change the basis without changing the function, spreading outliers before quantisation; attention is a bilinear form xᵀW_QW_Kᵀy of rank ≤ head_dim.	Rang en spectra begrenzen wat een laag kan uitdrukken; orthogonale rotaties (QuaRot, Hadamard) veranderen de basis zonder de functie te veranderen en spreiden uitschieters vóór kwantisatie; attention is een bilineaire vorm xᵀW_QW_Kᵀy van rang ≤ head_dim.
 Softmax turns scores into percentages that add up to 100%. The model's answer is a probability for every token.	Softmax zet scores om in percentages die samen 100% vormen. Het antwoord van het model is een kans voor elk token.
 Temperature T divides the logits: T<1 sharpens, T>1 flattens; top-k and top-p cut the tail before sampling. Weight and activation distributions are summarised by mean, variance and kurtosis (outliers).	Temperatuur T deelt de logits: T<1 maakt scherper, T>1 vlakker; top-k en top-p knippen de staart af vóór het samplen. Verdelingen van gewichten en activaties worden samengevat door gemiddelde, variantie en kurtosis (uitschieters).
@@ -5368,7 +5368,7 @@ The {} of the {} values is computed per token; {} keeps the division safe when t
 The map is scale-invariant in x (up to eps), so its Jacobian is (g/rms)(I − x̂x̂ᵀ/d): it projects out the radial direction. Gradients through it are orthogonal to x, which is why pre-norm stacks train stably.	De afbeelding is schaalinvariant in x (tot op eps), dus de Jacobiaan is (g/rms)(I − x̂x̂ᵀ/d): hij projecteert de radiale richting weg. Gradiënten erdoorheen staan loodrecht op x, waardoor pre-norm-stapels stabiel trainen.
 Each token id picks one row of a {}×{} table: the token's starting vector.	Elk token-id kiest één rij uit een tabel van {}×{}: de beginvector van het token.
 A lookup is a matmul with a one-hot vector: h = Eᵀ e_x. Similar tokens end up with nearby rows (cosine similarity).	Een opzoeking is een matmul met een one-hot-vector: h = Eᵀ e_x. Vergelijkbare tokens krijgen rijen die dicht bij elkaar liggen (cosinusgelijkenis).
-The rows span a {}-dimensional space shared by every layer (the residual stream); tied embeddings reuse E as the unembedding, so logits are inner products with these rows.{}	De rijen spannen een {}-dimensionale ruimte op die door elke laag wordt gedeeld (de residustroom); gekoppelde embeddings hergebruiken E als unembedding, dus logits zijn inwendige producten met deze rijen.{}
+The rows span a {}-dimensional space shared by every layer (the residual stream); tied embeddings reuse E as the unembedding, so logits are inner products with these rows.{}	De rijen spannen een {}-dimensionale ruimte op die door elke laag wordt gedeeld (de residuele stroom); gekoppelde embeddings hergebruiken E als unembedding, dus logits zijn inwendige producten met deze rijen.{}
  The scale √d keeps the embedding's norm comparable to the layers' writes.	 De schaal √d houdt de norm van de embedding vergelijkbaar met die van de schrijfacties van de lagen.
 The token is widened to {} channels and mixed with the previous {} tokens by a short filter.	Het token wordt verbreed tot {} kanalen en met de vorige {} tokens gemengd door een kort filter.
 A depthwise causal convolution of width {} gives each channel a little local context before the scan.	Een depthwise causale convolutie met breedte {} geeft elk kanaal een beetje lokale context vóór de scan.
@@ -5381,7 +5381,7 @@ A linear recurrence with input-dependent decay; the general form shared by RWKV,
 The exact per-variant equations are not derived yet for this mixer (shown in its general form).	De exacte vergelijkingen per variant zijn voor deze mixer nog niet afgeleid (getoond in algemene vorm).
 Three learned matrices turn the token into a question (query), a label (key) and a message (value). There are {} question heads and {} label heads.	Drie geleerde matrices maken van het token een vraag (query), een label (key) en een boodschap (value). Er zijn {} vraag-heads en {} label-heads.
 {}: {} query heads share {} key/value heads ({} queries per key head), so the KV cache is {}× smaller than full multi-head attention.	{}: {} query-heads delen {} key/value-heads ({} queries per key-head), dus de KV-cache is {}× kleiner dan bij volledige multi-head attention.
-Each W is a linear map ℝ^{} → ℝ^(heads·{}); per head it projects the stream onto a {}-dimensional subspace. W_Q W_Kᵀ per head is a rank-≤{} bilinear form on the residual stream.	Elke W is een lineaire afbeelding ℝ^{} → ℝ^(heads·{}); per head projecteert hij de stroom op een {}-dimensionale deelruimte. W_Q W_Kᵀ per head is een bilineaire vorm van rang ≤{} op de residustroom.
+Each W is a linear map ℝ^{} → ℝ^(heads·{}); per head it projects the stream onto a {}-dimensional subspace. W_Q W_Kᵀ per head is a rank-≤{} bilinear form on the residual stream.	Elke W is een lineaire afbeelding ℝ^{} → ℝ^(heads·{}); per head projecteert hij de stroom op een {}-dimensionale deelruimte. W_Q W_Kᵀ per head is een bilineaire vorm van rang ≤{} op de residuele stroom.
 Position m turns each pair of numbers in q and k by an angle m·θ. {} pairs turn at different speeds, like the hands of many clocks.	Positie m draait elk paar getallen in q en k over een hoek m·θ. {} paren draaien met verschillende snelheden, als de wijzers van veel klokken.
 Pairs {}; base {}. Because rotations compose, q'·k' depends only on the distance m − n, so attention sees relative positions.	Paren {}; basis {}. Omdat rotaties samenstellen, hangt q'·k' alleen af van de afstand m − n, zodat attention relatieve posities ziet.
 Rᵀ_m R_n = R_(n−m): the score is a sum of cosines of (n−m)θ_i weighted by the pairs' complex products — a Fourier series in the offset. High frequencies resolve nearby tokens, low ones (down to {}) carry long range.{}	Rᵀ_m R_n = R_(n−m): de score is een som van cosinussen van (n−m)θ_i, gewogen met de complexe producten van de paren: een Fourierreeks in de offset. Hoge frequenties onderscheiden nabije tokens, lage (tot {}) dragen over lange afstand.{}
@@ -10223,7 +10223,7 @@ Skip this version	Deze versie overslaan
 Snap layers together visually to see how depth and width change model size.	Klik lagen aan elkaar en zie hoe diepte en breedte de grootte van het model veranderen.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Stapel bouwstenen om je eigen neurale netwerk te ontwerpen en zie meteen hoeveel parameters het heeft en hoeveel geheugen het vraagt.
 Start ModelDive in	ModelDive starten in
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Begin in een paar seconden met de ingebouwde offline demo-AI: zie hoe woorden tokens worden, volg live voorspellingen en ontdek meer dan 100 visuele ML-lessen, zonder iets in te stellen.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	Begin in een paar seconden met de ingebouwde offline demo-AI: zie hoe woorden tokens worden, volg live voorspellingen en ontdek meer dan 200 visuele ML-lessen, zonder iets in te stellen.
 Start learning ML & AI — step by step	Leer ML en AI, stap voor stap
 Start screen	Startscherm
 Start with plain-English animated concept cards — click any ML term to see how it works.	Begin met duidelijke geanimeerde begrippenkaarten: klik op een ML-term om te zien hoe het werkt.
@@ -10483,7 +10483,7 @@ Compare answers side by side on your eval prompts	Vergelijk antwoorden naast elk
 Compare attention flow across different prompts	Vergelijk hoe attention bij verschillende prompts loopt
 Compare history	Geschiedenis vergelijken
 Compare intermediate denoising steps interactively	Vergelijk de tussenstappen van het ontruisen
-Compare layer-by-layer residual stream drift per step	Vergelijk stap voor stap hoe de residustroom per laag verschuift
+Compare layer-by-layer residual stream drift per step	Vergelijk stap voor stap hoe de residuele stroom per laag verschuift
 Compare local wattage and CO2 per 1M tokens against hosted API pricing across quantization levels and batch sizes.	Vergelijk het verbruik hier en de CO₂ per 1 miljoen tokens met de prijzen van gehoste API’s, per kwantisatieniveau en batchgrootte.
 Compare math, code, and prose routing patterns	Vergelijk hoe wiskunde, code en proza over de experts verdeeld worden
 Compare perplexity before and after quantization or edits	Vergelijk perplexiteit vóór en na kwantisatie of bewerkingen
@@ -10534,7 +10534,7 @@ Dataset Profile & Results	Profiel van de dataset en resultaten
 Dataset audit, cleaning & BPE tokeniser	Dataset controleren en opschonen, BPE-tokenizer
 Dataset file or folder	Datasetbestand of -map
 Dataset selection changed	Andere dataset gekozen
-Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	Decodeer de residustroom na elk transformerblok en zie hoe vroege gokken scherper worden, tot het uiteindelijke woord.
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	Decodeer de residuele stroom na elk transformerblok en zie hoe vroege gokken scherper worden, tot het uiteindelijke woord.
 Decompose tangled neurons into clean concepts	Haal verstrengelde neuronen uit elkaar tot heldere concepten
 DeepMind AlphaFold	DeepMind AlphaFold
 Deoxyhemoglobin	Deoxyhemoglobine
@@ -10546,7 +10546,7 @@ Discover what individual MLP neurons respond to	Ontdek waar elk MLP-neuron op re
 Disk-assisted	Met hulp van de schijf
 Display & Selection	Weergave en selectie
 Diverging positive & negative token impact bars	Balken met de positieve en negatieve invloed van elk token
-Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	Schuif live met temperatuur, top-k, RMSNorm ε en steering α van de residustroom
+Drag Temperature, Top-k, RMSNorm ε, and residual steering α live	Schuif live met temperatuur, top-k, RMSNorm ε en steering α van de residuele stroom
 Drew–Dickerson dodecamer	Dodecameer van Drew–Dickerson
 Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	Sleep een afbeelding of prompt hierheen en bekijk patch-embeddings, cross-attention en het ontruisen, stap voor stap.
 ENERGY & COST	ENERGIE en KOSTEN
@@ -21265,3 +21265,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	Knoppen
 Press the stick, or the small button, to bring the buttons back	Druk op de stick of de kleine knop om de knoppen terug te halen
 The numbers of this layer, on the wall beside you	De getallen van deze laag, op de muur naast u
+Unpin from top	Losmaken van boven
+Explain attention…	Leg attention uit…
+Install in Cursor	Installeren in Cursor
+Connect AI Agents (MCP)	AI-agents verbinden (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	Verbind de ruim 690 tools van ModelDive met Cursor, Claude Code, Antigravity, Codex of OpenCode.
+No paired headsets yet — enter the 6-digit code to pair.	Nog geen headset gekoppeld. Voer de code van 6 cijfers in om te koppelen.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	Snelgids en bediening (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	Link openen
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	Typ de HTTPS-link in de browser van de headset → Geavanceerd → één keer Doorgaan.
+Pair & Enter	Koppelen en binnengaan
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	Voer de code van 6 cijfers in en start daarna VR of AR (passthrough).
+Walk & Pinch	Lopen en knijpen
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	Linkerstick: lopen · Rechterstick: draaien · Trekker of kneep: lagen en tokens kiezen.
+attention weights: each row sums to 1	attentiegewichten: elke rij telt op tot 1
+keys	keys
+logits	logits
+narrows back	terug naar de oorspronkelijke breedte
+projects to the inner width twice: the stream u and the gate z	projecteert twee keer naar de binnenbreedte: de stroom u en de poort z
+the (negative) decay rates, −exp(A_log), one per channel and state	de (negatieve) vervalsnelheden, −exp(A_log), één per kanaal en toestand
+the block's write	wat het blok schrijft
+the convolved input	de invoer na de convolutie
+the embedding table: one row per token id	de embeddingtabel: één rij per token-id
+the id of token t	het id van token t
+the learned per-channel bias	de geleerde bias per kanaal
+the learned per-channel gain	de geleerde versterking per kanaal
+the normalised row	de genormaliseerde rij
+the recurrent state	de recurrente toestand
+the residual stream	de residuele stroom
+the residual stream entering layer 0	de residuele stroom die laag 0 ingaat
+the residual stream entering the norm, one row per token	de residuele stroom die de normalisatie ingaat, één rij per token
+the skip connection per channel	de overslaverbinding per kanaal
+values mixed by the weights	waarden gemengd met de gewichten
+writes the heads back into the residual stream	schrijft de heads terug in de residuele stroom
+Wait (test job)	Wachten (testtaak)
+Open a model	Model openen
+Recently opened models	Recent geopende modellen
+Open an example model	Voorbeeldmodel openen
+Open a recent model again	Recent model opnieuw openen
+Close the model	Model sluiten
+Model config	Modelconfiguratie
+Hardware estimate	Hardwareschatting
+List views	Pagina’s tonen
+Current view	Huidige pagina
+Read a view	Pagina lezen
+Keep a view's result	Resultaat van een pagina bewaren
+A view's 3-D scene	3-D-scène van een pagina
+Open a view	Pagina openen
+Read the Workspace	Werkruimte lezen
+Set the Workspace	Werkruimte instellen
+List jobs	Taken tonen
+Read a job	Taak lezen
+Cancel a job	Taak annuleren
+List results	Resultaten tonen
+Read a result	Resultaat lezen
+Compare results	Resultaten vergelijken
+Snapshot a view	Afbeelding van een pagina
+Open the assistant	Assistent openen
+Assistant state	Toestand van de assistent
+The idea behind a view	Het idee achter een pagina
+Progress in the course	Voortgang in de cursus
+The running equations as a picture	De lopende vergelijkingen als afbeelding
+Ask the assistant about what is shown	De assistent vragen over wat je ziet
+Start a ready model	Kant-en-klaar model starten
+Play the introduction film	Introductiefilm afspelen
+Take the tour	Rondleiding volgen
+Light or dark	Licht of donker
+Read settings	Instellingen lezen
+Change a setting	Instelling wijzigen
+Search Kaggle	Zoeken op Kaggle
+Kaggle page	Kaggle-pagina
+Keep a Kaggle copy	Kaggle-kopie bewaren
+Use a model now	Model nu gebruiken
+Download a model	Model downloaden
+Search the Hub	Zoeken op de Hub
+Hub repository	Hub-repository
+List tensors	Tensoren tonen
+Tensor statistics	Tensorstatistieken
+Tensor values	Tensorwaarden
+Time Complexity	Tijdcomplexiteit
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	Hoe het aantal stappen groeit met de grootte n van de invoer. De pagina telt de stappen en tekent ze naast de curve die de theorie voorspelt.
+Space Complexity	Ruimtecomplexiteit
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	Extra werkgeheugen naast de invoer zelf, van in-place sorteren met O(1) tot samenvoegen via een buffer met O(n).
+Algorithm Race	Algoritmerace
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	Voert alle algoritmen voor hetzelfde probleem naast elkaar uit op precies dezelfde invoer, zodat je de verschillen in efficiëntie live ziet.
+The pieces of text a language model reads and writes. A common word is usually one token.	De stukjes tekst die een taalmodel leest en schrijft. Een gewoon woord is meestal één token.
+Logits & Probabilities	Logits en kansen
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	Ruwe scores die softmax omzet in kansen voor het volgende woord, samen 100%.
+How each word looks back at earlier words to gather context before deciding what comes next.	Hoe elk woord terugkijkt naar eerdere woorden om context te verzamelen voordat wordt bepaald wat er volgt.
+pLDDT Confidence	pLDDT-betrouwbaarheid
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	Hoe zeker de structuur is per residu, van 0 tot 100: boven 90 is de nauwkeurigheid zeer hoog; onder 50 gaat het vaak om flexibele of ongeordende gebieden.
+PAE (Aligned Error)	PAE (fout na uitlijning)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	Hoeveel ångström de positie van twee residuen ten opzichte van elkaar ernaast kan zitten. Donkere blokken zijn delen die bij elkaar blijven.
+TM-score & RMSD	TM-score en RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	Maten voor gelijkenis die voorspelde vouwingen vergelijken met experimentele PDB-structuren (TM-score > 0.5 wijst op dezelfde vouwing).
+Token Length Distribution	Verdeling van tokenlengtes
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	Hoeveel tokens elk voorbeeld inneemt. Heel lange rijen worden bij het trainen afgekapt, en heel korte zijn vaak kapot.
+Deduplication	Ontdubbeling
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	Vindt identieke en bijna identieke rijen, zodat modellen generaliseren in plaats van herhaalde trainingsvoorbeelden te onthouden.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	Projecteert tekstvoorbeelden op 2D/3D-coördinaten, zodat je vergelijkbare onderwerpen bij elkaar ziet liggen.
+VRAM & Unified Memory	VRAM en gedeeld geheugen
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	Het snelle geheugen waarin het model staat terwijl het draait. De grootte bepaalt hoe groot een model op deze computer kan zijn.
+Quantisation Preset	Kwantisatie-voorinstelling
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	16-bits gewichten comprimeren naar 4 of 8 bits (`Q4_K_M`, `Q8_0`) maakt het RAM-gebruik 2–4× kleiner, met minimaal kwaliteitsverlies.
+Memory Bandwidth	Geheugenbandbreedte
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	Hoe snel de gewichten gelezen kunnen worden. Elk nieuw token leest ze allemaal één keer, dus meestal bepaalt dit de maximale snelheid.
+GGUF & MLX	GGUF en MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	Twee bestandsformaten om een model op je eigen computer te draaien: GGUF werkt bijna overal, MLX is gemaakt voor Apple-chips.
+Importance Matrix (imatrix)	Belangrijkheidsmatrix (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	Kalibratiestatistieken die de gevoeligste gewichten beschermen bij kwantisatie naar weinig bits.
+Streaming Conversion	Streamende conversie
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	Converteert tensor voor tensor rechtstreeks vanaf de schijf, zodat ook modellen die groter zijn dan het RAM zonder problemen worden omgezet.
+Layer Stack	Lagenstapel
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	Herhaalde blokken van self-attention- en feed-forwardlagen (MLP) die token-embeddings omzetten in voorspellingen.
+Tensor Shape	Tensorvorm
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	Hoeveel rijen en kolommen een blok getallen heeft. Aan de vormen kun je de breedte van het model, de heads en het vocabulaire aflezen.
+Skip (Residual) Stream	Residuele stroom (skip)
+The highway running from input to output that every layer reads from and writes updates into.	De hoofdweg van invoer naar uitvoer, waar elke laag uit leest en zijn aanpassingen in schrijft.
+Parameter Count	Aantal parameters
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	Hoeveel geleerde getallen het model heeft, van een half miljard tot honderden miljarden. Met meer kan het meer bevatten, en heeft het meer geheugen nodig.
+Hardware Fit Check	Hardwarecheck
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	Vergelijkt het geheugengebruik van elk gekwantiseerd model met het RAM en GPU-geheugen dat echt beschikbaar is op je computer.
+Open Weights	Open gewichten
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	Modellen waarvan iedereen de bestanden mag downloaden, uitvoeren, vanbinnen bekijken en bijtrainen, de meeste van Hugging Face.
+Everything the page shows is computed here. The model's files are not sent anywhere.	Alles wat de pagina toont, wordt hier berekend. De bestanden van het model worden nergens naartoe gestuurd.
+Ask about this page	Vraag iets over deze pagina
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	De assistent ziet de getallen op de pagina, dus je kunt vragen stellen over precies wat je voor je hebt.
+Simple and Advanced	Eenvoudig en Geavanceerd
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	De schakelaar bovenaan bepaalt hoeveel elke pagina toont. Eenvoudig houdt het bij de hoofdzaken, Geavanceerd toont alle bediening.
+List pipelines	Pipelines tonen
+Check a pipeline	Pipeline controleren
+Run a pipeline	Pipeline uitvoeren
+Export a pipeline as a script	Pipeline als script exporteren
+Run a pipeline script	Pipelinescript uitvoeren
+List client tokens	Toegangstokens tonen
+Make a client token	Toegangstoken maken
+Rename a client token	Toegangstoken hernoemen
+Change a token's scopes	Rechten van een toegangstoken wijzigen
+Revoke a client token	Toegangstoken intrekken
+Generate text	Tekst genereren
+Next-token guesses	Gokken voor het volgende token
+Attention summary	Samenvatting van de attentie
+Tokenize	In tokens splitsen
+Detokenize	Van tokens naar tekst
+Encode text	Tekst coderen
+Classify a picture	Afbeelding classificeren
+Predict on rows	Voorspellen uit rijen
+Tokenization space: tokenize	Tokenruimte: splitsen
+Tokenization space: vocabulary forest	Tokenruimte: bos van de woordenschat
+Embedding space: ask	Embeddingruimte: vragen
+Model anatomy: circuits	Anatomie van het model: circuits

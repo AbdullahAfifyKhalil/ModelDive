@@ -651,6 +651,10 @@ pub fn digits_for(s: &str, code: &str) -> String {
 }
 
 fn digits_in(s: &str, lang: &Language) -> String {
+    // A version (0.7.0) is a name, not a number.
+    if s.matches('.').count() >= 2 && s.trim_start_matches('v').bytes().all(|b| b.is_ascii_digit() || b == b'.') {
+        return s.to_string();
+    }
     let Some(zero) = native_zero(lang) else { return s.to_string() };
     let chars: Vec<char> = s.chars().collect();
     let between = |i: usize| i > 0 && chars[i - 1].is_ascii_digit() && chars.get(i + 1).is_some_and(char::is_ascii_digit);

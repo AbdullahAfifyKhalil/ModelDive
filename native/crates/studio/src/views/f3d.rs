@@ -214,6 +214,7 @@ impl Stage {
         let lb = self.labels_button(ui, r);
         let mut controls = controls.to_vec();
         controls.push(lb);
+        self.s3.guided = self.nav.enabled;
         self.s3.draw(ui, r, &controls, dt);
         {
             use super::f3d_labels as fl;

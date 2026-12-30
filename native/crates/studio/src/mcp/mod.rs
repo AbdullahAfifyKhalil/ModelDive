@@ -753,6 +753,10 @@ impl Mcp {
         let token = params.at(&["_meta", "progressToken"]).cloned();
         let key = id.to_compact();
         // Run spec::validate & check_paths BEFORE Gate::check / Confirmer::ask.
+        if let Err(e) = crate::catalog::confirm::scopes_ok(caller.as_ref(), &cap, &args) {
+            self.handle.log_refused(&origin, &cap.name, &args, &e);
+            return Some(response(id, tool_result_for(Err(e), has_output_schema)));
+        }
         if let Err(e) = self.handle.preflight(&cap.name, &args) {
             return Some(response(id, tool_result_for(Err(e), has_output_schema)));
         }

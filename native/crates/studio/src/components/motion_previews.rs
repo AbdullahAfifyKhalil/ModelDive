@@ -4,6 +4,7 @@
 //! own live, immediately interpretable motion-graphics animation so beginners and experts alike
 //! understand what the view visualizes at a glance before opening a file.
 
+use crate::lang::tr;
 use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::{Font, Ui};
 
@@ -1010,7 +1011,7 @@ fn anim_chat_stream(ui: &mut Ui, r: Rect, t: f32, acc: Color) {
     let b1 = Rect::new(r.right() - r.w * 0.54, r.y + 8.0, r.w * 0.52, 26.0);
     ui.canvas.fill_round_rect(b1, 9.0, acc.with_alpha(0.32));
     ui.canvas.stroke_round_rect(b1, 9.0, 1.0, acc.with_alpha(0.65));
-    ui.label(Rect::new(b1.x + 10.0, b1.y, b1.w - 16.0, b1.h), "Explain attention…", 10.5, Font::Medium, Color::WHITE);
+    ui.label(Rect::new(b1.x + 10.0, b1.y, b1.w - 16.0, b1.h), &tr("Explain attention…"), 10.5, Font::Medium, Color::WHITE);
 
     let b2 = Rect::new(r.x + 4.0, r.y + 44.0, r.w * 0.78, (r.h - 52.0).max(48.0));
     ui.canvas.fill_round_rect(b2, 10.0, Color::WHITE.with_alpha(0.07));

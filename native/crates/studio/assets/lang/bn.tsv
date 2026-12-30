@@ -10223,7 +10223,7 @@ Skip this version	এই সংস্করণটি এড়িয়ে য�
 Snap layers together visually to see how depth and width change model size.	লেয়ারগুলো একটির সঙ্গে আরেকটি জুড়ে দেখুন গভীরতা ও প্রস্থ কীভাবে মডেলের আকার বদলায়।
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	ব্লক সাজিয়ে নিজের নিউরাল নেটওয়ার্ক বানান, আর প্যারামিটার ও মেমরি সঙ্গে সঙ্গে দেখুন।
 Start ModelDive in	ModelDive চালু হবে
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	বিল্ট-ইন অফলাইন ডেমো AI দিয়ে কয়েক সেকেন্ডেই শুরু করুন — শব্দকে টোকেন হতে দেখুন, লাইভ অনুমান দেখুন, আর ১০০+ ভিজ্যুয়াল ML পাঠ ঘুরে দেখুন, কোনো সেটআপ ছাড়াই।
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	বিল্ট-ইন অফলাইন ডেমো AI দিয়ে কয়েক সেকেন্ডেই শুরু করুন — শব্দকে টোকেন হতে দেখুন, লাইভ অনুমান দেখুন, আর ২০০+ ভিজ্যুয়াল ML পাঠ ঘুরে দেখুন, কোনো সেটআপ ছাড়াই।
 Start learning ML & AI — step by step	ধাপে ধাপে ML ও AI শেখা শুরু করুন
 Start screen	শুরুর স্ক্রিন
 Start with plain-English animated concept cards — click any ML term to see how it works.	সহজ অ্যানিমেটেড ধারণা কার্ড দিয়ে শুরু করুন — কীভাবে কাজ করে দেখতে যেকোনো ML শব্দে ক্লিক করুন।
@@ -21265,3 +21265,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	বোতাম
 Press the stick, or the small button, to bring the buttons back	বোতামগুলো ফিরিয়ে আনতে স্টিক বা ছোট বোতামটি চাপুন
 The numbers of this layer, on the wall beside you	এই স্তরের সংখ্যাগুলো, আপনার পাশের দেয়ালে
+Unpin from top	উপর থেকে আনপিন করুন
+Explain attention…	অ্যাটেনশন ব্যাখ্যা করো…
+Install in Cursor	Cursor-এ ইনস্টল করুন
+Connect AI Agents (MCP)	AI এজেন্ট যুক্ত করুন (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	ModelDive-এর 690+ টুল Cursor, Claude Code, Antigravity, Codex বা OpenCode-এ যুক্ত করুন।
+No paired headsets yet — enter the 6-digit code to pair.	এখনও কোনো হেডসেট পেয়ার করা হয়নি। পেয়ার করতে 6 সংখ্যার কোড দিন।
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	দ্রুত নির্দেশিকা ও নিয়ন্ত্রণ (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	লিঙ্ক খুলুন
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	হেডসেটের ব্রাউজারে HTTPS লিঙ্কটি লিখুন → Advanced → একবার Proceed।
+Pair & Enter	পেয়ার করে ঢুকুন
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	6 সংখ্যার কোড দিন, তারপর VR বা AR (পাসথ্রু)-তে ঢোকার বোতাম চাপুন।
+Walk & Pinch	হাঁটুন ও পিঞ্চ করুন
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	বাঁ স্টিকে হাঁটা · ডান স্টিকে ঘোরা · ট্রিগার বা পিঞ্চে লেয়ার ও টোকেন বাছাই।
+attention weights: each row sums to 1	অ্যাটেনশন ওয়েট: প্রতিটি সারির যোগফল 1
+keys	কী
+logits	লজিট
+narrows back	আবার আগের প্রস্থে ফেরায়
+projects to the inner width twice: the stream u and the gate z	ভেতরের প্রস্থে দুবার প্রক্ষেপ করে: ধারা u ও গেট z
+the (negative) decay rates, −exp(A_log), one per channel and state	(ঋণাত্মক) ক্ষয়ের হার, −exp(A_log), প্রতি চ্যানেল ও অবস্থায় একটি
+the block's write	ব্লকের লেখা
+the convolved input	কনভলিউশনের পরের ইনপুট
+the embedding table: one row per token id	এমবেডিং টেবিল: প্রতি টোকেন আইডিতে একটি সারি
+the id of token t	টোকেন t-এর আইডি
+the learned per-channel bias	প্রতি চ্যানেলে শেখা বায়াস
+the learned per-channel gain	প্রতি চ্যানেলে শেখা গেইন
+the normalised row	নরমালাইজ করা সারি
+the recurrent state	রিকারেন্ট অবস্থা
+the residual stream	রেসিডুয়াল স্ট্রিম
+the residual stream entering layer 0	স্তর 0-এ ঢোকা রেসিডুয়াল স্ট্রিম
+the residual stream entering the norm, one row per token	নরমে ঢোকা রেসিডুয়াল স্ট্রিম, প্রতি টোকেনে একটি সারি
+the skip connection per channel	প্রতি চ্যানেলে স্কিপ সংযোগ
+values mixed by the weights	ওয়েট দিয়ে মেশানো ভ্যালু
+writes the heads back into the residual stream	হেডগুলোর ফল রেসিডুয়াল স্ট্রিমে লিখে দেয়
+Wait (test job)	অপেক্ষা (পরীক্ষামূলক কাজ)
+Open a model	মডেল খুলুন
+Recently opened models	সম্প্রতি খোলা মডেল
+Open an example model	একটি উদাহরণ মডেল খুলুন
+Open a recent model again	সাম্প্রতিক মডেল আবার খুলুন
+Close the model	মডেল বন্ধ করুন
+Model config	মডেলের কনফিগ
+Hardware estimate	হার্ডওয়্যারের হিসাব
+List views	পেজের তালিকা
+Current view	বর্তমান পেজ
+Read a view	একটি পেজ পড়ুন
+Keep a view's result	পেজের ফলাফল রেখে দিন
+A view's 3-D scene	পেজের 3-D দৃশ্য
+Open a view	একটি পেজ খুলুন
+Read the Workspace	ওয়ার্কস্পেস পড়ুন
+Set the Workspace	ওয়ার্কস্পেস ঠিক করুন
+List jobs	কাজের তালিকা
+Read a job	একটি কাজ পড়ুন
+Cancel a job	একটি কাজ বাতিল করুন
+List results	ফলাফলের তালিকা
+Read a result	একটি ফলাফল পড়ুন
+Compare results	ফলাফল তুলনা করুন
+Snapshot a view	পেজের ছবি নিন
+Open the assistant	সহকারী খুলুন
+Assistant state	সহকারীর অবস্থা
+The idea behind a view	পেজের পেছনের ধারণা
+Progress in the course	কোর্সে অগ্রগতি
+The running equations as a picture	চলমান সমীকরণের ছবি
+Ask the assistant about what is shown	যা দেখা যাচ্ছে তা নিয়ে সহকারীকে জিজ্ঞেস করুন
+Start a ready model	তৈরি মডেল চালু করুন
+Play the introduction film	পরিচিতি ফিল্ম চালান
+Take the tour	ট্যুর নিন
+Light or dark	হালকা বা গাঢ়
+Read settings	সেটিংস পড়ুন
+Change a setting	একটি সেটিং বদলান
+Search Kaggle	Kaggle-এ খুঁজুন
+Kaggle page	Kaggle পেজ
+Keep a Kaggle copy	Kaggle-এর কপি রাখুন
+Use a model now	এখনই একটি মডেল ব্যবহার করুন
+Download a model	মডেল ডাউনলোড করুন
+Search the Hub	Hub-এ খুঁজুন
+Hub repository	Hub রিপোজিটরি
+List tensors	টেনসরের তালিকা
+Tensor statistics	টেনসরের পরিসংখ্যান
+Tensor values	টেনসরের মান
+Time Complexity	টাইম কমপ্লেক্সিটি
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	ইনপুটের আকার n বাড়লে ধাপের সংখ্যা কীভাবে বাড়ে। পাতাটি ধাপ গোনে এবং তত্ত্ব যে রেখা অনুমান করে তার পাশে এঁকে দেখায়।
+Space Complexity	স্পেস কমপ্লেক্সিটি
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	ইনপুট ছাড়াও কাজের জন্য যে বাড়তি মেমরি লাগে: O(1) ইন-প্লেস সর্ট থেকে O(n) বাফার-নির্ভর মার্জ পর্যন্ত।
+Algorithm Race	অ্যালগরিদমের দৌড়
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	একই সমস্যার সব অ্যালগরিদম হুবহু একই ইনপুটে পাশাপাশি চালায়, যাতে দক্ষতার পার্থক্য সরাসরি দেখতে পারেন।
+The pieces of text a language model reads and writes. A common word is usually one token.	ভাষা মডেল লেখার যে ছোট ছোট টুকরো পড়ে ও লেখে। প্রচলিত একটি শব্দ সাধারণত একটি টোকেন।
+Logits & Probabilities	লজিট ও সম্ভাবনা
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	কনফিডেন্সের কাঁচা স্কোর, যা softmax পরের শব্দের সম্ভাবনায় বদলে দেয়; সব মিলিয়ে যোগফল 100%।
+How each word looks back at earlier words to gather context before deciding what comes next.	এরপর কী আসবে তা ঠিক করার আগে প্রতিটি শব্দ কীভাবে আগের শব্দগুলোর দিকে ফিরে তাকিয়ে প্রসঙ্গ জোগাড় করে।
+pLDDT Confidence	pLDDT কনফিডেন্স
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	প্রতিটি রেসিডিউর গঠন নিয়ে কনফিডেন্স, 0–100: 90-এর বেশি মানে খুবই নির্ভুল; 50-এর কম হলে প্রায়ই তা নমনীয় বা বিশৃঙ্খল অংশ।
+PAE (Aligned Error)	PAE (অ্যালাইনমেন্টের ত্রুটি)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	দুটি রেসিডিউর পারস্পরিক অবস্থানে কত অ্যাংস্ট্রম ভুল থাকতে পারে। গাঢ় ব্লকগুলো হলো একসঙ্গে জুড়ে থাকা অংশ।
+TM-score & RMSD	TM-score ও RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	গঠনের মিল মাপার সূচক, যা অনুমান করা ভাঁজকে PDB-র পরীক্ষালব্ধ গঠনের সঙ্গে তুলনা করে (TM-score > 0.5 মানে একই ভাঁজ)।
+Token Length Distribution	টোকেন দৈর্ঘ্যের বণ্টন
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	প্রতিটি উদাহরণে কত টোকেন লাগে। খুব লম্বা সারি ট্রেনিংয়ে কেটে যায়, আর খুব ছোট সারিতে প্রায়ই গোলমাল থাকে।
+Deduplication	ডুপ্লিকেট বাদ দেওয়া
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	হুবহু এক ও প্রায় এক সারি খুঁজে বের করে, যাতে মডেল বারবার আসা উদাহরণ মুখস্থ না করে সাধারণ নিয়ম শেখে।
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	লেখার উদাহরণগুলোকে 2D/3D স্থানাঙ্কে বসায়, যাতে একই ধরনের বিষয় কাছাকাছি জড়ো হয়ে দেখা যায়।
+VRAM & Unified Memory	VRAM ও ইউনিফাইড মেমরি
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	চলার সময় মডেল যে দ্রুত মেমরিতে থাকে। এর আকারই ঠিক করে এই কম্পিউটার কত বড় মডেল চালাতে পারবে।
+Quantisation Preset	কোয়ান্টাইজেশন প্রিসেট
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	16-বিট ওয়েটকে 4-বিট বা 8-বিটে (`Q4_K_M`, `Q8_0`) সংকুচিত করলে RAM 2–4 গুণ কম লাগে, মান প্রায় কমেই না।
+Memory Bandwidth	মেমরি ব্যান্ডউইডথ
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	ওয়েট কত দ্রুত পড়া যায়। প্রতিটি নতুন টোকেনের জন্য সব ওয়েট একবার পড়তে হয়, তাই গতি সাধারণত এখানেই আটকায়।
+GGUF & MLX	GGUF ও MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	নিজের কম্পিউটারে মডেল চালানোর দুটি ফাইল ফরম্যাট: GGUF প্রায় সবখানে চলে, MLX তৈরি Apple চিপের জন্য।
+Importance Matrix (imatrix)	গুরুত্ব ম্যাট্রিক্স (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	ক্যালিব্রেশনের পরিসংখ্যান, যা কম বিটে কোয়ান্টাইজেশনের সময় সবচেয়ে সংবেদনশীল ওয়েটগুলোকে রক্ষা করে।
+Streaming Conversion	স্ট্রিমিং রূপান্তর
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	ডিস্ক থেকে সরাসরি একটি একটি করে টেনসর রূপান্তর করে, তাই সিস্টেমের RAM-এর চেয়ে বড় মডেলও নির্বিঘ্নে রূপান্তর হয়।
+Layer Stack	লেয়ার স্ট্যাক
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	সেলফ-অ্যাটেনশন ও ফিড-ফরওয়ার্ড (MLP) লেয়ারের বারবার আসা ব্লক, যা টোকেন এমবেডিংকে অনুমানে বদলে দেয়।
+Tensor Shape	টেনসরের আকৃতি
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	সংখ্যার একটি ব্লকে কত সারি ও কত কলাম আছে। আকৃতি দেখেই মডেলের প্রস্থ, হেড ও শব্দভান্ডার বোঝা যায়।
+Skip (Residual) Stream	স্কিপ (রেসিডুয়াল) স্ট্রিম
+The highway running from input to output that every layer reads from and writes updates into.	ইনপুট থেকে আউটপুট পর্যন্ত চলা মহাসড়ক, যেখান থেকে প্রতিটি লেয়ার পড়ে এবং যেখানে নিজের আপডেট লেখে।
+Parameter Count	প্যারামিটার সংখ্যা
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	মডেলের শেখা সংখ্যা কতগুলো: আধা বিলিয়ন থেকে কয়েকশো বিলিয়ন। বেশি হলে বেশি কিছু ধরে রাখতে পারে, মেমরিও বেশি লাগে।
+Hardware Fit Check	হার্ডওয়্যারে চলবে কি না যাচাই
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	কোয়ান্টাইজ করা প্রতিটি মডেলের কত মেমরি লাগে, তা আপনার কম্পিউটারে সত্যিই খালি থাকা RAM ও GPU মেমরির সঙ্গে মিলিয়ে দেখে।
+Open Weights	ওপেন ওয়েট
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	যেসব মডেলের ফাইল যে কেউ ডাউনলোড করতে, চালাতে, ভেতরে দেখতে ও টিউন করতে পারে; বেশির ভাগই Hugging Face থেকে।
+Everything the page shows is computed here. The model's files are not sent anywhere.	পাতায় যা দেখা যায় তার সবই এই কম্পিউটারে হিসাব করা। মডেলের ফাইল কোথাও পাঠানো হয় না।
+Ask about this page	এই পাতা নিয়ে জিজ্ঞেস করুন
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	অ্যাসিস্ট্যান্ট পাতার সংখ্যাগুলো দেখতে পায়, তাই আপনার সামনে যা আছে ঠিক তা নিয়েই প্রশ্ন করতে পারেন।
+Simple and Advanced	সহজ ও অ্যাডভান্সড
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	উপরের সুইচটি ঠিক করে প্রতিটি পাতায় কতটা দেখানো হবে। সহজ শুধু দরকারি জিনিস রাখে, অ্যাডভান্সড সব কন্ট্রোল দেখায়।
+List pipelines	পাইপলাইনের তালিকা
+Check a pipeline	পাইপলাইন যাচাই করুন
+Run a pipeline	পাইপলাইন চালান
+Export a pipeline as a script	পাইপলাইন স্ক্রিপ্ট হিসেবে রপ্তানি করুন
+Run a pipeline script	পাইপলাইন স্ক্রিপ্ট চালান
+List client tokens	অ্যাক্সেস টোকেনের তালিকা
+Make a client token	অ্যাক্সেস টোকেন তৈরি করুন
+Rename a client token	অ্যাক্সেস টোকেনের নাম বদলান
+Change a token's scopes	অ্যাক্সেস টোকেনের অনুমতি বদলান
+Revoke a client token	অ্যাক্সেস টোকেন বাতিল করুন
+Generate text	লেখা তৈরি করুন
+Next-token guesses	পরের টোকেনের অনুমান
+Attention summary	অ্যাটেনশনের সারাংশ
+Tokenize	টোকেনে ভাগ করুন
+Detokenize	টোকেন থেকে লেখা
+Encode text	লেখা এনকোড করুন
+Classify a picture	ছবির শ্রেণি চিনুন
+Predict on rows	সারি থেকে পূর্বাভাস
+Tokenization space: tokenize	টোকেনের জগৎ: টোকেনে ভাগ করুন
+Tokenization space: vocabulary forest	টোকেনের জগৎ: শব্দভান্ডারের বন
+Embedding space: ask	এমবেডিংয়ের জগৎ: জিজ্ঞেস করুন
+Model anatomy: circuits	মডেলের গঠন: সার্কিট

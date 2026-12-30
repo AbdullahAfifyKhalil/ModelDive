@@ -440,7 +440,40 @@ pub(crate) fn check_paths(cap: &Capability, args: &Json) -> Result<(), CallError
             super::util::readable(v)?;
         }
     }
-    Ok(())
+    // Words that may also name a file (a run id or its rows file, a session or its .json, a list of
+    // models): a private place is refused there too, whatever the parameter is called.
+    match args {
+        Json::Object(fields) => fields.iter().try_for_each(|(_, v)| no_private_file(v)),
+        _ => Ok(()),
+    }
+}
+
+/// Refuse a value that names an existing private file or folder, by itself or in a list.
+fn no_private_file(v: &Json) -> Result<(), CallError> {
+    match v {
+        Json::Str(s) => {
+            let named = |p: &str| -> Result<(), CallError> {
+                let p = p.trim();
+                let path = match p.strip_prefix("~/") {
+                    Some(rest) => crate::settings::home_dir().join(rest),
+                    None => std::path::PathBuf::from(p.strip_prefix("file://").unwrap_or(p)),
+                };
+                if p.is_empty() || p.len() > 4096 || p.contains('\0') || !path.exists() {
+                    return Ok(());
+                }
+                super::util::refuse_private(&path)
+            };
+            // Long texts (a prompt, a script) are not names of files.
+            if s.len() > 16 << 10 {
+                return Ok(());
+            }
+            named(s)?;
+            s.split([',', ';', '|', '\n']).filter(|p| p.len() < s.len()).try_for_each(named)
+        }
+        Json::Array(a) => a.iter().try_for_each(no_private_file),
+        Json::Object(f) => f.iter().try_for_each(|(_, v)| no_private_file(v)),
+        _ => Ok(()),
+    }
 }
 
 /// A view action: the view is shown (so its work runs and the user sees it), then asked.

@@ -18,6 +18,8 @@ thread_local! {
     static LIST: RefCell<Vec<Control>> = const { RefCell::new(Vec::new()) };
     static NEXT: Cell<Option<&'static str>> = const { Cell::new(None) };
     static CUT: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    static SAID: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    static WHOLE: RefCell<std::collections::BTreeSet<String>> = const { RefCell::new(std::collections::BTreeSet::new()) };
     static IN_VIEW: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -59,6 +61,30 @@ pub fn cut(label: &str) {
 /// The buttons whose words were cut since the last call.
 pub fn take_cut() -> Vec<String> {
     CUT.with(|l| std::mem::take(&mut *l.borrow_mut()))
+}
+
+/// This text was drawn in a right-to-left language (one line of it, when it is long).
+pub fn said(text: &str) {
+    if on() {
+        SAID.with(|l| l.borrow_mut().push(text.to_string()));
+    }
+}
+
+/// The texts drawn since the last call.
+pub fn take_said() -> Vec<String> {
+    SAID.with(|l| std::mem::take(&mut *l.borrow_mut()))
+}
+
+/// This text was broken into lines: `said` hears the lines, this the text they come from.
+pub fn whole(text: &str) {
+    if on() {
+        WHOLE.with(|l| l.borrow_mut().insert(text.to_string()));
+    }
+}
+
+/// The texts that were broken into lines since the last call.
+pub fn take_whole() -> std::collections::BTreeSet<String> {
+    WHOLE.with(|l| std::mem::take(&mut *l.borrow_mut()))
 }
 
 /// A widget was drawn (widgets call this).

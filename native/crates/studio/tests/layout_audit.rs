@@ -142,6 +142,64 @@ fn every_page_fits_in_every_language() {
     assert!(issues.is_empty(), "{} places do not fit:\n{}", issues.len(), issues.join("\n"));
 }
 
+/// In Arabic nothing is said in English: a sentence that forgot to go through `tr` shows up here.
+/// Names, paths, code and what a model wrote are not sentences of the app.
+#[test]
+fn no_english_sentence_is_left_in_arabic() {
+    init_env();
+    let _turn = LANGUAGE.lock().unwrap_or_else(|e| e.into_inner());
+    let mut found = std::collections::BTreeSet::new();
+    let model = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/tiny_lm");
+    let (mut st, mut state) = (Studio::new(Some(model.into())), UiState::default());
+    let started = Instant::now();
+    while !st.has_model() && started.elapsed() < Duration::from_secs(60) {
+        modeldive_ui::render_offscreen(&mut st, 1280.0, 820.0, 1.0, false, &[]);
+        std::thread::sleep(Duration::from_millis(40));
+    }
+    modeldive_ui::audit::start();
+    modeldive_studio::lang::set("ar");
+    let english = |s: &str| {
+        let mut run = 0;
+        s.split_whitespace().any(|w| {
+            let w = w.trim_matches(|c: char| !c.is_alphanumeric());
+            run = if w.len() > 1 && w.bytes().all(|b| b.is_ascii_lowercase() || b == b'\'') { run + 1 } else { 0 };
+            run >= 3
+        })
+    };
+    const TEXTS: [&str; 66] = [
+        "Tiny Llama (learn", "The open model's overview",
+        "When Mary and John", "The Eiffel Tower", "The Colosseum is", "after the engineer Gustave", "Alice put the key", "If today is Monday", "The quick brown fox",
+        "the lazy dog.", "thousand miles", "The king and the queen", "The boat left the harbour", "began to write a letter", "that the journey home", "Mirel is the capital",
+        "In 1969,", "My favourite thing", "The cat sat", "The stock market", "the Moon for the first", "windowsill and watched", "I hated every minute", "I loved every minute",
+        "The food was", "This is the worst book", "This is the best book", "What a ", "I hate this", "I love this", "I think the weather", "The doctor said", "The nurse said", "teacher, pilot",
+        "The capital of France", "ModelDive looks inside", "Write one sentence", "Keep only the first layer", "Q8_0, and check",
+        "Safetensors to GGUF covers", "gemma, gemma2", "llama.cpp first", "DeBERTa-v2/v3", "This encoder runner", "Not a forecasting model", "No UNet down blocks",
+        "Whisper models are read", "This file has no graph", "no recommender layout", "This is not a Qwen2-VL", "Not an audio model", "T5 models; this one", "8× H100",
+        "backbone.layers", "safetensors: data only", "A sequence model built", "Blocks contain a convolution", "Tied input and output",
+        "a linear layer for", "secure the Blessings", "insure domestic", "Lorem ipsum", "Permission is hereby", "makes me smile", "Today I went", "thousand",
+    ];
+    // Not the app's own words: texts given to the model, the lines of a file, a message of the
+    // engine about a file it cannot run, a script, the reference library on architectures, names of designs, the API's reference,
+    // and saved results by their kind and title.
+    let given = |n: &str, s: &str| {
+        const PAGES: [&str; 5] = ["Dataset link", "Memorisation & privacy", "Concept search", "Script console", "Recordings"];
+        PAGES.contains(&n) || (n == "Model card" && s.contains(" · ")) || (n == "Benchmark" && s.starts_with("خطوة")) || TEXTS.iter().any(|t| s.trim_start().starts_with(t))
+    };
+    // Where a line breaks depends on the font and the width: a line is judged by the text it is from.
+    let flat = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+    for n in st.view_names() {
+        st.select(n);
+        for width in [1280.0, 1280.0, 1280.0, 1000.0] {
+            let _ = modeldive_ui::render_offscreen_with(&mut st, width, 2400.0, 1.0, false, &[Input::default()], &mut state);
+        }
+        let whole: Vec<String> = modeldive_ui::audit::take_whole().iter().map(|w| flat(w)).filter(|w| TEXTS.iter().any(|t| w.contains(t.trim()))).collect();
+        found.extend(modeldive_ui::audit::take_said().into_iter().filter(|s| english(s) && !given(n, s) && !whole.iter().any(|w| w.contains(&flat(s)))).map(|s| format!("{n}: {s}")));
+    }
+    modeldive_ui::audit::stop();
+    modeldive_studio::lang::set("en");
+    assert!(found.is_empty(), "{} sentences are in English:\n{}", found.len(), found.into_iter().collect::<Vec<_>>().join("\n"));
+}
+
 #[test]
 fn audit_all_views_multi_resolution_and_rtl() {
     init_env();

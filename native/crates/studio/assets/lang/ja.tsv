@@ -10222,7 +10222,7 @@ Skip this version	このバージョンをスキップ
 Snap layers together visually to see how depth and width change model size.	層を視覚的につなげて、深さや幅がモデルサイズに与える影響を確認します。
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	ブロックを積んで独自のニューラルネットを設計し、パラメータ数とメモリを即座に確認できます。
 Start ModelDive in	最初に開く画面
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	内蔵のオフラインデモ AI ですぐに開始 — 設定不要で、単語がトークンになる様子やライブ予測、100 以上の視覚的な ML レッスンを体験できます。
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	内蔵のオフラインデモ AI ですぐに開始 — 設定不要で、単語がトークンになる様子やライブ予測、200 以上の視覚的な ML レッスンを体験できます。
 Start learning ML & AI — step by step	ML・AI を一歩ずつ学び始める
 Start screen	開始画面
 Start with plain-English animated concept cards — click any ML term to see how it works.	わかりやすいアニメ用語カードから始めましょう — 気になる ML 用語をクリック。
@@ -21264,3 +21264,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	ボタン
 Press the stick, or the small button, to bring the buttons back	スティックか小さなボタンを押すと、ボタンが戻ります
 The numbers of this layer, on the wall beside you	この層の数値を、横の壁に表示します
+Unpin from top	上部の固定を解除
+Explain attention…	アテンションを説明して…
+Install in Cursor	Cursor に入れる
+Connect AI Agents (MCP)	AI エージェントをつなぐ (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	ModelDive の 690 以上のツールを Cursor、Claude Code、Antigravity、Codex、OpenCode につなぎます。
+No paired headsets yet — enter the 6-digit code to pair.	ペアリング済みのヘッドセットはまだありません。6 桁のコードを入力してペアリングします。
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	クイックガイドと操作 (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	リンクを開く
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	ヘッドセットのブラウザに HTTPS のリンクを入力 → 詳細設定 → 一度だけ「進む」。
+Pair & Enter	ペアリングして入る
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	6 桁のコードを入力し、VR または AR（パススルー）に入るボタンを押します。
+Walk & Pinch	歩いてつまむ
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	左スティックで歩く · 右スティックで向きを変える · トリガーかピンチで層とトークンを選ぶ。
+attention weights: each row sums to 1	アテンションの重み：各行の合計は 1
+keys	キー
+logits	ロジット
+narrows back	元の幅に戻す
+projects to the inner width twice: the stream u and the gate z	内側の幅へ二度射影：流れ u とゲート z
+the (negative) decay rates, −exp(A_log), one per channel and state	（負の）減衰率 −exp(A_log)、チャネルと状態ごとに 1 つ
+the block's write	ブロックが書き込む値
+the convolved input	畳み込み後の入力
+the embedding table: one row per token id	埋め込みテーブル：トークン ID ごとに 1 行
+the id of token t	トークン t の ID
+the learned per-channel bias	チャネルごとに学習したバイアス
+the learned per-channel gain	チャネルごとに学習したゲイン
+the normalised row	正規化した行
+the recurrent state	再帰状態
+the residual stream	残差ストリーム
+the residual stream entering layer 0	層 0 に入る残差ストリーム
+the residual stream entering the norm, one row per token	正規化に入る残差ストリーム、トークンごとに 1 行
+the skip connection per channel	チャネルごとのスキップ接続
+values mixed by the weights	重みで混ぜた値
+writes the heads back into the residual stream	各ヘッドの出力を残差ストリームに書き戻す
+Wait (test job)	待機（テスト用ジョブ）
+Open a model	モデルを開く
+Recently opened models	最近開いたモデル
+Open an example model	例のモデルを開く
+Open a recent model again	最近のモデルを開き直す
+Close the model	モデルを閉じる
+Model config	モデルの設定
+Hardware estimate	ハードウェアの見積もり
+List views	ページの一覧
+Current view	現在のページ
+Read a view	ページを読む
+Keep a view's result	ページの結果を残す
+A view's 3-D scene	ページの 3-D シーン
+Open a view	ページを開く
+Read the Workspace	ワークスペースを読む
+Set the Workspace	ワークスペースを設定
+List jobs	ジョブの一覧
+Read a job	ジョブを読む
+Cancel a job	ジョブを中止
+List results	結果の一覧
+Read a result	結果を読む
+Compare results	結果を比べる
+Snapshot a view	ページの画像を保存
+Open the assistant	アシスタントを開く
+Assistant state	アシスタントの状態
+The idea behind a view	ページの背景にある考え方
+Progress in the course	コースの進み具合
+The running equations as a picture	実行中の数式を画像で
+Ask the assistant about what is shown	表示中の内容をアシスタントに聞く
+Start a ready model	用意済みモデルを始める
+Play the introduction film	紹介フィルムを再生
+Take the tour	ツアーを始める
+Light or dark	明るい／暗い
+Read settings	設定を読む
+Change a setting	設定を変える
+Search Kaggle	Kaggle を検索
+Kaggle page	Kaggle のページ
+Keep a Kaggle copy	Kaggle のコピーを保存
+Use a model now	モデルを今すぐ使う
+Download a model	モデルをダウンロード
+Search the Hub	Hub を検索
+Hub repository	Hub のリポジトリ
+List tensors	テンソルの一覧
+Tensor statistics	テンソルの統計
+Tensor values	テンソルの値
+Time Complexity	時間計算量
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	入力の大きさ n に対して、ステップ数がどう増えるか。このページではステップを数え、理論が予測する曲線と並べて描きます。
+Space Complexity	空間計算量
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	入力そのもののほかに必要な作業メモリ。O(1) のインプレースソートから、O(n) のバッファを使うマージまであります。
+Algorithm Race	アルゴリズム競走
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	同じ問題を解くすべてのアルゴリズムを、まったく同じ入力で並べて実行します。効率の違いをその場で見比べられます。
+The pieces of text a language model reads and writes. A common word is usually one token.	言語モデルが読み書きするテキストの断片。よく使う単語は、たいてい 1 トークンです。
+Logits & Probabilities	ロジットと確率
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	生の確信度スコア。softmax によって、合計が 100% になる次の単語の確率に変換されます。
+How each word looks back at earlier words to gather context before deciding what comes next.	次に何が来るかを決める前に、各単語が前の単語を振り返って文脈を集めるしくみ。
+pLDDT Confidence	pLDDT 確信度
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	残基ごとの構造の確信度（0–100）。90 を超えると非常に高精度で、50 未満は柔軟な領域や不規則な領域であることが多いです。
+PAE (Aligned Error)	PAE（アラインメント誤差）
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	2 つの残基の位置関係がどれだけずれている可能性があるかを、オングストローム単位で示します。濃いブロックは、ひとまとまりになっている部分です。
+TM-score & RMSD	TM-score と RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	予測した折りたたみを PDB の実験構造と比べる、構造の類似度の指標（TM-score > 0.5 なら同じ折りたたみ）。
+Token Length Distribution	トークン長の分布
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	各サンプルが何トークンになるか。長すぎる行は学習時に切り捨てられ、短すぎる行は壊れていることがよくあります。
+Deduplication	重複排除
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	完全に同じ行やほぼ同じ行を見つけます。モデルが繰り返しのサンプルを丸暗記せず、汎化できるようになります。
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	テキストのサンプルを 2D/3D の座標に配置し、似た話題が近くに集まって見えるようにします。
+VRAM & Unified Memory	VRAM とユニファイドメモリ
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	実行中のモデルを置いておく高速なメモリ。その容量で、このコンピュータで動かせるモデルの大きさが決まります。
+Quantisation Preset	量子化プリセット
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	16 ビットの重みを 4 ビットや 8 ビット（`Q4_K_M`、`Q8_0`）に圧縮すると、品質をほとんど落とさずに RAM の使用量を 1/2～1/4 に減らせます。
+Memory Bandwidth	メモリ帯域幅
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	重みを読み出せる速さ。新しいトークンごとにすべての重みを 1 回読むため、たいていはここが速度の上限になります。
+GGUF & MLX	GGUF と MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	自分のコンピュータでモデルを動かすための 2 つのファイル形式。GGUF はほぼどこでも動き、MLX は Apple のチップ向けに作られています。
+Importance Matrix (imatrix)	重要度行列 (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	低ビットの量子化で、特に影響を受けやすい重みを守るためのキャリブレーション統計。
+Streaming Conversion	ストリーミング変換
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	ディスクから直接テンソルを 1 つずつ変換するので、システムの RAM より大きいモデルも問題なく変換できます。
+Layer Stack	層の積み重ね
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	自己アテンション層とフィードフォワード (MLP) 層のブロックを繰り返し、トークンの埋め込みを予測に変えます。
+Tensor Shape	テンソルの形状
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	数値のかたまりが何行何列あるか。形状から、モデルの幅、ヘッド、語彙がわかります。
+Skip (Residual) Stream	スキップ（残差）ストリーム
+The highway running from input to output that every layer reads from and writes updates into.	入力から出力まで続く幹線道路。どの層もここから読み取り、更新を書き込みます。
+Parameter Count	パラメータ数
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	モデルが学習した数値の個数。5 億から数千億まであります。多いほど多くを蓄えられますが、メモリもその分必要です。
+Hardware Fit Check	ハードウェア適合チェック
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	各モデルの量子化後のメモリ使用量を、お使いのマシンで実際に使える RAM と GPU メモリに照らし合わせます。
+Open Weights	オープンウェイト
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	誰でもファイルをダウンロードして、実行し、中身を調べ、調整できるモデル。多くは Hugging Face で公開されています。
+Everything the page shows is computed here. The model's files are not sent anywhere.	このページに表示されるものは、すべてこのコンピュータで計算されています。モデルのファイルがどこかへ送られることはありません。
+Ask about this page	このページについて質問
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	アシスタントにはページ上の数値が見えているので、目の前の内容についてそのまま質問できます。
+Simple and Advanced	シンプルと詳細
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	上部のスイッチで、各ページに表示する量が変わります。「シンプル」は要点だけ、「詳細」はすべての操作項目を表示します。
+List pipelines	パイプラインの一覧
+Check a pipeline	パイプラインを確認
+Run a pipeline	パイプラインを実行
+Export a pipeline as a script	パイプラインをスクリプトとして書き出す
+Run a pipeline script	パイプラインのスクリプトを実行
+List client tokens	アクセストークンの一覧
+Make a client token	アクセストークンを作る
+Rename a client token	アクセストークンの名前を変える
+Change a token's scopes	アクセストークンの権限を変える
+Revoke a client token	アクセストークンを無効にする
+Generate text	文章を生成
+Next-token guesses	次のトークンの予想
+Attention summary	アテンションの要約
+Tokenize	トークンに分ける
+Detokenize	トークンから文章へ
+Encode text	テキストをエンコード
+Classify a picture	画像を分類
+Predict on rows	行から予測
+Tokenization space: tokenize	トークン空間：分ける
+Tokenization space: vocabulary forest	トークン空間：語彙の森
+Embedding space: ask	埋め込み空間：質問
+Model anatomy: circuits	モデルの解剖：回路

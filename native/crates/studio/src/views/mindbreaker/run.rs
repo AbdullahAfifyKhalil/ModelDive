@@ -118,6 +118,35 @@ fn close(a: &[f32], b: &[f32]) -> f32 {
     if gap == 0.0 { 1.0 } else if most > 0.0 && gap.is_finite() { (1.0 - gap / most).max(0.0) as f32 } else { 0.0 }
 }
 
+/// The share of words two texts have in common, in the same order (capitals and marks aside).
+fn same_words(a: &str, b: &str) -> f32 {
+    let words = |s: &str| s.split_whitespace().map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase()).filter(|w| !w.is_empty()).take(400).collect::<Vec<_>>();
+    let (x, y) = (words(a), words(b));
+    if x.is_empty() || y.is_empty() {
+        return if a.trim() == b.trim() { 1.0 } else { 0.0 };
+    }
+    // The longest run of words both have, gaps allowed.
+    let mut row = vec![0usize; y.len() + 1];
+    for u in &x {
+        let mut corner = 0;
+        for (j, v) in y.iter().enumerate() {
+            let up = row[j + 1];
+            row[j + 1] = if u == v { corner + 1 } else { up.max(row[j]) };
+            corner = up;
+        }
+    }
+    row[y.len()] as f32 / x.len().max(y.len()) as f32
+}
+
+#[cfg(test)]
+#[test]
+fn a_shorter_answer_with_the_same_word_is_partly_alike() {
+    assert_eq!(same_words("The capital of France is Paris.", "Paris"), 1.0 / 6.0);
+    assert_eq!(same_words("Paris.", "paris"), 1.0);
+    assert_eq!(same_words("one two", "three"), 0.0);
+    assert_eq!(same_words("a b c d", "x a c d"), 0.75);
+}
+
 impl Reading {
     /// How alike two answers are, 1 = the same.
     pub fn alike(&self, o: &Reading) -> Option<f32> {
@@ -132,10 +161,7 @@ impl Reading {
         if self.text.is_empty() && o.text.is_empty() {
             return None;
         }
-        let words = |s: &str| s.split_whitespace().map(str::to_lowercase).collect::<Vec<_>>();
-        let (a, b) = (words(&self.text), words(&o.text));
-        let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
-        Some(if a == b { 1.0 } else { same as f32 / a.len().max(b.len()).max(1) as f32 })
+        Some(same_words(&self.text, &o.text))
     }
 
     /// Whether the answer itself is another one.

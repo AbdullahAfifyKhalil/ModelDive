@@ -1,90 +1,25 @@
 <div align="center">
-  <img src="../assets/logo.png" alt="ModelDive Logo" width="96" />
+  <img src="../assets/logo.png" alt="ModelDive logo" width="96" />
 </div>
 
-# ModelDive (Native App)
+# The ModelDive app
 
-**[afify.co/modeldive](https://afify.co/modeldive)** — interactive Live simulator, gallery, architecture explorer, and origin story from **[Afify Enterprises](https://afify.co)** (born from **[The Afify LLM Project](https://afify.co/afify-llm)**).
+This folder is the whole app: one native program in Rust with **no external crates**. The model readers, the numerical kernels, the windows and widgets, the 3-D drawing, the equations, the headset page, the HTTP and MCP servers are all here. It runs on macOS, Windows and Linux, works offline, and has no telemetry.
 
-Look inside any machine-learning model: open it, inspect its structure and weight distributions,
-run it, step through its live equations and 3-D internals, evaluate it, quantise or merge it,
-fine-tune it, explore 1,041+ interactive algorithms and bioinformatics files, and drive every
-feature from an HTTP API, an MCP client, or the command line.
+What it does, with pictures and installers: [the main README](../README.md) and [afify.co/modeldive](https://afify.co/modeldive).
 
-ModelDive is a single native program written in Rust with **no external crates**: the model
-readers, bioinformatics parsers, numerical kernels, UI toolkit, 3-D renderer, LaTeX math engine,
-text shaping, HTTP/OpenAI server, and MCP server are all in this repository. It runs on macOS,
-Windows, and Linux, works fully offline, and sends nothing anywhere unless you explicitly ask it to
-(Hugging Face Hub, Kaggle, or a configured assistant provider). There is no telemetry.
+![Mindbreaker](../docs/screenshots/mindbreaker_dark.jpg)
 
-> Platform status: macOS is the primary, fully tested platform. Windows and Linux compile and are
-> verified in CI, and welcome hands-on community testing.
-
-## Screenshots
-
-| | |
-|---|---|
-| ![Home Simple, light](../docs/screenshots/home_light.jpg) | ![Home Advanced, dark](../docs/screenshots/home_dark.jpg) |
-| ![Personalised Onboarding Wizard](../docs/screenshots/onboarding_light.jpg) | ![Interactive Spotlight Tour](../docs/screenshots/tour_spotlight_dark.jpg) |
-| ![Overview, dark](../docs/screenshots/overview_dark.jpg) | ![Overview, light](../docs/screenshots/overview_light.jpg) |
-| ![Live, dark](../docs/screenshots/live_dark.jpg) | ![Logit lens, light](../docs/screenshots/inside_light.jpg) |
-| ![Live CellGemma, dark](../docs/screenshots/live_cell_dark.jpg) | ![DeepMind AlphaFold DB p53, dark](../docs/screenshots/bio_alphafold_dark.jpg) |
-| ![3-D world, dark](../docs/screenshots/world3d_dark.jpg) | ![Math formulas, dark](../docs/screenshots/math_dark.jpg) |
-| ![Algorithms, light](../docs/screenshots/algorithms_light.jpg) | ![Bioinformatics 3-D, dark](../docs/screenshots/bio_3d_dark.jpg) |
-| ![Overview in Arabic (right-to-left)](../docs/screenshots/overview_ar_light.jpg) | |
-
-## Features
-
-- **Onboarding, Simple vs. Advanced & Spotlight Tour**: 4-step personalised setup wizard tuning
-  experience, goal, workspace modules, appearance, language, and starting screen with live preview
-  and rollback on Skip; app-wide **Simple** (calm beginner default with plain-English Beginner
-  Guides and animated 5-step ML & AI Learning Path + 1-click offline Demo AI) vs. **Advanced**
-  (all 96 pro views) switch; 7-stop interactive in-app **Spotlight Tour** across macOS, Windows,
-  and Linux (Wayland & X11); authentic vector Hugging Face & Kaggle icons and single-line scrollable
-  strips.
-
-- **Live Everywhere**: real-time Live LLM galaxy & 6-panel telemetry, **Live CellGemma** single-cell
-  perturbation mode (`Cell Response − Mean = Residual Response`, live Diff. Expression /
-  Perturbation Effects / Obs. vs. Pred. + Stage 2 `ExpressionDecoder`), dedicated live runners for
-  diffusion/rectified-flow, VLMs, speech/MusicGen, Mamba/RWKV, CNNs/trees/SVMs, GNNs, RL policies,
-  time-series, GANs/flows, and recommenders; live 3-D walk-inside world & WebXR VR/AR; live LaTeX
-  Math & AdamW/LoRA lab; live streaming 3-D Datasets, Training loss landscapes, and Agent Lab;
-  shared `Workspace::clock`, scrubbing, MP4 & offline HTML recordings.
-- **Inspect**: overview, tensors, architecture and byte-level architecture map, 3-D Model MRI,
-  live typeset LaTeX **Math** equations verified against the engine, weight health, trust & safety
-  scans, model cards, deployment estimator, embeddings, tokenizer.
-- **Run**: live generation galaxy with telemetry, chat, perplexity, local OpenAI-compatible server,
-  headset (WebXR) mode, hardware estimates, multimodal / speech / vision / diffusion / RL / GNN /
-  time-series / recommender runners.
-- **Understand**: 3-D walk-inside world, thought timeline, token inspection, logit lens, attention,
-  attribution, activation patching, steering, circuits, sparse features, experts, probes, neuron
-  biographies, concept search.
-- **Evaluate**: benchmarks for every model kind, calibration, failure clustering, Arena Elo
-  battles, profiler, red-team bench, memorisation & privacy, agent / trace lab, comparisons.
-- **Learn & Science**: 1,041+ interactive algorithms with live traces, races, complexity curve
-  fitting, and indexed `.algocat` custom catalogues; full **Bioinformatics & DeepMind AlphaFold DB**
-  suite (native AlphaFold DB predicted structures + Leiden PAE domain segmentation + pLDDT
-  confidence & IDR profiling, UniProtKB search, experimental RCSB PDB fetch & TM-score/GDT-TS/lDDT
-  comparison, InterPro domain annotations, FASTA/FASTQ, SAM/BAM/CRAM v3.0 & v3.1 + `.crai`,
-  VCF/BCF, GFF/GTF, BED, `.csi` >512 Mb indexing, PDB/mmCIF 3-D structures & contact maps, Newick,
-  AnnData `.h5ad`, mzML, DSSP/Ramachandran, 3Di-inspired local-frame structural alphabet, compact
-  Turner 2004 RNA folding, genome browser).
-- **Data**: datasets (JSONL / CSV / Parquet / Arrow / Hub / Kaggle), data-prep toolkit, interactive
-  3-D datasets.
-- **Build & Train**: design a model from scratch, pipeline canvas, training, fine-tuning
-  (LoRA / QLoRA / DPO / SimPO / ORPO), model surgery, franken-models.
-- **Convert**: GGUF quantisation (K- and I-quants, imatrix), GPTQ / AWQ / HQQ / EXL2 / clean-room
-  QuIP# E8P / QuaRot Hadamard rotation, MLX export, Linear / SLERP / Task Arithmetic / TIES / DARE
-  merges, dtype casts.
-- **Everywhere**: built-in assistant (local or hosted) powered by the same capability catalog;
-  NVIDIA (`NVML` / `nvidia-smi` / CUDA) and cross-platform GPU hardware detection with VRAM
-  telemetry; quiet once-a-day GitHub Releases monitor with a signature- and SHA-256-verified 1-click updater
-  modal;
-  25 interface languages including native right-to-left (Arabic, Hebrew, Persian, Urdu); light and
-  dark themes.
-- **Automation**: one unified capability catalog (550+ capabilities) exposed as a local HTTP API
-  (`/v1`, OpenAPI 3.1), an MCP server (stdio and HTTP), and the CLI (`modeldive call …`). See
-  [`docs/api_guide.md`](docs/api_guide.md) and [`docs/api.md`](docs/api.md).
+| Page group | Pages |
+| :--- | :--- |
+| **Run** | Live, Chat, the local server, Headset, Hardware, and a page for each other kind of model: Listen, Speak, See, Generate, Forecast, Graph, Recommend, Encode |
+| **Understand** | 3-D world, Logit lens, Attention, Attribution, What it relies on, Patching, Steering, Circuits, Features, Experts, Probes, Thought timeline |
+| **Inspect** | Overview, Tensors, Architecture, Math, Health, Trust, Embeddings, Tokenizer, Model MRI |
+| **Change** | Mindbreaker, Edit, Franken-model, Convert, Design, Canvas |
+| **Train** | Train, Loss landscape, Time machine, Training runs |
+| **Evaluate** | Benchmark, Eval, Arena, Calibration, Perplexity, Red-team, Memorisation and privacy, Agent lab |
+| **Data and science** | Datasets, Datasets 3-D, Data prep, Bioinformatics, Algorithms |
+| **Learn** | Start here, Code lab, Tutorial |
 
 ## Supported formats
 
@@ -194,7 +129,7 @@ Per platform:
 - **Windows** (x86_64, MSVC toolchain): no extra packages. Uses Win32 (`MapViewOfFile` mmap,
   `DwmFlush` vsync), DirectWrite, WIC, Media Foundation, COM file dialogs, Win32 Credential Manager,
   and UI Automation.
-- **Linux** (x86_64): needs X11 & XKB development headers at compile time (`libx11-dev libxkbcommon-dev`
+- **Linux** (x86_64 and ARM64): needs X11 & XKB development headers at compile time (`libx11-dev libxkbcommon-dev`
   on Debian/Ubuntu, `libX11-devel libxkbcommon-devel` on Fedora). Wayland, FreeType, HarfBuzz,
   fontconfig, XDG Desktop Portal, Secret Service D-Bus, OpenSSL, and PulseAudio/ALSA are loaded
   dynamically at runtime.

@@ -10223,7 +10223,7 @@ Skip this version	Bu sürümü atla
 Snap layers together visually to see how depth and width change model size.	Derinliğin ve genişliğin model boyutunu nasıl değiştirdiğini görmek için katmanları görsel olarak birleştirin.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Kendi sinir ağınızı tasarlamak için blokları üst üste dizin, parametre sayısını ve belleği anında görün.
 Start ModelDive in	ModelDive açılınca göster
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Uygulamayla gelen çevrimdışı demo yapay zekâyla saniyeler içinde başlayın — kurulum yapmadan token'ları, canlı tahminleri ve 100'den fazla görsel ML dersini görün.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	Uygulamayla gelen çevrimdışı demo yapay zekâyla saniyeler içinde başlayın — kurulum yapmadan token'ları, canlı tahminleri ve 200'den fazla görsel ML dersini görün.
 Start learning ML & AI — step by step	ML ve yapay zekâyı adım adım öğrenmeye başlayın
 Start screen	Başlangıç ekranı
 Start with plain-English animated concept cards — click any ML term to see how it works.	Sade dilli animasyonlu kavram kartlarıyla başlayın — nasıl çalıştığını görmek için herhangi bir ML terimine tıklayın.
@@ -21265,3 +21265,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	Düğmeler
 Press the stick, or the small button, to bring the buttons back	Düğmeleri geri getirmek için çubuğa veya küçük düğmeye basın
 The numbers of this layer, on the wall beside you	Bu katmanın sayıları, yanınızdaki duvarda
+Unpin from top	Üstten kaldır
+Explain attention…	Dikkati açıkla…
+Install in Cursor	Cursor’a kur
+Connect AI Agents (MCP)	Yapay zekâ ajanlarını bağla (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	ModelDive’ın 690’dan fazla aracını Cursor, Claude Code, Antigravity, Codex veya OpenCode’a bağlayın.
+No paired headsets yet — enter the 6-digit code to pair.	Henüz eşleştirilmiş başlık yok. Eşleştirmek için 6 haneli kodu girin.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	Hızlı kılavuz ve kontroller (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	Bağlantıyı aç
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	HTTPS bağlantısını başlığın tarayıcısına yazın → Gelişmiş → bir kez Devam.
+Pair & Enter	Eşleştir ve gir
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	6 haneli kodu girin, sonra VR’ye veya AR’ye (geçişli görünüm) girin.
+Walk & Pinch	Yürü ve çimdikle
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	Sol çubuk yürütür · Sağ çubuk döndürür · Tetik veya çimdik katman ve token seçer.
+attention weights: each row sums to 1	dikkat ağırlıkları: her satırın toplamı 1
+keys	anahtarlar
+logits	logitler
+narrows back	eski genişliğe döner
+projects to the inner width twice: the stream u and the gate z	iç genişliğe iki kez izdüşürür: u akışı ve z kapısı
+the (negative) decay rates, −exp(A_log), one per channel and state	(negatif) sönüm hızları, −exp(A_log), her kanal ve durum için bir tane
+the block's write	bloğun yazdığı
+the convolved input	evrişimden geçen girdi
+the embedding table: one row per token id	gömme tablosu: her token kimliği için bir satır
+the id of token t	t tokeninin kimliği
+the learned per-channel bias	kanal başına öğrenilen kayma
+the learned per-channel gain	kanal başına öğrenilen kazanç
+the normalised row	normalleştirilmiş satır
+the recurrent state	yinelemeli durum
+the residual stream	artık akış
+the residual stream entering layer 0	0. katmana giren artık akış
+the residual stream entering the norm, one row per token	normalleştirmeye giren artık akış, token başına bir satır
+the skip connection per channel	kanal başına atlama bağlantısı
+values mixed by the weights	ağırlıklarla karıştırılan değerler
+writes the heads back into the residual stream	başlıkları artık akışa geri yazar
+Wait (test job)	Bekle (deneme işi)
+Open a model	Model aç
+Recently opened models	Son açılan modeller
+Open an example model	Örnek model aç
+Open a recent model again	Son modeli yeniden aç
+Close the model	Modeli kapat
+Model config	Model yapılandırması
+Hardware estimate	Donanım tahmini
+List views	Sayfaları listele
+Current view	Geçerli sayfa
+Read a view	Sayfa oku
+Keep a view's result	Sayfanın sonucunu sakla
+A view's 3-D scene	Sayfanın 3-D sahnesi
+Open a view	Sayfa aç
+Read the Workspace	Çalışma alanını oku
+Set the Workspace	Çalışma alanını ayarla
+List jobs	İşleri listele
+Read a job	İş oku
+Cancel a job	İşi iptal et
+List results	Sonuçları listele
+Read a result	Sonuç oku
+Compare results	Sonuçları karşılaştır
+Snapshot a view	Sayfa görüntüsü al
+Open the assistant	Yardımcıyı aç
+Assistant state	Yardımcının durumu
+The idea behind a view	Sayfanın arkasındaki fikir
+Progress in the course	Kurstaki ilerleme
+The running equations as a picture	Çalışan denklemler, resim olarak
+Ask the assistant about what is shown	Görüneni yardımcıya sor
+Start a ready model	Hazır model başlat
+Play the introduction film	Tanıtım filmini oynat
+Take the tour	Tura çık
+Light or dark	Açık veya koyu
+Read settings	Ayarları oku
+Change a setting	Ayar değiştir
+Search Kaggle	Kaggle’da ara
+Kaggle page	Kaggle sayfası
+Keep a Kaggle copy	Kaggle kopyasını sakla
+Use a model now	Modeli şimdi kullan
+Download a model	Model indir
+Search the Hub	Hub’da ara
+Hub repository	Hub deposu
+List tensors	Tensörleri listele
+Tensor statistics	Tensör istatistikleri
+Tensor values	Tensör değerleri
+Time Complexity	Zaman Karmaşıklığı
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	Girdinin boyutu n büyüdükçe adım sayısının nasıl arttığı. Sayfa adımları sayar ve kuramın öngördüğü eğrinin yanına çizer.
+Space Complexity	Alan Karmaşıklığı
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	Girdinin kendisi dışında gereken ek çalışma belleği: yerinde sıralamalarda O(1), arabellekli birleştirmelerde O(n).
+Algorithm Race	Algoritma Yarışı
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	Aynı problemi çözen tüm algoritmaları birebir aynı girdiyle yan yana çalıştırır; verimlilik farklarını canlı izlersiniz.
+The pieces of text a language model reads and writes. A common word is usually one token.	Dil modelinin okuyup yazdığı metin parçaları. Yaygın bir sözcük genellikle tek token'dır.
+Logits & Probabilities	Logitler ve Olasılıklar
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	Softmax'ın, toplamı %100 olan sonraki sözcük olasılıklarına dönüştürdüğü ham güven puanları.
+How each word looks back at earlier words to gather context before deciding what comes next.	Sırada ne geleceğine karar verilmeden önce her sözcüğün bağlam toplamak için önceki sözcüklere nasıl baktığı.
+pLDDT Confidence	pLDDT Güveni
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	Her kalıntı (amino asit) için 0–100 arası yapısal güven: 90'ın üstü çok yüksek doğruluk demektir; 50'nin altı çoğu zaman esnek veya düzensiz bölgelere işaret eder.
+PAE (Aligned Error)	PAE (Hizalama Hatası)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	İki kalıntının birbirine göre konumunun kaç ångström yanılabileceği. Koyu bloklar bir arada duran parçalardır.
+TM-score & RMSD	TM-score ve RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	Tahmin edilen katlanmaları deneysel PDB yapılarıyla karşılaştıran yapısal benzerlik ölçüleri (TM-score > 0.5 aynı katlanma demektir).
+Token Length Distribution	Token Uzunluğu Dağılımı
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	Her örneğin kaç token tuttuğu. Çok uzun satırlar eğitimde kesilir, çok kısa olanlar ise çoğu zaman bozuktur.
+Deduplication	Yinelenenleri Ayıklama
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	Birebir ve neredeyse kopya satırları bulur; böylece model, tekrarlanan eğitim örneklerini ezberlemek yerine genelleme yapar.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	Metin örneklerini 2B/3B koordinatlara yerleştirir; benzer konular gözle görülür biçimde kümelenir.
+VRAM & Unified Memory	VRAM ve Birleşik Bellek
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	Model çalışırken onu tutan hızlı bellek. Bu bilgisayarın ne kadar büyük bir modeli çalıştırabileceğini boyutu belirler.
+Quantisation Preset	Kuantizasyon Ön Ayarı
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	16 bitlik ağırlıkları 4 veya 8 bite (`Q4_K_M`, `Q8_0`) sıkıştırmak, çok az kalite kaybıyla RAM kullanımını 2–4× azaltır.
+Memory Bandwidth	Bellek Bant Genişliği
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	Ağırlıkların ne kadar hızlı okunabildiği. Her yeni token hepsini bir kez okur; bu yüzden hızı genellikle bu sınırlar.
+GGUF & MLX	GGUF ve MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	Kendi bilgisayarınızda model çalıştırmak için iki dosya biçimi: GGUF neredeyse her yerde çalışır, MLX ise Apple çipleri için yapılmıştır.
+Importance Matrix (imatrix)	Önem Matrisi (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	Düşük bitli kuantizasyonda en hassas ağırlıkları koruyan kalibrasyon istatistikleri.
+Streaming Conversion	Akışlı Dönüştürme
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	Tensörleri tek tek doğrudan diskten dönüştürür; böylece sistem RAM'inden büyük modeller de sorunsuz dönüştürülür.
+Layer Stack	Katman Yığını
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	Token gömmelerini tahminlere dönüştüren, yinelenen öz dikkat ve ileri besleme (MLP) katmanı blokları.
+Tensor Shape	Tensör Şekli
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	Bir sayı bloğunun kaç satırı ve sütunu olduğu. Şekillere bakarak modelin genişliğini, kafalarını ve sözlüğünü anlayabilirsiniz.
+Skip (Residual) Stream	Atlama (Artık) Akışı
+The highway running from input to output that every layer reads from and writes updates into.	Girdiden çıktıya uzanan, her katmanın okuduğu ve güncellemelerini yazdığı ana yol.
+Parameter Count	Parametre Sayısı
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	Modelin öğrendiği sayıların adedi: yarım milyardan yüz milyarlarcaya kadar. Sayı arttıkça model daha çok şey barındırabilir ve daha çok bellek ister.
+Hardware Fit Check	Donanım Uygunluk Kontrolü
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	Her modelin kuantize halinin kapladığı belleği, makinenizde gerçekten kullanılabilir olan RAM ve GPU belleğiyle karşılaştırır.
+Open Weights	Açık Ağırlıklar
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	Dosyalarını herkesin indirebildiği, çalıştırabildiği, içine bakabildiği ve ince ayar yapabildiği modeller; çoğu Hugging Face'ten gelir.
+Everything the page shows is computed here. The model's files are not sent anywhere.	Sayfanın gösterdiği her şey burada hesaplanır. Modelin dosyaları hiçbir yere gönderilmez.
+Ask about this page	Bu sayfa hakkında sorun
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	Asistan sayfadaki sayıları görür; böylece tam olarak önünüzde duran şeyi sorabilirsiniz.
+Simple and Advanced	Basit ve Gelişmiş
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	Üstteki anahtar her sayfanın ne kadarını göstereceğini belirler. Basit yalnızca temel öğeleri bırakır, Gelişmiş tüm denetimleri gösterir.
+List pipelines	İşlem hatlarını listele
+Check a pipeline	İşlem hattını denetle
+Run a pipeline	İşlem hattını çalıştır
+Export a pipeline as a script	İşlem hattını betik olarak dışa aktar
+Run a pipeline script	İşlem hattı betiğini çalıştır
+List client tokens	Erişim anahtarlarını listele
+Make a client token	Erişim anahtarı oluştur
+Rename a client token	Erişim anahtarını yeniden adlandır
+Change a token's scopes	Erişim anahtarının izinlerini değiştir
+Revoke a client token	Erişim anahtarını iptal et
+Generate text	Metin üret
+Next-token guesses	Sonraki token tahminleri
+Attention summary	Dikkat özeti
+Tokenize	Tokenlere ayır
+Detokenize	Tokenleri metne çevir
+Encode text	Metni kodla
+Classify a picture	Resmi sınıflandır
+Predict on rows	Satırlardan tahmin et
+Tokenization space: tokenize	Token uzayı: ayır
+Tokenization space: vocabulary forest	Token uzayı: sözcük dağarcığı ormanı
+Embedding space: ask	Gömme uzayı: sor
+Model anatomy: circuits	Model anatomisi: devreler

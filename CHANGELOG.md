@@ -7,6 +7,26 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-30
+
+### Security
+
+- **A client could read the app's own private files through a parameter that takes a name or a path** (the failure explorer's run, a session to restore). Private places are now refused in every parameter, whatever it is called. It needed a token with the *run* scope that you had made yourself.
+- A caller without the scope for a call is told so before anything is said about the files it names.
+- Damaged or hostile Equinox and GGUF files whose sizes do not fit in the file are refused; the numbers used to wrap around.
+
+### Put right
+
+- An MCP client that lists the tools the moment it connects gets all of them; it could get two.
+- `modeldive parity` ends with an error when the converted model does not pass, so a script can stop on it. Numbers that cannot be read are refused.
+- A prompt longer than the model's context window is answered with 400 and `context_length_exceeded` (it was 500), and a picture sent to a model that reads only text is refused instead of dropped.
+- `modeldive algo race A B` runs the algorithms you name. `modeldive snapshot` refuses impossible sizes. Attention refuses a layer or a head the model does not have.
+- In Arabic, Persian, Hebrew and Urdu the table of Data prep, the map of Attention and the facts over the live pages stood on top of their neighbours.
+- Sentences that stayed in English in every language, on the first-run page, the headset page and others, are translated, and a test now looks for them on every page.
+- Mindbreaker compares two written answers by the words they share; "The capital of France is Paris." and "Paris" read 0% alike.
+- Every level of the lessons has its heading; levels 2 and 9 were left out of the list.
+- Datasets 3-D follows the 2-D | 3-D switch. A version number is written as it is in every language.
+
 ### Bioinformatics
 
 - **Thirteen more live processes**, twenty-two in all, in three groups. In the cell: DNA repair, reverse transcription, evolution in a population, enzyme kinetics. In the lab: sequencing by synthesis. With the data: genome assembly, variant calling, comparing two sequences (the alignment itself now, on the spot), a BLAST-style database search, motifs and their logo, reading frames and genes, RNA folding, differential expression. Each is worked out from the letters you give; where reads, counts or a population are simulated, the step says so.

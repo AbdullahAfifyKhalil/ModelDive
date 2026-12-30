@@ -284,9 +284,9 @@ pub fn weights_strip(ui: &mut Ui, r: Rect, history: &[f32], f: &Forecast, w: &[f
     let x = |i: f32| r.x + (i - a as f32) / ((b - a).max(2) - 1) as f32 * r.w;
     let mx = w.iter().copied().fold(0f32, f32::max).max(1e-9);
     for (s, wt) in f.spans.iter().zip(w) {
-        let (x0, x1) = (x(s.start as f32 - 0.5), x(s.end as f32 - 0.5));
+        let (x0, x1) = (x(s.start as f32 - 0.5).max(r.x), x(s.end as f32 - 0.5).min(r.right()));
         let hh = (r.h * (0.04 + 0.96 * wt / mx)).max(1.0);
-        ui.canvas.fill_rect(Rect::new(x0, r.bottom() - hh, (x1 - x0).max(1.0), hh), c(colour).with_alpha(0.25 + 0.6 * wt / mx));
+        ui.canvas.fill_rect(Rect::new(x0, r.bottom() - hh, (x1 - x0).max(1.0), hh), c(colour).with_alpha(0.18 + 0.32 * wt / mx));
         if n <= 64 && ui.hover(Rect::new(x0, r.y, (x1 - x0).max(1.0), r.h)) {
             ui.tip_here(trf("steps {}–{} · weight {}", &[&s.start, &(s.end - 1), &format!("{:.3}", wt)]));
         }

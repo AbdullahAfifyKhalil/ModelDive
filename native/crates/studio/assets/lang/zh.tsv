@@ -10222,7 +10222,7 @@ Skip this version	跳过此版本
 Snap layers together visually to see how depth and width change model size.	直观拼接网络层，观察深度与宽度如何改变模型体积。
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	像搭积木一样设计你的神经网络，并即时查看参数量与显存占用。
 Start ModelDive in	启动 ModelDive 时进入
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	内置离线演示 AI 让你几秒上手——无需任何配置即可看分词、实时预测与 100+ 视觉 ML 课程。
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	内置离线演示 AI 让你几秒上手——无需任何配置即可看分词、实时预测与 200+ 视觉 ML 课程。
 Start learning ML & AI — step by step	一步步开始学习 ML 与 AI
 Start screen	启动页面
 Start with plain-English animated concept cards — click any ML term to see how it works.	从通俗动画概念卡开始——点击任意 ML 术语了解它的原理。
@@ -21264,3 +21264,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	按钮
 Press the stick, or the small button, to bring the buttons back	按下摇杆或小按钮即可重新显示按钮
 The numbers of this layer, on the wall beside you	这一层的数值，显示在您身旁的墙上
+Unpin from top	取消置顶
+Explain attention…	解释一下注意力…
+Install in Cursor	安装到 Cursor
+Connect AI Agents (MCP)	连接 AI 智能体 (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	把 ModelDive 的 690 多个工具接入 Cursor、Claude Code、Antigravity、Codex 或 OpenCode。
+No paired headsets yet — enter the 6-digit code to pair.	还没有配对的头显。输入 6 位代码即可配对。
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	快速指南与操作 (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	打开链接
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	在头显的浏览器里输入 HTTPS 链接 → 高级 → 继续前往（只需一次）。
+Pair & Enter	配对并进入
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	输入 6 位代码，然后进入 VR 或 AR（透视）。
+Walk & Pinch	行走与捏合
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	左摇杆行走 · 右摇杆转向 · 扳机或捏合选择层和词元。
+attention weights: each row sums to 1	注意力权重：每行之和为 1
+keys	键
+logits	logits
+narrows back	变回原来的宽度
+projects to the inner width twice: the stream u and the gate z	两次投影到内部宽度：数据流 u 和门 z
+the (negative) decay rates, −exp(A_log), one per channel and state	（负的）衰减率 −exp(A_log)，每个通道和状态一个
+the block's write	该模块写入的内容
+the convolved input	卷积后的输入
+the embedding table: one row per token id	嵌入表：每个词元 ID 一行
+the id of token t	词元 t 的 ID
+the learned per-channel bias	每个通道学到的偏置
+the learned per-channel gain	每个通道学到的增益
+the normalised row	归一化后的行
+the recurrent state	循环状态
+the residual stream	残差流
+the residual stream entering layer 0	进入第 0 层的残差流
+the residual stream entering the norm, one row per token	进入归一化的残差流，每个词元一行
+the skip connection per channel	每个通道的跳跃连接
+values mixed by the weights	按权重混合的值
+writes the heads back into the residual stream	把各个头写回残差流
+Wait (test job)	等待（测试任务）
+Open a model	打开模型
+Recently opened models	最近打开的模型
+Open an example model	打开示例模型
+Open a recent model again	重新打开最近的模型
+Close the model	关闭模型
+Model config	模型配置
+Hardware estimate	硬件估算
+List views	页面列表
+Current view	当前页面
+Read a view	读取页面
+Keep a view's result	保留页面结果
+A view's 3-D scene	页面的 3-D 场景
+Open a view	打开页面
+Read the Workspace	读取工作区
+Set the Workspace	设置工作区
+List jobs	任务列表
+Read a job	读取任务
+Cancel a job	取消任务
+List results	结果列表
+Read a result	读取结果
+Compare results	比较结果
+Snapshot a view	页面截图
+Open the assistant	打开助手
+Assistant state	助手状态
+The idea behind a view	页面背后的思路
+Progress in the course	课程进度
+The running equations as a picture	以图片显示运行中的公式
+Ask the assistant about what is shown	就所示内容询问助手
+Start a ready model	启动现成模型
+Play the introduction film	播放介绍影片
+Take the tour	开始导览
+Light or dark	浅色或深色
+Read settings	读取设置
+Change a setting	更改设置
+Search Kaggle	搜索 Kaggle
+Kaggle page	Kaggle 页面
+Keep a Kaggle copy	保留 Kaggle 副本
+Use a model now	立即使用模型
+Download a model	下载模型
+Search the Hub	搜索 Hub
+Hub repository	Hub 仓库
+List tensors	张量列表
+Tensor statistics	张量统计
+Tensor values	张量数值
+Time Complexity	时间复杂度
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	步骤数随输入规模 n 增长的方式。页面会统计步骤数，并把它与理论预测的曲线画在一起。
+Space Complexity	空间复杂度
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	除输入本身之外还需要的工作内存，从 O(1) 的原地排序到 O(n) 的借助缓冲区的归并。
+Algorithm Race	算法竞速
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	让解决同一问题的所有算法用完全相同的输入并排运行，实时看出效率差异。
+The pieces of text a language model reads and writes. A common word is usually one token.	语言模型读写文本时使用的小片段。一个常用词通常就是一个词元。
+Logits & Probabilities	Logits 与概率
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	原始的置信分数，经 softmax 转换为下一个词的概率，总和为 100%。
+How each word looks back at earlier words to gather context before deciding what comes next.	每个词如何回看前面的词，收集上下文，再决定接下来是什么。
+pLDDT Confidence	pLDDT 置信度
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	每个残基的结构置信度，范围 0–100：高于 90 表示准确度非常高；低于 50 通常表示柔性或无序区域。
+PAE (Aligned Error)	PAE（对齐误差）
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	两个残基之间的相对位置可能偏差多少，单位为埃。深色方块是结合成一体的部分。
+TM-score & RMSD	TM-score 与 RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	衡量结构相似度的指标，把预测的折叠与 PDB 中的实验结构作比较（TM-score > 0.5 表示折叠相同）。
+Token Length Distribution	词元长度分布
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	每个样本占用多少词元。太长的行在训练时会被截断，太短的行往往有问题。
+Deduplication	去重
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	找出完全重复和近似重复的行，让模型学会泛化，而不是死记重复的训练样本。
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	把文本样本投影到 2D/3D 坐标中，主题相近的会聚在一起，一目了然。
+VRAM & Unified Memory	显存与统一内存
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	模型运行时存放模型的高速内存。它的大小决定了这台电脑能运行多大的模型。
+Quantisation Preset	量化预设
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	把 16 位权重压缩到 4 位或 8 位（`Q4_K_M`、`Q8_0`），内存占用可减少到原来的 1/2 至 1/4，质量损失极小。
+Memory Bandwidth	内存带宽
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	读取权重的速度。每生成一个新词元都要把全部权重读一遍，所以速度通常受限于此。
+GGUF & MLX	GGUF 与 MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	在自己电脑上运行模型的两种文件格式：GGUF 几乎到处都能运行，MLX 专为 Apple 芯片打造。
+Importance Matrix (imatrix)	重要性矩阵 (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	校准统计数据，在低位量化时保护最敏感的权重。
+Streaming Conversion	流式转换
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	直接从磁盘逐个张量转换，即使模型比系统内存还大，也能顺利转换。
+Layer Stack	层堆叠
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	由自注意力层和前馈 (MLP) 层组成的重复块，把词元嵌入变成预测结果。
+Tensor Shape	张量形状
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	一块数字有多少行、多少列。从形状可以看出模型的宽度、注意力头和词表。
+Skip (Residual) Stream	跳跃（残差）流
+The highway running from input to output that every layer reads from and writes updates into.	从输入贯通到输出的主干道，每一层都从中读取，并把更新写回去。
+Parameter Count	参数量
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	模型学到的数字有多少个，从 5 亿到数千亿不等。越多能容纳的内容越多，需要的内存也越大。
+Hardware Fit Check	硬件适配检查
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	把每个模型量化后的内存占用与你电脑实际可用的内存和显存作比较。
+Open Weights	开放权重
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	任何人都可以下载、运行、查看内部并微调其文件的模型，大多来自 Hugging Face。
+Everything the page shows is computed here. The model's files are not sent anywhere.	页面上显示的一切都在本机计算。模型文件不会发送到任何地方。
+Ask about this page	就此页面提问
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	助手能看到页面上的数字，所以你可以直接问眼前的内容。
+Simple and Advanced	简洁与高级
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	顶部的开关决定每个页面显示多少内容。“简洁”只保留要点，“高级”显示所有控件。
+List pipelines	流水线列表
+Check a pipeline	检查流水线
+Run a pipeline	运行流水线
+Export a pipeline as a script	将流水线导出为脚本
+Run a pipeline script	运行流水线脚本
+List client tokens	访问令牌列表
+Make a client token	创建访问令牌
+Rename a client token	重命名访问令牌
+Change a token's scopes	更改访问令牌的权限
+Revoke a client token	撤销访问令牌
+Generate text	生成文本
+Next-token guesses	下一个词元的猜测
+Attention summary	注意力摘要
+Tokenize	切分为词元
+Detokenize	词元还原为文本
+Encode text	编码文本
+Classify a picture	图片分类
+Predict on rows	根据数据行预测
+Tokenization space: tokenize	词元空间：切分
+Tokenization space: vocabulary forest	词元空间：词表森林
+Embedding space: ask	嵌入空间：提问
+Model anatomy: circuits	模型解剖：回路

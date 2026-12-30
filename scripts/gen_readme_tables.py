@@ -82,7 +82,7 @@ def upstream():
 
 def badge(known, total):
     n = f"{known:,}%20of%20{total:,}".replace(",", "%2C")
-    return [f"[![Upstream entries recognised](https://img.shields.io/badge/Upstream%20Entries%20Recognised-{n}-0891b2.svg)](#every-format--model-family)"]
+    return [f"[![Upstream entries recognised](https://img.shields.io/badge/Upstream%20Entries%20Recognised-{n}-0891b2.svg)](#formats-and-models)"]
 
 
 def splice(text, tag, lines):

@@ -1171,10 +1171,18 @@ fn landscape(ui: &mut Ui, r: Rect, read: &Reading, widths: &[f32], (unit, size, 
         ui.canvas.line(x, base, x, base - up, 1.6, t.series);
         ui.canvas.fill_circle(x, base - up, 5.0, t.series);
     }
+    let mut said: Vec<Rect> = Vec::new();
+    tops.sort_by(|a, b| b.3.total_cmp(&a.3));
     for (_, x, y, v) in tops {
         let say = trf("{} bits", &[&n2(v)]);
         let w = ui.text_width(&say, 11.5, Font::Bold) + 6.0;
-        ui.label_center(Rect::new((x - w / 2.0).clamp(r.x, (r.right() - w).max(r.x)), y - 21.0, w, 15.0), &say, 11.5, Font::Bold, t.ink);
+        let b = Rect::new((x - w / 2.0).clamp(r.x, (r.right() - w).max(r.x)), y - 21.0, w, 15.0);
+        // Two peaks side by side: the first one named (the higher) keeps its number.
+        if said.iter().any(|o| b.x < o.right() && o.x < b.right() && b.y < o.bottom() && o.y < b.bottom()) {
+            continue;
+        }
+        said.push(b);
+        ui.label_center(b, &say, 11.5, Font::Bold, t.ink);
     }
     hit
 }

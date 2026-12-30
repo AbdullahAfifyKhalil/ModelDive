@@ -788,7 +788,7 @@ fn spent(ui: &mut Ui, r: Rect, own: &[f64], host: &[f64], grown: f32) {
     let t = ui.theme.clone();
     let most = own.iter().chain(host).copied().fold(1e-12, f64::max);
     let n = own.len() - 1;
-    let end = 96.0f32.min(r.w * 0.3);
+    let end = [tr("your machine and its electricity"), tr("hosted")].iter().map(|s| ui.text_width(s, 10.5, Font::Regular)).fold(96.0f32, f32::max).ceil().min(r.w * 0.36) + 12.0;
     let plot = ui.at(r, 0.0, r.w - end, r.y + 24.0, r.h - 46.0);
     ui.label(Rect::new(r.x, r.y, r.w, 16.0), &tr("Money spent, month by month"), 12.0, Font::Medium, t.ink2);
     let x = |ui: &Ui, m: f32| ui.at(plot, m / n as f32 * plot.w, 0.0, 0.0, 0.0).x;

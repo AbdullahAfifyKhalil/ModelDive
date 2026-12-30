@@ -1043,10 +1043,10 @@ fn draw_step_ready(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool) 
         let mcp_accent = Color::hex(0x0284C7);
         ui.canvas.fill_round_rect(mcp, 10.0, mcp_accent.with_alpha(if t.dark { 0.14 } else { 0.07 }));
         ui.canvas.stroke_round_rect(mcp, 10.0, 1.0, mcp_accent.with_alpha(0.32));
-        ui.label(ui.at(mcp, 14.0, mcp.w - 28.0, mcp.y + 8.0, 18.0), "Connect AI Agents (MCP)", 13.0, Font::Bold, t.ink);
+        ui.label(ui.at(mcp, 14.0, mcp.w - 28.0, mcp.y + 8.0, 18.0), &tr("Connect AI Agents (MCP)"), 13.0, Font::Bold, t.ink);
         ui.label(
             ui.at(mcp, 14.0, mcp.w - 28.0, mcp.y + 26.0, 16.0),
-            "Link ModelDive's 550+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.",
+            &tr("Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode."),
             11.0,
             Font::Regular,
             t.muted,
@@ -1057,7 +1057,7 @@ fn draw_step_ready(ui: &mut Ui, area: Rect, ob: &mut Onboarding, compact: bool) 
         let btn_y = mcp.y + mcp_h - 36.0;
         let btn_gap = 6.0;
         let mut bx = 14.0;
-        let cur_lbl = "Install in Cursor";
+        let cur_lbl = &tr("Install in Cursor");
         let cur_w = ui.button_width(cur_lbl).max(114.0);
         if ui.button(ui.at(mcp, bx, cur_w, btn_y, 26.0), cur_lbl, ButtonKind::Primary) {
             crate::views::serve::open_external_url(&crate::views::serve::cursor_mcp_deeplink(&exe));

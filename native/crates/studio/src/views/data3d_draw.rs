@@ -120,6 +120,8 @@ pub struct Stage {
     pub lasso: Vec<(f32, f32)>,
     dragging: bool,
     press_at: (f32, f32),
+    /// The turned view, kept while the page is shown flat.
+    turned: Option<Camera>,
     /// Frames drawn in full and with LOD, and the points in the last frame (for the bench).
     pub drawn: usize,
     pub lod: bool,
@@ -148,6 +150,20 @@ pub const DIM: u8 = 3;
 #[allow(clippy::too_many_arguments)]
 pub fn draw(ui: &mut Ui, wid: u64, r: Rect, cam: &mut Camera, st: &mut Stage, version: u64, pos: &[[f32; 3]], colors: &[Color], state: &[u8], edges: &[(u32, u32)], lasso_tool: bool, focus: Option<usize>) -> Hit {
     let t = ui.theme.clone();
+    crate::dims::note_stage();
+    // Flat: the same cloud seen straight on; the turned view comes back with 3-D.
+    let flat = crate::dims::flat();
+    if flat {
+        if st.turned.is_none() {
+            st.turned = Some(*cam);
+        }
+        if cam.walk {
+            cam.set_walk(false);
+        }
+        (cam.yaw, cam.pitch, cam.auto) = (0.0, 0.0, false);
+    } else if let Some(c) = st.turned.take() {
+        *cam = c;
+    }
     let before = *cam;
     let mut hit = Hit { hovered: None, clicked: None, lassoed: None };
     let lasso_on = lasso_tool || ui.input.shift;
@@ -190,7 +206,7 @@ pub fn draw(ui: &mut Ui, wid: u64, r: Rect, cam: &mut Camera, st: &mut Stage, ve
                 }
             } else {
                 let (dx, dy) = (mx - ui.state.drag_start.0, my - ui.state.drag_start.1);
-                if ui.input.option && !cam.walk {
+                if (ui.input.option || flat) && !cam.walk {
                     let (_, right, up, _) = cam.basis();
                     let k = cam.dist / r.h.max(1.0) * 1.2;
                     for c in 0..3 {

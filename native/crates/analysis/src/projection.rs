@@ -269,7 +269,7 @@ pub fn project(source: &dyn Source, tokens: Option<&[String]>, name: &str, progr
     if rows < 4 || cols < 3 {
         bail!("A projection needs a matrix with at least 4 rows and 3 columns.");
     }
-    progress.update(0.05, "Finding the principal directions")?;
+    progress.update(0.05, "Finding the main directions")?;
     let count = 3.min(cols as usize).min(rows as usize - 1);
     let (mean, axes, variance) = principal_axes(source, name, count)?;
     let index: Vec<usize> = if rows as usize <= MAX_POINTS {
@@ -279,7 +279,7 @@ pub fn project(source: &dyn Source, tokens: Option<&[String]>, name: &str, progr
         idx.dedup();
         idx
     };
-    progress.update(0.5, "Projecting rows")?;
+    progress.update(0.5, "Placing every token")?;
     let c = cols as usize;
     let (mut x, mut y, mut z, mut norms) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let round = |v: f64| (v * 1e4).round_ties_even() / 1e4;

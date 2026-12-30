@@ -10223,7 +10223,7 @@ Skip this version	Lewati versi ini
 Snap layers together visually to see how depth and width change model size.	Susun lapisan secara visual untuk melihat pengaruh kedalaman dan lebar pada ukuran model.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Tumpuk blok untuk merancang jaringan saraf Anda sendiri dan langsung lihat jumlah parameter serta memorinya.
 Start ModelDive in	Saat dibuka, ModelDive menampilkan
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Mulai dalam hitungan detik dengan demo AI offline bawaan — lihat token, tebakan live, dan 100+ pelajaran ML visual tanpa penyiapan apa pun.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	Mulai dalam hitungan detik dengan demo AI offline bawaan — lihat token, tebakan live, dan 200+ pelajaran ML visual tanpa penyiapan apa pun.
 Start learning ML & AI — step by step	Mulai belajar ML & AI — langkah demi langkah
 Start screen	Layar awal
 Start with plain-English animated concept cards — click any ML term to see how it works.	Mulai dari kartu konsep animasi sederhana — klik istilah ML apa saja untuk melihat cara kerjanya.
@@ -21265,3 +21265,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	Tombol
 Press the stick, or the small button, to bring the buttons back	Tekan stik atau tombol kecil untuk memunculkan tombol lagi
 The numbers of this layer, on the wall beside you	Angka-angka lapisan ini, di dinding di samping Anda
+Unpin from top	Lepas sematan dari atas
+Explain attention…	Jelaskan atensi…
+Install in Cursor	Pasang di Cursor
+Connect AI Agents (MCP)	Hubungkan agen AI (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	Hubungkan 690+ alat ModelDive ke Cursor, Claude Code, Antigravity, Codex, atau OpenCode.
+No paired headsets yet — enter the 6-digit code to pair.	Belum ada headset yang dipasangkan. Masukkan kode 6 digit untuk memasangkan.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	Panduan singkat dan kontrol (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	Buka tautan
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	Ketik tautan HTTPS di peramban headset → Lanjutan → Lanjutkan, cukup sekali.
+Pair & Enter	Pasangkan dan masuk
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	Masukkan kode 6 digit, lalu tekan tombol masuk VR atau AR (passthrough).
+Walk & Pinch	Berjalan dan cubit
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	Stik kiri berjalan · Stik kanan berputar · Pelatuk atau cubitan memilih lapisan dan token.
+attention weights: each row sums to 1	bobot atensi: setiap baris berjumlah 1
+keys	kunci
+logits	logit
+narrows back	kembali ke lebar semula
+projects to the inner width twice: the stream u and the gate z	memproyeksikan dua kali ke lebar dalam: aliran u dan gerbang z
+the (negative) decay rates, −exp(A_log), one per channel and state	laju peluruhan (negatif), −exp(A_log), satu per kanal dan keadaan
+the block's write	yang ditulis blok
+the convolved input	masukan setelah konvolusi
+the embedding table: one row per token id	tabel embedding: satu baris per id token
+the id of token t	id token t
+the learned per-channel bias	bias yang dipelajari per kanal
+the learned per-channel gain	penguatan yang dipelajari per kanal
+the normalised row	baris yang dinormalkan
+the recurrent state	keadaan rekuren
+the residual stream	aliran residual
+the residual stream entering layer 0	aliran residual yang masuk ke lapisan 0
+the residual stream entering the norm, one row per token	aliran residual yang masuk ke normalisasi, satu baris per token
+the skip connection per channel	sambungan lompat per kanal
+values mixed by the weights	nilai yang dicampur oleh bobot
+writes the heads back into the residual stream	menulis kembali head ke aliran residual
+Wait (test job)	Tunggu (tugas uji)
+Open a model	Buka model
+Recently opened models	Model yang baru dibuka
+Open an example model	Buka model contoh
+Open a recent model again	Buka lagi model terbaru
+Close the model	Tutup model
+Model config	Konfigurasi model
+Hardware estimate	Perkiraan perangkat keras
+List views	Daftar halaman
+Current view	Halaman saat ini
+Read a view	Baca halaman
+Keep a view's result	Simpan hasil halaman
+A view's 3-D scene	Adegan 3-D halaman
+Open a view	Buka halaman
+Read the Workspace	Baca ruang kerja
+Set the Workspace	Atur ruang kerja
+List jobs	Daftar tugas
+Read a job	Baca tugas
+Cancel a job	Batalkan tugas
+List results	Daftar hasil
+Read a result	Baca hasil
+Compare results	Bandingkan hasil
+Snapshot a view	Potret halaman
+Open the assistant	Buka asisten
+Assistant state	Keadaan asisten
+The idea behind a view	Gagasan di balik halaman
+Progress in the course	Kemajuan dalam kursus
+The running equations as a picture	Persamaan yang berjalan sebagai gambar
+Ask the assistant about what is shown	Tanyakan yang tampil kepada asisten
+Start a ready model	Mulai model siap pakai
+Play the introduction film	Putar film pengantar
+Take the tour	Ikuti tur
+Light or dark	Terang atau gelap
+Read settings	Baca pengaturan
+Change a setting	Ubah pengaturan
+Search Kaggle	Cari di Kaggle
+Kaggle page	Halaman Kaggle
+Keep a Kaggle copy	Simpan salinan Kaggle
+Use a model now	Pakai model sekarang
+Download a model	Unduh model
+Search the Hub	Cari di Hub
+Hub repository	Repositori Hub
+List tensors	Daftar tensor
+Tensor statistics	Statistik tensor
+Tensor values	Nilai tensor
+Time Complexity	Kompleksitas Waktu
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	Bagaimana jumlah langkah bertambah seiring ukuran input n. Halaman ini menghitung langkahnya dan menggambarnya di samping kurva yang diprediksi teori.
+Space Complexity	Kompleksitas Ruang
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	Memori kerja tambahan yang dibutuhkan di luar input itu sendiri, dari O(1) untuk pengurutan di tempat hingga O(n) untuk penggabungan dengan buffer.
+Algorithm Race	Balapan Algoritma
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	Menjalankan semua algoritma untuk masalah yang sama secara berdampingan pada input yang persis sama, sehingga Anda bisa melihat langsung perbedaan efisiensinya.
+The pieces of text a language model reads and writes. A common word is usually one token.	Potongan teks yang dibaca dan ditulis model bahasa. Kata yang umum biasanya satu token.
+Logits & Probabilities	Logit & Probabilitas
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	Skor keyakinan mentah yang diubah softmax menjadi probabilitas kata berikutnya, dengan jumlah total 100%.
+How each word looks back at earlier words to gather context before deciding what comes next.	Cara setiap kata melihat kembali kata-kata sebelumnya untuk mengumpulkan konteks sebelum menentukan apa yang muncul berikutnya.
+pLDDT Confidence	Keyakinan pLDDT
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	Keyakinan struktur per residu dari 0–100: di atas 90 berarti akurasi sangat tinggi; di bawah 50 sering menandakan bagian yang fleksibel atau tidak teratur.
+PAE (Aligned Error)	PAE (Galat Penyelarasan)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	Seberapa jauh, dalam ångström, posisi dua residu bisa meleset satu sama lain. Blok gelap adalah bagian yang menyatu.
+TM-score & RMSD	TM-score & RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	Ukuran kemiripan struktur yang membandingkan lipatan hasil prediksi dengan struktur eksperimental PDB (TM-score > 0.5 berarti lipatannya sama).
+Token Length Distribution	Distribusi Panjang Token
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	Berapa token yang dipakai setiap contoh. Baris yang sangat panjang dipotong saat pelatihan, dan yang sangat pendek sering kali rusak.
+Deduplication	Penghapusan Duplikat
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	Menemukan baris yang sama persis atau hampir sama agar model belajar menggeneralisasi, bukan menghafal contoh yang berulang.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	Memetakan contoh teks ke koordinat 2D/3D sehingga topik yang mirip terlihat mengelompok.
+VRAM & Unified Memory	VRAM & Memori Terpadu
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	Memori cepat yang menampung model selama berjalan. Ukurannya menentukan sebesar apa model yang bisa dijalankan komputer ini.
+Quantisation Preset	Preset Kuantisasi
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	Mengompresi bobot 16-bit menjadi 4-bit atau 8-bit (`Q4_K_M`, `Q8_0`) menghemat RAM 2–4× dengan penurunan kualitas yang minimal.
+Memory Bandwidth	Bandwidth Memori
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	Seberapa cepat bobot bisa dibaca. Setiap token baru membaca semuanya satu kali, jadi biasanya inilah yang membatasi kecepatan.
+GGUF & MLX	GGUF & MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	Dua format file untuk menjalankan model di komputer Anda sendiri: GGUF berjalan hampir di mana saja, MLX dibuat untuk chip Apple.
+Importance Matrix (imatrix)	Matriks Kepentingan (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	Statistik kalibrasi yang melindungi bobot paling sensitif saat kuantisasi ke bit rendah.
+Streaming Conversion	Konversi Streaming
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	Mengonversi tensor satu per satu langsung dari disk, sehingga model yang lebih besar dari RAM pun bisa dikonversi dengan lancar.
+Layer Stack	Tumpukan Lapisan
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	Blok berulang berisi lapisan atensi diri dan feed-forward (MLP) yang mengubah embedding token menjadi prediksi.
+Tensor Shape	Bentuk Tensor
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	Berapa baris dan kolom dalam satu blok angka. Dari bentuknya Anda bisa mengetahui lebar model, jumlah head, dan ukuran kosakatanya.
+Skip (Residual) Stream	Aliran Residual (Skip)
+The highway running from input to output that every layer reads from and writes updates into.	Jalur utama dari input ke output yang dibaca setiap lapisan dan tempat setiap lapisan menuliskan perubahannya.
+Parameter Count	Jumlah Parameter
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	Berapa banyak angka hasil belajar yang dimiliki model, dari setengah miliar hingga ratusan miliar. Makin banyak, makin banyak yang bisa ditampung, dan makin besar memori yang dibutuhkan.
+Hardware Fit Check	Cek Kecocokan Perangkat Keras
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	Membandingkan kebutuhan memori setiap model terkuantisasi dengan RAM dan memori GPU yang benar-benar tersedia di komputer Anda.
+Open Weights	Bobot Terbuka
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	Model yang filenya boleh diunduh, dijalankan, dilihat isinya, dan disetel oleh siapa saja, sebagian besar dari Hugging Face.
+Everything the page shows is computed here. The model's files are not sent anywhere.	Semua yang ditampilkan halaman ini dihitung di sini. File model tidak dikirim ke mana pun.
+Ask about this page	Tanya tentang halaman ini
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	Asisten melihat angka-angka di halaman, jadi Anda bisa bertanya tepat tentang apa yang ada di depan Anda.
+Simple and Advanced	Sederhana dan Lanjutan
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	Tombol pengalih di atas mengubah seberapa banyak yang ditampilkan setiap halaman. Sederhana hanya menampilkan yang penting, Lanjutan menampilkan semua kontrol.
+List pipelines	Daftar pipeline
+Check a pipeline	Periksa pipeline
+Run a pipeline	Jalankan pipeline
+Export a pipeline as a script	Ekspor pipeline sebagai skrip
+Run a pipeline script	Jalankan skrip pipeline
+List client tokens	Daftar token akses
+Make a client token	Buat token akses
+Rename a client token	Ganti nama token akses
+Change a token's scopes	Ubah izin token akses
+Revoke a client token	Cabut token akses
+Generate text	Hasilkan teks
+Next-token guesses	Tebakan token berikutnya
+Attention summary	Ringkasan atensi
+Tokenize	Pecah menjadi token
+Detokenize	Token menjadi teks
+Encode text	Enkode teks
+Classify a picture	Klasifikasikan gambar
+Predict on rows	Prediksi dari baris
+Tokenization space: tokenize	Ruang token: pecah teks
+Tokenization space: vocabulary forest	Ruang token: hutan kosakata
+Embedding space: ask	Ruang embedding: tanya
+Model anatomy: circuits	Anatomi model: sirkuit

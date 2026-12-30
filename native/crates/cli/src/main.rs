@@ -791,6 +791,9 @@ fn run(args: &[String]) -> Result<Json> {
             };
             let dark = forced.unwrap_or(false);
             let (w, h) = args.iter().find_map(|a| a.split_once('x').and_then(|(w, h)| Some((w.parse::<f32>().ok()?, h.parse::<f32>().ok()?)))).unwrap_or((1440.0, 900.0));
+            if !(200.0..=8000.0).contains(&w) || !(150.0..=8000.0).contains(&h) {
+                return Err(modeldive_core::Error::new("the size is WIDTHxHEIGHT, from 200x150 to 8000x8000"));
+            }
             // Off-screen pictures keep the assistant's first-run welcome closed unless asked
             // (MODELDIVE_FIRST_RUN=1), so every other snapshot stays as it was.
             if std::env::var_os("MODELDIVE_FIRST_RUN").is_none() {

@@ -774,6 +774,7 @@ impl View for EmbedSpace {
             crate::components::act::text_field(ui, "steer", id("emb-steer-a"), ui.at(body, lw + 10.0, fw2, y, 28.0), &mut self.steer_a, &tr("Toward"));
             crate::components::act::text_field(ui, "steer", id("emb-steer-b"), ui.at(body, lw + 16.0 + fw2, fw2, y, 28.0), &mut self.steer_b, &tr("Away from"));
             let layers = engine.model.blocks.len().max(1) as f32;
+            self.steer_layer = self.steer_layer.clamp(0.0, layers - 1.0);
             let sl_x = lw + 22.0 + 2.0 * fw2;
             let sl_w = 82.0;
             crate::components::act::slider(ui, "steer", id("emb-steer-l"), ui.at(body, sl_x, sl_w, y + 6.0, 16.0), &mut self.steer_layer, 0.0, layers - 1.0);

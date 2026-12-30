@@ -10223,7 +10223,7 @@ Skip this version	Пропустить версию
 Snap layers together visually to see how depth and width change model size.	Соединяйте слои и смотрите, как глубина и ширина меняют размер модели.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Складывайте блоки, чтобы спроектировать свою нейросеть и сразу видеть число параметров и память.
 Start ModelDive in	При запуске открывать
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Начните за несколько секунд со встроенным офлайн-демо ИИ: смотрите, как слова становятся токенами, следите за предсказаниями вживую и пройдите более 100 наглядных уроков ML без всякой настройки.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	Начните за несколько секунд со встроенным офлайн-демо ИИ: смотрите, как слова становятся токенами, следите за предсказаниями вживую и пройдите более 200 наглядных уроков ML без всякой настройки.
 Start learning ML & AI — step by step	Начните изучать ML и ИИ — шаг за шагом
 Start screen	Стартовый экран
 Start with plain-English animated concept cards — click any ML term to see how it works.	Начните с простых анимированных карточек — нажмите на любой термин ML, чтобы понять суть.
@@ -21265,3 +21265,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	Кнопки
 Press the stick, or the small button, to bring the buttons back	Нажмите стик или маленькую кнопку, чтобы вернуть кнопки
 The numbers of this layer, on the wall beside you	Числа этого слоя на стене рядом с вами
+Unpin from top	Открепить сверху
+Explain attention…	Объясни внимание…
+Install in Cursor	Установить в Cursor
+Connect AI Agents (MCP)	Подключить ИИ-агентов (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	Подключите более 690 инструментов ModelDive к Cursor, Claude Code, Antigravity, Codex или OpenCode.
+No paired headsets yet — enter the 6-digit code to pair.	Пока нет сопряжённых шлемов. Введите 6-значный код для сопряжения.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	Краткое руководство и управление (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	Откройте ссылку
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	Введите ссылку HTTPS в браузере шлема → Дополнительно → Продолжить (один раз).
+Pair & Enter	Сопрягите и войдите
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	Введите 6-значный код, затем войдите в VR или AR (сквозной вид).
+Walk & Pinch	Идите и выбирайте щипком
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	Левый стик — ходьба · Правый стик — поворот · Курок или щипок — выбор слоёв и токенов.
+attention weights: each row sums to 1	веса внимания: сумма каждой строки равна 1
+keys	ключи
+logits	логиты
+narrows back	возвращает исходную ширину
+projects to the inner width twice: the stream u and the gate z	дважды проецирует на внутреннюю ширину: поток u и вентиль z
+the (negative) decay rates, −exp(A_log), one per channel and state	(отрицательные) скорости затухания, −exp(A_log), по одной на канал и состояние
+the block's write	то, что записывает блок
+the convolved input	вход после свёртки
+the embedding table: one row per token id	таблица эмбеддингов: строка на каждый id токена
+the id of token t	id токена t
+the learned per-channel bias	выученное смещение канала
+the learned per-channel gain	выученное усиление канала
+the normalised row	нормированная строка
+the recurrent state	рекуррентное состояние
+the residual stream	остаточный поток
+the residual stream entering layer 0	остаточный поток на входе слоя 0
+the residual stream entering the norm, one row per token	остаточный поток на входе нормализации, строка на токен
+the skip connection per channel	обходная связь канала
+values mixed by the weights	значения, смешанные по весам
+writes the heads back into the residual stream	записывает головы обратно в остаточный поток
+Wait (test job)	Ожидание (тестовая задача)
+Open a model	Открыть модель
+Recently opened models	Недавно открытые модели
+Open an example model	Открыть модель-пример
+Open a recent model again	Снова открыть недавнюю модель
+Close the model	Закрыть модель
+Model config	Конфигурация модели
+Hardware estimate	Оценка оборудования
+List views	Список страниц
+Current view	Текущая страница
+Read a view	Прочитать страницу
+Keep a view's result	Сохранить результат страницы
+A view's 3-D scene	3-D-сцена страницы
+Open a view	Открыть страницу
+Read the Workspace	Прочитать рабочую область
+Set the Workspace	Задать рабочую область
+List jobs	Список задач
+Read a job	Прочитать задачу
+Cancel a job	Отменить задачу
+List results	Список результатов
+Read a result	Прочитать результат
+Compare results	Сравнить результаты
+Snapshot a view	Снимок страницы
+Open the assistant	Открыть помощника
+Assistant state	Состояние помощника
+The idea behind a view	Идея, стоящая за страницей
+Progress in the course	Прогресс в курсе
+The running equations as a picture	Текущие уравнения картинкой
+Ask the assistant about what is shown	Спросить помощника о том, что показано
+Start a ready model	Запустить готовую модель
+Play the introduction film	Показать вводный фильм
+Take the tour	Начать обзор
+Light or dark	Светлая или тёмная
+Read settings	Прочитать настройки
+Change a setting	Изменить настройку
+Search Kaggle	Поиск в Kaggle
+Kaggle page	Страница Kaggle
+Keep a Kaggle copy	Сохранить копию из Kaggle
+Use a model now	Использовать модель сейчас
+Download a model	Скачать модель
+Search the Hub	Поиск в Hub
+Hub repository	Репозиторий Hub
+List tensors	Список тензоров
+Tensor statistics	Статистика тензора
+Tensor values	Значения тензора
+Time Complexity	Временная сложность
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	Как растёт число шагов с размером входа n. Страница считает шаги и рисует их рядом с кривой, которую предсказывает теория.
+Space Complexity	Пространственная сложность
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	Сколько рабочей памяти нужно помимо самого входа: от O(1) у сортировок на месте до O(n) у слияний с буфером.
+Algorithm Race	Гонка алгоритмов
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	Запускает все алгоритмы для одной задачи бок о бок на одних и тех же данных, чтобы разница в эффективности была видна вживую.
+The pieces of text a language model reads and writes. A common word is usually one token.	Кусочки текста, которые языковая модель читает и пишет. Распространённое слово — обычно один токен.
+Logits & Probabilities	Логиты и вероятности
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	Сырые оценки уверенности, которые softmax превращает в вероятности следующего слова; в сумме они дают 100%.
+How each word looks back at earlier words to gather context before deciding what comes next.	Как каждое слово оглядывается на предыдущие и собирает контекст, прежде чем решить, что будет дальше.
+pLDDT Confidence	Уверенность pLDDT
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	Уверенность в структуре для каждого остатка от 0 до 100: выше 90 — очень высокая точность, ниже 50 — часто гибкие или неупорядоченные участки.
+PAE (Aligned Error)	PAE (ошибка выравнивания)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	На сколько ангстрем может быть неверным положение двух остатков относительно друг друга. Тёмные блоки — части, которые держатся вместе.
+TM-score & RMSD	TM-score и RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	Меры структурного сходства: сравнивают предсказанную укладку с экспериментальными структурами из PDB (TM-score > 0.5 означает ту же укладку).
+Token Length Distribution	Распределение длины в токенах
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	Сколько токенов занимает каждый пример. Очень длинные строки при обучении обрезаются, а очень короткие часто испорчены.
+Deduplication	Удаление дубликатов
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	Находит точные и почти одинаковые строки, чтобы модель обобщала, а не заучивала повторяющиеся примеры.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	Переводит тексты примеров в 2D/3D-координаты, и похожие темы наглядно собираются в кластеры.
+VRAM & Unified Memory	VRAM и единая память
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	Быстрая память, в которой модель находится во время работы. От её объёма зависит, насколько большую модель потянет этот компьютер.
+Quantisation Preset	Пресет квантования
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	Сжатие 16-битных весов до 4 или 8 бит (`Q4_K_M`, `Q8_0`) сокращает расход RAM в 2–4 раза почти без потери качества.
+Memory Bandwidth	Пропускная способность памяти
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	Как быстро можно читать веса. Для каждого нового токена они все читаются один раз, поэтому скорость обычно упирается именно в это.
+GGUF & MLX	GGUF и MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	Два формата файлов для запуска модели на своём компьютере: GGUF работает почти везде, MLX создан для чипов Apple.
+Importance Matrix (imatrix)	Матрица важности (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	Калибровочная статистика, которая защищает самые чувствительные веса при квантовании до малого числа бит.
+Streaming Conversion	Потоковая конвертация
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	Конвертирует тензор за тензором прямо с диска, поэтому справляется и с моделями, которые больше оперативной памяти.
+Layer Stack	Стопка слоёв
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	Повторяющиеся блоки из самовнимания и полносвязных слоёв (MLP), которые превращают эмбеддинги токенов в прогнозы.
+Tensor Shape	Форма тензора
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	Сколько строк и столбцов в блоке чисел. По формам можно узнать ширину модели, число голов и размер словаря.
+Skip (Residual) Stream	Остаточный поток (skip)
+The highway running from input to output that every layer reads from and writes updates into.	Магистраль от входа к выходу: каждый слой читает из неё и записывает в неё свои изменения.
+Parameter Count	Число параметров
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	Сколько выученных чисел в модели: от полумиллиарда до сотен миллиардов. Чем их больше, тем больше модель может вместить и тем больше памяти ей нужно.
+Hardware Fit Check	Проверка: потянет ли компьютер
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	Сравнивает, сколько памяти занимает каждая квантованная модель, с реально доступной RAM и памятью GPU на вашем компьютере.
+Open Weights	Открытые веса
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	Модели, файлы которых любой может скачать, запустить, изучить изнутри и дообучить; большинство из них — с Hugging Face.
+Everything the page shows is computed here. The model's files are not sent anywhere.	Всё, что показано на странице, вычисляется здесь. Файлы модели никуда не отправляются.
+Ask about this page	Спросить об этой странице
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	Ассистент видит числа на странице, поэтому можно спросить именно о том, что сейчас перед вами.
+Simple and Advanced	Простой и расширенный
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	Переключатель вверху меняет, сколько показывает каждая страница. «Простой» оставляет главное, «Расширенный» показывает все настройки.
+List pipelines	Список конвейеров
+Check a pipeline	Проверить конвейер
+Run a pipeline	Запустить конвейер
+Export a pipeline as a script	Выгрузить конвейер как скрипт
+Run a pipeline script	Запустить скрипт конвейера
+List client tokens	Список токенов доступа
+Make a client token	Создать токен доступа
+Rename a client token	Переименовать токен доступа
+Change a token's scopes	Изменить права токена доступа
+Revoke a client token	Отозвать токен доступа
+Generate text	Сгенерировать текст
+Next-token guesses	Догадки о следующем токене
+Attention summary	Сводка внимания
+Tokenize	Разбить на токены
+Detokenize	Собрать текст из токенов
+Encode text	Закодировать текст
+Classify a picture	Классифицировать изображение
+Predict on rows	Предсказать по строкам
+Tokenization space: tokenize	Пространство токенов: разбить
+Tokenization space: vocabulary forest	Пространство токенов: лес словаря
+Embedding space: ask	Пространство эмбеддингов: спросить
+Model anatomy: circuits	Анатомия модели: контуры

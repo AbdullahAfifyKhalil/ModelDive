@@ -87,7 +87,7 @@ pub fn document(caps: &[Capability], port: u16) -> Json {
     paths.insert("/v1/log", get("Audit log", "The latest calls: who, what, status, time (admin scope required).", vec![], &["admin"]));
     obj! {
         "openapi" => "3.1.0",
-        "info" => obj! { "title" => "ModelDive API", "version" => format!("{}.{}", super::VERSION, env!("CARGO_PKG_VERSION")), "description" => "Every feature of the ModelDive app as a typed call. Local only; send Authorization: Bearer <token>." },
+        "info" => obj! { "title" => "ModelDive API", "version" => env!("CARGO_PKG_VERSION"), "description" => "Every feature of the ModelDive app as a typed call. Local only; send Authorization: Bearer <token>." },
         "servers" => Json::Array(vec![obj! { "url" => format!("http://127.0.0.1:{port}") }]),
         "security" => Json::Array(vec![obj! { "bearer" => Json::Array(Vec::new()) }]),
         "paths" => paths,

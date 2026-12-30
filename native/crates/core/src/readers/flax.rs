@@ -851,18 +851,22 @@ pub fn open_eqx(path: &Path) -> Result<PlainSource> {
         let size = match h.storage {
             Some(s) if !h.fortran => {
                 src.add(name, h.shape.clone(), Enc::Plain(s), start);
-                numel * s.size() as u64
+                numel.saturating_mul(s.size() as u64)
             }
             _ => {
                 let item = h.descr.trim_start_matches(['<', '>', '|', '=']).get(1..).and_then(|n| n.parse::<u64>().ok()).unwrap_or(0);
-                src.add_note(name, h.shape.clone(), &h.descr, numel * item, "This dtype or layout is not decoded");
-                numel * item
+                let bytes = numel.saturating_mul(item);
+                src.add_note(name, h.shape.clone(), &h.descr, bytes, "This dtype or layout is not decoded");
+                bytes
             }
         };
         if size == 0 && numel != 0 {
             bail!("{}: leaf {i} has an unknown item size", src.blob.name());
         }
-        at = start + size;
+        at = match start.checked_add(size) {
+            Some(end) if end <= len => end,
+            _ => bail!("{}: leaf {i} says it holds {size} bytes, more than the file has", src.blob.name()),
+        };
         i += 1;
     }
     src.metadata = obj! { "serialization" => "equinox tree_serialise_leaves (consecutive .npy records)", "leaves" => i as u64 };

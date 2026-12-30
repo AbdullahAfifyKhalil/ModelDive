@@ -191,7 +191,7 @@ fn page_version() -> String {
 /// The page's words, in the app's language (`/strings.json`).
 pub const PAGE_STRINGS: &[&str] = &[
     // Lessons, equations and the ready models.
-    mark("Go on"), mark("Try it there"), mark("Lessons"), mark("Projects"), mark("Take me there"), mark("Left-handed"), mark("Seated mode"), mark("Settings"),
+    mark("Go on"), mark("Charts"), mark("Try it there"), mark("Lessons"), mark("Projects"), mark("Take me there"), mark("Left-handed"), mark("Seated mode"), mark("Settings"),
     mark("Start here"), mark("AI from zero, one small step at a time"), mark("The ideas behind what you see"), mark("Why?"), mark("Equations"), mark("What is being calculated now, with the real numbers"), mark("Run something first: its calculation appears here"), mark("Next lesson"), mark("Ready models"), mark("From Hugging Face, checked to run here"), mark("Mine"),
     mark("Connecting…"), mark("Reconnecting…"), mark("Connected"), mark("Not paired"), mark("Enter VR"), mark("Enter passthrough AR"), mark("View in your room"),
     mark("Pair this headset"), mark("Type the 6-digit code shown in ModelDive (Headset view), or scan its QR code."), mark("Pair"), mark("Paired"), mark("Pairing failed"),

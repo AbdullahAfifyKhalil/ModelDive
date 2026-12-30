@@ -10223,7 +10223,7 @@ Skip this version	Omitir esta versión
 Snap layers together visually to see how depth and width change model size.	Une capas visualmente para ver cómo la profundidad y la anchura cambian el tamaño del modelo.
 Stack building blocks to design your own neural network and immediately see its parameter count and memory.	Apila bloques para diseñar tu propia red neuronal y ver al instante cuántos parámetros tiene y cuánta memoria ocupa.
 Start ModelDive in	Iniciar ModelDive en
-Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 100+ visual ML lessons with zero setup.	Empieza en segundos con la IA de demostración incluida, sin conexión: mira cómo las palabras se convierten en tokens, sigue predicciones en vivo y explora más de 100 lecciones visuales de ML sin configurar nada.
+Start in seconds with the built-in offline Demo AI — watch how words become tokens, see live predictions, and explore 200+ visual ML lessons with zero setup.	Empieza en segundos con la IA de demostración incluida, sin conexión: mira cómo las palabras se convierten en tokens, sigue predicciones en vivo y explora más de 200 lecciones visuales de ML sin configurar nada.
 Start learning ML & AI — step by step	Aprende ML e IA desde cero, paso a paso
 Start screen	Pantalla inicial
 Start with plain-English animated concept cards — click any ML term to see how it works.	Empieza con tarjetas animadas en lenguaje claro: haz clic en cualquier término de ML.
@@ -21265,3 +21265,153 @@ The headset has not answered yet. Look for a question from the browser or the he
 Buttons	Botones
 Press the stick, or the small button, to bring the buttons back	Pulsa el stick o el botón pequeño para recuperar los botones
 The numbers of this layer, on the wall beside you	Los números de esta capa, en la pared a tu lado
+Unpin from top	Quitar de arriba
+Explain attention…	Explica la atención…
+Install in Cursor	Instalar en Cursor
+Connect AI Agents (MCP)	Conectar agentes de IA (MCP)
+Link ModelDive's 690+ tools to Cursor, Claude Code, Antigravity, Codex, or OpenCode.	Conecta las más de 690 herramientas de ModelDive con Cursor, Claude Code, Antigravity, Codex u OpenCode.
+No paired headsets yet — enter the 6-digit code to pair.	Aún no hay visores vinculados. Escribe el código de 6 cifras para vincular uno.
+Quick Guide & Controls (Quest 3 / 3S · Vision Pro · Pico · Android XR)	Guía rápida y controles (Quest 3 / 3S · Vision Pro · Pico · Android XR)
+Open Link	Abre el enlace
+Type the HTTPS link in your headset browser → Advanced → Proceed once.	Escribe el enlace HTTPS en el navegador del visor → Avanzado → Continuar, una sola vez.
+Pair & Enter	Vincula y entra
+Enter the 6-digit code, then press Enter VR or Enter AR (Passthrough).	Escribe el código de 6 cifras y pulsa Entrar en VR o Entrar en AR (passthrough).
+Walk & Pinch	Camina y pellizca
+Left stick walks · Right stick turns · Trigger / pinch selects layers & tokens.	Stick izquierdo: caminar · Stick derecho: girar · Gatillo o pellizco: elegir capas y tokens.
+attention weights: each row sums to 1	pesos de atención: cada fila suma 1
+keys	claves
+logits	logits
+narrows back	vuelve al ancho original
+projects to the inner width twice: the stream u and the gate z	proyecta dos veces al ancho interior: el flujo u y la compuerta z
+the (negative) decay rates, −exp(A_log), one per channel and state	las tasas de decaimiento (negativas), −exp(A_log), una por canal y estado
+the block's write	lo que escribe el bloque
+the convolved input	la entrada convolucionada
+the embedding table: one row per token id	la tabla de embeddings: una fila por id de token
+the id of token t	el id del token t
+the learned per-channel bias	el sesgo aprendido por canal
+the learned per-channel gain	la ganancia aprendida por canal
+the normalised row	la fila normalizada
+the recurrent state	el estado recurrente
+the residual stream	el flujo residual
+the residual stream entering layer 0	el flujo residual que entra en la capa 0
+the residual stream entering the norm, one row per token	el flujo residual que entra en la normalización, una fila por token
+the skip connection per channel	la conexión de salto por canal
+values mixed by the weights	valores mezclados con los pesos
+writes the heads back into the residual stream	vuelve a escribir las cabezas en el flujo residual
+Wait (test job)	Esperar (tarea de prueba)
+Open a model	Abrir un modelo
+Recently opened models	Modelos abiertos recientemente
+Open an example model	Abrir un modelo de ejemplo
+Open a recent model again	Reabrir un modelo reciente
+Close the model	Cerrar el modelo
+Model config	Configuración del modelo
+Hardware estimate	Estimación de hardware
+List views	Listar páginas
+Current view	Página actual
+Read a view	Leer una página
+Keep a view's result	Guardar el resultado de una página
+A view's 3-D scene	Escena 3-D de una página
+Open a view	Abrir una página
+Read the Workspace	Leer el espacio de trabajo
+Set the Workspace	Definir el espacio de trabajo
+List jobs	Listar tareas
+Read a job	Leer una tarea
+Cancel a job	Cancelar una tarea
+List results	Listar resultados
+Read a result	Leer un resultado
+Compare results	Comparar resultados
+Snapshot a view	Captura de una página
+Open the assistant	Abrir el asistente
+Assistant state	Estado del asistente
+The idea behind a view	La idea detrás de una página
+Progress in the course	Progreso en el curso
+The running equations as a picture	Las ecuaciones en curso como imagen
+Ask the assistant about what is shown	Preguntar al asistente por lo que se ve
+Start a ready model	Iniciar un modelo listo
+Play the introduction film	Ver la película de introducción
+Take the tour	Hacer el recorrido
+Light or dark	Claro u oscuro
+Read settings	Leer los ajustes
+Change a setting	Cambiar un ajuste
+Search Kaggle	Buscar en Kaggle
+Kaggle page	Página de Kaggle
+Keep a Kaggle copy	Guardar una copia de Kaggle
+Use a model now	Usar un modelo ahora
+Download a model	Descargar un modelo
+Search the Hub	Buscar en el Hub
+Hub repository	Repositorio del Hub
+List tensors	Listar tensores
+Tensor statistics	Estadísticas del tensor
+Tensor values	Valores del tensor
+Time Complexity	Complejidad temporal
+How the number of steps grows with the size n of the input. The page counts the steps and draws them beside the curve theory predicts.	Cómo crece el número de pasos con el tamaño n de la entrada. La página cuenta los pasos y los dibuja junto a la curva que predice la teoría.
+Space Complexity	Complejidad espacial
+Extra working memory needed beyond the input itself, from O(1) in-place sorts to O(n) buffer-based merges.	Memoria de trabajo adicional, aparte de la propia entrada: desde ordenaciones en el sitio con O(1) hasta mezclas con búfer con O(n).
+Algorithm Race	Carrera de algoritmos
+Runs every algorithm for the same problem on the exact same input side by side so you can watch efficiency differences live.	Ejecuta en paralelo todos los algoritmos de un mismo problema con exactamente la misma entrada, para que veas en vivo las diferencias de eficiencia.
+The pieces of text a language model reads and writes. A common word is usually one token.	Los fragmentos de texto que un modelo de lenguaje lee y escribe. Una palabra común suele ser un solo token.
+Logits & Probabilities	Logits y probabilidades
+Raw confidence scores converted by softmax into next-word probabilities that sum to 100%.	Puntuaciones en bruto que softmax convierte en probabilidades para la siguiente palabra, que suman 100 %.
+How each word looks back at earlier words to gather context before deciding what comes next.	Cómo cada palabra mira las anteriores para reunir contexto antes de decidir qué viene después.
+pLDDT Confidence	Confianza pLDDT
+Per-residue structural confidence from 0–100: above 90 is very high accuracy; below 50 often indicates flexible or disordered regions.	Confianza en la estructura para cada residuo, de 0 a 100: por encima de 90 la precisión es muy alta; por debajo de 50 suele tratarse de regiones flexibles o desordenadas.
+PAE (Aligned Error)	PAE (error alineado)
+How far off, in ångströms, two residues may be from each other. Dark blocks are parts that hold together.	Cuántos ångströms puede fallar la posición de un residuo respecto a otro. Los bloques oscuros son partes que se mantienen unidas.
+TM-score & RMSD	TM-score y RMSD
+Structural similarity metrics comparing predicted folds against experimental PDB structures (TM-score > 0.5 indicates the same fold).	Medidas de similitud que comparan los plegamientos predichos con estructuras experimentales de PDB (TM-score > 0.5 indica el mismo plegamiento).
+Token Length Distribution	Distribución de longitudes en tokens
+How many tokens each example takes. Very long rows get cut in training, and very short ones are often broken.	Cuántos tokens ocupa cada ejemplo. Las filas muy largas se cortan en el entrenamiento y las muy cortas suelen estar mal.
+Deduplication	Deduplicación
+Finds exact and near-duplicate rows so models generalise instead of memorising repeated training examples.	Encuentra filas idénticas o casi idénticas para que los modelos generalicen en vez de memorizar ejemplos de entrenamiento repetidos.
+Projects text examples into 2-D/3-D coordinates so similar topics cluster visually.	Proyecta los ejemplos de texto en coordenadas 2D/3D para que los temas parecidos se vean agrupados.
+VRAM & Unified Memory	VRAM y memoria unificada
+The fast memory that holds the model while it runs. Its size decides how big a model this computer can run.	La memoria rápida que contiene el modelo mientras se ejecuta. Su tamaño determina lo grande que puede ser un modelo en este ordenador.
+Quantisation Preset	Preajuste de cuantización
+Compressing 16-bit weights to 4-bit or 8-bit (`Q4_K_M`, `Q8_0`) cuts RAM by 2–4× with minimal quality loss.	Comprimir pesos de 16 bits a 4 u 8 bits (`Q4_K_M`, `Q8_0`) reduce la RAM entre 2 y 4 veces con una pérdida de calidad mínima.
+Memory Bandwidth	Ancho de banda de memoria
+How fast the weights can be read. Every new token reads all of them once, so this is usually what limits the speed.	La rapidez con la que se pueden leer los pesos. Cada token nuevo los lee todos una vez, así que esto suele ser lo que limita la velocidad.
+GGUF & MLX	GGUF y MLX
+Two file formats for running a model on your own computer: GGUF runs almost anywhere, MLX is made for Apple chips.	Dos formatos de archivo para ejecutar un modelo en tu propio ordenador: GGUF funciona casi en cualquier sitio, MLX está hecho para los chips de Apple.
+Importance Matrix (imatrix)	Matriz de importancia (imatrix)
+Calibration statistics that protect the most sensitive weights during low-bit quantisation.	Estadísticas de calibración que protegen los pesos más sensibles al cuantizar a pocos bits.
+Streaming Conversion	Conversión en streaming
+Converts tensor by tensor directly from disk so models larger than system RAM convert cleanly.	Convierte tensor a tensor directamente desde el disco, para que incluso los modelos más grandes que la RAM se conviertan sin problemas.
+Layer Stack	Pila de capas
+Repeated blocks of self-attention and feed-forward (MLP) layers that transform token embeddings into predictions.	Bloques repetidos de capas de autoatención y feed-forward (MLP) que transforman los embeddings de los tokens en predicciones.
+Tensor Shape	Forma del tensor
+How many rows and columns a block of numbers has. From the shapes you can read the model's width, its heads and its vocabulary.	Cuántas filas y columnas tiene un bloque de números. Por las formas puedes saber el ancho del modelo, sus cabezas y su vocabulario.
+Skip (Residual) Stream	Flujo residual (skip)
+The highway running from input to output that every layer reads from and writes updates into.	La vía principal que va de la entrada a la salida: cada capa lee de ella y escribe en ella sus cambios.
+Parameter Count	Número de parámetros
+How many learned numbers the model has, from half a billion to hundreds of billions. More can hold more, and needs more memory.	Cuántos números aprendidos tiene el modelo, desde quinientos millones hasta cientos de miles de millones. Con más puede retener más, y necesita más memoria.
+Hardware Fit Check	Compatibilidad con tu hardware
+Compares each model's quantised memory footprint against your machine's real available RAM and GPU memory.	Compara la memoria que ocupa cada modelo cuantizado con la RAM y la memoria de GPU realmente disponibles en tu equipo.
+Open Weights	Pesos abiertos
+Models whose files anyone may download, run, look inside and tune, most of them from Hugging Face.	Modelos cuyos archivos cualquiera puede descargar, ejecutar, ver por dentro y ajustar; la mayoría son de Hugging Face.
+Everything the page shows is computed here. The model's files are not sent anywhere.	Todo lo que muestra la página se calcula aquí. Los archivos del modelo no se envían a ninguna parte.
+Ask about this page	Preguntar sobre esta página
+The assistant sees the numbers on the page, so a question can be about exactly what is in front of you.	El asistente ve los números de la página, así que puedes preguntar justo por lo que tienes delante.
+Simple and Advanced	Simple y Avanzado
+The switch at the top changes how much each page shows. Simple keeps the essentials, Advanced shows every control.	El selector de arriba cambia cuánto muestra cada página. Simple deja lo esencial, Avanzado muestra todos los controles.
+List pipelines	Listar canalizaciones
+Check a pipeline	Comprobar una canalización
+Run a pipeline	Ejecutar una canalización
+Export a pipeline as a script	Exportar una canalización como script
+Run a pipeline script	Ejecutar el script de una canalización
+List client tokens	Listar claves de acceso
+Make a client token	Crear una clave de acceso
+Rename a client token	Cambiar el nombre de una clave de acceso
+Change a token's scopes	Cambiar los permisos de una clave
+Revoke a client token	Revocar una clave de acceso
+Generate text	Generar texto
+Next-token guesses	Apuestas para el siguiente token
+Attention summary	Resumen de la atención
+Tokenize	Dividir en tokens
+Detokenize	De tokens a texto
+Encode text	Codificar texto
+Classify a picture	Clasificar una imagen
+Predict on rows	Predecir a partir de filas
+Tokenization space: tokenize	Espacio de tokens: dividir
+Tokenization space: vocabulary forest	Espacio de tokens: bosque del vocabulario
+Embedding space: ask	Espacio de embeddings: preguntar
+Model anatomy: circuits	Anatomía del modelo: circuitos

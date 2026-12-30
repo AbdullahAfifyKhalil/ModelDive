@@ -21025,3 +21025,227 @@ Word length k	Độ dài từ k
 {} takes at most {} letters of A, C, G and T	{} nhận tối đa {} chữ cái A, C, G và T
 Show this page flat	Xem trang này dạng phẳng
 Show this page in space	Xem trang này trong không gian
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	1×1 thu hẹp, 3×3, rồi 1×1 mở rộng, kèm kết nối tắt: dùng trong ResNet-50 và các bản sâu hơn.
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	Tích chập chuyển vị 2×2 để tăng gấp đôi kích thước, ghép kết nối tắt từ bước xuống, rồi hai tích chập 3×3.
+3-D Gaussian splats	Gaussian splat 3D
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	Tích chập theo chiều sâu 7×7, LayerNorm, MLP đảo ngược (×4) và layer scale: một CNN mang thói quen của Transformer.
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	Tích chập 1×1 cho điểm từng lớp phân loại ở mỗi điểm ảnh (phân đoạn ngữ nghĩa, mặt nạ, hoặc độ sâu khi số lớp = 1).
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	Đồ thị có hướng của các biến, mỗi nút có một bảng xác suất có điều kiện; số tham số tăng theo số nút cha.
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	Một phân phối trên các hàm, do kernel xác định; các điểm cảm ứng giúp nó mở rộng được. Dự đoán giá trị trung bình và phương sai.
+A learned vector per position added to each token. Fixes the longest context at training time.	Mỗi vị trí có một vector học được, cộng vào từng token. Ngữ cảnh dài nhất được cố định khi huấn luyện.
+A lighter gated recurrent cell (update and reset gates).	Ô hồi quy có cổng nhẹ hơn (cổng cập nhật và cổng đặt lại).
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	Một ánh xạ tuyến tính đưa tín hiệu vào các nơ-ron có điện thế rò rỉ và phát xung qua nhiều bước; huấn luyện nhờ gradient thay thế.
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	Hồi quy kiểu attention tuyến tính (trộn theo thời gian) và trộn kênh có cổng: huấn luyện song song như Transformer, chạy như RNN. Số tham số tính theo RWKV-4; v5-v7 thêm các bộ trộn LoRA nhỏ.
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	Head chính sách (logit hoặc trung bình của hành động) và head giá trị trên hai MLP riêng, như trong Stable-Baselines3.
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	Ô hồi quy có cổng vào, cổng quên và cổng ra: giữ được bộ nhớ qua các chuỗi dài.
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	Một cảnh gồm rất nhiều Gaussian 3D (vị trí, tỷ lệ, phép xoay, độ mờ đục, màu theo hàm cầu điều hòa), được raster hóa khả vi. Các tham số chính là cảnh.
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	Bộ mã hóa thứ hai được huấn luyện cùng bộ mã hóa chính (tháp văn bản của CLIP, bộ truy xuất hai tháp). Được tính như một Transformer riêng; luồng chính đi qua mà không thay đổi.
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	Một LSTM nhãn nhỏ và một mạng kết hợp chấm điểm mọi cặp (khung, nhãn); xử lý luồng trực tiếp một cách tự nhiên.
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	Một mạng nhỏ biến mã tác vụ z thành trọng số của một lớp tuyến tính; thứ được huấn luyện là tham số của siêu mạng.
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	Một ReLU trơn (x nhân với CDF của phân phối chuẩn): mặc định trong BERT, GPT-2 và ViT.
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	Chính sách Gaussian nén và hai mạng Q (dùng giá trị nhỏ hơn), kèm phần thưởng entropy.
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	Khối Transformer trên các patch ẩn, có phép chuẩn hóa được điều biến theo bước thời gian/lớp phân loại (sáu vector dịch/tỷ lệ/cổng).
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	Transformer hai chiều giữa token prompt và token hình ảnh, rồi tăng mẫu và một MLP cho mỗi mặt nạ. Số tham số là gần đúng.
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	Tháp người dùng và tháp mục tạo embedding cho từng bên; điểm số là tích vô hướng của chúng, nên các mục có thể được tính sẵn và tìm kiếm.
+Absolute positions (learned)	Vị trí tuyệt đối (học được)
+Actor-critic heads (PPO / A2C)	Head actor-critic (PPO / A2C)
+Average pool 2-D	Gộp trung bình 2D
+Averages each channel over the whole picture: one number per channel for the classifier.	Lấy trung bình mỗi kênh trên toàn bộ hình: mỗi kênh cho bộ phân loại một con số.
+Averages each k×k window.	Lấy trung bình mỗi cửa sổ k×k.
+BatchNorm 2-D	BatchNorm 2D
+Bayesian network (discrete)	Mạng Bayes (rời rạc)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	Self-attention hai chiều rồi một MLP (BERT, ViT, bộ mã hóa Whisper). Các tùy chọn giống lớp giải mã, nhưng không có mặt nạ nhân quả và bộ nhớ đệm.
+CTC head	Head CTC
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	Self-attention nhân quả rồi một MLP, mỗi phần có chuẩn hóa và kết nối phần dư. kv_heads = heads (hoặc 0) là MHA, 1 là MQA, ở giữa là GQA; window > 0 là attention cửa sổ trượt; glu = 1 là SwiGLU; experts > 1 là mixture of experts với định tuyến top_k; diff = 1 là attention vi sai; flash = 1 không giữ ma trận attention cho lượt truyền ngược.
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	Self-attention nhân quả, attention tới đầu ra của bộ mã hóa (mem vị trí), rồi một MLP: bộ giải mã của T5, BART, Whisper.
+Classical	Cổ điển
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	Ghép một nút với trung bình các nút lân cận (được lấy mẫu); mở rộng được đến các đồ thị khổng lồ.
+Conv 1-D	Tích chập 1D
+Conv 2-D	Tích chập 2D
+ConvNeXt block	Khối ConvNeXt
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	Đếm các chuỗi từ, có làm trơn/lùi bậc. Tham số là các n-gram được lưu (kept).
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	Cắt chuỗi thành các patch chồng lấn và tạo embedding cho mỗi patch thành một token để đưa vào Transformer.
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	Cắt hình thành các ô vuông patch×patch và chiếu mỗi ô thành một vector; thêm token lớp và các vị trí học được.
+DETR decoder (object queries)	Bộ giải mã DETR (truy vấn đối tượng)
+Decision-transformer embedding	Embedding của Decision Transformer
+Decoder layer with cross-attention	Lớp giải mã có cross-attention
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	Các cây sâu trên mẫu bootstrap và các tập con đặc trưng ngẫu nhiên, rồi lấy trung bình. Tính ở độ sâu tối đa (rừng đã tỉa thì nhỏ hơn).
+Dense	Kết nối đầy đủ
+DiT block (adaLN-Zero)	Khối DiT (adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	Lớp logic khả vi (nơ-ron ký hiệu)
+Diffusion UNet residual block	Khối phần dư của UNet khuếch tán
+Diffusion timestep embedding	Embedding bước thời gian khuếch tán
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	Các tích chập giãn có phần dư ở nhiều độ giãn, cộng lại với nhau: cách bộ tạo giọng nghe được cả mẫu dài lẫn mẫu ngắn.
+Duration predictor (TTS)	Bộ dự đoán độ dài (TTS)
+E(n)-equivariant layer (EGNN)	Lớp đẳng biến E(n) (EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	Mỗi chấm là một hàng và đường đậm là trung bình. Con số là loss: mức bất ngờ ở mỗi mảnh từ, bằng 0 khi mọi mảnh đều được đoán trước.
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	Mỗi nút lấy trung bình các nút lân cận (chuẩn hóa theo bậc) và áp dụng một ánh xạ tuyến tính dùng chung.
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	Mỗi đơn vị học xem mình nên là cổng nào trong 16 cổng logic hai đầu vào, trên một cặp đầu vào ngẫu nhiên; sau huấn luyện được rời rạc hóa thành logic thường.
+Energy head (scalar)	Head năng lượng (vô hướng)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	Mỗi cạnh mang một spline 1D học được thay cho trọng số; các nút chỉ cộng. Mỗi cạnh có grid + order hệ số.
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	Mở rộng bằng 1×1, tích chập theo chiều sâu k×k, squeeze-excite, rồi chiếu về bằng 1×1; có kết nối tắt khi hình dạng được giữ nguyên.
+Filters sliding along time (audio, sequences, TCNs).	Các bộ lọc trượt dọc theo thời gian (âm thanh, chuỗi, TCN).
+Flatten	Làm phẳng
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	Với mỗi ô lưới và mỗi anchor: một khung (x, y, w, h), một điểm có vật thể và các điểm lớp phân loại.
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	Biến ẩn Gaussian (tái tham số hóa VAE)
+Gaussian process (sparse, inducing points)	Quá trình Gaussian (thưa, điểm cảm ứng)
+Generative	Tạo sinh
+Gradient-boosted trees	Cây gradient boosting
+Graph attention (GAT)	Attention trên đồ thị (GAT)
+Graph convolution (GCN)	Tích chập đồ thị (GCN)
+Graph isomorphism layer (GIN)	Lớp đẳng cấu đồ thị (GIN)
+Graph readout (mean/sum)	Đọc ra đồ thị (trung bình/tổng)
+GraphSAGE layer	Lớp GraphSAGE
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, SiLU, tích chập 3×3, cộng embedding bước thời gian, lặp hai lần, kèm kết nối tắt.
+HiFi-GAN multi-receptive-field block	Khối đa trường tiếp nhận của HiFi-GAN
+Hidden Markov model	Mô hình Markov ẩn
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	Các trạng thái ẩn với xác suất chuyển và xác suất phát; khớp bằng Baum-Welch (EM), giải mã bằng Viterbi.
+Hypernetwork-generated linear	Lớp tuyến tính do siêu mạng tạo ra
+KAN layer (learned splines)	Lớp KAN (spline học được)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	Chỉ giữ vector của bước cuối (phân loại chuỗi, dự báo từ bộ mã hóa).
+Keeps the largest value in each k×k window: halves the picture with stride 2.	Giữ giá trị lớn nhất trong mỗi cửa sổ k×k: bước nhảy 2 làm hình nhỏ đi một nửa.
+Keypoint heat-map head	Head bản đồ nhiệt điểm mốc
+L2 normalise	Chuẩn hóa L2
+LSTM	LSTM
+Language-model head	Head mô hình ngôn ngữ
+Last time step	Bước thời gian cuối
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	Các truy vấn đối tượng học được chú ý đến đặc trưng hình ảnh; mỗi truy vấn dự đoán một lớp phân loại (hoặc không có gì) và một khung, được ghép một-một với các đích.
+Learned upsampling in time (vocoders go from frames to samples).	Tăng mẫu học được theo thời gian (bộ tạo giọng đi từ khung đến mẫu âm thanh).
+Learned upsampling: each input pixel paints a k×k patch of the output.	Tăng mẫu học được: mỗi điểm ảnh đầu vào vẽ một mảng k×k lên đầu ra.
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	Cho mỗi điểm ảnh chú ý đến các điểm ảnh khác và đến token của bộ mã hóa văn bản (độ rộng ctx), kèm một MLP GEGLU.
+Linear (dense)	Tuyến tính (kết nối đầy đủ)
+Linear model / SVM	Mô hình tuyến tính / SVM
+Linear-chain CRF	CRF chuỗi tuyến tính
+Liquid time-constant cell	Ô hằng số thời gian lỏng
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	Tra một vector học được cho mỗi id token. Khi dùng chung embedding, bảng này được chia sẻ với head đầu ra.
+MBConv (EfficientNet / MobileNetV2)	MBConv (EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (không gian trạng thái chọn lọc)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	Nhiều cây nông, mỗi cây khớp sai số của các cây trước. Tính bằng giá trị lá cộng với đặc trưng và ngưỡng phân nhánh. Huấn luyện bằng boosting, không phải gradient descent.
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	Ánh xạ một điểm 3D đã mã hóa (và hướng nhìn) thành mật độ và màu; dựng hình thể tích dọc theo các tia cho ra điểm ảnh.
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	Ánh xạ đặc trưng của tháp khác (patch hình ảnh, khung âm thanh) vào kích thước ẩn của mô hình ngôn ngữ.
+Matrix factorisation	Phân rã ma trận
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	LSTM bộ nhớ ma trận với cổng hàm mũ, dạng khối chiếu lên trước. Số tham số là gần đúng (phép chiếu chéo khối).
+Max pool 2-D	Gộp cực đại 2D
+Mean and standard deviation over time: one fixed-size vector per utterance.	Trung bình và độ lệch chuẩn theo thời gian: mỗi câu nói cho một vector có kích thước cố định.
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	Thông điệp dùng khoảng cách, và tọa độ cập nhật dọc theo vị trí tương đối: xoay hay tịnh tiến phân tử không làm đổi kết quả.
+Modality projector (MLP)	Bộ chiếu phương thức (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	Nhân chiều cuối với một ma trận học được và cộng độ lệch: head phân loại, hồi quy hoặc chính sách.
+NeRF MLP (positional encoding)	MLP của NeRF (mã hóa vị trí)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	Các nút lân cận được gán trọng số bằng attention học được, nhiều head được ghép lại hoặc lấy trung bình.
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	Nơ-ron dưới dạng ODE có hằng số thời gian phụ thuộc đầu vào; mỗi khớp thần kinh có trọng số, tâm, độ rộng và điện thế đảo.
+Norm	Chuẩn hóa
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	Chuẩn hóa mỗi kênh trên cả lô; giữ thống kê tích lũy cho suy luận. Cần các lô có kích thước hợp lý.
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	Chuẩn hóa mỗi vector về trung bình 0 và phương sai 1, rồi áp dụng tỷ lệ và độ lệch học được. Pre-norm (trước mỗi lớp con) huấn luyện ổn định hơn post-norm.
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	Chuẩn hóa các nhóm kênh theo từng ví dụ: không phụ thuộc kích thước lô (UNet khuếch tán, phát hiện vật thể).
+Novel	Kiểu mới
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	Mỗi đầu vào cho một con số: thấp với dữ liệu có khả năng xảy ra. Huấn luyện bằng phân kỳ tương phản / mẫu Langevin.
+One vector and bias per user and per item; the rating is their dot product plus biases.	Mỗi người dùng và mỗi mục có một vector và một độ lệch; điểm đánh giá là tích vô hướng của chúng cộng các độ lệch.
+One vector for the whole graph (graph classification, molecule properties).	Một vector cho cả đồ thị (phân loại đồ thị, tính chất phân tử).
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	Một vector cho cả chuỗi: token lớp (mode 0) hoặc trung bình (mode 1).
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	Mỗi đặc trưng có một trọng số cho mỗi lớp phân loại: hồi quy logistic với log loss, SVM tuyến tính với hinge loss.
+Patch embedding (+ class token, positions)	Embedding patch (+ token lớp, vị trí)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	Điểm từng bước trên bảng chữ cái cộng một ký hiệu trống; loss CTC cộng qua mọi cách gióng, nên không cần nhãn từng khung (ASR, OCR).
+Picture columns to a sequence	Cột hình ảnh thành chuỗi
+Pool tokens (mean / class token)	Gộp token (trung bình / token lớp)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	Dự đoán mỗi âm vị kéo dài bao nhiêu khung; bộ điều chỉnh độ dài lặp lại chúng.
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	Chiếu mỗi vị trí thành điểm trên toàn từ vựng. tied = 1 dùng lại bảng embedding (không thêm trọng số).
+Promptable mask decoder (SAM-style)	Bộ giải mã mặt nạ theo prompt (kiểu SAM)
+RL	Học tăng cường
+RMSNorm	RMSNorm
+RNN-T predictor + joint	Bộ dự đoán + mạng kết hợp RNN-T
+RWKV layer (time-mix + channel-mix)	Lớp RWKV (trộn thời gian + trộn kênh)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	Đọc bản đồ đặc trưng theo từng cột: chiều rộng trở thành thời gian (nhận dạng chữ, phổ đồ).
+Regularisation	Điều chuẩn
+Repeats each pixel 2×2; usually followed by a conv.	Lặp mỗi điểm ảnh thành 2×2; thường theo sau là một tích chập.
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	Thay attention bằng phép quét không gian trạng thái chọn lọc: tuyến tính theo độ dài chuỗi, trạng thái có kích thước cố định thay cho bộ nhớ đệm cứ lớn dần.
+ResNet basic block	Khối cơ bản ResNet
+ResNet bottleneck block	Khối nút cổ chai ResNet
+Reshape to a picture	Đổi hình dạng thành hình ảnh
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	Phần thưởng còn lại, trạng thái và hành động của mỗi bước trở thành ba token kèm embedding bước thời gian; một Transformer nhân quả dự đoán hành động tiếp theo.
+SAC policy + twin Q	Chính sách SAC + hai mạng Q
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	Co giãn mỗi vector theo căn bậc hai của trung bình bình phương: không trung bình, không độ lệch. Nhẹ hơn LayerNorm và là chuẩn trong các mô hình kiểu Llama.
+Science	Khoa học
+Second tower (text or image encoder)	Tháp thứ hai (bộ mã hóa văn bản hoặc hình ảnh)
+Segmentation head (per-pixel classes)	Head phân đoạn (lớp theo từng điểm ảnh)
+Sequence	Chuỗi
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	Attention tuần tự chọn những đặc trưng mà mỗi bước xem xét (mặt nạ thưa), nhờ đó cho biết tầm quan trọng của đặc trưng ở từng hàng. Số tham số là gần đúng (bộ biến đổi đặc trưng GLU).
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	Biến đổi Fourier thời gian ngắn, dãy bộ lọc mel và phép log: mẫu → mel × khung. Không có trọng số.
+SiLU / Swish	SiLU / Swish
+Sigmoid	Sigmoid
+Simple RNN (Elman)	RNN đơn giản (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	Đặc trưng hình sin của mức nhiễu đi qua một MLP nhỏ, được cộng vào bên trong mọi khối phần dư. Hình ảnh đi qua nguyên vẹn.
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	Trượt các bộ lọc k×k học được trên hình. groups = số kênh là tích chập theo chiều sâu; dil > 1 là tích chập giãn (atrous).
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	Đưa mỗi vector ẩn về mã gần nhất trong K mã học được (gradient truyền thẳng, commitment loss).
+Spatial transformer (self + cross attention)	Transformer không gian (self-attention + cross-attention)
+Spiking layer (leaky integrate-and-fire)	Lớp phát xung (tích phân rò rỉ và phát xung)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	Chia các kênh thành trung bình và log phương sai rồi lấy mẫu z = trung bình + độ lệch chuẩn × nhiễu; thành phần KL giữ nó gần phân phối chuẩn.
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	Nén về (-1, 1): đạo hàm trơn cho các mạng có ràng buộc vật lý và các chính sách nhỏ.
+Squashes to (0, 1): a probability for one yes/no output.	Nén về (0, 1): xác suất cho một đầu ra có/không.
+Statistics pooling (speaker)	Gộp thống kê (người nói)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	Cộng các nút lân cận kèm trọng số tự thân học được rồi qua một MLP: có sức biểu đạt ngang phép thử Weisfeiler-Lehman.
+Swap channels and time	Hoán đổi kênh và thời gian
+Swin stage (window attention + merge)	Giai đoạn Swin (attention cửa sổ + gộp)
+TabNet decision steps	Các bước quyết định TabNet
+Tanh	Tanh
+Temporal conv block (dilated, causal)	Khối tích chập thời gian (giãn, nhân quả)
+Time-series patching (PatchTST)	Chia patch chuỗi thời gian (PatchTST)
+Transformer decoder layer	Lớp giải mã Transformer
+Transformer encoder layer	Lớp mã hóa Transformer
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	Các lớp Transformer tính attention bên trong các cửa sổ dịch chuyển, rồi gộp patch (4 token → 1, độ rộng ×2). Số tham số không gồm các bảng vị trí tương đối nhỏ.
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	Điểm chuyển giữa các nhãn; huấn luyện tối đa hóa khả năng của cả chuỗi, giải mã bằng Viterbi.
+Transposed conv 1-D	Tích chập chuyển vị 1D
+Transposed conv 2-D	Tích chập chuyển vị 2D
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	Các tích chập chuyển vị tăng mẫu đặc trưng thành một bản đồ nhiệt cho mỗi khớp; đỉnh chính là điểm mốc.
+Turns a vector into channels × height × width (a GAN generator's first step).	Biến một vector thành kênh × chiều cao × chiều rộng (bước đầu tiên của bộ sinh GAN).
+Turns any shape into one long vector.	Biến mọi hình dạng thành một vector dài.
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	Hai tích chập 3×3 (BatchNorm, ReLU) rồi gộp cực đại 2×2; đầu ra của tích chập được giữ lại cho kết nối tắt tới bước lên tương ứng.
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	Hai tích chập 3×3 với BatchNorm và một kết nối tắt (phép chiếu 1×1 khi kích thước thay đổi). Giúp huấn luyện được các mạng rất sâu.
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	Hai tích chập giãn nhân quả kèm kết nối tắt; xếp chồng với độ giãn 1, 2, 4… thì nhìn được rất xa về trước mà ít tốn kém.
+Two-tower retrieval model	Mô hình truy xuất hai tháp
+UNet down step	Bước xuống của UNet
+UNet up step (with skip)	Bước lên của UNet (có kết nối tắt)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	Các vector có độ dài đơn vị, nên tích vô hướng là độ tương đồng cosine (truy xuất, học tương phản).
+Upsample ×2 (nearest)	Tăng mẫu ×2 (lân cận gần nhất)
+Vector-quantised codebook	Bảng mã lượng tử hóa vector
+YOLO detection head	Head phát hiện YOLO
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	Đặt về 0 một tỷ lệ ngẫu nhiên p các giá trị khi huấn luyện: giảm quá khớp trên dữ liệu nhỏ. Thường tắt trong các lượt tiền huấn luyện lớn.
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[kênh, thời gian] ↔ [thời gian, kênh], đặt giữa các tích chập và các lớp Transformer.
+actions	hành động
+anchors	anchor
+classes	lớp phân loại
+codes	mã
+count	số lượng
+depth	độ sâu
+expand	hệ số mở rộng
+grid	lưới
+groups	số nhóm
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): hồi quy đơn giản nhất; gradient biến mất qua các khoảng dài.
+hidden	kích thước ẩn
+items	mục
+joints	khớp
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	k tâm cụm; mỗi hàng thuộc về tâm gần nhất. Khớp bằng cách luân phiên gán và lấy trung bình.
+k-means clustering	Phân cụm k-means
+masks	mặt nạ
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x). Rẻ và bền; các đơn vị có thể chết (mắc ở 0) khi tốc độ học cao.
+mode	chế độ
+n-gram language model	Mô hình ngôn ngữ n-gram
+order	bậc
+outputs	số đầu ra
+parents	nút cha
+queries	truy vấn
+segments	số đoạn
+shared	dùng chung
+states	số trạng thái
+stride	bước nhảy
+symbols	ký hiệu
+tied	chung trọng số
+units	đơn vị
+users	người dùng
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x nhân sigmoid(x): trơn, dùng trong EfficientNet, UNet khuếch tán và SwiGLU.
+xLSTM (mLSTM) block	Khối xLSTM (mLSTM)
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	Tạm dùng Elo · {} phiếu. Bradley–Terry cần mỗi bên đều có thắng và thua.

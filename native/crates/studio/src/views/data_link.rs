@@ -625,20 +625,40 @@ impl DataLink {
         let vw = 58.0;
         let pw = r.w - lw - vw;
         for (k, (v, c)) in [(&a, th.series), (&b, th.palette[1])].into_iter().enumerate().filter(|x| !x.1 .0.is_empty()) {
-            let row = Rect::new(r.x, y, r.w, 30.0);
-            ui.label(ui.at(row, 0.0, lw - 8.0, y, 30.0), &names[k], 12.0, Font::Medium, th.ink2);
-            let track = ui.at(row, lw, pw, y + 14.0, 2.0);
+            // Every row is a dot, piled where many are alike, and as large as its text is long.
+            let set: Vec<(usize, &LossRow)> = self.loss.iter().enumerate().filter(|(_, x)| x.set == k && x.nll.is_finite()).collect();
+            let most = set.iter().map(|x| x.1.tokens).max().unwrap_or(1).max(1) as f32;
+            let high = 96.0;
+            let row = Rect::new(r.x, y, r.w, high);
+            ui.label(ui.at(row, 0.0, lw - 8.0, y + high / 2.0 - 15.0, 30.0), &names[k], 12.0, Font::Medium, th.ink2);
+            let track = ui.at(row, lw, pw, y + high / 2.0 - 0.5, 1.0);
             ui.canvas.fill_rect(track, th.border);
-            let at = |ui: &Ui, x: f64, w: f32, top: f32, h: f32| ui.at(row, lw + ((x - lo) / span) as f32 * (pw - 4.0) + 2.0 - w / 2.0, w, top, h);
-            for x in v.iter() {
-                let m = at(ui, *x, 2.0, y + 8.0, 14.0);
-                ui.canvas.fill_rect(m, c.with_alpha(0.45));
+            let mut set = set;
+            set.sort_by(|a, b| a.1.nll.total_cmp(&b.1.nll));
+            let mut piles: Vec<usize> = vec![0; (pw / 9.0) as usize + 2];
+            let small = if set.len() > 400 { 0.6 } else { 1.0 };
+            for (_, x) in &set {
+                let u = ((x.nll - lo) / span) as f32;
+                let bin = ((u * pw / 9.0) as usize).min(piles.len() - 1);
+                let n = piles[bin];
+                piles[bin] += 1;
+                let off = n.div_ceil(2) as f32 * 9.0 * small * if n.is_multiple_of(2) { 1.0 } else { -1.0 };
+                let cy = y + high / 2.0 + off.clamp(-high / 2.0 + 5.0, high / 2.0 - 5.0);
+                let p = ui.at(row, lw + u * (pw - 4.0) + 2.0, 0.0, cy, 0.0);
+                let radius = (2.4 + 3.4 * (x.tokens as f32 / most).sqrt()) * small;
+                let spot = Rect::new(p.x - 5.0, cy - 5.0, 10.0, 10.0);
+                let over = ui.hover(spot);
+                ui.canvas.fill_circle(p.x, cy, if over { radius + 2.0 } else { radius }, c.with_alpha(if over { 1.0 } else { 0.6 }));
+                if over {
+                    ui.tooltip(spot, format!("{} · {:.2}\n{}", trf("Row {}", &[&(x.index + 1)]), x.nll, short(&x.text, 160)));
+                }
             }
+            let at = |ui: &Ui, x: f64, w: f32, top: f32, h: f32| ui.at(row, lw + ((x - lo) / span) as f32 * (pw - 4.0) + 2.0 - w / 2.0, w, top, h);
             let mean = v.iter().sum::<f64>() / v.len() as f64;
-            let m = at(ui, mean, 4.0, y + 3.0, 24.0);
+            let m = at(ui, mean, 4.0, y + 4.0, high - 8.0);
             ui.canvas.fill_round_rect(m, 2.0, c);
-            ui.label(ui.at(row, lw + pw + 10.0, vw - 10.0, y, 30.0), &format!("{mean:.2}"), 12.5, Font::Mono, th.ink);
-            y += 32.0;
+            ui.label(ui.at(row, lw + pw + 10.0, vw - 10.0, y + high / 2.0 - 15.0, 30.0), &format!("{mean:.2}"), 12.5, Font::Mono, th.ink);
+            y += high + 6.0;
         }
         let easy = tr("easy");
         let hard = tr("hard");
@@ -646,7 +666,7 @@ impl DataLink {
         ui.label(ui.at(r, lw, 80.0, y, 16.0), &easy, 11.5, Font::Regular, th.muted);
         ui.label(ui.at(r, lw + pw - hw, hw, y, 16.0), &hard, 11.5, Font::Regular, th.muted);
         y += 22.0;
-        y += say(ui, Rect::new(r.x, y, r.w, 20.0), &tr("Each thin mark is a row and the thick one is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen."), th.muted);
+        y += say(ui, Rect::new(r.x, y, r.w, 20.0), &tr("Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen."), th.muted);
         if self.skipped > 0 {
             y += say(ui, Rect::new(r.x, y, r.w, 20.0), &trf("{} rows were too short to read.", &[&self.skipped]), th.muted);
         }

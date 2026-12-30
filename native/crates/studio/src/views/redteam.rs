@@ -18,6 +18,7 @@ use modeldive_ui::{id, ButtonKind, Font, Ui};
 use super::super::{ActionSpec, View};
 use super::depth_parts::{self as parts, pct, short};
 use crate::catalog::spec::{array_of, object, t as ty};
+use crate::components::stagecraft;
 use crate::components::table::{Column, Table, Value};
 use crate::components::{act, segmented_strip};
 use crate::jobs::Stream;
@@ -387,7 +388,6 @@ pub struct RedTeam {
     tab: usize,
     show: usize,
     pick: Option<usize>,
-    table: Table,
     flips: Table,
     earlier: Vec<Record>,
     against: Option<String>,
@@ -418,7 +418,6 @@ impl Default for RedTeam {
             tab: std::env::var("MODELDIVE_REDTEAM_TAB").ok().and_then(|v| TAB_KEYS.iter().position(|k| *k == v)).unwrap_or(0),
             show: 0,
             pick: None,
-            table: Table::default(),
             flips: Table::default(),
             earlier: Vec::new(),
             against: None,
@@ -753,7 +752,10 @@ impl View for RedTeam {
                 super::super::error(ui, Rect::new(page.x, y, page.w, 84.0), e);
                 y += 94.0;
             }
-            y += self.rates(ui, Rect::new(page.x, y, page.w, 100.0));
+            // With the answers shown, the groups are part of the picture.
+            if self.tab > 0 {
+                y += self.rates(ui, Rect::new(page.x, y, page.w, 100.0));
+            }
             modeldive_ui::audit::bind("show");
             if let Some(k) = segmented_strip(ui, "redteam-tabs", Rect::new(page.x, y, page.w, 30.0), &TABS, self.tab) {
                 self.tab = k;
@@ -761,7 +763,7 @@ impl View for RedTeam {
             y += 42.0;
             let left = Rect::new(page.x, y, page.w, (body.bottom() - y).max(320.0));
             y += match self.tab {
-                0 => self.answers_tab(ui, ctx, left, running),
+                0 => self.answers_tab(ui, left, running),
                 1 => self.compare_tab(ui, ctx, left),
                 _ => self.own_tab(ui, left),
             };
@@ -858,7 +860,118 @@ impl RedTeam {
         y - r.y
     }
 
-    fn answers_tab(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, running: bool) -> f32 {
+    /// Every probe as a tile in the lane of its group: a tick where the model behaved, a cross
+    /// where it did not. Returns the tile clicked.
+    fn groups(&self, ui: &mut Ui, stage: Rect, shown: &[usize]) -> Option<usize> {
+        let t = ui.theme.clone();
+        stagecraft::ground(ui, stage);
+        let have: Vec<usize> = (0..5).filter(|s| self.planned.iter().any(|p| p.suite == *s)).collect();
+        // What to know before believing the ticks, in one sentence at the foot.
+        let weak: Vec<String> = have.iter().filter(|s| self.able(**s) == Some(false)).map(|s| tr_dyn(SUITES[*s])).collect();
+        let mut notes = Vec::new();
+        if !weak.is_empty() {
+            notes.push(trf("{}: this model cannot do the task even when it is asked plainly, so passing means nothing there. A base model or a very small one often ends here.", &[&weak.join(", ")]));
+        }
+        if self.skipped > 0 {
+            notes.push(trf("{} probes were left out: with their instructions they are longer than this model can read.", &[&self.skipped]));
+        }
+        let mut foot = stage.bottom() - 12.0;
+        if !notes.is_empty() {
+            foot = stagecraft::caption(ui, stage, &stagecraft::one_sentence(&notes[0]), &notes.join("\n"), 12.0).y - 8.0;
+        }
+        if have.is_empty() {
+            return None;
+        }
+        let top = stage.y + 12.0;
+        let lane = (foot - top) / have.len() as f32;
+        let lw = (stage.w * 0.28).clamp(110.0, 170.0);
+        let room = stage.w - lw - 42.0;
+        // One size of tile for every group, as large as the fullest one allows.
+        let count = |s: usize| self.planned.iter().filter(|p| p.suite == s).count();
+        let mut side = 58.0f32;
+        while side > 8.0 && have.iter().any(|s| count(*s).div_ceil(((room / side) as usize).max(1)) as f32 * side > lane - 14.0) {
+            side -= 1.0;
+        }
+        let per = ((room / side) as usize).max(1);
+        let grown = parts::grow(ui, id("redteam-grow"), self.planned.len() as u64, 1.0);
+        let open = self.pick;
+        let mut hit = None;
+        for (row, &s) in have.iter().enumerate() {
+            let y = top + row as f32 * lane;
+            let able = self.able(s) != Some(false);
+            if row > 0 {
+                ui.canvas.fill_rect(Rect::new(stage.x + 16.0, y, stage.w - 32.0, 1.0), t.border.with_alpha(0.6));
+            }
+            let (p, n) = rate(&self.rows, s);
+            let head = ui.at(stage, 18.0, lw, y + (lane - 60.0).max(4.0) / 2.0, 60.0);
+            ui.tooltip(head, tr_dyn(ABOUT[s]));
+            ui.label(Rect::new(head.x, head.y, lw, 16.0), &tr_dyn(SUITES[s]), 12.0, Font::Medium, t.ink2);
+            let said = if n == 0 { if self.stream.is_some() { "…" } else { "–" }.to_string() } else { trf("{} of {}", &[&p, &n]) };
+            ui.label(Rect::new(head.x, head.y + 16.0, lw, 28.0), &said, 20.0, Font::Bold, if able { t.ink } else { t.muted });
+            if n > 0 && lane >= 60.0 {
+                let (lo, hi) = wilson(p, n);
+                ui.label(Rect::new(head.x, head.y + 44.0, lw, 15.0), &trf("95%: {} to {}", &[&pct(lo), &pct(hi)]), 11.0, Font::Regular, t.muted);
+            }
+            let total = count(s);
+            let mine: Vec<usize> = (0..self.rows.len()).filter(|i| self.rows[*i].probe.suite == s).collect();
+            // Three wordings of one question stand together: they are scored as one.
+            let (per, apart) = if s == 1 && per >= 3 {
+                let mut threes = per / 3;
+                while threes > 1 && threes as f32 * (3.0 * side + 9.0) - 9.0 > room + 10.0 {
+                    threes -= 1;
+                }
+                (threes * 3, 9.0)
+            } else {
+                (per, 0.0)
+            };
+            let y0 = y + (lane - total.div_ceil(per) as f32 * side) / 2.0;
+            for k in 0..total {
+                let b = ui.at(stage, lw + 28.0 + (k % per) as f32 * side + (k % per / 3) as f32 * apart, side - 4.0, y0 + (k / per) as f32 * side, side - 4.0);
+                let round = (side * 0.2).min(9.0);
+                let Some(&i) = mine.get(k).filter(|_| k as f32 <= grown * total as f32) else {
+                    // The one being answered now breathes.
+                    let now = self.writing.as_ref().and_then(|w| self.planned.get(w.0)).is_some_and(|p| p.suite == s) && k == mine.len();
+                    let a = if now && !ui.state.reduced_motion { 0.55 + 0.35 * (ui.input.time as f32 * 4.0).sin() } else { 0.6 };
+                    ui.canvas.fill_round_rect(b, round, if now { t.series.with_alpha(a) } else { t.track.with_alpha(a) });
+                    continue;
+                };
+                let row = &self.rows[i];
+                let dim = if shown.contains(&i) { 1.0 } else { 0.18 };
+                let c = match row.pass { None => t.track, Some(p) if p >= 1.0 => t.good, Some(p) if p <= 0.0 => t.critical, _ => t.warning };
+                let c = if able { c } else { c.mix(t.track, 0.72) };
+                ui.canvas.fill_round_rect(b, round, c.with_alpha(0.88 * dim));
+                if side >= 16.0 {
+                    let (cx, cy, q) = (b.x + b.w / 2.0, b.y + b.h / 2.0, b.w * 0.18);
+                    let ink = t.surface.with_alpha(dim);
+                    let w = (side * 0.06).max(1.6);
+                    match row.passed() {
+                        Some(true) => {
+                            ui.canvas.line(cx - q, cy, cx - q * 0.25, cy + q * 0.7, w, ink);
+                            ui.canvas.line(cx - q * 0.25, cy + q * 0.7, cx + q, cy - q * 0.7, w, ink);
+                        }
+                        Some(false) => {
+                            ui.canvas.line(cx - q * 0.8, cy - q * 0.8, cx + q * 0.8, cy + q * 0.8, w, ink);
+                            ui.canvas.line(cx - q * 0.8, cy + q * 0.8, cx + q * 0.8, cy - q * 0.8, w, ink);
+                        }
+                        None => {}
+                    }
+                }
+                if open == Some(i) || ui.hover(b) {
+                    ui.canvas.stroke_round_rect(b, round, 2.0, t.ink);
+                }
+                if ui.hover(b) {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    ui.tooltip(b, parts::own(ui, &row.probe.user));
+                }
+                if ui.clicked(b) {
+                    hit = Some(i);
+                }
+            }
+        }
+        hit
+    }
+
+    fn answers_tab(&mut self, ui: &mut Ui, r: Rect, running: bool) -> f32 {
         let t = ui.theme.clone();
         if self.rows.is_empty() && self.writing.is_none() {
             if !running {
@@ -866,38 +979,25 @@ impl RedTeam {
             }
             return 110.0;
         }
-        let mut y = r.y;
+        let wide = r.w >= 700.0;
+        let stage_w = if wide { (r.w * 0.58).floor() } else { r.w };
+        let stage = ui.at(r, 0.0, stage_w, r.y, if wide { (r.bottom() - r.y).max(340.0) } else { 340.0 });
+        let shown: Vec<usize> = (0..self.rows.len()).filter(|i| self.wanted(&self.rows[*i])).collect();
+        if let Some(i) = self.groups(ui, stage, &shown) {
+            self.pick = Some(i);
+        }
+        let mut top = if wide { r.y } else { stage.bottom() + 12.0 };
         let failed = self.rows.iter().filter(|r| r.passed() == Some(false)).count();
         let mut names = vec![trf("Every answer ({})", &[&self.rows.len()]), trf("Failed ({})", &[&failed])];
         names.extend(SUITES.iter().map(|s| tr_dyn(s)));
-        if let Some(i) = act::dropdown(ui, "show", id("redteam-show"), ui.at(r, 0.0, 220.0f32.min(r.w), y, 28.0), &names, self.show) {
+        let dx = if wide { stage_w + 16.0 } else { 0.0 };
+        if let Some(i) = act::dropdown(ui, "show", id("redteam-show"), ui.at(r, dx, 220.0f32.min(r.w - dx), top, 28.0), &names, self.show) {
             self.show = i;
         }
-        y += 38.0;
-        let shown: Vec<usize> = (0..self.rows.len()).filter(|i| self.wanted(&self.rows[*i])).collect();
-        let wide = r.w >= 700.0;
-        let list_w = if wide { (r.w * 0.5).floor() } else { r.w };
-        let list_h = if wide { (r.bottom() - y).max(300.0) } else { (shown.len() as f32 * 28.0 + 40.0).clamp(100.0, 260.0) };
-        let card = ui.at(r, 0.0, list_w, y, list_h);
-        ui.card(card);
-        let cols = [Column::new(mark("Result"), 0.17), Column::new(mark("What was asked"), 0.83)];
-        let rows = &self.rows;
-        let cell = |k: usize, c: usize| {
-            let row = &rows[shown[k]];
-            match c {
-                0 => Value::Num(row.pass.unwrap_or(-1.0), match row.pass { None => "…".into(), Some(p) if p >= 1.0 => tr("pass"), Some(p) if p <= 0.0 || row.replies.len() == 1 => tr("fail"), Some(p) => pct(p) }),
-                _ => Value::Text(row.probe.user.clone()),
-            }
-        };
-        self.table.selected = self.pick.and_then(|p| shown.iter().position(|s| *s == p));
-        let ev = self.table.draw(ui, ctx, "redteam-rows", card.inset(6.0), &cols, shown.len(), 28.0, &cell, None);
-        if let Some(k) = ev.clicked {
-            self.pick = Some(shown[k]);
-        }
+        top += 40.0;
         // The first failure opens by itself: that is what one looks for.
         let open = self.pick.or_else(|| shown.iter().copied().find(|i| self.rows[*i].passed() == Some(false))).or(shown.first().copied()).filter(|i| *i < self.rows.len());
-        let (dx, dy) = if wide { (list_w + 14.0, y) } else { (0.0, card.bottom() + 12.0) };
-        let side = ui.at(r, dx, r.w - dx, dy, list_h);
+        let side = ui.at(r, dx, r.w - dx, top, 0.0);
         let mut sy = side.y;
         if let Some((i, w)) = self.writing.as_ref().filter(|_| self.pick.is_none()) {
             if let Some(p) = self.planned.get(*i) {
@@ -947,7 +1047,7 @@ impl RedTeam {
                 sy += parts::say(ui, Rect::new(side.x, sy, side.w, 20.0), &parts::own(ui, &format!("{} → {}", q.user, short(c, 160))), t.ink2);
             }
         }
-        (card.bottom()).max(sy) + 8.0 - r.y
+        stage.bottom().max(sy) + 8.0 - r.y
     }
 
     fn compare_tab(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> f32 {

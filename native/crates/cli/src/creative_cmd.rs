@@ -202,16 +202,17 @@ pub fn probe(args: &[String]) -> Result<Json> {
         }
         std::fs::write(dump, bytes).map_err(|e| Error::new(e.to_string()))?;
     }
-    // The best layer's permutation test (perm=N shuffles, default 99) and exact binomial test.
+    // The best layer's permutation test (perm=N shuffles, default 99) and exact binomial test,
+    // both allowing for the layer having been chosen as the best of them all.
     let rounds = kv(args, "perm").unwrap_or(modeldive_studio::views::creative3::PERMUTATIONS as f64) as usize;
     let best = out.iter().enumerate().max_by(|a, b| a.1.get("held_out_accuracy").and_then(Json::as_f64).unwrap_or(0.0).total_cmp(&b.1.get("held_out_accuracy").and_then(Json::as_f64).unwrap_or(0.0)).then(b.0.cmp(&a.0))).map_or(0, |b| b.0);
     if best >= layers || states.iter().any(|s| s.len() <= best) {
         return Err(Error::new("no valid layer available for permutation test"));
     }
-    let xs: Vec<&[f32]> = states.iter().map(|s| s[best].as_slice()).collect();
-    let perm = probe_fit::permutation_test(&xs, &labels, folds, lambda, rounds, 0xC0FFEE, &mut |_| true);
+    let all: Vec<Vec<&[f32]>> = (0..layers).map(|l| states.iter().map(|s| s[l].as_slice()).collect()).collect();
+    let perm = probe_fit::permutation_test_best(&all, &labels, folds, lambda, rounds, 0xC0FFEE, &mut |_| true);
     let correct = out.get(best).and_then(|o| o.get("correct")).and_then(Json::as_f64).unwrap_or(0.0) as usize;
-    let stats = obj! { "best_layer" => best as i64, "binomial_p" => probe_fit::binomial_p(correct, texts.len()), "permutation_p" => perm.p, "shuffles" => perm.null.len(), "null" => Json::Array(perm.null.iter().map(|&v| Json::from(v)).collect()) };
+    let stats = obj! { "best_layer" => best as i64, "binomial_p" => (probe_fit::binomial_p(correct, texts.len()) * layers as f64).min(1.0), "permutation_p" => perm.p, "shuffles" => perm.null.len(), "null" => Json::Array(perm.null.iter().map(|&v| Json::from(v)).collect()) };
     Ok(obj! { "examples" => texts.len(), "layers" => Json::Array(out), "best" => stats })
 }
 

@@ -172,3 +172,122 @@ pub fn tiny_engine() -> crate::Engine {
     let source = modeldive_engine::gguf::open(&path).unwrap();
     crate::opened::load_engine(&*source, &crate::jobs::Progress::default()).unwrap()
 }
+
+/// Chips in a row of their own, flush with the leading edge of `r`; they stand 24 points high at its top.
+pub fn facts(ui: &mut Ui, r: Rect, items: &[(String, Option<Color>, String)]) {
+    // The row of a stage starts 10 points down and stops 10 short of its end.
+    let from = if ui.state.rtl { r.x - 10.0 } else { r.x };
+    crate::components::stagecraft::chips(ui, Rect::new(from, r.y - 10.0, r.w + 10.0, 24.0), 0.0, items);
+}
+
+/// How far what is shown has grown in since it last changed, 0 to 1. `what` names the picture,
+/// `key` what it shows: a new key starts it again. Settled at once where nothing moves.
+pub fn grow(ui: &mut Ui, what: u64, key: u64, secs: f64) -> f32 {
+    thread_local!(static SINCE: std::cell::RefCell<std::collections::HashMap<u64, (u64, f64)>> = Default::default());
+    let now = ui.input.time;
+    if now <= 0.0 || ui.state.reduced_motion {
+        return 1.0;
+    }
+    let from = SINCE.with(|s| {
+        let mut s = s.borrow_mut();
+        let e = s.entry(what).or_insert((key, now));
+        if e.0 != key || e.1 > now {
+            *e = (key, now);
+        }
+        e.1
+    });
+    let k = ((now - from) / secs).clamp(0.0, 1.0) as f32;
+    if k < 1.0 {
+        ui.state.animating = true;
+    }
+    1.0 - (1.0 - k).powi(3)
+}
+
+/// A wall of tiles filling `room`, one for each of `total` things in their order: `cell` gives a
+/// tile its colour (None: not come yet), `tip` what pointing at it says. They come in along the
+/// wall as `grown` goes from 0 to 1. Returns the tile clicked.
+pub fn wall(ui: &mut Ui, room: Rect, total: usize, grown: f32, cell: &dyn Fn(usize) -> Option<Color>, tip: &dyn Fn(usize) -> String) -> Option<usize> {
+    let t = ui.theme.clone();
+    let total = total.max(1);
+    let fits = |s: f32| (room.w / s).floor() * (room.h / s).floor() >= total as f32;
+    let mut side = (room.w * room.h / total as f32).sqrt().clamp(3.0, 90.0).floor();
+    while side > 3.0 && !fits(side) {
+        side -= 1.0;
+    }
+    let per = ((room.w / side).floor() as usize).max(1);
+    // What is left over goes into the tiles, so the wall reaches both sides.
+    let wide = if total > per { (room.w / per as f32).min(side * 1.8) } else { side };
+    let lines = total.div_ceil(per);
+    let tall = (room.h / lines as f32).clamp(side, side * 1.35);
+    let x0 = (room.w - per.min(total) as f32 * wide) / 2.0;
+    let y0 = room.y + ((room.h - lines as f32 * tall) / 2.0).max(0.0);
+    let gap = if side > 8.0 { 3.0 } else { 1.0 };
+    let mut hit = None;
+    for k in 0..total {
+        let at = ui.at(room, x0 + (k % per) as f32 * wide, wide - gap, y0 + (k / per) as f32 * tall, tall - gap);
+        let round = (side / 4.0).min(6.0);
+        let here = (grown * 1.35 - 0.35 * k as f32 / total as f32).clamp(0.0, 1.0);
+        let Some(c) = cell(k).filter(|_| here > 0.0) else {
+            ui.canvas.fill_round_rect(at, round, t.track.with_alpha(0.6));
+            continue;
+        };
+        let small = (1.0 - here) * 0.5;
+        ui.canvas.fill_round_rect(Rect::new(at.x + at.w * small / 2.0, at.y + at.h * small / 2.0, at.w * (1.0 - small), at.h * (1.0 - small)), round, c.with_alpha(0.82 * here));
+        if ui.hover(at) {
+            ui.canvas.stroke_round_rect(at, round, 1.6, t.ink);
+            ui.tooltip(at, tip(k));
+            if ui.clicked(at) {
+                hit = Some(k);
+            }
+        }
+    }
+    hit
+}
+
+/// One figure on a scale of tens: `value` is where the large mark stands, `others` (name, value)
+/// are the small ones. Dots run towards the mark while `lively`. Returns nothing drawn below `r`.
+#[allow(clippy::too_many_arguments)]
+pub fn scale_lane(ui: &mut Ui, r: Rect, name: &str, shown: &str, value: f64, others: &[(String, f64)], color: Color, grown: f32, lively: bool) {
+    let t = ui.theme.clone();
+    let nw = (r.w * 0.26).clamp(96.0, 230.0);
+    let mid = r.y + r.h / 2.0;
+    ui.label(ui.at(r, 0.0, nw, mid - 26.0, 18.0), name, 12.0, Font::Medium, t.ink2);
+    ui.tooltip(ui.at(r, 0.0, nw, mid - 26.0, 18.0), name.to_string());
+    ui.label(ui.at(r, 0.0, nw, mid - 8.0, 32.0), shown, 23.0, Font::Bold, t.ink);
+    let all = others.iter().map(|o| o.1).chain([value]).filter(|v| *v > 0.0 && v.is_finite());
+    let (lo, hi) = all.fold((f64::MAX, f64::MIN), |a, v| (a.0.min(v), a.1.max(v)));
+    if lo > hi {
+        return;
+    }
+    let (from, to) = (lo.log10().floor().min(0.0), hi.log10().ceil().max(1.0));
+    let track = ui.at(r, nw + 14.0, (r.w - nw - 34.0).max(60.0), mid, 0.0);
+    let x = |v: f64| ((v.max(1e-12).log10() - from) / (to - from)).clamp(0.0, 1.0) as f32 * track.w;
+    let thick = (r.h * 0.16).clamp(8.0, 18.0);
+    ui.canvas.fill_round_rect(ui.at(track, 0.0, track.w, mid - thick / 2.0, thick), thick / 2.0, t.track.with_alpha(0.7));
+    let step = (((to - from) / 6.0).ceil() as usize).max(1);
+    for e in (from as i32..=to as i32).step_by(step) {
+        let v = 10f64.powi(e);
+        ui.canvas.fill_rect(ui.at(track, x(v), 1.0, mid - thick, thick * 2.0), t.grid);
+        let text = if e >= 0 { crate::util::thousands(v as u64) } else { format!("{v}") };
+        ui.label_center(ui.at(track, x(v) - 30.0, 60.0, mid + thick + 3.0, 14.0), &text, 10.5, Font::Regular, t.muted);
+    }
+    let end = x(value) * grown;
+    ui.canvas.fill_round_rect(ui.at(track, 0.0, end.max(thick), mid - thick / 2.0, thick), thick / 2.0, color.with_alpha(0.4));
+    if lively {
+        for k in 0..7 {
+            let u = (ui.input.time as f32 * 0.5 + k as f32 / 7.0).fract();
+            let d = ui.at(track, end * u, 0.0, mid, 0.0);
+            ui.canvas.fill_circle(d.x, mid, thick * 0.2, color.with_alpha(0.9 * (1.0 - (2.0 * u - 1.0).abs())));
+        }
+        ui.state.animating = true;
+    }
+    for (who, v) in others.iter().filter(|o| o.1 > 0.0) {
+        let d = ui.at(track, x(*v), 0.0, mid, 0.0);
+        ui.canvas.fill_circle(d.x, mid, 6.0, t.surface);
+        ui.canvas.stroke_circle(d.x, mid, 5.0, 2.0, t.muted);
+        ui.tooltip(Rect::new(d.x - 8.0, mid - 8.0, 16.0, 16.0), format!("{who}: {}", crate::bench_read::few(*v)));
+    }
+    let d = ui.at(track, end, 0.0, mid, 0.0);
+    ui.canvas.fill_circle(d.x, mid, thick * 0.85, color);
+    ui.canvas.fill_circle(d.x, mid, thick * 0.35, t.surface);
+}

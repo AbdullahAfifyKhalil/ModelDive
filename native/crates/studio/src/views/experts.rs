@@ -10,7 +10,7 @@ use modeldive_engine::model::{Controls, Record};
 use modeldive_engine::{inspect, measure};
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::charts;
-use modeldive_ui::{id, ButtonKind, Ui};
+use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::creative5::depth_parts::{numbers, pct, say, warn};
 use super::{empty, error, header, need_engine, working, ActionSpec, View};
@@ -166,6 +166,61 @@ impl Experts {
             Ok(Matter { layer, loss, worth, share, tokens: ids.len() })
         }));
     }
+}
+
+/// A row of values as beads on a thread: each value a bead as high as it is, the marked one
+/// large with its figure, and a dashed line where `level` lies. Returns the bead pointed at.
+fn beads(ui: &mut Ui, r: Rect, values: &[f32], name: &dyn Fn(usize) -> String, marked: Option<usize>, level: Option<f32>, figure: &dyn Fn(f32) -> String) -> Option<usize> {
+    let t = ui.theme.clone();
+    let n = values.len();
+    if n == 0 || r.w < 40.0 || r.h < 50.0 {
+        return None;
+    }
+    let plot = r.pad(16.0, 28.0, 16.0, 20.0);
+    let (lo, hi) = values.iter().chain(level.iter()).fold((0.0f32, 1e-9f32), |a, v| (a.0.min(*v), a.1.max(*v)));
+    let step = plot.w / n as f32;
+    let rtl = ui.state.rtl;
+    let x = |i: usize| if rtl { plot.right() - step * (i as f32 + 0.5) } else { plot.x + step * (i as f32 + 0.5) };
+    let y = |v: f32| plot.bottom() - (v - lo) / (hi - lo).max(1e-9) * plot.h;
+    ui.canvas.line(plot.x, y(0.0), plot.right(), y(0.0), 1.0, t.grid);
+    if let Some(l) = level {
+        let mut at = plot.x;
+        while at < plot.right() {
+            ui.canvas.line(at, y(l), (at + 5.0).min(plot.right()), y(l), 1.2, t.muted.with_alpha(0.7));
+            at += 10.0;
+        }
+    }
+    let mut pts: Vec<(f32, f32)> = (0..n).map(|i| (x(i), y(values[i]))).collect();
+    pts.sort_by(|a, b| a.0.total_cmp(&b.0));
+    if n > 1 {
+        ui.canvas.fill_under(&pts, y(0.0), t.series.with_alpha(0.12));
+        ui.canvas.polyline(&pts, 1.6, t.series.with_alpha(0.7));
+    }
+    let every = ((54.0 / step).ceil() as usize).max(1);
+    let mut pointed = None;
+    for i in 0..n {
+        let on = marked == Some(i);
+        let col = Rect::new(x(i) - step / 2.0, r.y, step, r.h);
+        let hover = ui.hover(col);
+        ui.canvas.line(x(i), y(0.0), x(i), y(values[i]), 1.0, t.series.with_alpha(0.35));
+        ui.canvas.fill_circle(x(i), y(values[i]), if on { 7.0 } else if hover { 6.0 } else { 4.5 }, if on { t.series_strong } else { t.series });
+        if i % every == 0 || on {
+            ui.label_center(Rect::new(x(i) - 40.0, plot.bottom() + 4.0, 80.0, 15.0), &name(i), 10.5, if on { Font::Bold } else { Font::Regular }, if on { t.ink } else { t.muted });
+        }
+        if on {
+            let text = crate::lang::quantity(&figure(values[i]));
+            let w = ui.text_width(&text, 11.5, Font::Bold) + 14.0;
+            let tag = Rect::new((x(i) - w / 2.0).clamp(r.x, r.right() - w), (y(values[i]) - 32.0).max(r.y), w, 20.0);
+            ui.canvas.fill_round_rect(tag, 10.0, t.series_strong);
+            ui.label_center(tag, &text, 11.5, Font::Bold, t.page);
+        }
+        if hover {
+            ui.set_cursor(modeldive_ui::Cursor::Hand);
+            ui.tip_here(format!("{}: {}", name(i), figure(values[i])));
+            pointed = Some(i);
+        }
+    }
+    pointed
 }
 
 impl View for Experts {
@@ -361,7 +416,7 @@ impl Experts {
             let inner = ui.panel(ui.at(a, dx, half, yy, side + 52.0), &tr("Mean likeness of every layer"));
             let mean: Vec<f32> = layers.iter().map(|l| l.mean as f32).collect();
             modeldive_ui::audit::bind("layer");
-            if let Some(k) = charts::bar_chart(ui, inner, &mean, &|i| trf("layer {}", &[&layers[i].layer]), &|i| if i == row { t.series } else { t.muted }) {
+            if let Some(k) = beads(ui, inner, &mean, &|i| trf("layer {}", &[&layers[i].layer]), Some(row), Some(l.chance as f32), &|v| pct(f64::from(v))) {
                 if ui.input.pressed {
                     row = k;
                 }
@@ -431,7 +486,8 @@ impl Experts {
                 (tr("Tokens read"), digits(&m.tokens.to_string())),
             ]) + 8.0;
             let inner = ui.panel(Rect::new(a.x, y, a.w, 210.0), &tr("Loss added without each expert (nats per token)"));
-            charts::bar_chart(ui, inner, &m.worth, &|i| trf("expert {}", &[&i]), &|_| t.series);
+            let most = (0..m.worth.len()).max_by(|a, b| m.worth[*a].total_cmp(&m.worth[*b]));
+            beads(ui, inner, &m.worth, &|i| trf("expert {}", &[&i]), most, None, &|v| n4(f64::from(v)));
             y += 222.0;
             let cols = [Column::new(mark("Expert"), 0.7), Column::new(mark("Loss without it"), 1.1), Column::new(mark("Share of the work"), 1.1), Column::new(mark("Apart from the rest"), 1.2), Column::new(mark("Most like"), 0.9)];
             let h = 30.0 + 26.0 * l.n.min(16) as f32;

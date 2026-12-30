@@ -873,6 +873,20 @@ impl Canvas {
         self.clip.pop();
     }
 
+    /// Everything drawn until `zoom_out` is `k` times as large, lines and words too: a point at
+    /// (x, y) then lands where (x · k, y · k) was. Returns what `zoom_out` needs.
+    pub fn zoom_in(&mut self, k: f32) -> (f32, Vec<Rect>) {
+        let c = self.clip_rect();
+        let before = (self.scale, std::mem::take(&mut self.clip));
+        self.clip.push(Rect::new(c.x / k, c.y / k, c.w / k, c.h / k));
+        self.scale *= k;
+        before
+    }
+
+    pub fn zoom_out(&mut self, before: (f32, Vec<Rect>)) {
+        (self.scale, self.clip) = before;
+    }
+
     pub fn clip_rect(&self) -> Rect {
         self.clip.last().copied().unwrap_or(Rect::new(0.0, 0.0, self.w as f32 / self.scale, self.h as f32 / self.scale))
     }

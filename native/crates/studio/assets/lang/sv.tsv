@@ -2097,17 +2097,17 @@ Samplers compared	Samplare jämförda
 Sampling starts at the schedule's largest σ and ends near zero.	Samplingen börjar vid schemats största σ och slutar nära noll.
 Scoring the pictures with CLIP	Bilderna poängsätts med CLIP
 Seconds per step and per picture at 256, 384 and 512 px.	Sekunder per steg och per bild vid 256, 384 och 512 px.
-Skip connection	Hoppförbindelse
+Skip connection	Genvägskoppling
 Stable Diffusion 1.x is trained this way; the clean estimate is the latent minus σ·ε.	Stable Diffusion 1.x tränas så; den rena skattningen är latenten minus σ·ε.
 TAESD (near-exact)	TAESD (nästan exakt)
 TAESD decode	TAESD-avkodning
 TAESD from {} (checked on random weights only)	TAESD från {} (bara testad med slumpvikter)
 TAESD not loaded: {}	TAESD inte laddad: {}
 TAESD: pick a TAESD file; without one, approximate colours	TAESD: välj en TAESD-fil; utan den ungefärliga färger
-The UNet and its skip connections	UNet och dess hoppförbindelser
+The UNet and its skip connections	UNet och dess genvägskopplingar
 The UNet never touches pixels: the VAE turns a picture into a latent eight times smaller on each side, with 4 channels, and back.	UNet rör aldrig pixlar: VAE gör om en bild till en latent som är åtta gånger mindre på varje sida, med 4 kanaler, och tillbaka.
 The UNet predicts the noise in the latent (epsilon prediction); removing it gives a clean estimate, and the sampler moves part of the way there.	UNet förutsäger bruset i latenten (epsilon-förutsägelse); utan det blir en ren skattning kvar, och samplaren går en bit dit.
-The UNet shrinks the latent on the way down and rebuilds it on the way up; skip connections carry each level across.	UNet krymper latenten på vägen ner och bygger upp den på vägen upp; hoppförbindelser bär varje nivå över.
+The UNet shrinks the latent on the way down and rebuilds it on the way up; skip connections carry each level across.	UNet krymper latenten på vägen ner och bygger upp den på vägen upp; genvägskopplingar bär varje nivå över.
 The network predicts a mix of noise and clean signal instead of the noise alone.	Nätverket förutsäger en blandning av brus och ren signal i stället för bara bruset.
 The network predicts the noise that was added to the latent.	Nätverket förutsäger bruset som lades till latenten.
 The noise level a diffusion model was trained with at every timestep.	Brusnivån som en diffusionsmodell tränades med vid varje tidssteg.
@@ -2122,7 +2122,7 @@ V-prediction	V-förutsägelse
 clean estimate	ren skattning
 decoded · mean error {}	avkodad · medelfel {}
 default	standard
-gold lines: skip connections carry each level's maps across the U	guldlinjer: hoppförbindelser bär varje nivås kartor över U:et
+gold lines: skip connections carry each level's maps across the U	guldlinjer: genvägskopplingar bär varje nivås kartor över U:et
 guidance	vägledning
 guided, scale 1	vägledd, skala 1
 guided, scale 7.5	vägledd, skala 7,5
@@ -5520,7 +5520,7 @@ Bidirectional attention, 15% masked.	Dubbelriktad uppmärksamhet, 15 % maskerade
 Pooled [CLS] or mean embeddings for downstream tasks.	Poolade [CLS]-inbäddningar eller medelvärden av inbäddningar för efterföljande uppgifter.
 A convolution block that also knows the noise level.	Ett faltningsblock som också känner till brusnivån.
 GroupNorm, SiLU, time embedding added between convs.	GroupNorm, SiLU, tidsinbäddning adderad mellan convs.
-Skip connections across resolutions.	Skip-kopplingar mellan upplösningar.
+Skip connections across resolutions.	Genvägskopplingar mellan upplösningar.
 The condition sets each block's scale and shift.	Villkoret styr varje blocks skala och förskjutning.
 Shift/scale/gate regressed from timestep+class.	Shift/scale/gate regresseras från tidssteg+klass.
 α initialised to zero so each block starts as identity.	α initieras till noll så att varje block börjar som identitet.
@@ -21025,3 +21025,227 @@ Word length k	Ordlängd k
 {} takes at most {} letters of A, C, G and T	{} får ha högst {} bokstäver av A, C, G och T
 Show this page flat	Visa sidan platt
 Show this page in space	Visa sidan i rymden
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	1×1 minskar, 3×3, 1×1 utökar, med en genväg: ResNet-50 och djupare.
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	Transponerad 2×2-faltning fördubblar storleken, genvägen från nedsteget läggs till, sedan två 3×3-faltningar.
+3-D Gaussian splats	Gaussiska 3D-splats
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	Depthwise 7×7-faltning, LayerNorm, en omvänd MLP (×4) och lagerskalning: ett CNN med transformervanor.
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	En 1×1-faltning som ger klasspoäng för varje pixel (semantisk segmentering, masker, djup med klasser = 1).
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	En riktad graf av variabler med en tabell över betingade sannolikheter per nod; parametrarna växer med antalet föräldrar.
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	En fördelning över funktioner som ges av en kärna; inducerande punkter gör att den klarar stora data. Förutsäger ett medelvärde och en varians.
+A learned vector per position added to each token. Fixes the longest context at training time.	En inlärd vektor per position som läggs till varje token. Bestämmer den längsta kontexten redan vid träningen.
+A lighter gated recurrent cell (update and reset gates).	En lättare rekurrent cell med grindar (uppdatering och återställning).
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	En linjär avbildning matar neuroner vars potential läcker och som avfyrar pulser över flera steg; tränas med en surrogatgradient.
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	En rekurrens med linjär uppmärksamhet (tidsblandning) och en kanalblandning med grind: tränas parallellt som en transformer, körs som ett RNN. Antalet följer RWKV-4; v5-v7 lägger till små LoRA-blandare.
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	Ett policyhuvud (logits eller medelvärden för handlingar) och ett värdehuvud på skilda MLP:er, som i Stable-Baselines3.
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	En rekurrent cell med grindar för indata, glömska och utdata: behåller minnet över långa sekvenser.
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	En scen som många 3D-gaussfördelningar (position, skala, rotation, opacitet, färg i klotytefunktioner), rastrerade deriverbart. Parametrarna är scenen.
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	En andra kodare som tränas bredvid den första (CLIP:s texttorn, en sökmodell med två torn). Räknas som en egen transformer; huvudströmmen passerar oförändrad.
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	En liten LSTM för etiketter och ett gemensamt nätverk som poängsätter varje par (ram, etikett); passar naturligt för strömning.
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	Ett litet nätverk gör en uppgiftskod z till vikterna i ett linjärt lager; det är hypernätverkets parametrar som tränas.
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	En mjuk ReLU (x gånger normalfördelningens fördelningsfunktion): standard i BERT, GPT-2 och ViT.
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	En hoptryckt gaussisk policy och två Q-nätverk (det mindre värdet används), med en entropibonus.
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	Ett transformerblock över latenta patchar vars normer styrs av tidssteget och klassen (sex vektorer för förskjutning, skala och grind).
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	En transformer åt båda hållen mellan prompttokens och bildtokens, sedan uppsampling och en MLP per mask. Antalet är ungefärligt.
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	Ett användartorn och ett objekttorn gör var sin inbäddning; poängen är deras skalärprodukt, så objekten kan räknas ut i förväg och sökas.
+Absolute positions (learned)	Absoluta positioner (inlärda)
+Actor-critic heads (PPO / A2C)	Actor-critic-huvuden (PPO / A2C)
+Average pool 2-D	Medelpoolning 2D
+Averages each channel over the whole picture: one number per channel for the classifier.	Tar medelvärdet av varje kanal över hela bilden: ett tal per kanal till klassificeraren.
+Averages each k×k window.	Tar medelvärdet av varje k×k-fönster.
+BatchNorm 2-D	BatchNorm 2D
+Bayesian network (discrete)	Bayesianskt nätverk (diskret)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	Dubbelriktad självuppmärksamhet och sedan en MLP (BERT, ViT, Whispers kodare). Samma val som i avkodarlagret, utan den kausala masken och cachen.
+CTC head	CTC-huvud
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	Kausal självuppmärksamhet och sedan en MLP, var och en med en norm och en residualkoppling. kv_heads = antal huvuden (eller 0) är MHA, 1 är MQA, däremellan GQA; window > 0 är glidande fönsteruppmärksamhet; glu = 1 är SwiGLU; experts > 1 är mixture of experts med top_k-routing; diff = 1 är differentiell uppmärksamhet; flash = 1 sparar ingen uppmärksamhetsmatris till bakåtpasset.
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	Kausal självuppmärksamhet, uppmärksamhet på en kodares utdata (mem positioner) och sedan en MLP: avkodaren i T5, BART och Whisper.
+Classical	Klassiskt
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	Fogar ihop en nod med medelvärdet av dess (samplade) grannar; klarar enorma grafer.
+Conv 1-D	Faltning 1D
+Conv 2-D	Faltning 2D
+ConvNeXt block	ConvNeXt-block
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	Antal förekomster av ordföljder med utjämning och back-off. Parametrarna är de sparade n-grammen (kept).
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	Delar en serie i överlappande patchar och bäddar in varje patch som en token till en transformer.
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	Delar bilden i kvadrater på patch×patch och projicerar var och en till en vektor; lägger till en klasstoken och inlärda positioner.
+DETR decoder (object queries)	DETR-avkodare (objektfrågor)
+Decision-transformer embedding	Decision Transformer-inbäddning
+Decoder layer with cross-attention	Avkodarlager med korsuppmärksamhet
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	Djupa träd på bootstrap-stickprov och slumpade delmängder av egenskaper, som man tar medelvärdet av. Räknade vid fullt djup (beskurna skogar är mindre).
+Dense	Täta
+DiT block (adaLN-Zero)	DiT-block (adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	Deriverbart logiklager (neurosymboliskt)
+Diffusion UNet residual block	Residualblock i ett diffusions-UNet
+Diffusion timestep embedding	Inbäddning av diffusionens tidssteg
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	Dilaterade residualfaltningar med flera dilatationer, summerade: så hör vokodern korta och långa mönster.
+Duration predictor (TTS)	Längdprediktor (TTS)
+E(n)-equivariant layer (EGNN)	E(n)-ekvivariant lager (EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	Varje prick är en rad och den tjocka linjen är medelvärdet. Talet är förlusten: överraskningen vid varje ordbit, 0 när alla var förutsedda.
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	Varje nod tar medelvärdet av sina grannar (normaliserat efter grad) och tillämpar en gemensam linjär avbildning.
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	Varje enhet lär sig vilken av 16 logiska grindar med två ingångar den ska vara, över ett slumpat par ingångar; efter träningen blir den ren logik.
+Energy head (scalar)	Energihuvud (skalär)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	Varje kant bär en inlärd 1D-spline i stället för en vikt; noderna bara summerar. grid + order koefficienter per kant.
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	Utöka med 1×1, depthwise k×k, squeeze-excite, projicera tillbaka med 1×1; en genväg när formen är densamma.
+Filters sliding along time (audio, sequences, TCNs).	Filter som glider längs tiden (ljud, sekvenser, TCN).
+Flatten	Platta ut
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	För varje rutnätscell och ankare: en ruta (x, y, w, h), en objektpoäng och klasspoäng.
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	Gaussisk latent (VAE-omparametrisering)
+Gaussian process (sparse, inducing points)	Gaussisk process (gles, inducerande punkter)
+Generative	Generativt
+Gradient-boosted trees	Träd med gradient boosting
+Graph attention (GAT)	Grafuppmärksamhet (GAT)
+Graph convolution (GCN)	Graffaltning (GCN)
+Graph isomorphism layer (GIN)	Lager för grafisomorfi (GIN)
+Graph readout (mean/sum)	Grafavläsning (medel/summa)
+GraphSAGE layer	GraphSAGE-lager
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, SiLU, 3×3-faltning, plus tidsstegets inbäddning, två gånger, med en genväg.
+HiFi-GAN multi-receptive-field block	HiFi-GAN-block med flera receptiva fält
+Hidden Markov model	Dold Markovmodell
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	Dolda tillstånd med övergångs- och emissionssannolikheter; anpassas med Baum-Welch (EM), avkodas med Viterbi.
+Hypernetwork-generated linear	Linjärt lager från hypernätverk
+KAN layer (learned splines)	KAN-lager (inlärda splines)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	Behåller bara det sista stegets vektor (sekvensklassificering, prognoser från en kodare).
+Keeps the largest value in each k×k window: halves the picture with stride 2.	Behåller det största värdet i varje k×k-fönster: halverar bilden med steglängd 2.
+Keypoint heat-map head	Huvud för nyckelpunkternas värmekartor
+L2 normalise	L2-normalisering
+LSTM	LSTM
+Language-model head	Språkmodellshuvud
+Last time step	Sista tidssteget
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	Inlärda objektfrågor riktar uppmärksamhet mot bildens egenskaper; varje fråga förutsäger en klass (eller ingenting) och en ruta, som paras ihop med målen en och en.
+Learned upsampling in time (vocoders go from frames to samples).	Inlärd uppsampling i tid (vokodrar går från ramar till sampel).
+Learned upsampling: each input pixel paints a k×k patch of the output.	Inlärd uppsampling: varje pixel i indata målar en k×k-patch av utdata.
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	Låter varje pixel rikta uppmärksamhet mot de andra och mot textkodarens tokens (bredd ctx), med en GEGLU-MLP.
+Linear (dense)	Linjärt (tätt)
+Linear model / SVM	Linjär modell / SVM
+Linear-chain CRF	CRF med linjär kedja
+Liquid time-constant cell	Cell med flytande tidskonstant
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	Slår upp en inlärd vektor per token-id. Kopplade inbäddningar delar den här tabellen med utdatahuvudet.
+MBConv (EfficientNet / MobileNetV2)	MBConv (EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (selektivt tillståndsrum)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	Många grunda träd, där vart och ett anpassas till de föregåendes fel. Räknas som lövvärden plus delningarnas egenskaper och trösklar. Tränas med boosting, inte med gradientnedstigning.
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	Avbildar en kodad 3D-punkt (och blickriktningen) på täthet och färg; volymrendering längs strålar ger pixlarna.
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	För över ett annat torns egenskaper (bildpatchar, ljudramar) till språkmodellens dolda storlek.
+Matrix factorisation	Matrisfaktorisering
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	LSTM med matrisminne och exponentiella grindar, som ett block med uppåtprojektion först. Antalet parametrar är ungefärligt (blockdiagonala projektioner).
+Max pool 2-D	Max-pooling 2D
+Mean and standard deviation over time: one fixed-size vector per utterance.	Medelvärde och standardavvikelse över tid: en vektor av fast storlek per yttrande.
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	Meddelandena använder avstånd, och koordinaterna uppdateras längs relativa positioner: att vrida eller flytta en molekyl ändrar inte svaret.
+Modality projector (MLP)	Modalitetsprojektor (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	Multiplicerar den sista dimensionen med en inlärd matris och lägger till en bias: huvudet för klassificering, regression eller policy.
+NeRF MLP (positional encoding)	NeRF-MLP (positionskodning)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	Grannar viktas med inlärd uppmärksamhet, med flera huvuden sammanfogade eller i medelvärde.
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	Neuroner som ODE:er vars tidskonstant beror på indata; varje synaps har en vikt, ett centrum, en bredd och en reverseringspotential.
+Norm	Norm
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	Normaliserar varje kanal över batchen; sparar löpande statistik till inferensen. Behöver batchar av rimlig storlek.
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	Normaliserar varje vektor till medelvärde noll och varians ett, följt av en inlärd skala och bias. Pre-norm (före varje dellager) tränar stabilare än post-norm.
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	Normaliserar grupper av kanaler per exempel: oberoende av batchstorleken (diffusions-UNet, detektering).
+Novel	Nytänkande
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	Ett tal per indata: lågt för sannolika data. Tränas med kontrastiv divergens eller Langevin-sampel.
+One vector and bias per user and per item; the rating is their dot product plus biases.	En vektor och en bias per användare och per objekt; betyget är deras skalärprodukt plus bias.
+One vector for the whole graph (graph classification, molecule properties).	En vektor för hela grafen (grafklassificering, molekylers egenskaper).
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	En vektor för hela sekvensen: klasstoken (mode 0) eller medelvärdet (mode 1).
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	En vikt per egenskap och klass: logistisk regression med log-förlust, en linjär SVM med hinge-förlust.
+Patch embedding (+ class token, positions)	Patch-inbäddning (+ klasstoken, positioner)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	Poäng per steg över alfabetet plus ett tomt tecken; CTC-förlusten summerar över alla linjeringar, så inga etiketter per ram behövs (ASR, OCR).
+Picture columns to a sequence	Bildkolumner till en sekvens
+Pool tokens (mean / class token)	Slå ihop tokens (medel / klasstoken)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	Förutsäger hur många ramar varje fonem varar; längdregulatorn upprepar dem.
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	Projicerar varje position till poäng över ordförrådet. tied = 1 återanvänder inbäddningstabellen (inga nya vikter).
+Promptable mask decoder (SAM-style)	Maskavkodare med prompt (SAM-stil)
+RL	RL
+RMSNorm	RMSNorm
+RNN-T predictor + joint	RNN-T-prediktor + gemensamt nätverk
+RWKV layer (time-mix + channel-mix)	RWKV-lager (tidsblandning + kanalblandning)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	Läser en egenskapskarta kolumn för kolumn: bredd blir tid (textigenkänning, spektrogram).
+Regularisation	Regularisering
+Repeats each pixel 2×2; usually followed by a conv.	Upprepar varje pixel 2×2; följs oftast av en faltning.
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	Ersätter uppmärksamhet med en selektiv tillståndsrumsskanning: linjär i sekvensens längd, med ett tillstånd av fast storlek i stället för en växande cache.
+ResNet basic block	ResNets grundblock
+ResNet bottleneck block	ResNets flaskhalsblock
+Reshape to a picture	Omforma till en bild
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	Återstående avkastning, tillstånd och handling i varje steg blir tre tokens med en inbäddning av tidssteget; en kausal transformer förutsäger nästa handling.
+SAC policy + twin Q	SAC-policy + två Q
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	Skalar varje vektor med dess kvadratiska medelvärde: inget medelvärde, ingen bias. Billigare än LayerNorm och standard i modeller av Llama-typ.
+Science	Vetenskap
+Second tower (text or image encoder)	Andra tornet (text- eller bildkodare)
+Segmentation head (per-pixel classes)	Segmenteringshuvud (klasser per pixel)
+Sequence	Sekvens
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	Sekventiell uppmärksamhet väljer vilka egenskaper varje steg tittar på (glesa masker), vilket visar hur viktig varje egenskap är rad för rad. Antalet är ungefärligt (GLU-egenskapstransformer).
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	Korttids-Fouriertransform, en mel-filterbank och en logaritm: sampel → mel × ramar. Inga vikter.
+SiLU / Swish	SiLU / Swish
+Sigmoid	Sigmoid
+Simple RNN (Elman)	Enkelt RNN (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	Sinusformade egenskaper av brusnivån går genom en liten MLP och läggs till inuti varje residualblock. Bilden passerar oförändrad.
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	Låter inlärda k×k-filter glida över en bild. groups = antal kanaler är depthwise; dil > 1 är dilaterad (atrous).
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	Byter varje latent vektor mot den närmaste av K inlärda koder (straight-through-gradient, commitment-förlust).
+Spatial transformer (self + cross attention)	Rumslig transformer (själv- + korsuppmärksamhet)
+Spiking layer (leaky integrate-and-fire)	Spikande lager (leaky integrate-and-fire)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	Delar kanalerna i medelvärde och log-varians och samplar z = medelvärde + standardavvikelse × brus; KL-termen håller den nära en normalfördelning.
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	Trycker ihop till (-1, 1): mjuka derivator för fysikinformerade nätverk och små policyer.
+Squashes to (0, 1): a probability for one yes/no output.	Trycker ihop till (0, 1): en sannolikhet för en ja/nej-utgång.
+Statistics pooling (speaker)	Statistikpoolning (talare)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	Summerar grannar med en inlärd egenvikt och sedan en MLP: lika uttrycksfullt som Weisfeiler-Lehman-testet.
+Swap channels and time	Byt plats på kanaler och tid
+Swin stage (window attention + merge)	Swin-steg (fönsteruppmärksamhet + sammanslagning)
+TabNet decision steps	TabNets beslutssteg
+Tanh	Tanh
+Temporal conv block (dilated, causal)	Tidsfaltningsblock (dilaterat, kausalt)
+Time-series patching (PatchTST)	Tidsserier i patchar (PatchTST)
+Transformer decoder layer	Avkodarlager i transformer
+Transformer encoder layer	Kodarlager i transformer
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	Transformerlager med uppmärksamhet inom förskjutna fönster, sedan slås patchar ihop (4 tokens → 1, bredd ×2). Antalet utelämnar de små tabellerna för relativ position.
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	Övergångspoäng mellan taggar; träningen maximerar hela sekvensens likelihood, och avkodningen är Viterbi.
+Transposed conv 1-D	Transponerad faltning 1D
+Transposed conv 2-D	Transponerad faltning 2D
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	Transponerade faltningar förstorar egenskaperna till en värmekarta per led; toppen är nyckelpunkten.
+Turns a vector into channels × height × width (a GAN generator's first step).	Gör en vektor till kanaler × höjd × bredd (första steget i en GAN-generator).
+Turns any shape into one long vector.	Gör vilken form som helst till en enda lång vektor.
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	Två 3×3-faltningar (BatchNorm, ReLU) och sedan 2×2-max-pooling; faltningarnas utdata sparas till genvägen mot det matchande uppsteget.
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	Två 3×3-faltningar med BatchNorm och en genvägskoppling (en 1×1-projektion när storleken ändras). Gör att mycket djupa nätverk går att träna.
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	Två kausala dilaterade faltningar med en genväg; staplade med dilatationerna 1, 2, 4… ser de långt bakåt till låg kostnad.
+Two-tower retrieval model	Sökmodell med två torn
+UNet down step	UNet-nedsteg
+UNet up step (with skip)	UNet-uppsteg (med genväg)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	Vektorer av längd ett, så att en skalärprodukt är en cosinuslikhet (sökning, kontrastiv inlärning).
+Upsample ×2 (nearest)	Uppsampling ×2 (närmaste)
+Vector-quantised codebook	Vektorkvantiserad kodbok
+YOLO detection head	YOLO-detekteringshuvud
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	Nollställer en slumpad andel p av värdena under träningen: mindre överanpassning på små data. Oftast av vid stora förträningar.
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[kanaler, tid] ↔ [tid, kanaler], mellan faltningar och transformerlager.
+actions	handlingar
+anchors	ankare
+classes	klasser
+codes	koder
+count	antal
+depth	djup
+expand	utökning
+grid	rutnät
+groups	grupper
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): den enklaste rekurrensen; gradienterna dör ut över långa sträckor.
+hidden	dold
+items	objekt
+joints	leder
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	k centroider; varje rad hör till den närmaste. Anpassas genom att växla mellan tilldelning och medelvärde.
+k-means clustering	k-means-klustring
+masks	masker
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x). Billig och robust; enheter kan dö (fastna på noll) vid hög inlärningstakt.
+mode	läge
+n-gram language model	n-gram-språkmodell
+order	ordning
+outputs	utgångar
+parents	föräldrar
+queries	frågor
+segments	segment
+shared	delad
+states	tillstånd
+stride	steglängd
+symbols	symboler
+tied	kopplade
+units	enheter
+users	användare
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x gånger sigmoid(x): mjuk, används i EfficientNet, diffusions-UNet och SwiGLU.
+xLSTM (mLSTM) block	xLSTM-block (mLSTM)
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	Elo tills vidare · {} röster. Bradley–Terry behöver vinster och förluster på varje sida.

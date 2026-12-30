@@ -41,10 +41,17 @@ impl Parts {
 #[derive(Debug, Clone, Copy)]
 pub struct Plan {
     pub steps: usize,
-    /// Length of the first step, as a share of the length of all the weights that may change.
+    /// The greatest length of a step, as a share of the length of all the weights that may change.
     pub size: f32,
+    /// The greatest share of the loss a step may aim to take away by the slope alone. In a large
+    /// model the slope is so steep that a step of a fixed length would promise many times the
+    /// whole loss, far outside the small neighbourhood in which the slope says anything.
+    pub reach: f32,
     pub parts: Parts,
 }
+
+/// How often a step is halved before the lesson gives up.
+const HALVINGS: usize = 12;
 
 /// How far one matrix moved.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -71,8 +78,12 @@ pub struct Lesson {
     pub random: f32,
     /// How far the loss should fall in the first step by the slope alone.
     pub promised: f64,
-    /// The learning rate the size stands for.
+    /// The learning rate of the first step.
     pub rate: f64,
+    /// The length of the first step as a share of the length of the weights.
+    pub size: f64,
+    /// How many times a step was halved because the loss did not fall with it, over all steps.
+    pub halved: usize,
 }
 
 /// The change one step makes to one matrix.
@@ -193,7 +204,9 @@ pub fn learn(model: &Model, ids: &[u32], others: &[Vec<u32>], plan: Plan, progre
     let Some(first) = others.iter().map(|o| judge(&[], o).map(|s| mean(&s))).collect::<Option<Vec<f32>>>() else { return Ok(None) };
     let mut changes: Vec<Change> = Vec::new();
     let mut lengths: Vec<((usize, Role), f64)> = Vec::new();
-    let mut rate = 0f64;
+    let mut longest = 0f64;
+    // The surprises after the last step kept, and how many were.
+    let (mut after, mut taken) = (Vec::new(), 0usize);
     let mut slopes: Vec<((usize, Role), f64)> = Vec::new();
     for k in 0..plan.steps.max(1) {
         crate::stop::check()?;
@@ -224,37 +237,71 @@ pub fn learn(model: &Model, ids: &[u32], others: &[Vec<u32>], plan: Plan, progre
         if new.is_empty() {
             bail!("Nothing in the chosen part of the model can learn");
         }
+        let own: Vec<((usize, Role), f64)> = new.iter().map(|c| ((c.layer, c.role), change_length(&[c]))).collect();
+        let whole = |v: &[((usize, Role), f64)]| v.iter().map(|x| x.1 * x.1).sum::<f64>();
+        let slope = whole(&own);
         if k == 0 {
-            slopes = new.iter().map(|c| ((c.layer, c.role), change_length(&[c]))).collect();
+            slopes = own;
             lengths = new.iter().filter_map(|c| Some(((c.layer, c.role), length(llm::linear_of(model, c.layer, c.role)?)))).collect();
-            let whole = |v: &[((usize, Role), f64)]| v.iter().map(|x| x.1 * x.1).sum::<f64>();
-            let slope = whole(&slopes);
             if slope <= 0.0 || !slope.is_finite() {
                 bail!("The gradient is zero here, so there is nothing to learn from this sentence");
             }
-            rate = f64::from(plan.size) * (whole(&lengths) / slope).sqrt();
-            out.promised = rate * slope;
-            out.rate = rate;
+            longest = f64::from(plan.size) * (whole(&lengths) / slope).sqrt();
         }
-        for c in &mut new {
-            c.g = Arc::new(c.g.iter().map(|g| (-rate * f64::from(*g)) as f32).collect());
+        if slope <= 0.0 || !slope.is_finite() {
+            break;
+        }
+        // No longer than asked for, and no longer than the slope can be trusted.
+        let loss_now = f64::from(out.losses[k]);
+        let mut rate = longest.min(f64::from(plan.reach) * loss_now / slope);
+        let scaled = |c: &Change, by: f64| Change { g: Arc::new(c.g.iter().map(|g| (-by * f64::from(*g)) as f32).collect()), x: c.x.clone(), ..*c };
+        // The slope only holds close by: a step after which the loss did not fall is taken back
+        // and tried again at half the length.
+        let kept = changes.len();
+        let mut fell = None;
+        for t in 0..=HALVINGS {
+            crate::stop::check()?;
+            changes.extend(new.iter().map(|c| scaled(c, rate)));
+            let Some(s) = judge(&changes, ids) else { return Ok(None) };
+            if mean(&s) < out.losses[k] {
+                fell = Some(s);
+                break;
+            }
+            changes.truncate(kept);
+            if t < HALVINGS {
+                rate /= 2.0;
+                out.halved += 1;
+            }
         }
         if k == 0 {
+            out.promised = rate * slope;
+            out.rate = rate;
+            out.size = rate * slope.sqrt() / whole(&lengths).sqrt().max(1e-30);
             let mut rng = 0x9e37_79b9_7f4a_7c15u64;
             let astray: Vec<Change> = new.iter().map(|c| {
+                let c = scaled(c, rate);
                 let noise: Vec<f32> = c.g.iter().map(|_| normal(&mut rng)).collect();
-                let mut r = Change { g: Arc::new(noise), x: c.x.clone(), ..*c };
-                let k = (change_length(&[c]) / change_length(&[&r]).max(1e-30)) as f32;
+                let mut r = Change { g: Arc::new(noise), x: c.x.clone(), ..c };
+                let k = (change_length(&[&c]) / change_length(&[&r]).max(1e-30)) as f32;
                 r.g = Arc::new(r.g.iter().map(|g| g * k).collect());
                 r
             }).collect();
             let Some(s) = judge(&astray, ids) else { return Ok(None) };
             out.random = mean(&s);
         }
-        changes.extend(new);
+        match fell {
+            Some(s) => (after, taken) = (s, taken + 1),
+            // Nothing this way lowers the loss any more: the lesson ends here.
+            None => break,
+        }
     }
-    let Some(after) = judge(&changes, ids) else { return Ok(None) };
-    out.losses.push(mean(&after));
+    // The loss after the last step taken; a lesson without one ends where it began.
+    if changes.is_empty() {
+        after = out.before.clone();
+    }
+    if out.losses.len() <= taken.max(1) {
+        out.losses.push(mean(&after));
+    }
     out.after = after;
     for (o, b) in others.iter().zip(first) {
         crate::stop::check()?;
@@ -299,7 +346,7 @@ mod tests {
         let m = tiny();
         let ids: Vec<u32> = (0..14).map(|i| (i * 11 + 2) % 40).collect();
         let plain = mean(&inspect::perplexity(&m, &ids, 1024).unwrap().losses);
-        let r = learn(&m, &ids, std::slice::from_ref(&ids), Plan { steps: 1, size: 1e-4, parts: Parts::All }, &|_| {}).unwrap().unwrap();
+        let r = learn(&m, &ids, std::slice::from_ref(&ids), Plan { steps: 1, size: 1e-4, reach: 1.0, parts: Parts::All }, &|_| {}).unwrap().unwrap();
         // The loss before is the plain model's own, by another path.
         assert!((r.losses[0] - plain).abs() < 1e-3, "{} {plain}", r.losses[0]);
         let fell = f64::from(r.losses[0] - r.losses[1]);
@@ -313,10 +360,32 @@ mod tests {
     }
 
     #[test]
+    fn a_step_far_too_long_is_shortened_until_the_loss_falls() {
+        let m = tiny();
+        let ids: Vec<u32> = (0..14).map(|i| (i * 11 + 2) % 40).collect();
+        // Many times the length of the weights, and nothing put in the slope to hold it back.
+        let wild: Vec<Lesson> = [1.0, 5.0, 50.0, 500.0].into_iter().map(|size| learn(&m, &ids, &[], Plan { steps: 30, size, reach: 1e9, parts: Parts::All }, &|_| {}).unwrap().unwrap()).collect();
+        assert!(wild.iter().any(|w| w.halved > 0), "{:?}", wild.iter().map(|w| &w.losses).collect::<Vec<_>>());
+        for w in &wild {
+            // Every step kept lowered the loss; only a lesson that took none may stand still.
+            assert!(w.losses.windows(2).all(|p| p[1] < p[0]) || (w.losses.len() == 2 && w.losses[0] == w.losses[1]), "{:?}", w.losses);
+        }
+        // Trusting the slope for part of the loss only, the first step promises no more than that.
+        let held = learn(&m, &ids, &[], Plan { steps: 3, size: 50.0, reach: 0.2, parts: Parts::All }, &|_| {}).unwrap().unwrap();
+        assert!(held.promised <= 0.2 * f64::from(held.losses[0]) * 1.0001, "{} {:?}", held.promised, held.losses);
+        assert!(held.losses.windows(2).all(|w| w[1] < w[0]), "{:?}", held.losses);
+        // What it says of its length is the length it had.
+        assert!(held.size > 0.0 && held.size < 50.0);
+        // A longer reach learns more.
+        let far = learn(&m, &ids, &[], Plan { steps: 1, size: 50.0, reach: 0.4, parts: Parts::All }, &|_| {}).unwrap().unwrap();
+        assert!(far.halved > 0 || far.losses[1] < held.losses[1], "{:?} {:?}", far.losses, held.losses);
+    }
+
+    #[test]
     fn it_is_the_step_a_model_with_rewritten_weights_would_take() {
         let m = tiny();
         let ids: Vec<u32> = (0..12).map(|i| (i * 7 + 5) % 40).collect();
-        let plan = Plan { steps: 1, size: 0.02, parts: Parts::Layer(0) };
+        let plan = Plan { steps: 1, size: 0.02, reach: 1.0, parts: Parts::Layer(0) };
         let r = learn(&m, &ids, &[], plan, &|_| {}).unwrap().unwrap();
         assert!(r.moved.iter().all(|x| x.layer == 0));
         // The gradient of one matrix by nudging its numbers, and the step written into the weights.

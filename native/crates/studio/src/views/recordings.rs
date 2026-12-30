@@ -153,9 +153,32 @@ impl View for Recordings {
                 ui.canvas.fill_circle(if ui.state.rtl { rr.right() - 14.0 } else { rr.x + 14.0 }, ry + 13.0, 4.0, t.critical);
                 x += 14.0;
             }
-            ui.label(ui.at(rr, x, rr.w - x - 10.0, ry + 4.0, 18.0), &rec.title, 12.5, Font::Bold, t.ink);
+            // The shape of what was recorded, small, at the row's end: its first curve, or dots
+            // for its few moments.
+            let mini = ui.at(rr, rr.w - 64.0, 54.0, ry + 8.0, 28.0);
+            let curve = rec.frames.first().and_then(|f| f.values.first()).map(|v| rec.series(&v.0)).unwrap_or_default();
+            let curve: Vec<f64> = curve.into_iter().filter(|v| v.is_finite()).collect();
+            let tint = if on { t.series_strong } else { t.series };
+            if curve.len() >= 3 {
+                let (lo, hi) = curve.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |a, &v| (a.0.min(v), a.1.max(v)));
+                let span = (hi - lo).max(1e-12);
+                let take = curve.len().div_ceil(48);
+                let pts: Vec<(f32, f32)> = curve.iter().step_by(take).enumerate().map(|(k, &v)| {
+                    let u = k as f32 * take as f32 / (curve.len() - 1) as f32;
+                    (if ui.state.rtl { mini.right() - u.min(1.0) * mini.w } else { mini.x + u.min(1.0) * mini.w }, mini.bottom() - ((v - lo) / span) as f32 * mini.h)
+                }).collect();
+                ui.canvas.polyline(&pts, 1.6, tint.with_alpha(if on || hover { 1.0 } else { 0.7 }));
+                if let Some(&(x, y)) = pts.last() {
+                    ui.canvas.fill_circle(x, y, 2.6, tint);
+                }
+            } else {
+                for k in 0..rec.frames.len().clamp(1, 5) {
+                    ui.canvas.fill_circle(mini.x + 8.0 + k as f32 * 10.0, mini.y + mini.h / 2.0, 2.6, tint.with_alpha(0.6));
+                }
+            }
+            ui.label(ui.at(rr, x, rr.w - x - 74.0, ry + 4.0, 18.0), &rec.title, 12.5, Font::Bold, t.ink);
             let sub = format!("{} · {} · {}", tr_dyn(&rec.source), trf("{} frames", &[&rec.frames.len().to_string()]), rec.when);
-            ui.label(ui.at(rr, 10.0, rr.w - 20.0, ry + 23.0, 16.0), &sub, 10.5, Font::Regular, t.muted);
+            ui.label(ui.at(rr, 10.0, rr.w - 84.0, ry + 23.0, 16.0), &sub, 10.5, Font::Regular, t.muted);
             if ui.clicked(rr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, rr, &rec.title, on) {
                 self.chosen = Some(rec.id.clone());
             }

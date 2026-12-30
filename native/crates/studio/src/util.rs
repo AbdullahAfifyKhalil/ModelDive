@@ -296,7 +296,8 @@ mod tests {
         let held = lock_file(&p, wait).unwrap();
         assert!(lock_file(&p, wait).is_err());
         drop(held);
-        assert!(lock_file(&p, wait).is_ok());
+        // A program another test starts at this moment holds a copy of the file until it runs.
+        assert!(lock_file(&p, std::time::Duration::from_secs(10)).is_ok());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

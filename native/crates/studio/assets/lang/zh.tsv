@@ -21024,3 +21024,227 @@ Word length k	词长 k
 {} takes at most {} letters of A, C, G and T	{}最多接受 {} 个字母（A、C、G、T）
 Show this page flat	以平面显示此页
 Show this page in space	以立体显示此页
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	1×1 降维、3×3、1×1 升维，外加跳跃连接：ResNet-50 及更深的网络。
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	用 2×2 转置卷积把尺寸放大一倍，拼接来自下采样步的跳跃连接，再做两次 3×3 卷积。
+3-D Gaussian splats	3D 高斯泼溅
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	7×7 逐通道卷积、LayerNorm、倒置 MLP（×4）和层缩放：带有 Transformer 习惯的 CNN。
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	用 1×1 卷积为每个像素给出类别分数（语义分割、蒙版；类别数 = 1 时可做深度估计）。
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	由变量组成的有向图，每个节点带一张条件概率表；参数随父节点数量增长。
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	由核函数给出的函数分布；诱导点让它能扩展到大数据。预测均值和方差。
+A learned vector per position added to each token. Fixes the longest context at training time.	每个位置有一个学习得到的向量，加到对应词元上。最长上下文在训练时就已固定。
+A lighter gated recurrent cell (update and reset gates).	更轻量的门控循环单元（更新门和重置门）。
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	线性映射后接一组神经元，它们的电位会泄漏，并在多个时间步中发放脉冲；通过替代梯度训练。
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	线性注意力式的循环（时间混合）加上门控的通道混合：训练时像 Transformer 一样并行，运行时像 RNN。参数量按 RWKV-4 计算；v5-v7 增加了小型 LoRA 混合器。
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	策略头（动作 logits 或均值）和价值头各用一个独立的 MLP，与 Stable-Baselines3 相同。
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	带输入门、遗忘门和输出门的循环单元：能在长序列中保持记忆。
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	把场景表示为大量 3D 高斯（位置、缩放、旋转、不透明度、球谐颜色），以可微方式光栅化。参数就是场景本身。
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	与主编码器一起训练的第二个编码器（CLIP 的文本塔、双塔检索器）。按一个独立的 Transformer 计数；主数据流原样通过。
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	一个小型标签 LSTM 加一个联合网络，为每个（帧，标签）对打分；天然支持流式处理。
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	小型网络把任务编码 z 变成一个线性层的权重；被训练的是超网络的参数。
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	平滑版的 ReLU（x 乘以正态分布的 CDF）：BERT、GPT-2 和 ViT 的默认选择。
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	压缩高斯策略加两个 Q 网络（取较小的那个），并带熵奖励。
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	作用于潜空间图块的 Transformer 块，其归一化由时间步/类别调制（六个平移/缩放/门控向量）。
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	在提示词元和图像词元之间双向运行的 Transformer，随后是上采样和每个蒙版各自的 MLP。参数量为近似值。
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	用户塔和物品塔分别嵌入两侧；分数是两者的点积，因此物品向量可以预先计算并用于搜索。
+Absolute positions (learned)	绝对位置（学习得到）
+Actor-critic heads (PPO / A2C)	演员-评论家头（PPO / A2C）
+Average pool 2-D	2D 平均池化
+Averages each channel over the whole picture: one number per channel for the classifier.	对每个通道在整张图片上取平均：每个通道得到一个数，供分类器使用。
+Averages each k×k window.	对每个 k×k 窗口取平均。
+BatchNorm 2-D	2D BatchNorm
+Bayesian network (discrete)	贝叶斯网络（离散）
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	先是双向自注意力，再是 MLP（BERT、ViT、Whisper 编码器）。选项与解码器层相同，但没有因果掩码和缓存。
+CTC head	CTC 头
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	先是因果自注意力，再是 MLP，各自带归一化和残差。kv_heads = heads（或 0）为 MHA，1 为 MQA，介于两者之间为 GQA；window > 0 为滑动窗口注意力；glu = 1 为 SwiGLU；experts > 1 为混合专家，由 top_k 路由；diff = 1 为差分注意力；flash = 1 不为反向传播保留注意力矩阵。
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	因果自注意力，对编码器输出的注意力（mem 个位置），再接 MLP：T5、BART、Whisper 的解码器。
+Classical	经典方法
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	把节点与其（采样得到的）邻居的均值拼接；可扩展到超大的图。
+Conv 1-D	1D 卷积
+Conv 2-D	2D 卷积
+ConvNeXt block	ConvNeXt 块
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	统计词序列的次数，并做平滑/回退。参数就是存下来的 n-gram（kept）。
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	把序列切成相互重叠的小段，每段嵌入为一个词元，供 Transformer 使用。
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	把图片切成 patch×patch 的方块，每块投影成一个向量；再加上类别词元和学习得到的位置。
+DETR decoder (object queries)	DETR 解码器（对象查询）
+Decision-transformer embedding	决策 Transformer 嵌入
+Decoder layer with cross-attention	带交叉注意力的解码器层
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	在自助采样样本和随机特征子集上训练深树，再取平均。按完整深度计数（剪枝后的森林更小）。
+Dense	全连接
+DiT block (adaLN-Zero)	DiT 块（adaLN-Zero）
+Differentiable logic layer (neuro-symbolic)	可微逻辑层（神经符号）
+Diffusion UNet residual block	扩散 UNet 残差块
+Diffusion timestep embedding	扩散时间步嵌入
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	用多种膨胀率的膨胀残差卷积，并把结果相加：声码器就这样同时听到长短不同的模式。
+Duration predictor (TTS)	时长预测器（TTS）
+E(n)-equivariant layer (EGNN)	E(n) 等变层（EGNN）
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	每个点是一行，粗线是平均值。数字是损失：模型在每个词片段上的惊讶程度，全都预料到时为 0。
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	每个节点对邻居取平均（按度数归一化），再应用一个共享的线性映射。
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	每个单元在一对随机输入上学习自己该成为 16 种双输入逻辑门中的哪一种；训练后离散化为普通逻辑。
+Energy head (scalar)	能量头（标量）
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	每条边带的是学习得到的一维样条，而不是权重；节点只求和。每条边有 grid + order 个系数。
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	用 1×1 升维，做 k×k 逐通道卷积和压缩-激励，再用 1×1 投影回去；形状不变时加跳跃连接。
+Filters sliding along time (audio, sequences, TCNs).	沿时间滑动的滤波器（音频、序列、TCN）。
+Flatten	展平
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	对每个网格单元和锚框：给出一个框（x, y, w, h）、一个目标置信分数和各类别分数。
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	高斯潜变量（VAE 重参数化）
+Gaussian process (sparse, inducing points)	高斯过程（稀疏，诱导点）
+Generative	生成式
+Gradient-boosted trees	梯度提升树
+Graph attention (GAT)	图注意力（GAT）
+Graph convolution (GCN)	图卷积（GCN）
+Graph isomorphism layer (GIN)	图同构层（GIN）
+Graph readout (mean/sum)	图读出（均值/求和）
+GraphSAGE layer	GraphSAGE 层
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm、SiLU、3×3 卷积，再加上时间步嵌入，重复两次，并带跳跃连接。
+HiFi-GAN multi-receptive-field block	HiFi-GAN 多感受野块
+Hidden Markov model	隐马尔可夫模型
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	带转移概率和发射概率的隐藏状态；用 Baum-Welch（EM）拟合，用 Viterbi 解码。
+Hypernetwork-generated linear	超网络生成的线性层
+KAN layer (learned splines)	KAN 层（学习得到的样条）
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	只保留最后一步的向量（序列分类、用编码器做预测）。
+Keeps the largest value in each k×k window: halves the picture with stride 2.	保留每个 k×k 窗口中的最大值：步幅为 2 时图片尺寸减半。
+Keypoint heat-map head	关键点热力图头
+L2 normalise	L2 归一化
+LSTM	LSTM
+Language-model head	语言模型头
+Last time step	最后一个时间步
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	学习得到的对象查询去关注图像特征；每个查询预测一个类别（或“无”）和一个框，并与目标一一匹配。
+Learned upsampling in time (vocoders go from frames to samples).	在时间上进行学习得到的上采样（声码器由帧得到采样点）。
+Learned upsampling: each input pixel paints a k×k patch of the output.	学习得到的上采样：每个输入像素在输出上绘制一个 k×k 小块。
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	让每个像素都能关注其他像素以及文本编码器的词元（宽度为 ctx），并带 GEGLU MLP。
+Linear (dense)	线性（全连接）
+Linear model / SVM	线性模型 / SVM
+Linear-chain CRF	线性链 CRF
+Liquid time-constant cell	液态时间常数单元
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	按词元 id 查出一个学习得到的向量。绑定嵌入时，这张表与输出头共用。
+MBConv (EfficientNet / MobileNetV2)	MBConv（EfficientNet / MobileNetV2）
+Mamba (selective state space)	Mamba（选择性状态空间）
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	许多浅树，每棵都去拟合前面各树的误差。按叶子值加分裂特征和阈值计数。用提升法训练，不用梯度下降。
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	把编码后的 3D 点（和视线方向）映射为密度和颜色；沿光线做体渲染得到像素。
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	把另一座塔的特征（图像图块、音频帧）映射到语言模型的隐藏维度。
+Matrix factorisation	矩阵分解
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	使用指数门控的矩阵记忆 LSTM，做成先升维投影的块。参数量为近似值（块对角投影）。
+Max pool 2-D	2D 最大池化
+Mean and standard deviation over time: one fixed-size vector per utterance.	对时间求均值和标准差：每段话得到一个固定大小的向量。
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	消息使用距离，坐标沿相对位置更新：分子的旋转和平移不会改变答案。
+Modality projector (MLP)	模态投影器（MLP）
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	把最后一个维度乘以学习得到的矩阵并加上偏置：分类头、回归头或策略头。
+NeRF MLP (positional encoding)	NeRF MLP（位置编码）
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	用学习得到的注意力为邻居加权，多个头拼接或取平均。
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	把神经元当作 ODE，其时间常数取决于输入；每个突触有权重、中心、宽度和反转电位。
+Norm	归一化
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	在整个批次上对每个通道做归一化；推理时使用保存下来的滑动统计量。需要大小合适的批次。
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	把每个向量归一化为零均值、单位方差，再应用学习得到的缩放和偏置。前置归一化（放在每个子层之前）比后置归一化训练更稳定。
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	对每个样本按通道分组做归一化：与批大小无关（扩散 UNet、目标检测）。
+Novel	新型架构
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	每个输入得到一个数：数据越可能出现，数值越低。用对比散度 / Langevin 采样训练。
+One vector and bias per user and per item; the rating is their dot product plus biases.	每个用户和每个物品各有一个向量和一个偏置；评分是两者的点积加上偏置。
+One vector for the whole graph (graph classification, molecule properties).	整张图得到一个向量（图分类、分子性质）。
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	整个序列得到一个向量：类别词元（mode 0）或均值（mode 1）。
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	每个类别的每个特征各有一个权重：用对数损失就是逻辑回归，用合页损失就是线性 SVM。
+Patch embedding (+ class token, positions)	图块嵌入（+ 类别词元、位置）
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	每一步给出字母表加一个空白符的分数；CTC 损失对所有对齐方式求和，因此不需要逐帧标签（ASR、OCR）。
+Picture columns to a sequence	图片按列转为序列
+Pool tokens (mean / class token)	词元池化（均值 / 类别词元）
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	预测每个音素持续多少帧；长度调节器按此重复它们。
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	把每个位置投影为词表上的分数。tied = 1 时复用嵌入表（不增加权重）。
+Promptable mask decoder (SAM-style)	可提示的蒙版解码器（SAM 式）
+RL	强化学习
+RMSNorm	RMSNorm
+RNN-T predictor + joint	RNN-T 预测器 + 联合网络
+RWKV layer (time-mix + channel-mix)	RWKV 层（时间混合 + 通道混合）
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	逐列读取特征图：宽度变成时间（文字识别、频谱图）。
+Regularisation	正则化
+Repeats each pixel 2×2; usually followed by a conv.	把每个像素重复成 2×2；后面通常接一个卷积。
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	用选择性状态空间扫描代替注意力：计算量与序列长度成线性关系，状态大小固定，不像缓存那样不断增长。
+ResNet basic block	ResNet 基本块
+ResNet bottleneck block	ResNet 瓶颈块
+Reshape to a picture	重塑为图片
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	每一步的未来累计回报、状态和动作变成三个词元，并加上时间步嵌入；由因果 Transformer 预测下一个动作。
+SAC policy + twin Q	SAC 策略 + 双 Q 网络
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	用均方根缩放每个向量：没有均值，也没有偏置。比 LayerNorm 开销小，是 Llama 类模型的标准做法。
+Science	科学
+Second tower (text or image encoder)	第二座塔（文本或图像编码器）
+Segmentation head (per-pixel classes)	分割头（逐像素类别）
+Sequence	序列
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	顺序注意力挑选每一步查看哪些特征（稀疏掩码），从而给出每一行的特征重要性。参数量为近似值（GLU 特征变换器）。
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	短时傅里叶变换、梅尔滤波器组和对数：采样点 → 梅尔 × 帧。没有权重。
+SiLU / Swish	SiLU / Swish
+Sigmoid	Sigmoid
+Simple RNN (Elman)	简单 RNN（Elman）
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	噪声水平的正弦特征经过小型 MLP，加到每个残差块内部。图片原样通过。
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	让学习得到的 k×k 滤波器在图片上滑动。groups = 通道数为逐通道卷积；dil > 1 为膨胀（空洞）卷积。
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	把每个潜向量替换为 K 个学习得到的编码中最近的一个（直通梯度、承诺损失）。
+Spatial transformer (self + cross attention)	空间 Transformer（自注意力 + 交叉注意力）
+Spiking layer (leaky integrate-and-fire)	脉冲层（泄漏积分发放）
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	把通道分成均值和对数方差，并采样 z = 均值 + 标准差 × 噪声；KL 项让它保持接近正态分布。
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	压缩到 (-1, 1)：导数平滑，适合物理信息网络和小型策略网络。
+Squashes to (0, 1): a probability for one yes/no output.	压缩到 (0, 1)：表示一个是/否输出的概率。
+Statistics pooling (speaker)	统计池化（说话人）
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	对邻居求和，并给自身一个学习得到的权重，再接 MLP：表达能力与 Weisfeiler-Lehman 测试相同。
+Swap channels and time	交换通道与时间
+Swin stage (window attention + merge)	Swin 阶段（窗口注意力 + 合并）
+TabNet decision steps	TabNet 决策步
+Tanh	Tanh
+Temporal conv block (dilated, causal)	时间卷积块（膨胀、因果）
+Time-series patching (PatchTST)	时间序列分块（PatchTST）
+Transformer decoder layer	Transformer 解码器层
+Transformer encoder layer	Transformer 编码器层
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	在移位窗口内做注意力的 Transformer 层，随后合并图块（4 个词元 → 1 个，宽度 ×2）。参数量不含小型的相对位置表。
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	标签之间的转移分数；训练时最大化整个序列的似然，解码用 Viterbi。
+Transposed conv 1-D	1D 转置卷积
+Transposed conv 2-D	2D 转置卷积
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	转置卷积把特征上采样，为每个关节生成一张热力图；峰值就是关键点。
+Turns a vector into channels × height × width (a GAN generator's first step).	把一个向量变成 通道 × 高 × 宽（GAN 生成器的第一步）。
+Turns any shape into one long vector.	把任意形状变成一个长向量。
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	两次 3×3 卷积（BatchNorm、ReLU），再做 2×2 最大池化；卷积输出会保留下来，供对应的上采样步做跳跃连接。
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	两次带 BatchNorm 的 3×3 卷积和一个跳跃连接（尺寸变化时用 1×1 投影）。让非常深的网络也能训练。
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	两次带跳跃连接的因果膨胀卷积；按膨胀率 1、2、4… 堆叠，就能以很低的代价看到很久以前。
+Two-tower retrieval model	双塔检索模型
+UNet down step	UNet 下采样步
+UNet up step (with skip)	UNet 上采样步（带跳跃连接）
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	单位长度的向量，因此点积就是余弦相似度（检索、对比学习）。
+Upsample ×2 (nearest)	上采样 ×2（最近邻）
+Vector-quantised codebook	向量量化码本
+YOLO detection head	YOLO 检测头
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	训练时把随机比例 p 的数值置零：在小数据上减少过拟合。大规模预训练通常关闭。
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[通道, 时间] ↔ [时间, 通道]，用在卷积层和 Transformer 层之间。
+actions	动作数
+anchors	锚框数
+classes	类别数
+codes	编码数
+count	数量
+depth	深度
+expand	扩展倍数
+grid	网格
+groups	分组数
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h)：最简单的循环；跨度很长时梯度会消失。
+hidden	隐藏维度
+items	物品数
+joints	关节数
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	k 个质心；每一行归属最近的质心。通过交替进行分配和取平均来拟合。
+k-means clustering	k-means 聚类
+masks	蒙版数
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x)。便宜又稳健；学习率过高时单元可能失活（一直停在零）。
+mode	模式
+n-gram language model	n-gram 语言模型
+order	阶数
+outputs	输出数
+parents	父节点数
+queries	查询数
+segments	分段数
+shared	共享
+states	状态数
+stride	步幅
+symbols	符号数
+tied	绑定
+units	单元数
+users	用户数
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x 乘以 sigmoid(x)：平滑，用于 EfficientNet、扩散 UNet 和 SwiGLU。
+xLSTM (mLSTM) block	xLSTM（mLSTM）块
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	暂用 Elo · {} 票。Bradley–Terry 需要每一方都有胜有负。

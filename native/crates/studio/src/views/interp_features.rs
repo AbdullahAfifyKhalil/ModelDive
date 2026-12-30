@@ -17,6 +17,7 @@ use modeldive_ui::{id, ButtonKind, Color, Font, Ui};
 use super::interp_tokens::{chips, pieces};
 use super::{empty, error, header, working, View};
 use crate::components::{layer_slider, prompt_box};
+use crate::components::stagecraft;
 use crate::jobs::Job;
 use crate::lang::{mark, tr, trf};
 use crate::util;
@@ -418,18 +419,62 @@ impl Features {
 fn draw_examples(ui: &mut Ui, wid: u64, r: Rect, examples: &[Example], pieces: &[Vec<String>]) {
     let t = ui.theme.clone();
     let top = examples.first().map_or(1.0, |e| e.max.abs().max(1e-9));
+    // The same words with the same strength are one example, said how often.
+    let mut kinds: Vec<(&Example, &Vec<String>, usize)> = Vec::new();
+    for (e, p) in examples.iter().zip(pieces) {
+        match kinds.iter_mut().find(|k| k.0.tokens == e.tokens && (k.0.max - e.max).abs() < 1e-3 * e.max.abs().max(1e-6)) {
+            Some(k) => k.2 += 1,
+            None => kinds.push((e, p, 1)),
+        }
+    }
     ui.scroll(wid, r, |ui, a| {
         let mut y = a.y;
-        for (k, (e, p)) in examples.iter().zip(pieces).enumerate() {
-            ui.label(Rect::new(a.x, y + 4.0, 70.0, 18.0), &format!("{:.2}", e.max), 12.0, Font::Mono, t.ink2);
+        for (e, p, times) in kinds {
+            let said = if times > 1 { format!("{:.2} ×{times}", e.max) } else { format!("{:.2}", e.max) };
+            ui.label(Rect::new(a.x, y + 4.0, 74.0, 18.0), &said, 12.0, Font::Mono, t.ink2);
             let fill = |i: usize| -> Color { let v = e.acts.get(i).copied().unwrap_or(0.0) / top; if v > 0.0 { t.diverging(v.min(1.0)) } else { t.wash } };
             let tip = |i: usize| trf("“{}”: {}", &[&crate::components::tokens::plain(&p[i]), &format!("{:.3}", e.acts.get(i).copied().unwrap_or(0.0))]);
-            let (_, h) = chips(ui, Rect::new(a.x + 76.0, y, a.w - 76.0, 400.0), p, &fill, Some(e.at), None, &tip);
+            // The passage keeps its own direction, whatever that of the interface.
+            let own = p.iter().any(|s| s.chars().any(|c| ('\u{590}'..='\u{8ff}').contains(&c)));
+            let rtl = std::mem::replace(&mut ui.state.rtl, own);
+            let (_, h) = chips(ui, Rect::new(a.x + 76.0, y, a.w - 88.0, 400.0), p, &fill, Some(e.at), None, &tip);
+            ui.state.rtl = rtl;
             y += h + 10.0;
-            let _ = k;
         }
         y - a.y
     });
+}
+
+/// How a unit's activations are spread, as one shape over its range instead of a bar for every
+/// bin; the mean is marked, and pointing reads a bin.
+fn spread(ui: &mut Ui, r: Rect, counts: &[f32], (lo, hi): (f32, f32), mean: f32, color: Color, grown: f32) {
+    let t = ui.theme.clone();
+    let plot = r.pad(4.0, 8.0, 4.0, 22.0);
+    let n = counts.len();
+    if n < 2 || plot.w < 20.0 {
+        return;
+    }
+    let top = counts.iter().cloned().fold(1e-9f32, f32::max);
+    let pts: Vec<(f32, f32)> = counts.iter().enumerate().map(|(i, c)| (plot.x + (i as f32 + 0.5) / n as f32 * plot.w, plot.bottom() - c / top * (plot.h - 34.0).max(8.0) * grown)).collect();
+    ui.canvas.line(plot.x, plot.bottom(), plot.right(), plot.bottom(), 1.0, t.border);
+    ui.canvas.fill_under(&pts, plot.bottom(), color.with_alpha(0.2));
+    ui.canvas.polyline(&pts, 1.8, color);
+    if hi > lo && mean.is_finite() {
+        let x = plot.x + ((mean - lo) / (hi - lo)).clamp(0.0, 1.0) * plot.w;
+        ui.canvas.line(x, plot.y, x, plot.bottom(), 1.4, t.warning);
+        ui.canvas.fill_circle(x, plot.y + 2.0, 3.2, t.warning);
+    }
+    let w = (hi - lo) / n as f32;
+    for (i, p) in pts.iter().enumerate() {
+        let hit = Rect::new(plot.x + i as f32 / n as f32 * plot.w, plot.y, plot.w / n as f32, plot.h);
+        if ui.hover(hit) {
+            ui.canvas.line(p.0, p.1, p.0, plot.bottom(), 1.0, color.with_alpha(0.6));
+            ui.canvas.fill_circle(p.0, p.1, 3.5, color);
+        }
+        ui.tooltip(hit, format!("{} … {}", charts::fmt(lo + i as f32 * w), charts::fmt(lo + (i + 1) as f32 * w)));
+    }
+    ui.label(Rect::new(plot.x, plot.bottom() + 4.0, 80.0, 16.0), &charts::fmt(lo), 11.0, Font::Regular, t.muted);
+    ui.label_right(Rect::new(plot.right() - 80.0, plot.bottom() + 4.0, 80.0, 16.0), &charts::fmt(hi), 11.0, Font::Regular, t.muted);
 }
 
 fn mini_chart(ui: &mut Ui, r: Rect, title: &str, values: &[f32], steps: &[usize], color: Color) {
@@ -724,7 +769,22 @@ impl Features {
             self.start_scan(ctx);
         }
         let Some(sc) = self.scan.as_mut() else {
-            return empty(ui, rest, &tr("No scan yet"), &tr("Pick what to measure and press Scan: the strongest examples appear as the corpus is read."));
+            // The range of hills to come, pale and without figures.
+            let stage = Rect::new(rest.x, rest.y, rest.w, (rest.h - 4.0).max(160.0));
+            stagecraft::ground(ui, stage);
+            let foot = stagecraft::caption(ui, stage, &tr("Pick what to measure and press Scan: the strongest examples appear as the corpus is read."), "", 14.0).y - 26.0;
+            ui.label_center(Rect::new(stage.x, stage.y + 18.0, stage.w, 24.0), &tr("No scan yet"), 16.0, Font::Bold, t.ink);
+            let high = (foot - stage.y - 70.0).max(20.0);
+            for (k, c) in [(0.6f32, t.track.with_alpha(0.5)), (1.0, t.track)] {
+                let pts: Vec<(f32, f32)> = (0..=160).map(|i| {
+                    let u = i as f32 / 160.0;
+                    let peak = |at: f32, w: f32, h: f32| h * (-((u - at) / w).powi(2)).exp();
+                    let v = if k < 1.0 { peak(0.3, 0.09, 0.9) + peak(0.62, 0.06, 0.5) + peak(0.86, 0.08, 0.75) } else { peak(0.14, 0.04, 0.4) + peak(0.46, 0.05, 0.62) + peak(0.74, 0.035, 0.5) };
+                    (stage.x + 30.0 + u * (stage.w - 60.0), foot - v * high)
+                }).collect();
+                ui.canvas.fill_under(&pts, foot, c);
+            }
+            return;
         };
         let (best, read, total) = sc.best.lock().map(|g| (g.0.clone(), g.1, g.2)).unwrap_or_default();
         // Pieces for the examples (decoded on this side; cheap).
@@ -743,16 +803,30 @@ impl Features {
             Some(Ok(_)) => trf("{}: {} tokens, mean {}, {}% above zero", &[&sc.label, &best.tokens, &format!("{:.3}", best.mean()), &format!("{:.0}", 100.0 * best.active as f64 / best.tokens.max(1) as f64)]),
             Some(Err(err)) => trf("{}: stopped ({}) after {} of {} windows", &[&sc.label, err, &read, &total]),
         };
-        let (st, rest) = rest.take_top(22.0);
-        ui.label(st, &status, 12.0, Font::Bold, t.ink);
-        let (hist_r, list_r) = ui.trail(rest, 220.0f32.min(rest.w * 0.3));
-        draw_examples(ui, id("features-examples"), list_r.pad(0.0, 6.0, 8.0, 0.0), &best.examples, &sc.pieces);
+        // Every token of the corpus as one range of hills by how strongly it excites the unit;
+        // the strongest passages stand under it, each pinned to where it lies.
+        let stage = Rect::new(rest.x, rest.y, rest.w, rest.h.max(260.0));
+        stagecraft::ground(ui, stage);
+        stagecraft::chips(ui, stage, 12.0, &[(status.clone(), Some(t.series), status)]);
+        let passages = (stage.h * 0.36).clamp(84.0, 230.0);
+        let hills = Rect::new(stage.x + 14.0, stage.y + 44.0, stage.w - 28.0, stage.h - passages - 58.0);
         if !best.hist.is_empty() && best.tokens > 0 {
-            ui.label(Rect::new(hist_r.x, hist_r.y + 6.0, hist_r.w, 18.0), &tr("Activations over every token"), 11.5, Font::Bold, t.ink2);
             let counts: Vec<f32> = best.hist.iter().map(|&c| (c as f32 + 1.0).ln()).collect();
-            charts::histogram(ui, Rect::new(hist_r.x, hist_r.y + 26.0, hist_r.w, 160.0), &counts, best.hist_range.0, best.hist_range.1, t.series);
-            ui.label(Rect::new(hist_r.x, hist_r.y + 190.0, hist_r.w, 18.0), &tr("(log count)"), 10.5, Font::Regular, t.muted);
+            let grown = super::depth_parts::grow(ui, id("features-grow"), id(&sc.label), 1.2);
+            spread(ui, hills, &counts, best.hist_range, best.mean() as f32, t.series, grown);
+            ui.label(ui.at(hills, 6.0, hills.w - 12.0, hills.y - 2.0, 16.0), &format!("{} {}", tr("Activations over every token"), tr("(log count)")), 11.5, Font::Medium, t.muted);
+            let (lo, hi) = best.hist_range;
+            if let Some(e) = best.examples.first().filter(|_| hi > lo) {
+                let x = hills.x + 4.0 + ((e.max - lo) / (hi - lo)).clamp(0.0, 1.0) * (hills.w - 8.0);
+                let foot = hills.bottom() - 22.0;
+                let say = sc.pieces.first().and_then(|p| p.get(e.at)).map(|p| format!("“{}” {:.2}", crate::components::tokens::plain(p), e.max)).unwrap_or_default();
+                ui.canvas.line(x, foot, x, hills.y + 34.0, 1.4, t.diverging(0.9));
+                ui.canvas.fill_circle(x, hills.y + 34.0, 5.0, t.diverging(0.9));
+                let w = ui.text_width(&say, 12.5, Font::Bold) + 8.0;
+                ui.label_center(Rect::new((x - w / 2.0).clamp(hills.x, (hills.right() - w).max(hills.x)), hills.y + 12.0, w, 16.0), &say, 12.5, Font::Bold, t.ink);
+            }
         }
+        draw_examples(ui, id("features-examples"), Rect::new(stage.x + 18.0, stage.bottom() - passages - 6.0, stage.w - 36.0, passages), &best.examples, &sc.pieces);
     }
 
     fn draw_sae(&mut self, ui: &mut Ui, ctx: &mut Ctx, area: Rect, engine: Option<Arc<Engine>>) {

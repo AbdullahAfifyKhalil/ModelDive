@@ -24,6 +24,8 @@ pub struct Models {
     busy: bool,
     said: Option<String>,
     choosing: bool,
+    /// The memory ring as drawn (it eases to the real share).
+    gauge: f32,
 }
 
 fn num(args: &Json, k: &str) -> Option<f64> {
@@ -141,15 +143,17 @@ impl View for Models {
         let t = ui.theme.clone();
         ctx.sessions.tick();
         self.busy = ctx.sessions.list.iter().any(|s| matches!(s.status(), Status::Loading | Status::Running));
-        let r = super::header(ui, r, &tr("Models"), &tr("Several models at once, side by side. Each one loads beside the open model with its own engine; its memory need is checked first, and it waits in a queue or is refused with the reason when there is not enough."));
+        let r = super::header(ui, r, &tr("Models"), &crate::components::stagecraft::one_sentence(&tr("Several models at once, side by side. Each one loads beside the open model with its own engine; its memory need is checked first, and it waits in a queue or is refused with the reason when there is not enough.")));
         let mut y = r.y;
 
-        // Framed Control & Memory Budget Card.
-        let ctrl_h = if self.said.is_some() { 150.0 } else { 130.0 };
+        // The controls in two rows, and beside them the memory budget as a ring that fills.
+        let ctrl_h = if self.said.is_some() { 112.0 } else { 92.0 };
         let ctrl_card = Rect::new(r.x, y, r.w, ctrl_h);
         ui.canvas.fill_round_rect(ctrl_card, 12.0, t.surface);
         ui.canvas.stroke_round_rect(ctrl_card, 12.0, 1.0, t.border);
-        let cp = ctrl_card.pad(14.0, 12.0, 14.0, 12.0);
+        let whole = ctrl_card.pad(14.0, 12.0, 14.0, 12.0);
+        let (ring_r, cp) = ui.trail(whole, 84.0);
+        let cp = if ui.state.rtl { cp.pad(8.0, 0.0, 0.0, 0.0) } else { cp.pad(0.0, 0.0, 8.0, 0.0) };
         let mut cy = cp.y;
 
         // Row 1: Path + Browse + Add open model + Add
@@ -197,40 +201,111 @@ impl View for Models {
         }
         cy += 38.0;
 
-        // Row 3: Visual Segmented RAM / VRAM Commitment Gauge Bar.
+        // The memory budget: how much of it the loaded models have taken; the figures are
+        // what pointing at the ring says.
         let budget = crate::sessions::budget().max(1);
         let committed = ctx.sessions.committed();
         let free = modeldive_ui::sys::memory_available().unwrap_or(0);
         let frac = (committed as f32 / budget as f32).clamp(0.0, 1.0);
         let mem_lbl = trf("Memory budget: {} / {} committed · {} free now", &[&util::bytes(committed as f64), &util::bytes(budget as f64), &util::bytes(free as f64)]);
-        ui.label(Rect::new(cp.x, cy, cp.w, 16.0), &mem_lbl, 11.5, Font::Regular, t.ink2);
-        let bar_r = Rect::new(cp.x, cy + 20.0, cp.w, 6.0);
-        ui.canvas.fill_round_rect(bar_r, 3.0, t.track);
-        if frac > 0.005 {
-            ui.canvas.fill_round_rect(ui.at(bar_r, 0.0, (bar_r.w * frac).max(6.0), bar_r.y, bar_r.h), 3.0, if frac > 0.85 { t.warning } else { Color::hex(0x8B5CF6) });
+        // It turns to its new value rather than jumping there.
+        if ui.input.time <= 0.0 || (self.gauge - frac).abs() < 0.004 {
+            self.gauge = frac;
+        } else {
+            self.gauge += (frac - self.gauge) * 0.18;
+            ui.state.animating = true;
         }
+        let (gx, gy, gr) = (ring_r.x + ring_r.w / 2.0, cp.y + 25.0, 22.0);
+        ui.label_center(Rect::new(ring_r.x - 4.0, cp.y + 53.0, ring_r.w + 8.0, 16.0), &tr("Memory"), 11.0, Font::Medium, t.ink2);
+        let colour = if frac > 0.85 { t.warning } else { Color::hex(0x8B5CF6) };
+        ui.canvas.stroke_circle(gx, gy, gr, 5.0, t.track);
+        if self.gauge > 0.003 {
+            let steps = ((self.gauge * 60.0).ceil() as usize).max(1);
+            let arc: Vec<(f32, f32)> = (0..=steps)
+                .map(|k| {
+                    let a = -std::f32::consts::FRAC_PI_2 + std::f32::consts::TAU * self.gauge * k as f32 / steps as f32;
+                    (gx + a.cos() * gr, gy + a.sin() * gr)
+                })
+                .collect();
+            ui.canvas.polyline(&arc, 5.0, colour);
+        }
+        ui.label_center(Rect::new(gx - gr, gy - 9.0, gr * 2.0, 18.0), &crate::lang::quantity(&format!("{:.0}%", frac * 100.0)), 11.5, Font::Bold, t.ink);
+        ui.tooltip(Rect::new(gx - gr - 6.0, gy - gr - 6.0, gr * 2.0 + 12.0, gr * 2.0 + 12.0), mem_lbl.clone());
+        ui.a11y_control(modeldive_ui::a11y::Role::Image, Rect::new(gx - gr, gy - gr, gr * 2.0, gr * 2.0), &mem_lbl, false);
         if let Some(s) = &self.said {
-            ui.label(Rect::new(cp.x, cy + 30.0, cp.w, 16.0), s, 11.5, Font::Medium, t.series_strong);
+            ui.label(Rect::new(cp.x, cy, cp.w, 16.0), s, 11.5, Font::Medium, t.series_strong);
         }
         y = ctrl_card.bottom() + 12.0;
 
         if ctx.sessions.list.is_empty() {
-            let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(160.0));
+            // Nothing beside the open model yet: the page's own moving picture, large, one
+            // sentence and the three ways to add a model.
+            let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(200.0));
+            crate::components::stagecraft::ground(ui, area);
             let labels = [tr("Add the small demo model"), tr("Choose a model…"), tr("Open Model zoo")];
-            let names: Vec<&str> = labels.iter().map(String::as_str).collect();
+            let say = crate::components::stagecraft::one_sentence(&tr("Load a second one to run both on the same prompt, side by side: their answers, their speed and the memory each takes. A model is loaded only if it fits in the memory that is free. Arena, Eval and Compare use the models loaded here."));
+            let text_w = (area.w - 40.0).min(760.0);
+            let say_h = ui.paragraph_height(text_w, &say, 13.5, Font::Regular);
+            let widths: Vec<f32> = labels.iter().map(|b| ui.button_width(b) + 6.0).collect();
+            let row_w = widths.iter().sum::<f32>() + 16.0;
+            let stacked = row_w > area.w - 28.0;
+            let foot_h = 30.0 + say_h + 14.0 + if stacked { 3.0 * 40.0 } else { 34.0 } + 18.0;
+            let room = Rect::new(area.x + 16.0, area.y + 16.0, area.w - 32.0, (area.h - foot_h - 28.0).max(0.0));
+            if room.h >= 70.0 {
+                // Three models side by side, each a stack of layers lit in turn at its own
+                // speed, writing its own lines: what the page will show.
+                let now = if ui.input.time > 0.0 { ui.input.time as f32 } else { 1.3 };
+                let shown = if room.w >= 520.0 { 3 } else { 2 };
+                let gap = 14.0;
+                let pw = (room.w - gap * (shown as f32 - 1.0)) / shown as f32;
+                for (k, (col, layers, pace)) in [(t.series, 6usize, 0.55f32), (t.good, 9, 0.8), (Color::hex(0x8B5CF6), 12, 0.4)].into_iter().take(shown).enumerate() {
+                    let pr = ui.at(room, k as f32 * (pw + gap), pw, room.y, room.h);
+                    ui.canvas.fill_round_rect(pr, 12.0, col.with_alpha(0.07));
+                    ui.canvas.stroke_round_rect(pr, 12.0, 1.0, col.with_alpha(0.35));
+                    let lines_h = (pr.h * 0.3).clamp(0.0, 90.0);
+                    let stack = Rect::new(pr.x + pr.w * 0.18, pr.y + 16.0, pr.w * 0.64, pr.h - 32.0 - lines_h);
+                    let sh = (stack.h / layers as f32).min(26.0);
+                    let top = stack.y + (stack.h - sh * layers as f32) / 2.0;
+                    let at = (now * pace).fract() * (layers as f32 + 1.0);
+                    for j in 0..layers {
+                        let near = (1.0 - (at - j as f32).abs() / 1.6).clamp(0.0, 1.0);
+                        let w = stack.w * (0.8 + 0.2 * near);
+                        ui.canvas.fill_round_rect(Rect::new(stack.x + (stack.w - w) / 2.0, top + (layers - 1 - j) as f32 * sh + 1.5, w, (sh - 3.0).max(2.0)), 5.0, col.with_alpha(0.2 + 0.8 * near));
+                    }
+                    // Its answer, being written.
+                    let rows = ((lines_h - 8.0) / 14.0).floor().max(0.0) as usize;
+                    let written = (now * pace * 0.5).fract() * rows as f32;
+                    for j in 0..rows {
+                        let full = (written - j as f32).clamp(0.0, 1.0);
+                        let lr = ui.at(pr, 16.0, (pr.w - 32.0) * (0.55 + 0.4 * ((j * 7 + k * 3) % 5) as f32 / 5.0), pr.bottom() - lines_h + j as f32 * 14.0, 6.0);
+                        ui.canvas.fill_round_rect(lr, 3.0, t.track);
+                        if full > 0.0 {
+                            ui.canvas.fill_round_rect(ui.at(lr, 0.0, lr.w * full, lr.y, lr.h), 3.0, col.with_alpha(0.75));
+                        }
+                    }
+                }
+                if ui.input.time > 0.0 {
+                    ui.state.animating = true;
+                }
+            }
+            let mut ty = area.bottom() - foot_h;
+            let tx = area.x + (area.w - text_w) / 2.0;
+            ui.label_center(Rect::new(tx, ty, text_w, 24.0), &tr("Only the open model is loaded"), 17.0, Font::Bold, t.ink);
+            ty += 30.0;
+            let lines = ui.text.wrap(&say, text_w, 13.5, Font::Regular, ui.canvas.scale);
+            for (i, line) in lines.iter().enumerate() {
+                ui.label_center(Rect::new(tx, ty + i as f32 * 20.0, text_w, 20.0), line, 13.5, Font::Regular, t.ink2);
+            }
+            ty += say_h + 14.0;
             let mut pressed = None;
-            ui.scroll(id("models-empty-scroll"), area, |ui, a| {
-                let (p, h) = crate::components::showcase::draw(
-                    ui,
-                    a,
-                    "Models",
-                    &tr("Only the open model is loaded"),
-                    &tr("Load a second one to run both on the same prompt, side by side: their answers, their speed and the memory each takes. A model is loaded only if it fits in the memory that is free. Arena, Eval and Compare use the models loaded here."),
-                    &names,
-                );
-                pressed = p;
-                h + 8.0
-            });
+            let mut bx = area.x + (area.w - row_w) / 2.0;
+            for (i, b) in labels.iter().enumerate() {
+                let br = if stacked { Rect::new(area.x + 14.0, ty + i as f32 * 40.0, area.w - 28.0, 34.0) } else { Rect::new(bx, ty, widths[i], 34.0) };
+                bx += widths[i] + 8.0;
+                if act::button(ui, "add", br, b, if i == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
+                    pressed = Some(i);
+                }
+            }
             let (add_demo, do_browse, open_zoo) = (pressed == Some(0), pressed == Some(1), pressed == Some(2));
             if add_demo {
                 if let Ok(dir) = crate::demo_model::ensure() {
@@ -269,21 +344,22 @@ impl View for Models {
                 _ => t.muted,
             };
             ui.label(Rect::new(p.x, p.y, p.w, 20.0), name, 14.0, Font::Medium, t.ink);
-            ui.label(Rect::new(p.x, p.y + 22.0, p.w, 18.0), &format!("● {}{}", l.status.title(), if l.model_type.is_empty() { String::new() } else { format!(" · {}", l.model_type) }), 12.5, Font::Medium, colour);
-            let mut yy = p.y + 46.0;
-            let rows = [
-                (tr("Memory"), trf("{} (estimate {})", &[&util::bytes((l.loaded_bytes + l.cache_bytes) as f64), &util::bytes(*need as f64)])),
-                (tr("KV cache in use"), util::bytes(l.cache_bytes as f64)),
-                (tr("Speed"), trf("{} tok/s", &[&format!("{:.1}", l.tokens_per_second)])),
-                (tr("Tokens"), format!("{}", l.written)),
-                (tr("Load time"), format!("{:.1} s", l.load_seconds)),
-            ];
-            for (a, b) in rows {
-                let (lx, vx) = if ui.state.rtl { (p.x + p.w * 0.55, p.x) } else { (p.x, p.x + p.w * 0.45) };
-                ui.label(Rect::new(lx, yy, p.w * 0.45, 16.0), &a, 12.0, Font::Regular, t.muted);
-                ui.label(Rect::new(vx, yy, p.w * 0.55, 16.0), &b, 12.0, Font::Mono, t.ink);
-                yy += 18.0;
+            // The state as a dot (it beats while the model loads or writes) and one word.
+            let dot = ui.at(p, 5.0, 0.0, p.y + 31.0, 0.0);
+            if matches!(l.status, Status::Running | Status::Loading) {
+                let beat = 0.5 + 0.5 * (ui.input.time as f32 * 4.0).sin();
+                ui.canvas.fill_circle(dot.x, dot.y, 5.0 + 3.0 * beat, colour.with_alpha(0.3 - 0.15 * beat));
             }
+            ui.canvas.fill_circle(dot.x, dot.y, 4.0, colour);
+            ui.label(ui.at(p, 16.0, p.w - 16.0, p.y + 22.0, 18.0), &format!("{}{}", l.status.title(), if l.model_type.is_empty() { String::new() } else { format!(" · {}", l.model_type) }), 12.5, Font::Medium, colour);
+            // Three figures; the others are what pointing at them says.
+            let figures = [
+                (format!("{} · {}", tr("Memory"), util::bytes((l.loaded_bytes + l.cache_bytes) as f64)), None, format!("{} · {}: {}", trf("{} (estimate {})", &[&util::bytes((l.loaded_bytes + l.cache_bytes) as f64), &util::bytes(*need as f64)]), tr("KV cache in use"), util::bytes(l.cache_bytes as f64))),
+                (trf("{} tok/s", &[&crate::lang::quantity(&format!("{:.1}", l.tokens_per_second))]), (l.status == Status::Running).then_some(t.series), format!("{}: {}", tr("Load time"), crate::lang::quantity(&format!("{:.1} s", l.load_seconds)))),
+                (format!("{} · {}", tr("Tokens"), crate::lang::quantity(&format!("{}", l.written))), None, String::new()),
+            ];
+            crate::components::stagecraft::chips(ui, Rect::new(p.x, p.y + 38.0, p.w + 10.0, 40.0), 0.0, &figures);
+            let mut yy = p.y + 82.0;
             if !l.reason.is_empty() {
                 yy += ui.paragraph(Rect::new(p.x, yy, p.w, 60.0), &l.reason, 12.0, Font::Regular, colour) + 4.0;
             }
@@ -295,33 +371,117 @@ impl View for Models {
                     self.own.len() - 1
                 }
             };
+            // The bottom of the card: this model's prompt and its four buttons at their own
+            // width, on one row where they fit and on two where they do not.
+            let paused = l.status == Status::Paused;
+            let labels = [tr("Run"), if paused { tr("Resume") } else { tr("Pause") }, tr("Stop"), tr("Unload")];
+            let widths: Vec<f32> = labels.iter().map(|s| ui.button_width(s).max(72.0)).collect();
+            let buttons_w = widths.iter().sum::<f32>() + 18.0;
+            let one_row = p.w >= buttons_w + 190.0;
+            let foot_h = if one_row { 30.0 } else { 66.0 };
+            let foot_y = c.bottom() - 12.0 - foot_h;
             let wid = id(&format!("models-own-{sid}"));
-            let enter = act::text_field(ui, "run", wid, Rect::new(p.x, yy + 2.0, p.w, 28.0), &mut self.own[own].1, &tr("This model's prompt"));
-            yy += 36.0;
-            let bw = (p.w - 18.0) / 4.0;
-            let b = |i: f32| Rect::new(if ui.state.rtl { p.right() - (i + 1.0) * bw - i * 6.0 } else { p.x + i * (bw + 6.0) }, yy, bw, 28.0);
-            let (b0, b1, b2, b3) = (b(0.0), b(1.0), b(2.0), b(3.0));
+            let field = if one_row { ui.at(p, 0.0, p.w - buttons_w - 10.0, foot_y, 30.0) } else { Rect::new(p.x, foot_y, p.w, 30.0) };
+            let enter = act::text_field(ui, "run", wid, field, &mut self.own[own].1, &tr("This model's prompt"));
+            let by = if one_row { foot_y + 1.0 } else { foot_y + 38.0 };
+            let mut bx = if one_row { p.w - buttons_w } else { 0.0 };
+            let mut place = |ui: &Ui, i: usize| {
+                let w = if one_row { widths[i] } else { (p.w - 18.0) / 4.0 };
+                let b = ui.at(p, bx, w, by, 28.0);
+                bx += w + 6.0;
+                b
+            };
+            let (b0, b1, b2, b3) = (place(ui, 0), place(ui, 1), place(ui, 2), place(ui, 3));
             let can_run = matches!(l.status, Status::Ready | Status::Running | Status::Paused | Status::Loading | Status::Queued);
-            if act::button_enabled(ui, "run", b0, &tr("Run"), ButtonKind::Primary, can_run) || enter {
+            if act::button_enabled(ui, "run", b0, &labels[0], ButtonKind::Primary, can_run) || enter {
                 todo.push(("run", obj! { "id" => *sid as i64, "prompt" => self.own[own].1.clone() }));
             }
-            let paused = l.status == Status::Paused;
-            if act::button_enabled(ui, "pause", b1, &if paused { tr("Resume") } else { tr("Pause") }, ButtonKind::Normal, matches!(l.status, Status::Running | Status::Paused)) {
+            if act::button_enabled(ui, "pause", b1, &labels[1], ButtonKind::Normal, matches!(l.status, Status::Running | Status::Paused)) {
                 todo.push(("pause", obj! { "id" => *sid as i64, "on" => !paused }));
             }
-            if act::button_enabled(ui, "stop", b2, &tr("Stop"), ButtonKind::Normal, matches!(l.status, Status::Running | Status::Paused)) {
+            if act::button_enabled(ui, "stop", b2, &labels[2], ButtonKind::Normal, matches!(l.status, Status::Running | Status::Paused)) {
                 todo.push(("stop", obj! { "id" => *sid as i64 }));
             }
-            if act::button(ui, "unload", b3, &tr("Unload"), ButtonKind::Ghost) {
+            if act::button(ui, "unload", b3, &labels[3], ButtonKind::Ghost) {
                 todo.push(("unload", obj! { "id" => *sid as i64 }));
             }
-            yy += 38.0;
+            // Between the figures and the controls: the model as a stack of its layers, lit one
+            // after the other while it writes (as fast as it writes), and beside it what it wrote.
+            let body = Rect::new(p.x, yy, p.w, (foot_y - 10.0 - yy).max(0.0));
+            let beside = body.w >= 420.0;
+            let (pic, words) = if body.h < 70.0 {
+                (Rect::new(body.x, body.y, 0.0, 0.0), body)
+            } else if beside {
+                let pw = (body.w * 0.36).clamp(150.0, 320.0);
+                (ui.at(body, 0.0, pw, body.y, body.h), ui.at(body, pw + 16.0, body.w - pw - 16.0, body.y, body.h))
+            } else {
+                let ph = (body.h * 0.45).min(130.0);
+                (Rect::new(body.x, body.y, body.w, ph), Rect::new(body.x, body.y + ph + 8.0, body.w, body.h - ph - 8.0))
+            };
+            if pic.w > 0.0 && l.layers > 0 {
+                ui.canvas.fill_round_rect(pic, 10.0, t.inset.with_alpha(0.6));
+                let running = l.status == Status::Running;
+                let now = ui.input.time as f32;
+                // Every layer is a slab while they can be told apart; a deeper model shows 32.
+                let slabs = l.layers.min(32);
+                let room = Rect::new(pic.x + 14.0, pic.y + 30.0, pic.w - 28.0, pic.h - 44.0);
+                let sh = (room.h / slabs as f32).min(46.0);
+                let top = room.y + (room.h - sh * slabs as f32) / 2.0;
+                // How far up the stack the token being written has come.
+                let passes = (l.tokens_per_second as f32).clamp(0.5, 5.0);
+                let at = if running && now > 0.0 { (now * passes).fract() * (slabs as f32 + 1.0) } else { -9.0 };
+                let sw = room.w;
+                for k in 0..slabs {
+                    // The first layer is at the bottom.
+                    let y = top + (slabs - 1 - k) as f32 * sh;
+                    let near = (1.0 - (at - k as f32).abs() / 1.6).clamp(0.0, 1.0);
+                    let grow = sw * (0.82 + 0.18 * near);
+                    let slab = Rect::new(room.x + (room.w - grow) / 2.0, y + 1.5, grow, (sh - 3.0).max(2.0));
+                    ui.canvas.fill_round_rect(slab, (slab.h / 2.0).min(5.0), colour.with_alpha(0.22 + 0.78 * near));
+                }
+                // The newest token leaves at the top.
+                if let Some((piece, prob)) = l.tokens.last() {
+                    let piece: String = piece.trim().chars().take(14).collect();
+                    if !piece.is_empty() {
+                        let w = crate::components::stagecraft::chip_width(ui, &piece).min(pic.w - 12.0);
+                        crate::components::stagecraft::chip(ui, Rect::new(pic.x + (pic.w - w) / 2.0, pic.y + 5.0, w, 22.0), &piece, Some(colour));
+                        ui.tooltip(Rect::new(pic.x, pic.y, pic.w, 30.0), crate::lang::quantity(&format!("{:.0}%", prob * 100.0)));
+                    }
+                }
+                ui.tooltip(Rect::new(pic.x, pic.y + 30.0, pic.w, pic.h - 30.0), format!("{} · {}", tr("Layers"), crate::lang::digits(&l.layers.to_string())));
+                if running {
+                    ui.state.animating = true;
+                }
+            }
+            let mut wy = words.y;
             if !l.prompt.is_empty() {
-                ui.label(Rect::new(p.x, yy, p.w, 16.0), &trf("Prompt: {}", &[&l.prompt]), 12.0, Font::Regular, t.muted);
-                yy += 20.0;
+                ui.label(Rect::new(words.x, wy, words.w, 16.0), &trf("Prompt: {}", &[&l.prompt]), 12.0, Font::Regular, t.muted);
+                wy += 22.0;
             }
             let text = if l.text.is_empty() && l.status == Status::Running { tr("Writing…") } else { l.text.clone() };
-            ui.paragraph(Rect::new(p.x, yy, p.w, (c.bottom() - yy - 12.0).max(16.0)), &text, 13.0, Font::Regular, t.ink);
+            let text_r = Rect::new(words.x, wy, words.w, (words.bottom() - wy).max(16.0));
+            ui.canvas.push_clip(text_r);
+            let text_h = ui.paragraph(text_r, &text, 15.0, Font::Regular, t.ink);
+            // Under the text, the tokens it was written in: the surer the model was of one,
+            // the fuller its colour.
+            let (mut tx, mut ty) = (0.0f32, text_r.y + text_h + 14.0);
+            for (piece, prob) in l.tokens.iter().rev().take(160).rev() {
+                let piece: String = if piece.trim().is_empty() { "␣".into() } else { piece.trim().chars().take(16).collect() };
+                let w = ui.text_width(&piece, 11.5, Font::Mono) + 12.0;
+                if tx + w > text_r.w {
+                    tx = 0.0;
+                    ty += 26.0;
+                }
+                if ty + 22.0 > text_r.bottom() {
+                    break;
+                }
+                let tr_ = ui.at(text_r, tx, w, ty, 22.0);
+                ui.canvas.fill_round_rect(tr_, 5.0, colour.with_alpha(0.08 + 0.5 * prob.clamp(0.0, 1.0)));
+                ui.label_center(tr_, &piece, 11.5, Font::Mono, t.ink);
+                ui.tooltip(tr_, crate::lang::quantity(&format!("{:.0}%", prob * 100.0)));
+                tx += w + 4.0;
+            }
+            ui.canvas.pop_clip();
         }
         for (a, args) in todo {
             self.act(ctx, a, &args);

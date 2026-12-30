@@ -586,7 +586,7 @@ impl World {
     fn draw_way(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         use crate::components::act;
         let t = ui.theme;
-        let body = super::header(ui, r, &tr("3-D world"), &tr("Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer."));
+        let body = crate::components::waiting::header(ui, r, &tr("3-D world"), &tr("Walk through the model: from what it reads, past a wall for every layer with the numbers it really handed on, to its answer."));
         let Some(m) = ctx.model.as_mut() else { return };
         let b = match ask::body(m) {
             ask::Got::Ready(b) => b,
@@ -637,7 +637,7 @@ impl World {
                 (self.which, run) = (Some(n + 1), true);
             }
         }
-        run |= act::button_enabled(ui, "build", ui.at(body, body.w - gw, gw, y, 30.0), &go, ButtonKind::Primary, running.is_none());
+        run |= act::button_enabled(ui, "build", ui.at(body, body.w - gw, gw, y, 30.0), &go, crate::components::waiting::beside(self.error.is_none() && self.stage.s3.scene.is_none()), running.is_none());
         // The model's own example is walked through at once; a voice or a painter takes longer and waits.
         let quick = matches!(&b, ask::Body::Any(h) if !h.slow());
         run |= self.way.is_none() && (quick || std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1"));
@@ -648,14 +648,14 @@ impl World {
         }
         let stage = Rect::new(body.x, y + 40.0, body.w, (body.bottom() - y - 40.0).max(120.0));
         if let Some((k, s)) = running.clone().filter(|_| self.stage.s3.scene.is_none()) {
-            return super::working(ui, stage, &s, k);
+            return crate::components::waiting::working(ui, stage, crate::components::waiting::Ghost::World, 8, &s, k);
         }
         if let Some(Err(e)) = self.way.as_ref().and_then(|j| j.result.as_ref()) {
             return super::error(ui, ui.at(body, 0.0, body.w, stage.y, 80.0), e);
         }
         let Some(w) = self.seen().cloned() else {
             if self.stage.s3.scene.is_none() {
-                super::empty(ui, stage, &tr("No world yet"), &tr("Press Build the world: the model runs once, and what happened in it becomes a place to walk through."));
+                self.start_next |= crate::components::waiting::stage(ui, stage, crate::components::waiting::Ghost::World, 8, &tr("Press Build the world: the model runs once, and what happened in it becomes a place to walk through."), "build", &go);
                 return;
             }
             return self.stage.draw(ui, ctx, stage, &[], true);
@@ -933,7 +933,7 @@ impl View for World {
             return self.draw_way(ui, ctx, r);
         }
         let t = ui.theme;
-        let body = super::header(ui, r, &tr("3-D world"), &tr("Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms."));
+        let body = crate::components::waiting::header(ui, r, &tr("3-D world"), &tr("Walk from tokens and embeddings up the layer tower into logit space and the live sampler landscape, with doors into weight, training, and dataset rooms."));
         let Some(engine) = super::need_engine(ui, ctx, body) else { return };
         self.approach(&engine);
         if std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1") && self.walk.is_none() && self.stream.is_none() && self.error.is_none() {
@@ -948,7 +948,7 @@ impl View for World {
         let mut y = body.y;
         let bw = super::button_width(ui, &tr("Build the world"), 120.0);
         crate::components::act::text_field(ui, "build", id("world-prompt"), ui.at(body, 0.0, (body.w - bw - 12.0).max(100.0), y, 30.0), &mut self.prompt, &tr("Prompt"));
-        if (crate::components::act::button_enabled(ui, "build", ui.at(body, body.w - bw, bw, y, 30.0), &tr("Build the world"), ButtonKind::Primary, !running) || std::mem::take(&mut self.start_next)) && !running {
+        if (crate::components::act::button_enabled(ui, "build", ui.at(body, body.w - bw, bw, y, 30.0), &tr("Build the world"), crate::components::waiting::beside(self.error.is_none() && self.walk.is_none()), !running) || std::mem::take(&mut self.start_next)) && !running {
             self.start(engine.clone());
         }
         y += 38.0;
@@ -968,9 +968,10 @@ impl View for World {
         let stage = Rect::new(body.x, y, body.w, (body.bottom() - y).max(120.0));
         if self.walk.is_none() {
             if running {
-                return super::working(ui, stage, &tr("Running the prompt"), -1.0);
+                return crate::components::waiting::working(ui, stage, crate::components::waiting::Ghost::World, engine.model.layers(), &tr("Running the prompt"), -1.0);
             }
-            return super::empty(ui, stage, &tr("No world yet"), &tr("Press Build the world."));
+            self.start_next |= crate::components::waiting::stage(ui, stage, crate::components::waiting::Ghost::World, engine.model.layers(), &tr(self.hint()), "build", &tr("Build the world"));
+            return;
         }
         let key = format!("{}:{:.2}:{}:{:.2}:{}:{}:{}:{}", self.prompt, self.temp, self.top_k.round(), self.top_p, t.dark, self.rooms_rev, self.live.key(), crate::lang::code());
         if key != self.stage.s3.key {

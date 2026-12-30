@@ -1042,9 +1042,17 @@ impl View for About {
             y += 38.0;
             ui.label_center(Rect::new(x, y, w, 20.0), &trf("Version {}", &[&env!("CARGO_PKG_VERSION")]), 13.0, Font::Regular, t.muted);
             y += 32.0;
-            let text = &tr("Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.");
-            let h = ui.paragraph_height(w, text, 13.5, Font::Regular);
-            ui.paragraph(Rect::new(x, y, w, h + 10.0), text, 13.5, Font::Regular, t.ink2);
+            // One sentence, centred; the rest of it on hover.
+            let full = tr("Open any AI model and look inside it: its files, architecture and weights, the tokenizer and embeddings, and what happens inside while it runs — attention, the logit lens, attribution, experts, patching, steering and a live view of every step. One native app with its own engine, reading models in place without loading them all into memory.");
+            let say = crate::components::waiting::first_sentence(&full);
+            let lines = ui.text.wrap(&say, w.min(560.0), 14.0, Font::Regular, ui.canvas.scale);
+            let h = lines.len() as f32 * 21.0;
+            for (k, line) in lines.iter().enumerate() {
+                ui.label_center(Rect::new(x, y + k as f32 * 21.0, w, 21.0), line, 14.0, Font::Regular, t.ink2);
+            }
+            if say.len() < full.len() {
+                ui.tooltip(Rect::new(x, y, w, h), full);
+            }
             y += h + 16.0;
             let tour_lbl = format!("▶ {}", tr("Take the app tour"));
             let setup_lbl = tr("Personalise workspace");

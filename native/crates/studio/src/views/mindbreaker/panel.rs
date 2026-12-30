@@ -93,7 +93,7 @@ fn waiting<T>(ui: &mut Ui, a: Rect, y: f32, j: &Job<T>) -> f32 {
 impl Mindbreaker {
     pub(super) fn page(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let body = super::super::header(ui, r, &tr("Mindbreaker"), &tr("Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes."));
+        let body = crate::components::waiting::header(ui, r, &tr("Mindbreaker"), &tr("Your open model, in pieces. Drag a block to move it, away from the model to take it out, and see at once what the model says without it. Every change is a try: the original file never changes."));
         if ctx.model.is_none() {
             return super::super::empty(ui, body, &tr("Open a model first"), &tr("Any model works: open one, and it lies here in pieces."));
         }
@@ -102,7 +102,8 @@ impl Mindbreaker {
         }
         self.tick(ctx, !ui.input.down);
         let list_w = if body.w >= 1080.0 { 214.0 } else { 0.0 };
-        let tools_w = if body.w >= 760.0 { (body.w * 0.29).clamp(270.0, 340.0) } else { 0.0 };
+        // Beside the model also in a low, middling window: under it they would leave the model no height.
+        let tools_w = if body.w >= 760.0 { (body.w * 0.29).clamp(270.0, 340.0) } else if body.w >= 620.0 && body.h < 620.0 { 262.0 } else { 0.0 };
         let low = if body.h < 520.0 { 0.34 } else { 0.4 };
         let (tools, rest) = if tools_w > 0.0 { ui.trail(body, tools_w) } else { (Rect::new(body.x, body.bottom() - body.h * low, body.w, body.h * low), Rect::new(body.x, body.y, body.w, body.h * (1.0 - low) - 8.0)) };
         let mut middle = rest;
@@ -117,7 +118,7 @@ impl Mindbreaker {
         let bar = self.toolbar(ui, middle);
         let stage_top = middle.y + bar;
         // In a low window the stage gives way first, and nothing leaves its own part of the page.
-        let answers_h = (middle.h * 0.36).clamp(118.0, 280.0).min((middle.h - bar) * 0.62);
+        let answers_h = (middle.h * 0.27).clamp(118.0, 220.0).min((middle.h - bar) * 0.62);
         let stage = Rect::new(middle.x, stage_top, middle.w, (middle.h - bar - answers_h - 10.0).max(0.0));
         if stage.h > 24.0 {
             self.draw_stage(ui, ctx, stage);
@@ -170,8 +171,9 @@ impl Mindbreaker {
         let t = ui.theme.clone();
         let (undo, redo, all) = (tr("Undo"), tr("Redo"), tr("Put everything back"));
         let looks_w = crate::components::segmented_width(ui, &LOOKS).min(r.w);
-        let slide_w = 170.0;
         let bw: Vec<f32> = [&undo, &redo, &all].iter().map(|s| ui.button_width(s)).collect();
+        let all_w = bw.iter().sum::<f32>() + 8.0;
+        let slide_w = (r.w - all_w - 8.0).clamp(130.0, 170.0);
         let one_row = looks_w + slide_w + bw.iter().sum::<f32>() + 40.0 <= r.w;
         modeldive_ui::audit::bind("look");
         let at = ui.at(r, 0.0, looks_w, r.y, 28.0);
@@ -180,6 +182,8 @@ impl Mindbreaker {
         }
         let row = if one_row { r.y } else { r.y + 34.0 };
         let start = if one_row { looks_w + 14.0 } else { 0.0 };
+        // Long words get a row of their own, so that none of the three is left out.
+        let apart = !one_row && slide_w + all_w > r.w;
         let word = tr("Explode");
         let ww = ui.text_width(&word, 12.0, Font::Medium) + 18.0;
         ui.label(ui.at(r, start, ww, row, 28.0), &word, 12.0, Font::Medium, t.ink2);
@@ -189,10 +193,10 @@ impl Mindbreaker {
         for (k, (label, action, on)) in [(&all, "reset", self.touched()), (&redo, "redo", !self.undone.is_empty()), (&undo, "undo", !self.done.is_empty())].into_iter().enumerate() {
             let w = bw[2 - k];
             x -= w;
-            if x < start + slide_w {
+            if x < if apart { -1.0 } else { start + slide_w } {
                 break;
             }
-            let at = ui.at(r, x, w, row, 28.0);
+            let at = ui.at(r, x, w, if apart { row + 32.0 } else { row }, 28.0);
             if act::button_enabled(ui, action, at, label, ButtonKind::Ghost, on) {
                 match action {
                     "reset" => self.put_back(),
@@ -207,7 +211,7 @@ impl Mindbreaker {
             x -= 4.0;
         }
         // What the colours mean, and what is being tried on.
-        let mut h = if one_row { 34.0 } else { 68.0 };
+        let mut h = if one_row { 34.0 } else if apart { 100.0 } else { 68.0 };
         if self.look == 2 {
             ui.label(Rect::new(r.x, r.y + h, r.w, 16.0), &self.heat_means(), 11.5, Font::Regular, t.muted);
             h += 20.0;
@@ -417,7 +421,14 @@ impl Mindbreaker {
             }
             let inner = Rect::new(a.x, a.y + 21.0, a.w, (a.h - 21.0).max(8.0));
             if k == 1 && !self.touched() {
-                ui.paragraph(inner, &tr("Nothing is changed yet. Drag a block, or turn something in the tools on the side."), 12.0, Font::Regular, t.muted);
+                let hint = tr("Nothing is changed yet. Drag a block, or turn something in the tools on the side.");
+                // Whole where it fits; a low card says its first sentence and the rest on hover.
+                let size = [12.0, 11.0].into_iter().find(|s| ui.paragraph_height(inner.w, &hint, *s, Font::Regular) <= inner.h);
+                if size.is_none() {
+                    ui.tooltip(card, hint.clone());
+                }
+                let shown = if size.is_some() { hint.as_str() } else { hint.split_inclusive(['.', '。', '।', '۔']).next().unwrap_or(&hint) };
+                ui.paragraph(inner, shown, size.unwrap_or(12.0), Font::Regular, t.muted);
                 continue;
             }
             let running = match k {

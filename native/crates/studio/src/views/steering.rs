@@ -76,12 +76,14 @@ pub struct Steering {
     clamp_norm: bool,
     max_tokens: f32,
     table: Table,
+    /// The texts whose leans are shown (their sum, as a mark), and when their marks set off.
+    moved: Option<(u32, f64)>,
 }
 
 impl Default for Steering {
     fn default() -> Self {
         let tab = std::env::var("MODELDIVE_STEERING_TAB").ok().and_then(|v| v.parse().ok()).unwrap_or(0usize).min(2);
-        Steering { plus: CONCEPTS[0].1.into(), minus: CONCEPTS[0].2.into(), prompt: "I think the weather today is".into(), strength: 2.0, tab, jobs: [None, None, None], run_next: false, sync: PromptSync::default(), normalize_dir: false, clamp_norm: false, max_tokens: 32.0, table: Table::default() }
+        Steering { plus: CONCEPTS[0].1.into(), minus: CONCEPTS[0].2.into(), prompt: "I think the weather today is".into(), strength: 2.0, tab, jobs: [None, None, None], run_next: false, sync: PromptSync::default(), normalize_dir: false, clamp_norm: false, max_tokens: 32.0, table: Table::default(), moved: None }
     }
 }
 
@@ -408,38 +410,76 @@ impl View for Steering {
 
 impl Steering {
     fn draw_three(&mut self, ui: &mut Ui, area: Rect, rows: &[Row]) {
+        use crate::components::stagecraft::{caption, ground};
         let t = ui.theme.clone();
-        let h = ui.paragraph(Rect::new(area.x, area.y, area.w.min(900.0), 40.0), &Self::verdict(rows), 13.0, Font::Medium, t.ink);
-        let area = area.pad(0.0, h + 14.0, 0.0, 0.0);
         let titles = [mark("Plain"), mark("Steered"), mark("Random push, same size")];
+        let tints = [t.muted, t.series_strong, t.palette[1]];
+        // The picture: one scale from "away" to "towards", and the three texts as marks that
+        // set off from the middle to where each leans. The verdict is the sentence under it.
+        let now = ui.input.time;
+        let stamp = rows.iter().fold(0u32, |a, r| a.wrapping_mul(31).wrapping_add(r.leans.to_bits()));
+        if self.moved.is_none_or(|(k, _)| k != stamp) {
+            self.moved = Some((stamp, now));
+        }
+        let since = self.moved.map_or(0.0, |(_, at)| at);
+        let k = if now <= 0.0 { 1.0 } else { ((now - since) / 1.1).clamp(0.0, 1.0) as f32 };
+        let go = 1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k);
+        ui.state.animating |= k < 1.0;
         let narrow = area.w < 620.0;
+        let stage = Rect::new(area.x, area.y, area.w, if narrow { 170.0 } else { (area.h * 0.36).clamp(170.0, 250.0) });
+        ground(ui, stage);
+        let cap = caption(ui, stage, &crate::components::stagecraft::one_sentence(&Self::verdict(rows)), &Self::verdict(rows), 8.0);
+        let track = Rect::new(stage.x + 70.0, stage.y + 16.0, stage.w - 140.0, cap.y - stage.y - 30.0);
+        let cy = track.y + track.h * 0.62;
+        let rtl = ui.state.rtl;
+        ui.canvas.fill_round_rect(Rect::new(track.x, cy - 3.0, track.w, 6.0), 3.0, t.wash);
+        // The two ends in their colours, the middle marked.
+        ui.canvas.fill_round_rect(Rect::new(if rtl { track.right() - track.w * 0.5 } else { track.x }, cy - 3.0, track.w * 0.5, 6.0), 3.0, t.diverge[0].with_alpha(0.28));
+        ui.canvas.fill_round_rect(Rect::new(if rtl { track.x } else { track.x + track.w * 0.5 }, cy - 3.0, track.w * 0.5, 6.0), 3.0, t.diverge[1].with_alpha(0.28));
+        ui.canvas.fill_rect(Rect::new(track.x + track.w / 2.0 - 0.5, cy - 12.0, 1.0, 24.0), t.muted);
+        let (aw, tw) = (ui.text_width(&tr("away"), 11.0, Font::Medium) + 4.0, ui.text_width(&tr("towards"), 11.0, Font::Medium) + 4.0);
+        ui.label(ui.at(stage, 70.0 - aw - 8.0, aw, cy - 9.0, 18.0), &tr("away"), 11.0, Font::Medium, t.diverge[0]);
+        ui.label(ui.at(stage, stage.w - 70.0 + 8.0, tw, cy - 9.0, 18.0), &tr("towards"), 11.0, Font::Medium, t.diverge[1]);
+        for (i, (r, title)) in rows.iter().zip(titles).enumerate().take(3) {
+            let lean = if r.leans.is_finite() { r.leans.clamp(-1.5, 1.5) / 1.5 } else { 0.0 };
+            let u = 0.5 + 0.5 * lean * go * if rtl { -1.0 } else { 1.0 };
+            let x = track.x + track.w * u;
+            // Each mark stands on its own height so that near ones do not hide each other.
+            let lift = [0.0, 1.0, 2.0][i] * (track.h * 0.2).clamp(14.0, 24.0);
+            let top = cy - 16.0 - lift;
+            ui.canvas.line(x, cy, x, top, 1.4, tints[i].with_alpha(0.7));
+            ui.canvas.fill_circle(x, cy, if i == 1 { 8.0 } else { 6.0 }, tints[i]);
+            ui.canvas.fill_circle(x, cy, if i == 1 { 3.5 } else { 2.5 }, t.surface);
+            let text = format!("{}  {}", tr(title), crate::lang::quantity(&format!("{:+.2}", r.leans * go)));
+            let w = ui.text_width(&text, 11.5, Font::Bold) + 16.0;
+            let tag = Rect::new((x - w / 2.0).clamp(stage.x + 6.0, stage.right() - w - 6.0), top - 20.0, w, 20.0);
+            ui.canvas.fill_round_rect(tag, 10.0, t.surface.mix(tints[i], 0.2));
+            ui.canvas.stroke_round_rect(tag, 10.0, 1.0, tints[i].with_alpha(0.6));
+            ui.label_center(tag, &text, 11.5, Font::Bold, t.ink);
+        }
+        let area = area.pad(0.0, stage.h + 10.0, 0.0, 0.0);
         let prompt = self.prompt.clone();
         ui.scroll(id("steer-three"), area, |ui, a| {
-            let mut cells = if narrow { (0..3).map(|i| Rect::new(a.x, a.y + i as f32 * 212.0, a.w, 200.0)).collect::<Vec<_>>() } else { Rect::new(a.x, a.y, a.w, 330.0f32.min(area.h.max(220.0))).columns(3, 12.0) };
+            let mut cells = if narrow { (0..3).map(|i| Rect::new(a.x, a.y + i as f32 * 172.0, a.w, 160.0)).collect::<Vec<_>>() } else { Rect::new(a.x, a.y, a.w, area.h.max(140.0) - 2.0).columns(3, 12.0) };
             if ui.state.rtl && !narrow {
                 cells.reverse();
             }
-            for ((c, r), title) in cells.iter().zip(rows).zip(titles) {
-                let inner = ui.panel(*c, &tr(title));
-                // The lean on its scale, from "away" to "towards".
-                let bar = Rect::new(inner.x, inner.y + 4.0, inner.w, 6.0);
-                ui.canvas.fill_round_rect(bar, 3.0, t.wash);
-                let k = if r.leans.is_finite() { (r.leans.clamp(-1.5, 1.5) + 1.5) / 3.0 } else { 0.5 };
-                let k = if ui.state.rtl { 1.0 - k } else { k };
-                ui.canvas.fill_rect(Rect::new(bar.x + bar.w / 2.0 - 0.5, bar.y - 3.0, 1.0, 12.0), t.muted);
-                let dot = Rect::new(bar.x + k * (bar.w - 12.0), bar.y - 3.0, 12.0, 12.0);
-                ui.canvas.fill_round_rect(dot, 6.0, t.diverge[usize::from(r.leans >= 0.0)]);
-                let half = inner.w / 2.0;
-                ui.label(ui.at(inner, 0.0, half, inner.y + 14.0, 16.0), &tr("away"), 10.5, Font::Regular, t.muted);
-                let tw = ui.text_width(&tr("towards"), 10.5, Font::Regular) + 2.0;
-                ui.label(ui.at(inner, inner.w - tw, tw, inner.y + 14.0, 16.0), &tr("towards"), 10.5, Font::Regular, t.muted);
+            for (i, ((c, r), title)) in cells.iter().zip(rows).zip(titles).enumerate() {
+                ui.card(*c);
+                ui.canvas.fill_round_rect(ui.at(*c, 0.0, 4.0, c.y + 12.0, 20.0), 2.0, tints[i % 3]);
+                let inner = c.pad(14.0, 10.0, 14.0, 10.0);
+                ui.label(Rect::new(inner.x, inner.y, inner.w, 20.0), &tr(title), 13.5, Font::Bold, t.ink);
                 let line = trf("Leans {} · perplexity {}", &[&format!("{:+.2}", r.leans), &odds(r.perplexity)]);
-                ui.label(Rect::new(inner.x, inner.y + 32.0, inner.w, 18.0), &line, 12.0, Font::Medium, t.ink2);
-                ui.canvas.push_clip(inner);
-                ui.paragraph(Rect::new(inner.x, inner.y + 56.0, inner.w, inner.h - 56.0), &format!("{prompt}{}", if r.text.trim().is_empty() { util::visible(&r.text) } else { r.text.clone() }), 13.0, Font::Regular, t.ink);
+                ui.label(Rect::new(inner.x, inner.y + 22.0, inner.w, 16.0), &line, 11.0, Font::Mono, t.muted);
+                let words = Rect::new(inner.x, inner.y + 46.0, inner.w, inner.h - 46.0);
+                ui.canvas.push_clip(words);
+                // What was asked is pale; what the model wrote is what the eye should find.
+                let said = if r.text.trim().is_empty() { util::visible(&r.text) } else { r.text.clone() };
+                let h = ui.paragraph(words, &prompt, 14.0, Font::Regular, t.muted);
+                ui.paragraph(Rect::new(words.x, words.y + h + 2.0, words.w, words.h), said.trim_start(), 14.0, Font::Medium, t.ink);
                 ui.canvas.pop_clip();
             }
-            cells.iter().map(|c| c.bottom()).fold(a.y, f32::max) - a.y + 8.0
+            cells.iter().map(|c| c.bottom()).fold(a.y, f32::max) - a.y
         });
     }
 }

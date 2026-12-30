@@ -643,14 +643,95 @@ impl View for Attention {
             let title = if chosen_token.is_some() { trf("Where “{}” looks", &[&tokens[q]]) } else { tr("Where the last token looks") };
             let place = if beside { ui.at(d, label_w + side + 20.0, d.w - label_w - side - 20.0, lr.y, lr.h) } else { Rect::new(d.x, lr.y, d.w, lr.h) };
             let inner = ui.panel(place, &title);
-            if rtl {
-                let reversed: Vec<f32> = row.iter().rev().copied().collect();
-                charts::bar_chart(ui, inner, &reversed, &|i| keys[nc - 1 - i].clone(), &|_| t.series);
-            } else {
-                charts::bar_chart(ui, inner, row, &|i| keys[i].clone(), &|_| t.series);
+            let from = (nc == n).then_some(q);
+            looks(ui, inner, row, keys, from, rtl, &|k, v| tip(q, k, v));
+        }
+    }
+}
+
+/// Where one token looks, as a picture: the words stand in a row and a curve rises from the
+/// looking token to each word it looks at, heavier the more it looks there; the one it looks at
+/// most carries its share. `from` is the looking token's own place in the row (none when it
+/// reads another text, as in cross-attention: then the looks come down from above).
+fn looks(ui: &mut Ui, r: Rect, row: &[f32], keys: &[String], from: Option<usize>, rtl: bool, tip: &dyn Fn(usize, f32) -> String) {
+    let t = ui.theme.clone();
+    let n = row.len();
+    if n == 0 || r.w < 40.0 || r.h < 22.0 {
+        return;
+    }
+    let step = r.w / n as f32;
+    let x = |i: usize| if rtl { r.right() - step * (i as f32 + 0.5) } else { r.x + step * (i as f32 + 0.5) };
+    // A low picture keeps the looks and drops the words under them.
+    let named = r.h >= 62.0;
+    let base = r.bottom() - if named { 22.0 } else { 5.0 };
+    let top = r.y + if named { 16.0 } else { 2.0 };
+    let most = row.iter().fold(1e-9f32, |a, v| a.max(*v));
+    let best = (0..n).max_by(|a, b| row[*a].total_cmp(&row[*b])).unwrap_or(0);
+    let live = ui.hover(r);
+    if live {
+        ui.state.animating = true;
+    }
+    let time = ui.input.time as f32;
+    ui.canvas.line(r.x, base, r.right(), base, 1.0, t.grid);
+    let origin = from.map(|q| (x(q), base)).unwrap_or((r.x + r.w / 2.0, top));
+    // Weak looks first, so the strong ones lie on top.
+    let mut order: Vec<usize> = (0..n).filter(|i| row[*i] >= 0.004).collect();
+    order.sort_by(|a, b| row[*a].total_cmp(&row[*b]));
+    for &i in &order {
+        let k = row[i] / most;
+        let c = t.series.with_alpha(0.14 + 0.86 * k);
+        let width = 1.0 + 4.5 * k;
+        let to = (x(i), base);
+        let at = |u: f32| -> (f32, f32) {
+            match from {
+                // Along the row: a curve whose height follows the distance.
+                Some(_) => {
+                    let rise = (base - top - 4.0) * ((origin.0 - to.0).abs() / r.w).sqrt().clamp(0.16, 1.0);
+                    (origin.0 + (to.0 - origin.0) * u, base - (u * std::f32::consts::PI).sin() * rise)
+                }
+                // From above: it falls onto the word, easing in.
+                None => (origin.0 + (to.0 - origin.0) * u, origin.1 + (to.1 - origin.1) * u * u),
+            }
+        };
+        if from == Some(i) {
+            // Looking at itself: a small loop over its own word.
+            ui.canvas.stroke_circle(to.0, base - 9.0, 8.0, width.min(3.5), c);
+        } else {
+            let pts: Vec<(f32, f32)> = (0..=24).map(|s| at(s as f32 / 24.0)).collect();
+            ui.canvas.polyline(&pts, width, c);
+            if live && k > 0.3 {
+                let p = at((time * 0.6 + i as f32 * 0.13).fract());
+                ui.canvas.fill_circle(p.0, p.1, 2.0 + 2.0 * k, t.series_strong);
             }
         }
     }
+    let every = ((46.0 / step).ceil() as usize).max(1);
+    for i in 0..n {
+        let k = row[i] / most;
+        let own = from == Some(i);
+        ui.canvas.fill_circle(x(i), base, if own { 4.5 } else { 2.0 + 4.0 * k.sqrt() }, if own { t.palette[1] } else { t.series.with_alpha(0.3 + 0.7 * k) });
+        if named && (i % every == 0 || i == best || own) {
+            let lw = (step * every as f32).max(52.0);
+            let lr = Rect::new(x(i) - lw / 2.0, base + 6.0, lw, 16.0);
+            ui.label_center(lr, crate::components::tokens::plain(&keys[i]), 10.5, if i == best || own { Font::Bold } else { Font::Mono }, if i == best || own { t.ink } else { t.muted });
+        }
+        let col = Rect::new(x(i) - step / 2.0, r.y, step, r.h);
+        if ui.hover(col) {
+            ui.canvas.fill_rect(Rect::new(x(i) - 0.5, top, 1.0, base - top), t.axis.with_alpha(0.5));
+            ui.tip_here(tip(i, row[i]));
+        }
+    }
+    if !named {
+        return;
+    }
+    // The word it looks at most carries its share.
+    let share = crate::lang::digits(&format!("{:.0}%", row[best] * 100.0));
+    let sw = ui.text_width(&share, 11.5, Font::Bold) + 14.0;
+    let sx = (x(best) - sw / 2.0).clamp(r.x, r.right() - sw);
+    let sy = if from == Some(best) { base - 40.0 } else { (base - 30.0 - 4.0).max(top) };
+    let tag = Rect::new(sx, sy, sw, 20.0);
+    ui.canvas.fill_round_rect(tag, 10.0, t.series_strong);
+    ui.label_center(tag, &share, 11.5, Font::Bold, t.page);
 }
 
 // ---------------------------------------------------------------------------------------------

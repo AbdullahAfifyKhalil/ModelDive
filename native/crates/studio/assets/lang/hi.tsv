@@ -21024,3 +21024,227 @@ Word length k	शब्द की लंबाई k
 {} takes at most {} letters of A, C, G and T	{} में A, C, G और T के ज़्यादा से ज़्यादा {} अक्षर आ सकते हैं
 Show this page flat	यह पेज सपाट दिखाएँ
 Show this page in space	यह पेज 3D में दिखाएँ
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	1×1 से घटाना, 3×3, फिर 1×1 से फैलाना, स्किप कनेक्शन के साथ: ResNet-50 और उससे गहरे।
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	आकार दोगुना करने के लिए 2×2 ट्रांसपोज़्ड कन्वोल्यूशन, नीचे जाने वाले चरण का स्किप कनेक्शन साथ जोड़ना, फिर दो 3×3 कन्वोल्यूशन।
+3-D Gaussian splats	3D गॉसियन स्प्लैट
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	7×7 डेप्थवाइज़ कन्वोल्यूशन, LayerNorm, एक उलटा MLP (×4) और लेयर स्केल: ट्रांसफ़ॉर्मर की आदतों वाला CNN।
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	एक 1×1 कन्वोल्यूशन जो हर पिक्सेल के लिए क्लासों के स्कोर देता है (सिमैंटिक विभाजन, मास्क, और क्लास = 1 हो तो गहराई)।
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	चरों का एक दिष्ट ग्राफ़, जिसमें हर नोड की अपनी सप्रतिबंध संभावना तालिका होती है; पैरेंट की संख्या के साथ पैरामीटर बढ़ते हैं।
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	फ़ंक्शनों पर एक वितरण जिसे कर्नेल तय करता है; इंड्यूसिंग पॉइंट इसे बड़े डेटा के लायक बनाते हैं। औसत और प्रसरण का अनुमान देता है।
+A learned vector per position added to each token. Fixes the longest context at training time.	हर स्थिति के लिए एक सीखा हुआ वेक्टर जो हर टोकन में जुड़ता है। सबसे लंबा संदर्भ ट्रेनिंग के समय ही तय हो जाता है।
+A lighter gated recurrent cell (update and reset gates).	एक हल्का गेटेड रिकरेंट सेल (अपडेट और रीसेट गेट)।
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	एक रैखिक मैप जो ऐसे न्यूरॉन को इनपुट देता है जिनका विभव रिसता है और जो चरण दर चरण स्पाइक छोड़ते हैं; सरोगेट ग्रेडिएंट से ट्रेन होता है।
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	रैखिक अटेंशन वाली पुनरावृत्ति (समय मिश्रण) और गेटेड चैनल मिश्रण: ट्रांसफ़ॉर्मर की तरह समानांतर ट्रेन होता है, RNN की तरह चलता है। गिनती RWKV-4 के अनुसार है; v5-v7 में छोटे LoRA मिक्सर जुड़ते हैं।
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	अलग-अलग MLP पर एक पॉलिसी हेड (एक्शन logits या औसत) और एक वैल्यू हेड, जैसा Stable-Baselines3 में है।
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	इनपुट, फ़ॉरगेट और आउटपुट गेट वाला रिकरेंट सेल: लंबे अनुक्रमों में याददाश्त बनाए रखता है।
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	बहुत सारे 3D गॉसियन (स्थिति, पैमाना, घुमाव, अपारदर्शिता, स्फ़ेरिकल-हार्मोनिक रंग) से बना दृश्य, जिसे अवकलनीय तरीके से पिक्सेल में बदला जाता है। पैरामीटर ही दृश्य हैं।
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	एक दूसरा एनकोडर जो मुख्य एनकोडर के साथ ट्रेन होता है (CLIP का टेक्स्ट टावर, दो-टावर वाला रिट्रीवर)। इसे अपने आप में एक ट्रांसफ़ॉर्मर गिना जाता है; मुख्य स्ट्रीम बिना बदले गुज़र जाती है।
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	लेबल के लिए एक छोटा LSTM और एक जॉइंट नेटवर्क जो हर (फ़्रेम, लेबल) जोड़े को स्कोर देता है; स्वभाव से ही स्ट्रीमिंग के अनुकूल।
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	एक छोटा नेटवर्क टास्क कोड z को रैखिक लेयर के वेट में बदलता है; ट्रेन हाइपरनेटवर्क के पैरामीटर होते हैं।
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	एक चिकना ReLU (x गुणा नॉर्मल CDF): BERT, GPT-2 और ViT में डिफ़ॉल्ट।
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	एक सिकोड़ी हुई गॉसियन पॉलिसी और दो Q नेटवर्क (छोटा मान इस्तेमाल होता है), एंट्रॉपी बोनस के साथ।
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	लेटेंट पैच पर ट्रांसफ़ॉर्मर ब्लॉक, जिसके नॉर्मलाइज़ेशन को समय-चरण/क्लास बदलते हैं (शिफ़्ट, स्केल और गेट के छह वेक्टर)।
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	प्रॉम्प्ट टोकन और इमेज टोकन के बीच दो-तरफ़ा ट्रांसफ़ॉर्मर, फिर अपसैंपलिंग और हर मास्क के लिए MLP। गिनती अनुमानित है।
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	उपयोगकर्ता टावर और आइटम टावर अपनी-अपनी तरफ़ की एम्बेडिंग बनाते हैं; स्कोर उनका डॉट गुणनफल है, इसलिए आइटम पहले से निकालकर उनमें खोजा जा सकता है।
+Absolute positions (learned)	निरपेक्ष स्थितियाँ (सीखी हुई)
+Actor-critic heads (PPO / A2C)	ऐक्टर-क्रिटिक हेड (PPO / A2C)
+Average pool 2-D	2D औसत पूलिंग
+Averages each channel over the whole picture: one number per channel for the classifier.	पूरी तस्वीर पर हर चैनल का औसत लेता है: वर्गीकारक के लिए हर चैनल का एक अंक।
+Averages each k×k window.	हर k×k विंडो का औसत लेता है।
+BatchNorm 2-D	2D BatchNorm
+Bayesian network (discrete)	बायेसियन नेटवर्क (असतत)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	दोनों दिशाओं वाला सेल्फ़-अटेंशन, फिर एक MLP (BERT, ViT, Whisper एनकोडर)। विकल्प डिकोडर लेयर जैसे ही, पर कॉज़ल मास्क और कैश के बिना।
+CTC head	CTC हेड
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	कॉज़ल सेल्फ़-अटेंशन, फिर एक MLP, दोनों के साथ नॉर्मलाइज़ेशन और रेज़िडुअल कनेक्शन। kv_heads = हेड (या 0) MHA है, 1 MQA है, बीच में GQA; विंडो > 0 स्लाइडिंग-विंडो अटेंशन है; glu = 1 SwiGLU है; एक्सपर्ट > 1 यानी top_k राउटिंग वाला एक्सपर्टों का मिश्रण; diff = 1 डिफ़रेंशियल अटेंशन है; flash = 1 बैकवर्ड पास के लिए अटेंशन मैट्रिक्स नहीं रखता।
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	कॉज़ल सेल्फ़-अटेंशन, एनकोडर के आउटपुट (mem स्थितियाँ) पर अटेंशन, फिर एक MLP: T5, BART और Whisper का डिकोडर।
+Classical	क्लासिक
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	नोड को उसके (सैंपल किए गए) पड़ोसियों के औसत के साथ जोड़ता है; बहुत बड़े ग्राफ़ तक चलता है।
+Conv 1-D	1D कन्वोल्यूशन
+Conv 2-D	2D कन्वोल्यूशन
+ConvNeXt block	ConvNeXt ब्लॉक
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	शब्द अनुक्रमों की गिनती, स्मूदिंग और छोटे अनुक्रम पर लौटने के साथ। पैरामीटर सहेजे गए (रखे गए) n-gram हैं।
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	श्रृंखला को एक-दूसरे पर चढ़ते पैच में काटता है और हर एक को ट्रांसफ़ॉर्मर के लिए टोकन की तरह एम्बेड करता है।
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	तस्वीर को पैच×पैच के वर्गों में काटता है और हर एक को वेक्टर में प्रोजेक्ट करता है; एक क्लास टोकन और सीखी हुई स्थितियाँ जोड़ता है।
+DETR decoder (object queries)	DETR डिकोडर (ऑब्जेक्ट क्वेरी)
+Decision-transformer embedding	डिसीज़न ट्रांसफ़ॉर्मर एम्बेडिंग
+Decoder layer with cross-attention	क्रॉस-अटेंशन वाली डिकोडर लेयर
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	बूटस्ट्रैप सैंपलों और फ़ीचर के यादृच्छिक उपसमूहों पर गहरे ट्री, जिनका औसत लिया जाता है। पूरी गहराई पर गिने गए (छाँटे हुए फ़ॉरेस्ट छोटे होते हैं)।
+Dense	डेंस
+DiT block (adaLN-Zero)	DiT ब्लॉक (adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	अवकलनीय लॉजिक लेयर (न्यूरो-सिंबॉलिक)
+Diffusion UNet residual block	डिफ़्यूज़न UNet रेज़िडुअल ब्लॉक
+Diffusion timestep embedding	डिफ़्यूज़न समय-चरण एम्बेडिंग
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	कई डाइलेशन वाले डाइलेटेड रेज़िडुअल कन्वोल्यूशन, जिनका योग लिया जाता है: लंबे और छोटे पैटर्न सुनने का वोकोडर का तरीका।
+Duration predictor (TTS)	अवधि अनुमानक (TTS)
+E(n)-equivariant layer (EGNN)	E(n)-इक्विवेरिएंट लेयर (EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	हर बिंदु एक पंक्ति है और मोटी रेखा औसत है। संख्या लॉस है: शब्द के हर टुकड़े पर हैरानी, और जब सबका पहले से अंदाज़ा हो तो 0।
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	हर नोड अपने पड़ोसियों का औसत लेता है (डिग्री से नॉर्मलाइज़ किया हुआ) और एक साझा रैखिक मैप लगाता है।
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	हर यूनिट इनपुट के एक यादृच्छिक जोड़े पर सीखती है कि दो इनपुट वाले 16 लॉजिक गेट में से कौन सा बने; ट्रेनिंग के बाद सादा लॉजिक बन जाती है।
+Energy head (scalar)	ऊर्जा हेड (स्केलर)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	हर किनारे पर वेट की जगह एक सीखी हुई 1D स्प्लाइन होती है; नोड बस जोड़ते हैं। हर किनारे पर ग्रिड + ऑर्डर गुणांक।
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	1×1 से फैलाना, डेप्थवाइज़ k×k, squeeze-excite, फिर 1×1 से वापस प्रोजेक्ट करना; आकार वही रहे तो स्किप कनेक्शन।
+Filters sliding along time (audio, sequences, TCNs).	समय के साथ सरकने वाले फ़िल्टर (ऑडियो, अनुक्रम, TCN)।
+Flatten	फ़्लैट करें
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	ग्रिड के हर ख़ाने और एंकर के लिए: एक बॉक्स (x, y, w, h), ऑब्जेक्ट होने का एक स्कोर और क्लासों के स्कोर।
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	गॉसियन लेटेंट (VAE रीपैरामीटराइज़ेशन)
+Gaussian process (sparse, inducing points)	गॉसियन प्रोसेस (विरल, इंड्यूसिंग पॉइंट)
+Generative	जनरेटिव
+Gradient-boosted trees	ग्रेडिएंट-बूस्टेड ट्री
+Graph attention (GAT)	ग्राफ़ अटेंशन (GAT)
+Graph convolution (GCN)	ग्राफ़ कन्वोल्यूशन (GCN)
+Graph isomorphism layer (GIN)	ग्राफ़ आइसोमॉर्फ़िज़्म लेयर (GIN)
+Graph readout (mean/sum)	ग्राफ़ रीडआउट (औसत/योग)
+GraphSAGE layer	GraphSAGE लेयर
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, SiLU, 3×3 कन्वोल्यूशन और साथ में समय-चरण एम्बेडिंग, दो बार, स्किप कनेक्शन के साथ।
+HiFi-GAN multi-receptive-field block	HiFi-GAN का कई ग्राह्य क्षेत्रों वाला ब्लॉक
+Hidden Markov model	हिडन मार्कोव मॉडल
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	ट्रांज़िशन और एमिशन संभावनाओं वाली छिपी अवस्थाएँ; Baum-Welch (EM) से फ़िट, विटरबी से डिकोड।
+Hypernetwork-generated linear	हाइपरनेटवर्क से बनी रैखिक लेयर
+KAN layer (learned splines)	KAN लेयर (सीखी हुई स्प्लाइन)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	सिर्फ़ आख़िरी चरण का वेक्टर रखता है (अनुक्रम वर्गीकरण, एनकोडर से पूर्वानुमान)।
+Keeps the largest value in each k×k window: halves the picture with stride 2.	हर k×k विंडो का सबसे बड़ा मान रखता है: स्ट्राइड 2 के साथ तस्वीर आधी हो जाती है।
+Keypoint heat-map head	कीपॉइंट हीटमैप हेड
+L2 normalise	L2 नॉर्मलाइज़ेशन
+LSTM	LSTM
+Language-model head	भाषा मॉडल हेड
+Last time step	आख़िरी समय-चरण
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	सीखी हुई ऑब्जेक्ट क्वेरी तस्वीर के फ़ीचर पर ध्यान देती हैं; हर क्वेरी एक क्लास (या कुछ नहीं) और एक बॉक्स का अनुमान लगाती है, जिनका लक्ष्यों से एक-एक करके मिलान होता है।
+Learned upsampling in time (vocoders go from frames to samples).	समय में सीखी हुई अपसैंपलिंग (वोकोडर फ़्रेम से सैंपल तक जाते हैं)।
+Learned upsampling: each input pixel paints a k×k patch of the output.	सीखी हुई अपसैंपलिंग: इनपुट का हर पिक्सेल आउटपुट का एक k×k पैच रँगता है।
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	हर पिक्सेल को बाकी पिक्सेल और टेक्स्ट एनकोडर के टोकन (ctx चौड़ाई) पर ध्यान देने देता है, GEGLU MLP के साथ।
+Linear (dense)	रैखिक (डेंस)
+Linear model / SVM	रैखिक मॉडल / SVM
+Linear-chain CRF	रैखिक-शृंखला CRF
+Liquid time-constant cell	लिक्विड टाइम-कॉन्स्टेंट सेल
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	हर टोकन id के लिए एक सीखा हुआ वेक्टर निकालता है। जुड़ी हुई एम्बेडिंग में यह तालिका आउटपुट हेड के साथ साझा होती है।
+MBConv (EfficientNet / MobileNetV2)	MBConv (EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (सेलेक्टिव स्टेट स्पेस)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	बहुत सारे उथले ट्री, हर एक पिछले ट्री की ग़लतियाँ सीखता है। गिनती में पत्तियों के मान, विभाजन के फ़ीचर और सीमाएँ शामिल हैं। ट्रेनिंग बूस्टिंग से होती है, ग्रेडिएंट डिसेंट से नहीं।
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	एनकोड किए गए 3D बिंदु (और देखने की दिशा) को घनत्व और रंग में बदलता है; किरणों के साथ वॉल्यूम रेंडरिंग से पिक्सेल मिलते हैं।
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	दूसरे टावर के फ़ीचर (इमेज पैच, ऑडियो फ़्रेम) को भाषा मॉडल के हिडन साइज़ में मैप करता है।
+Matrix factorisation	मैट्रिक्स गुणनखंडन
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	एक्सपोनेंशियल गेट और मैट्रिक्स मेमोरी वाला LSTM, ऐसे ब्लॉक के रूप में जो पहले चौड़ाई बढ़ाता है। पैरामीटर की गिनती अनुमानित है (ब्लॉक-डायगनल प्रोजेक्शन)।
+Max pool 2-D	2D मैक्स पूलिंग
+Mean and standard deviation over time: one fixed-size vector per utterance.	समय के साथ औसत और मानक विचलन: हर कथन के लिए तय आकार का एक वेक्टर।
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	संदेश दूरियों का इस्तेमाल करते हैं, और निर्देशांक सापेक्ष स्थितियों की दिशा में बदलते हैं: अणु को घुमाने या खिसकाने से जवाब नहीं बदलता।
+Modality projector (MLP)	मोडैलिटी प्रोजेक्टर (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	आख़िरी आयाम को सीखे हुए मैट्रिक्स से गुणा करके बायस जोड़ता है: वर्गीकरण, रिग्रेशन या पॉलिसी का हेड।
+NeRF MLP (positional encoding)	NeRF MLP (स्थिति एनकोडिंग)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	पड़ोसियों को सीखे हुए अटेंशन से भार मिलता है, कई हेड जोड़े जाते हैं या उनका औसत लिया जाता है।
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	ODE के रूप में न्यूरॉन, जिनका टाइम कॉन्स्टेंट इनपुट पर निर्भर करता है; हर सिनैप्स का एक वेट, केंद्र, चौड़ाई और रिवर्सल विभव होता है।
+Norm	नॉर्मलाइज़ेशन
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	हर चैनल को बैच पर नॉर्मलाइज़ करता है; इनफ़रेंस के लिए चालू आँकड़े रखता है। ठीक-ठाक आकार के बैच चाहिए।
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	हर वेक्टर को शून्य औसत और इकाई प्रसरण पर नॉर्मलाइज़ करता है, फिर सीखा हुआ स्केल और बायस लगाता है। प्री-नॉर्म (हर उप-लेयर से पहले) की ट्रेनिंग पोस्ट-नॉर्म से ज़्यादा स्थिर होती है।
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	हर उदाहरण में चैनलों के समूह नॉर्मलाइज़ करता है: बैच साइज़ से स्वतंत्र (डिफ़्यूज़न UNet, डिटेक्शन)।
+Novel	नए
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	हर इनपुट के लिए एक संख्या: संभावित डेटा के लिए कम। ट्रेनिंग कॉन्ट्रास्टिव डाइवर्जेंस / लैंजेविन सैंपलों से होती है।
+One vector and bias per user and per item; the rating is their dot product plus biases.	हर उपयोगकर्ता और हर आइटम के लिए एक वेक्टर और एक बायस; रेटिंग उनका डॉट गुणनफल और बायस का योग है।
+One vector for the whole graph (graph classification, molecule properties).	पूरे ग्राफ़ के लिए एक वेक्टर (ग्राफ़ वर्गीकरण, अणु के गुण)।
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	पूरे अनुक्रम के लिए एक वेक्टर: क्लास टोकन (मोड 0) या औसत (मोड 1)।
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	हर क्लास में हर फ़ीचर का एक वेट: लॉग लॉस के साथ लॉजिस्टिक रिग्रेशन, हिंज लॉस के साथ रैखिक SVM।
+Patch embedding (+ class token, positions)	पैच एम्बेडिंग (+ क्लास टोकन, स्थितियाँ)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	हर चरण पर वर्णमाला और एक ख़ाली चिह्न के स्कोर; CTC लॉस सभी संरेखणों का योग लेता है, इसलिए फ़्रेम लेबल की ज़रूरत नहीं (ASR, OCR)।
+Picture columns to a sequence	तस्वीर के कॉलम से अनुक्रम
+Pool tokens (mean / class token)	टोकन पूलिंग (औसत / क्लास टोकन)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	अनुमान लगाता है कि हर ध्वनि इकाई कितने फ़्रेम चलेगी; लंबाई रेगुलेटर उन्हें दोहराता है।
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	हर स्थिति को शब्दावली के स्कोर में प्रोजेक्ट करता है। जुड़ा हुआ = 1 एम्बेडिंग तालिका को दोबारा इस्तेमाल करता है (कोई नया वेट नहीं)।
+Promptable mask decoder (SAM-style)	प्रॉम्प्ट से चलने वाला मास्क डिकोडर (SAM-शैली)
+RL	RL
+RMSNorm	RMSNorm
+RNN-T predictor + joint	RNN-T प्रेडिक्टर + जॉइंट
+RWKV layer (time-mix + channel-mix)	RWKV लेयर (समय-मिश्रण + चैनल-मिश्रण)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	फ़ीचर मैप को कॉलम दर कॉलम पढ़ता है: चौड़ाई समय बन जाती है (टेक्स्ट पहचान, स्पेक्ट्रोग्राम)।
+Regularisation	रेगुलराइज़ेशन
+Repeats each pixel 2×2; usually followed by a conv.	हर पिक्सेल को 2×2 दोहराता है; इसके बाद आम तौर पर कन्वोल्यूशन आता है।
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	अटेंशन की जगह सेलेक्टिव स्टेट-स्पेस स्कैन रखता है: अनुक्रम की लंबाई में रैखिक, बढ़ते कैश की जगह तय आकार की अवस्था।
+ResNet basic block	ResNet बेसिक ब्लॉक
+ResNet bottleneck block	ResNet बॉटलनेक ब्लॉक
+Reshape to a picture	तस्वीर का आकार दें
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	हर चरण का बचा हुआ रिटर्न, अवस्था और एक्शन समय-चरण एम्बेडिंग के साथ तीन टोकन बन जाते हैं; एक कॉज़ल ट्रांसफ़ॉर्मर अगले एक्शन का अनुमान लगाता है।
+SAC policy + twin Q	SAC पॉलिसी + जुड़वाँ Q
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	हर वेक्टर को उसके रूट-मीन-स्क्वेयर से स्केल करता है: न औसत, न बायस। LayerNorm से सस्ता और Llama-शैली के मॉडलों में मानक।
+Science	विज्ञान
+Second tower (text or image encoder)	दूसरा टावर (टेक्स्ट या इमेज एनकोडर)
+Segmentation head (per-pixel classes)	विभाजन हेड (हर पिक्सेल की क्लास)
+Sequence	अनुक्रम
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	क्रमिक अटेंशन चुनता है कि हर चरण किन फ़ीचर को देखे (विरल मास्क), जिससे हर पंक्ति के लिए फ़ीचर की अहमियत मिलती है। गिनती अनुमानित है (GLU फ़ीचर ट्रांसफ़ॉर्मर)।
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	शॉर्ट-टाइम फ़ूरिये ट्रांसफ़ॉर्म, एक मेल फ़िल्टर बैंक और एक लॉग: सैंपल → मेल × फ़्रेम। कोई वेट नहीं।
+SiLU / Swish	SiLU / Swish
+Sigmoid	सिग्मॉइड
+Simple RNN (Elman)	सरल RNN (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	शोर स्तर के साइन-नुमा फ़ीचर एक छोटे MLP से गुज़रकर हर रेज़िडुअल ब्लॉक के अंदर जुड़ते हैं। तस्वीर जैसी की तैसी गुज़र जाती है।
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	सीखे हुए k×k फ़िल्टर को तस्वीर पर सरकाता है। समूह = चैनल डेप्थवाइज़ है; dil > 1 डाइलेटेड (atrous) है।
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	हर लेटेंट वेक्टर को K सीखे हुए कोड में से सबसे नज़दीकी पर ले जाता है (स्ट्रेट-थ्रू ग्रेडिएंट, कमिटमेंट लॉस)।
+Spatial transformer (self + cross attention)	स्थानिक ट्रांसफ़ॉर्मर (सेल्फ़ + क्रॉस अटेंशन)
+Spiking layer (leaky integrate-and-fire)	स्पाइकिंग लेयर (लीकी इंटीग्रेट-एंड-फ़ायर)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	चैनलों को औसत और लॉग-प्रसरण में बाँटता है और z = औसत + मानक विचलन × शोर का सैंपल लेता है; KL पद इसे नॉर्मल वितरण के पास रखता है।
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	(-1, 1) में समेटता है: भौतिकी-आधारित नेटवर्क और छोटी पॉलिसियों के लिए चिकने अवकलज।
+Squashes to (0, 1): a probability for one yes/no output.	(0, 1) में समेटता है: हाँ/नहीं वाले एक आउटपुट की संभावना।
+Statistics pooling (speaker)	सांख्यिकी पूलिंग (वक्ता)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	पड़ोसियों को अपने सीखे हुए वेट के साथ जोड़ता है, फिर एक MLP: अभिव्यक्ति की क्षमता Weisfeiler-Lehman परीक्षण के बराबर।
+Swap channels and time	चैनल और समय बदलें
+Swin stage (window attention + merge)	Swin चरण (विंडो अटेंशन + विलय)
+TabNet decision steps	TabNet के निर्णय चरण
+Tanh	Tanh
+Temporal conv block (dilated, causal)	टेम्पोरल कन्वोल्यूशन ब्लॉक (डाइलेटेड, कॉज़ल)
+Time-series patching (PatchTST)	समय श्रृंखला के पैच (PatchTST)
+Transformer decoder layer	ट्रांसफ़ॉर्मर डिकोडर लेयर
+Transformer encoder layer	ट्रांसफ़ॉर्मर एनकोडर लेयर
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	खिसकाई हुई विंडो के अंदर ध्यान देने वाली ट्रांसफ़ॉर्मर लेयर, फिर पैच का विलय (4 टोकन → 1, चौड़ाई ×2)। गिनती में सापेक्ष स्थिति की छोटी तालिकाएँ शामिल नहीं हैं।
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	टैगों के बीच ट्रांज़िशन स्कोर; ट्रेनिंग पूरे अनुक्रम की संभाविता को अधिकतम करती है, डिकोडिंग विटरबी से होती है।
+Transposed conv 1-D	1D ट्रांसपोज़्ड कन्वोल्यूशन
+Transposed conv 2-D	2D ट्रांसपोज़्ड कन्वोल्यूशन
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	ट्रांसपोज़्ड कन्वोल्यूशन फ़ीचर को बड़ा करके हर जोड़ का एक हीटमैप बनाते हैं; शिखर ही कीपॉइंट है।
+Turns a vector into channels × height × width (a GAN generator's first step).	एक वेक्टर को चैनल × ऊँचाई × चौड़ाई में बदलता है (GAN जनरेटर का पहला चरण)।
+Turns any shape into one long vector.	किसी भी आकार को एक लंबे वेक्टर में बदलता है।
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	दो 3×3 कन्वोल्यूशन (BatchNorm, ReLU), फिर 2×2 मैक्स पूलिंग; कन्वोल्यूशन का आउटपुट ऊपर जाने वाले मेल खाते चरण के स्किप कनेक्शन के लिए रखा जाता है।
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	BatchNorm और स्किप कनेक्शन वाले दो 3×3 कन्वोल्यूशन (आकार बदले तो 1×1 प्रोजेक्शन)। बहुत गहरे नेटवर्क की ट्रेनिंग संभव बनाता है।
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	स्किप कनेक्शन वाले दो कॉज़ल डाइलेटेड कन्वोल्यूशन; 1, 2, 4… के डाइलेशन से एक के ऊपर एक रखने पर कम ख़र्च में बहुत पीछे तक देखते हैं।
+Two-tower retrieval model	दो-टावर रिट्रीवल मॉडल
+UNet down step	UNet नीचे जाने का चरण
+UNet up step (with skip)	UNet ऊपर जाने का चरण (स्किप के साथ)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	इकाई लंबाई के वेक्टर, ताकि डॉट गुणनफल ही कोसाइन समानता हो (रिट्रीवल, कॉन्ट्रास्टिव लर्निंग)।
+Upsample ×2 (nearest)	अपसैंपल ×2 (निकटतम)
+Vector-quantised codebook	वेक्टर-क्वांटाइज़्ड कोडबुक
+YOLO detection head	YOLO डिटेक्शन हेड
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	ट्रेनिंग के दौरान मानों का एक यादृच्छिक हिस्सा p शून्य कर देता है: कम डेटा पर ओवरफ़िटिंग घटती है। बड़ी प्रीट्रेनिंग में आम तौर पर बंद रहता है।
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[चैनल, समय] ↔ [समय, चैनल], कन्वोल्यूशन और ट्रांसफ़ॉर्मर लेयरों के बीच।
+actions	एक्शन
+anchors	एंकर
+classes	क्लास
+codes	कोड
+count	संख्या
+depth	गहराई
+expand	फैलाव
+grid	ग्रिड
+groups	समूह
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): सबसे सरल पुनरावृत्ति; लंबे फ़ासलों पर ग्रेडिएंट मिट जाते हैं।
+hidden	हिडन
+items	आइटम
+joints	जोड़
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	k केंद्रक; हर पंक्ति सबसे नज़दीकी की होती है। बारी-बारी से असाइनमेंट और औसत लेकर फ़िट होता है।
+k-means clustering	k-means क्लस्टरिंग
+masks	मास्क
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x)। सस्ता और मज़बूत; लर्निंग रेट ज़्यादा हो तो यूनिट मर सकती हैं (शून्य पर रह जाती हैं)।
+mode	मोड
+n-gram language model	n-gram भाषा मॉडल
+order	ऑर्डर
+outputs	आउटपुट
+parents	पैरेंट
+queries	क्वेरी
+segments	खंड
+shared	साझा
+states	अवस्थाएँ
+stride	स्ट्राइड
+symbols	प्रतीक
+tied	जुड़ा हुआ
+units	यूनिट
+users	उपयोगकर्ता
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x गुणा sigmoid(x): चिकना, EfficientNet, डिफ़्यूज़न UNet और SwiGLU में इस्तेमाल होता है।
+xLSTM (mLSTM) block	xLSTM (mLSTM) ब्लॉक
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	अभी Elo · {} वोट। Bradley–Terry को हर पक्ष की जीत और हार दोनों चाहिए।

@@ -15,6 +15,7 @@ use modeldive_ui::{id, ButtonKind, Font, Theme, Ui};
 use super::super::creative5::depth_parts as parts;
 use super::super::{ActionSpec, View};
 use crate::catalog::spec::{array_of, object, t as ty};
+use crate::components::stagecraft;
 use crate::components::table::{Column, Table, Value};
 use crate::components::{act, segmented_strip};
 use crate::jobs::Stream;
@@ -363,16 +364,20 @@ impl View for Fingerprint {
                 y += parts::warn(ui, Rect::new(page.x, y, page.w, 20.0), e);
             }
             if self.results.is_empty() {
-                y += self.print(ui, Rect::new(page.x, y, page.w, 120.0));
-                y += parts::say(ui, Rect::new(page.x, y, page.w, 20.0), &tr("Compare with a file, or let ModelDive look for relatives among the models on this computer."), ui.theme.ink2);
-                return y + 10.0 - page.y;
+                let say = tr("Compare with a file, or let ModelDive look for relatives among the models on this computer.");
+                y += self.print(ui, Rect::new(page.x, y, page.w, (body.bottom() - y - 6.0).max(300.0)), &say, "");
+                return y - page.y;
             }
             if self.unread > 0 {
                 y += parts::say(ui, Rect::new(page.x, y, page.w, 20.0), &trf("{} of the models found could not be read.", &[&self.unread]), ui.theme.muted);
             }
+            // The print is the page; which model it is held against is chosen under it.
+            if let Some((name, full)) = self.picked().map(|k| (verdict_name(k.m.verdict), k.evidence())) {
+                let listed = (self.results.len() as f32 * 28.0 + 44.0).min(240.0) + 20.0;
+                y += self.print(ui, Rect::new(page.x, y, page.w, (body.bottom() - y - listed).max(320.0)), &name, &format!("{name}\n{full}")) + 12.0;
+            }
             y += self.list(ui, ctx, Rect::new(page.x, y, page.w, 100.0));
             y += self.detail(ui, ctx, Rect::new(page.x, y, page.w, (body.bottom() - y).max(300.0)));
-            y += self.print(ui, Rect::new(page.x, y, page.w, 120.0));
             y + 10.0 - page.y
         });
     }
@@ -406,29 +411,84 @@ impl Fingerprint {
         y + 42.0 - r.y
     }
 
-    /// The open model's own print: one stripe per tensor, as high as its values spread.
-    fn print(&self, ui: &mut Ui, r: Rect) -> f32 {
+    /// The open model's own print, drawn as one: a ridge for every tensor from the first in the
+    /// middle to the last at the rim, as thick as its values spread. Beside another model each
+    /// ridge is coloured by how alike the two are there.
+    fn print(&self, ui: &mut Ui, r: Rect, say: &str, full: &str) -> f32 {
         let t = ui.theme.clone();
+        let stage = r;
+        stagecraft::ground(ui, stage);
         let title = match &self.own {
             Some(f) => trf("This model's print: {}", &[&util::ltr(f.id())]),
             None => tr("The print, tensor by tensor"),
         };
-        let code = ui.panel(Rect::new(r.x, r.y, r.w, 112.0), &title);
+        let mut said = vec![(title, Some(t.series), String::new())];
+        let kin = self.picked();
+        if let Some(k) = kin {
+            said.push((format!("{} · {}", k.name, r3(k.m.similarity)), Some(verdict_color(&t, k.m.verdict)), verdict_name(k.m.verdict)));
+        }
+        stagecraft::chips(ui, stage, 12.0, &said);
+        let mut foot = stage.bottom() - 12.0;
+        if !say.is_empty() {
+            foot = stagecraft::caption(ui, stage, say, full, 12.0).y - 10.0;
+        }
         if self.bars.is_empty() {
-            return 122.0;
+            return stage.h;
         }
+        let like: std::collections::HashMap<&str, f32> = kin.map(|k| k.m.pairs.iter().map(|p| (p.a.as_str(), p.r)).collect()).unwrap_or_default();
         let most = self.bars.iter().map(|b| b.2).fold(1e-9f32, f32::max);
-        let w = code.w / self.bars.len() as f32;
-        for (i, (_, _, sd)) in self.bars.iter().enumerate() {
-            let h = ((sd / most).sqrt() * code.h).max(1.0);
-            ui.canvas.fill_rect(Rect::new(code.x + i as f32 * w, code.bottom() - h, (w * 0.85).max(0.5), h), t.series);
+        // Neighbours share a ridge where there are more tensors than ridges fit.
+        let (cx, top) = (stage.x + stage.w / 2.0, stage.y + 44.0);
+        let high = (foot - top) / 2.0;
+        let cy = top + high;
+        let each = self.bars.len().div_ceil((high / 4.0).max(8.0) as usize).max(1);
+        let rings: Vec<&[(String, f32, f32)]> = self.bars.chunks(each).collect();
+        let n = rings.len();
+        let pitch = high / (n as f32 + 1.0);
+        let grown = parts::grow(ui, id("fp-grow"), id(&self.model) ^ kin.map_or(0, |k| id(&k.path)), 1.6);
+        let wide = (stage.w * 0.42 / high).min(1.5);
+        let mouse = ui.input.mouse;
+        let reach = { let (dx, dy) = ((mouse.0 - cx) / wide, mouse.1 - cy); (dx * dx + dy * dy).sqrt() };
+        let over = ui.hover(Rect::new(stage.x, top, stage.w, foot - top)).then(|| (reach / pitch - 0.5).floor()).filter(|k| *k >= 0.0 && (*k as usize) < n).map(|k| k as usize);
+        for (k, group) in rings.iter().enumerate() {
+            if k as f32 > grown * n as f32 {
+                break;
+            }
+            let sd = group.iter().map(|b| b.2).fold(0f32, f32::max);
+            let mean = group.iter().map(|b| b.1).sum::<f32>() / group.len() as f32;
+            let rad = (k as f32 + 1.0) * pitch;
+            let thick = ((sd / most).sqrt() * pitch * 0.78).max(1.0);
+            // No partner in the other model: a pale ridge.
+            let c = match kin {
+                None => t.series,
+                Some(_) => {
+                    let r = group.iter().filter_map(|b| like.get(b.0.as_str())).copied().fold(f32::NAN, f32::min);
+                    if r.is_nan() { t.track } else { t.critical.mix(t.good, r.clamp(0.0, 1.0)) }
+                }
+            };
+            let c = if over.is_some_and(|o| o != k) { c.with_alpha(0.35) } else { c };
+            // The ridge opens where the mean of its values turns it to, as no two prints do alike.
+            let turn = mean * 400.0 + k as f32 * 0.21;
+            let steps = (18 + k * 2).min(72);
+            let mut last: Option<(f32, f32)> = None;
+            for q in 0..=steps {
+                let u = q as f32 / steps as f32 * 5.75 + turn;
+                let bend = 1.0 + 0.05 * (u * 3.0 + k as f32 * 0.35).sin();
+                let p = (cx + u.cos() * rad * wide * bend, cy + u.sin() * rad * bend.min(1.0));
+                if let Some(l) = last {
+                    ui.canvas.line(l.0, l.1, p.0, p.1, thick, c);
+                }
+                last = Some(p);
+            }
         }
-        if ui.hover(code) {
-            let i = (((ui.input.mouse.0 - code.x) / w) as usize).min(self.bars.len() - 1);
-            let (n, m, sd) = &self.bars[i];
-            ui.tooltip(Rect::new(code.x + i as f32 * w, code.y, w.max(2.0), code.h), trf("{}: mean {}, spread {}", &[n, &util::num(f64::from(*m)), &util::num(f64::from(*sd))]));
+        if let Some(k) = over {
+            let tips: Vec<String> = rings[k].iter().take(6).map(|(n, m, sd)| {
+                let line = trf("{}: mean {}, spread {}", &[n, &util::num(f64::from(*m)), &util::num(f64::from(*sd))]);
+                like.get(n.as_str()).map_or(line.clone(), |r| format!("{line} · {}", r3(*r)))
+            }).collect();
+            ui.tip_here(tips.join("\n"));
         }
-        122.0
+        stage.h
     }
 
     fn list(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> f32 {
@@ -462,7 +522,10 @@ impl Fingerprint {
         let Some(k) = self.picked() else { return 0.0 };
         ui.label(Rect::new(r.x, y, r.w, 22.0), &verdict_name(k.m.verdict), 15.0, Font::Bold, verdict_color(&t, k.m.verdict));
         y += 26.0;
-        y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &k.evidence(), t.ink);
+        let evidence = k.evidence();
+        let h = parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &stagecraft::one_sentence(&evidence), t.ink);
+        ui.tooltip(Rect::new(r.x, y, r.w, h), evidence);
+        y += h;
         if let Some(p) = k.furthest().filter(|p| p.r < 0.999) {
             y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &trf("The tensor that differs most is {}, at {}.", &[&util::ltr(&p.a), &r3(p.r)]), t.ink2);
         }

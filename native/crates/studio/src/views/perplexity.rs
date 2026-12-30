@@ -8,13 +8,14 @@ use modeldive_ui::canvas::Rect;
 use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
-use super::creative5::depth_parts::{bar, model_name, numbers, own, pct, say, short, warn};
+use super::creative5::depth_parts::{bar, grow, model_name, numbers, own, pct, say, short, warn};
 use super::perplexity_read::{apart, read, Ask, Reading};
 use super::probe::{need_probe, Probe};
 use super::{empty, error, header, working, ActionSpec, View};
 use crate::catalog::spec::{array_of, object, t as ty};
 use super::learning::shown;
-use crate::components::{act, open_in_menu, open_in_width, pill_width, segmented_strip, small_pill};
+use crate::components::stagecraft;
+use crate::components::{act, open_in_menu, open_in_width, pill_width, segmented_fit, segmented_strip, segmented_width, small_pill};
 use crate::jobs::Job;
 use crate::lang::{digits, mark, tr, trf};
 use crate::util::{self, ltr, thousands};
@@ -735,7 +736,6 @@ impl Perplexity {
             let mut y = a.y;
             let line = |y: f32| Rect::new(a.x, y, a.w, 0.0);
             let (words, bad) = verdict(o);
-            y += if bad { warn(ui, line(y), &words) } else { say(ui, line(y), &words, t.ink) };
             let (lo, hi) = r.range();
             if r.pieces.len() < SHORT {
                 y += warn(ui, line(y), &trf("Only {} pieces were scored. With so few, chance alone could put the perplexity anywhere from {} to {}.", &[&r.pieces.len(), &n2(lo), &n2(hi)]));
@@ -749,93 +749,74 @@ impl Perplexity {
             if o.masked {
                 y += say(ui, line(y), &tr("Every word was hidden in turn and guessed from both sides. That is easier than guessing only from what came before, so do not compare these numbers with a writing model's."), t.ink2);
             }
-            y += numbers(ui, line(y), &[(trf("Perplexity ({} to {})", &[&n2(lo), &n2(hi)]), n2(r.perplexity())), (if o.masked { tr("Bits per word") } else { tr("Bits per token") }, n2(r.per_token())), (tr("Bits per character"), n2(r.per_char())), (tr("First guess was right"), pct(r.first_guess()))]) + 8.0;
-            // The text, coloured, and beside it what was expected at the chosen place.
-            let row = Rect::new(a.x, y, a.w, 30.0);
+            // The text with its surprise standing over it as hills, filling the page; under it
+            // what was expected at the chosen place.
+            const GUESSES: f32 = 104.0;
+            let least = (area.h - (y - a.y) - 6.0).max(400.0);
+            let pick = chosen.filter(|i| *i < r.pieces.len()).unwrap_or_else(|| hardest(r, 1).first().map_or(0, |w| w.start));
+            let plan = rows_for(a.w - 40.0, least - GUESSES - 104.0, widths, r, unit);
+            let stage = Rect::new(a.x, y, a.w, (plan.0 * plan.2 as f32 + GUESSES + 104.0).max(least));
+            stagecraft::ground(ui, stage);
+            let uw = segmented_width(ui, &UNITS).min(stage.w * 0.5);
             modeldive_ui::audit::bind("choose");
-            if let Some(k) = segmented_strip(ui, "ppl-unit", Rect::new(row.x, row.y, row.w, 28.0), &UNITS, unit) {
+            if let Some(k) = segmented_fit(ui, ui.at(stage, stage.w - uw - 10.0, uw, stage.y + 8.0, 28.0), &UNITS, unit) {
                 unit = k;
             }
-            y += 38.0;
-            let wide = a.w >= 640.0;
-            let place = Rect::new(a.x, y, a.w, 10.0);
-            let (side, main) = if wide { ui.trail(place, 262.0) } else { (place, place) };
-            let main = if wide { ui.at(main, 0.0, main.w - 14.0, y, 10.0) } else { main };
-            let (h, hit) = coloured(ui, main, r, widths, unit, chosen, area);
+            let chip = |n: String, v: String| format!("{n} {v}");
+            stagecraft::chips(ui, ui.at(stage, 0.0, stage.w - uw - 14.0, stage.y, stage.h), 12.0, &[
+                (chip(tr("Perplexity"), n2(r.perplexity())), Some(if bad { t.warning } else { t.good }), trf("Perplexity ({} to {})", &[&n2(lo), &n2(hi)])),
+                (chip(if o.masked { tr("Bits per word") } else { tr("Bits per token") }, n2(r.per_token())), None, String::new()),
+                (chip(tr("Bits per character"), n2(r.per_char())), None, String::new()),
+                (chip(tr("First guess was right"), pct(r.first_guess())), None, String::new()),
+            ]);
+            let cap = stagecraft::caption(ui, stage, &stagecraft::one_sentence(&words), &words, 12.0);
+            let hills = Rect::new(stage.x + 20.0, stage.y + 44.0, stage.w - 40.0, cap.y - GUESSES - 8.0 - stage.y - 44.0);
+            let grown = grow(ui, id("ppl-grow"), id(&o.text) ^ (r.bits() * 1000.0) as u64, 1.3);
+            let hit = landscape(ui, hills, r, widths, (unit, plan.1, plan.2), pick, grown, area);
             if let Some(i) = hit {
                 (chosen, clear) = (Some(i), chosen == Some(i));
             }
-            let pick = chosen.filter(|i| *i < r.pieces.len()).unwrap_or_else(|| hardest(r, 1).first().map_or(0, |w| w.start));
-            let y2 = if wide { y } else { y + h + 12.0 };
-            let h2 = expected(ui, Rect::new(side.x, y2, side.w, 262.0), r, pick, llm);
-            if llm && o.text.len() < 4000 {
+            let ow = if llm && o.text.len() < 4000 { open_in_width(ui) } else { 0.0 };
+            let strip = Rect::new(hills.x, hills.bottom() + 2.0, hills.w, GUESSES);
+            expected(ui, strip, r, pick, ow);
+            if ow > 0.0 {
                 open = Some(pick);
-                let w = open_in_width(ui);
-                let at = ui.at(side, 14.0, w, y2 + h2 - 32.0, 22.0);
                 let target = || Target::new().prompt(&o.text).token(pick);
-                open_in_menu(ui, ctx, at, None, id("ppl-open"), &[("Attribution", target()), ("Logit lens", target()), ("Inspect tokens", target()), ("Live", target())]);
+                open_in_menu(ui, ctx, ui.at(strip, strip.w - ow, ow, strip.y + 8.0, 22.0), None, id("ppl-open"), &[("Attribution", target()), ("Logit lens", target()), ("Inspect tokens", target()), ("Live", target())]);
             }
-            y = if wide { y + h.max(h2) } else { y2 + h2 } + 14.0;
-            // Held against plainer guessers, and the words that cost most.
+            y = stage.bottom() + 12.0;
+            // Held against plainer guessers, all on one line.
             let mut rows: Vec<(String, f64, bool)> = vec![(tr("This text"), r.per_char(), true)];
             if let Some(k) = kept {
                 rows.push((trf("Kept: {} by {}", &[&short(&k.text, 18), &k.model]), k.reading.per_char(), false));
             }
             rows.extend(o.beside.iter().map(|b| (b.name.clone(), b.per_char, false)));
-            let ph = 52.0 + 40.0 * rows.len() as f32;
-            let half = if wide { (a.w - 14.0) / 2.0 } else { a.w };
-            let inner = ui.panel(ui.at(a, 0.0, half, y, ph), &tr("Bits per character, beside others"));
-            let top = rows.iter().map(|x| x.1).filter(|v| v.is_finite()).fold(1e-9, f64::max);
-            for (i, (name, v, mine)) in rows.iter().enumerate() {
-                let yy = inner.y + i as f32 * 40.0;
-                ui.label(ui.at(inner, 0.0, inner.w - 60.0, yy, 18.0), &own(ui, name), 12.5, if *mine { Font::Medium } else { Font::Regular }, if *mine { t.ink } else { t.ink2 });
-                let vr = ui.at(inner, inner.w - 56.0, 56.0, yy, 18.0);
-                if ui.state.rtl { ui.label(Rect::new(vr.x, vr.y, vr.w, vr.h), &n2(*v), 12.5, Font::Medium, t.ink) } else { ui.label_right(vr, &n2(*v), 12.5, Font::Medium, t.ink) }
-                bar(ui, Rect::new(inner.x, yy + 22.0, inner.w, 6.0), (*v / top) as f32, if *mine { t.series } else { t.muted });
-            }
+            y += on_one_line(ui, Rect::new(a.x, y, a.w, 10.0), &tr("Bits per character, beside others"), &rows) + 12.0;
             let differ = kept.as_ref().filter(|k| k.text == o.text).map(|k| apart(&k.reading, r)).unwrap_or_default();
-            let (px, py) = if wide { (half + 14.0, y) } else { (0.0, y + ph + 14.0) };
-            let fit = rows.len() * 40 / 26;
-            if differ.is_empty() {
-                let inner = ui.panel(ui.at(a, px, half, py, ph), &tr("Words that surprised it most"));
-                for (i, w) in hardest(r, fit).iter().enumerate() {
-                    let yy = inner.y + i as f32 * 26.0;
-                    let guess = r.pieces[w.start].expected.first().map(|e| e.0.trim().to_string()).unwrap_or_default();
-                    let line = ui.at(inner, 0.0, inner.w, yy, 24.0);
-                    if ui.hover(line) {
-                        ui.canvas.fill_round_rect(line, 5.0, t.wash);
-                        ui.set_cursor(modeldive_ui::Cursor::Hand);
-                    }
-                    modeldive_ui::audit::bind("choose");
-                    if ui.clicked(line) {
-                        chosen = Some(w.start);
-                    }
-                    ui.label(ui.at(inner, 0.0, inner.w * 0.36, yy, 24.0), &own(ui, r.span_text(w).trim()), 13.0, Font::Medium, t.ink);
-                    let (gr, br) = (ui.at(inner, inner.w * 0.38, inner.w * 0.38, yy, 24.0), ui.at(inner, inner.w * 0.78, inner.w * 0.22, yy, 24.0));
-                    if !guess.is_empty() {
-                        ui.label(gr, &trf("expected “{}”", &[&shown(&guess)]), 12.0, Font::Regular, t.ink2);
-                    }
-                    ui.label(br, &trf("{} bits", &[&n2(r.span_bits(w))]), 12.0, Font::Regular, t.ink2);
-                }
-            } else {
-                let inner = ui.panel(ui.at(a, px, half, py, ph), &tr("Where the kept reading and this one differ"));
+            if !differ.is_empty() {
+                let fit = differ.len().min(8);
+                let ph = 48.0 + 26.0 * fit as f32;
+                let inner = ui.panel(Rect::new(a.x, y, a.w, ph), &tr("Where the kept reading and this one differ"));
                 for (i, (w, was, now)) in differ.iter().take(fit).enumerate() {
                     let yy = inner.y + i as f32 * 26.0;
                     ui.label(ui.at(inner, 0.0, inner.w * 0.4, yy, 24.0), &own(ui, w), 13.0, Font::Medium, t.ink);
                     let c = t.diverge[usize::from(now > was)];
                     ui.label(ui.at(inner, inner.w * 0.42, inner.w * 0.58, yy, 24.0), &trf("{} bits before, {} now", &[&n2(*was), &n2(*now)]), 12.0, Font::Regular, c);
                 }
+                y += ph + 14.0;
             }
-            y = py + ph + 14.0;
-            // The surprise along the text, averaged when there are more tokens than points.
-            let inner = ui.panel(Rect::new(a.x, y, a.w, 190.0), &tr("Surprise along the text, in bits"));
-            let each = r.pieces.len().div_ceil(300).max(1);
-            let v: Vec<f32> = r.pieces.chunks(each).map(|c| c.iter().map(|p| p.nats).sum::<f32>() / c.len() as f32 / std::f32::consts::LN_2).collect();
-            let at = charts::line_chart(ui, inner, &[Series { name: &tr("surprise"), values: &v, color: t.series }], &|i| util::visible(&r.pieces[(i * each).min(r.pieces.len() - 1)..(i * each + each).min(r.pieces.len())].iter().take(12).map(|p| p.text.as_str()).collect::<String>()));
-            if let Some(i) = at.filter(|_| ui.input.pressed) {
-                chosen = Some((i * each).min(r.pieces.len() - 1));
+            // A long text once more as one line: its hills do not fit on the page together.
+            if r.pieces.len() > 400 {
+                let inner = ui.panel(Rect::new(a.x, y, a.w, 190.0), &tr("Surprise along the text, in bits"));
+                let each = r.pieces.len().div_ceil(300).max(1);
+                let v: Vec<f32> = r.pieces.chunks(each).map(|c| c.iter().map(|p| p.nats).sum::<f32>() / c.len() as f32 / std::f32::consts::LN_2).collect();
+                let at = charts::line_chart(ui, inner, &[Series { name: &tr("surprise"), values: &v, color: t.series }], &|i| util::visible(&r.pieces[(i * each).min(r.pieces.len() - 1)..(i * each + each).min(r.pieces.len())].iter().take(12).map(|p| p.text.as_str()).collect::<String>()));
+                if let Some(i) = at.filter(|_| ui.input.pressed) {
+                    chosen = Some((i * each).min(r.pieces.len() - 1));
+                }
+                y += 200.0;
             }
-            y + 200.0 - a.y
+            y - a.y
         });
         self.unit = unit;
         self.chosen = if clear { None } else { chosen };
@@ -1023,27 +1004,265 @@ fn coloured(ui: &mut Ui, r: Rect, read: &Reading, widths: &[f32], unit: usize, c
     (y + 30.0 - r.y, hit)
 }
 
-/// What the model thought would come at one place. Returns the panel's height.
-fn expected(ui: &mut Ui, r: Rect, read: &Reading, i: usize, with_open: bool) -> f32 {
+/// The parts of a text that are shaded and stand as one hill each.
+fn parts(read: &Reading, unit: usize) -> Vec<std::ops::Range<usize>> {
+    match unit {
+        0 => (0..read.pieces.len()).map(|i| i..i + 1).collect(),
+        1 => read.words.clone(),
+        _ => read.sentences.clone(),
+    }
+}
+
+/// Where each token stands when the text is set `scale` times its measured size on lines `w`
+/// wide: (line, x, width). A word is kept whole where it fits.
+fn set_text(w: f32, scale: f32, widths: &[f32], read: &Reading) -> (Vec<(usize, f32, f32)>, usize) {
+    let (mut x, mut row) = (0.0f32, 0usize);
+    let mut out = vec![(0, 0.0, 0.0); read.pieces.len()];
+    for word in &read.words {
+        let whole: f32 = word.clone().map(|i| widths.get(i).copied().unwrap_or(0.0) * scale).sum();
+        if x > 0.0 && x + whole > w && whole <= w {
+            (x, row) = (0.0, row + 1);
+        }
+        for i in word.clone() {
+            let pw = widths.get(i).copied().unwrap_or(0.0) * scale;
+            if x > 0.0 && x + pw > w {
+                (x, row) = (0.0, row + 1);
+            }
+            if let Some(o) = out.get_mut(i) {
+                *o = (row, x, pw);
+            }
+            x += pw;
+            if read.pieces[i].text.contains('\n') {
+                (x, row) = (0.0, row + 1);
+            }
+        }
+    }
+    (out, row + 1)
+}
+
+/// How tall a line of the landscape is, the size of its letters, and how many lines there are:
+/// the largest letters with which the hills still have room.
+fn rows_for(w: f32, h: f32, widths: &[f32], read: &Reading, _unit: usize) -> (f32, f32, usize) {
+    for size in [24.0, 21.0, 18.0, 16.0] {
+        let n = set_text(w, size / 14.0, widths, read).1;
+        if h / n as f32 >= 88.0 {
+            return ((h / n as f32).min(320.0), size, n);
+        }
+    }
+    let n = set_text(w, 1.0, widths, read).1;
+    ((h / n as f32).clamp(66.0, 320.0), 14.0, n)
+}
+
+/// The text over the page with the surprise at each token, word or sentence as hills over it.
+/// Returns the first token of the part clicked.
+#[allow(clippy::too_many_arguments)]
+fn landscape(ui: &mut Ui, r: Rect, read: &Reading, widths: &[f32], (unit, size, rows): (usize, f32, usize), chosen: usize, grown: f32, seen: Rect) -> Option<usize> {
     let t = ui.theme.clone();
-    let Some(p) = read.pieces.get(i) else { return 0.0 };
+    let rtl = right_to_left(read);
+    let (at, _) = set_text(r.w, size / 14.0, widths, read);
+    let row_h = r.h / rows.max(1) as f32;
+    let text_h = size + 8.0;
+    let groups = parts(read, unit);
+    let mean = |g: &std::ops::Range<usize>| read.span_bits(g) / g.len().max(1) as f64;
+    let most = groups.iter().map(&mean).fold(1e-6, f64::max);
+    // The three highest hills say how high they are.
+    let mut order: Vec<usize> = (0..groups.len()).collect();
+    order.sort_by(|a, b| mean(&groups[*b]).total_cmp(&mean(&groups[*a])));
+    let named: Vec<usize> = order.into_iter().take(3).collect();
+    let place = |x: f32, w: f32| if rtl { r.right() - x - w } else { r.x + x };
+    let mut hit = None;
+    let mut hills: Vec<Vec<(f32, f32)>> = vec![Vec::new(); rows];
+    let mut tops: Vec<(usize, f32, f32, f64)> = Vec::new();
+    for (k, g) in groups.iter().enumerate() {
+        let v = mean(g);
+        let up = (v / most) as f32 * (row_h - text_h - 26.0).max(12.0) * grown;
+        // A part that runs over lines has a hill on each.
+        let mut i = g.start;
+        while i < g.end {
+            let row = at[i].0;
+            let mut j = i;
+            while j + 1 < g.end && at[j + 1].0 == row {
+                j += 1;
+            }
+            let (x0, x1) = (at[i].1, at[j].1 + at[j].2);
+            let base = r.y + (row + 1) as f32 * row_h - text_h - 4.0;
+            let left = place(x0, x1 - x0);
+            if x1 > x0 && row < rows {
+                // Long parts are flat-topped, single tokens come to a point.
+                let slope = ((x1 - x0) * 0.35).min(14.0);
+                if x1 - x0 > 34.0 {
+                    hills[row].push((left + slope, base - up));
+                    hills[row].push((left + x1 - x0 - slope, base - up));
+                } else {
+                    hills[row].push((left + (x1 - x0) / 2.0, base - up));
+                }
+                if named.contains(&k) && i == g.start {
+                    tops.push((row, left + (x1 - x0) / 2.0, base - up, v));
+                }
+            }
+            i = j + 1;
+        }
+    }
+    for (row, pts) in hills.iter_mut().enumerate() {
+        let base = r.y + (row + 1) as f32 * row_h - text_h - 4.0;
+        if pts.is_empty() || base < seen.y - 10.0 || base - row_h > seen.bottom() {
+            continue;
+        }
+        pts.sort_by(|a, b| a.0.total_cmp(&b.0));
+        // Eased from point to point, so that it reads as land.
+        let mut soft = vec![(pts[0].0 - 5.0, base)];
+        for w in pts.windows(2) {
+            for q in 0..6 {
+                let u = q as f32 / 6.0;
+                let e = u * u * (3.0 - 2.0 * u);
+                soft.push((w[0].0 + (w[1].0 - w[0].0) * u, w[0].1 + (w[1].1 - w[0].1) * e));
+            }
+        }
+        soft.push(pts[pts.len() - 1]);
+        soft.push((pts[pts.len() - 1].0 + 5.0, base));
+        ui.canvas.fill_under(&soft, base, t.warning.with_alpha(0.24));
+        ui.canvas.polyline(&soft, 1.8, t.warning);
+        ui.canvas.line(r.x, base, r.right(), base, 1.0, t.border);
+    }
+    for g in &groups {
+        let on = g.contains(&chosen);
+        let shade = t.warning.with_alpha((0.04 + 0.56 * (mean(g) / FULL).min(1.0)) as f32);
+        for i in g.clone() {
+            let (row, x, w) = at[i];
+            let y = r.y + (row + 1) as f32 * row_h - text_h;
+            let c = Rect::new(place(x, w), y, w, text_h - 3.0);
+            if w <= 0.0 || c.bottom() < seen.y || c.y > seen.bottom() {
+                continue;
+            }
+            ui.canvas.fill_round_rect(c, 3.0, if on { t.series.with_alpha(0.28) } else { shade });
+            // Joined scripts are drawn a word at a time, or their letters would come apart.
+            if !rtl {
+                ui.text.draw(ui.canvas, &util::visible(&read.pieces[i].text), c.x, c.y + size + 1.0, size, Font::Regular, t.ink);
+            }
+            let col = Rect::new(c.x, y - row_h + text_h, c.w, row_h);
+            if ui.hover(col) {
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                ui.canvas.line(c.x + c.w / 2.0, col.y + 6.0, c.x + c.w / 2.0, c.y - 4.0, 1.0, t.ink2.with_alpha(0.5));
+                let bits = read.span_bits(g);
+                let mut tip = if g.len() == 1 { trf("{} bits · chance {} · place {}", &[&n2(bits), &pct((-bits).exp2()), &read.pieces[g.start].rank]) } else { trf("{} bits over {} tokens", &[&n2(bits), &g.len()]) };
+                if let Some(e) = read.pieces[g.start].expected.first() {
+                    tip = format!("{tip}\n{}", trf("expected “{}”", &[&shown(&e.0)]));
+                }
+                ui.tip_here(tip);
+                if ui.clicked(col) {
+                    hit = Some(g.start);
+                }
+            }
+        }
+    }
+    if rtl {
+        for word in &read.words {
+            let (Some(first), Some(last)) = (at.get(word.start), at.get(word.end.saturating_sub(1))) else { continue };
+            let y = r.y + (first.0 + 1) as f32 * row_h - text_h;
+            ui.text.draw(ui.canvas, &util::visible(&read.span_text(word)), place(first.1, last.1 + last.2 - first.1), y + size + 1.0, size, Font::Regular, t.ink);
+        }
+    }
+    // The chosen place is a mast over its token.
+    if let Some((row, x, w)) = at.get(chosen).copied() {
+        let base = r.y + (row + 1) as f32 * row_h - text_h - 4.0;
+        let x = place(x, w) + w / 2.0;
+        let g = groups.iter().find(|g| g.contains(&chosen));
+        let up = g.map_or(0.0, |g| (mean(g) / most) as f32) * (row_h - text_h - 26.0).max(12.0) * grown;
+        ui.canvas.line(x, base, x, base - up, 1.6, t.series);
+        ui.canvas.fill_circle(x, base - up, 5.0, t.series);
+    }
+    for (_, x, y, v) in tops {
+        let say = trf("{} bits", &[&n2(v)]);
+        let w = ui.text_width(&say, 11.5, Font::Bold) + 6.0;
+        ui.label_center(Rect::new((x - w / 2.0).clamp(r.x, (r.right() - w).max(r.x)), y - 21.0, w, 15.0), &say, 11.5, Font::Bold, t.ink);
+    }
+    hit
+}
+
+/// Values on one line, each named where it stands; the first kind (`true`) is the one shown.
+/// Returns the height drawn.
+fn on_one_line(ui: &mut Ui, r: Rect, title: &str, rows: &[(String, f64, bool)]) -> f32 {
+    let t = ui.theme.clone();
+    let r = Rect::new(r.x, r.y, r.w, 118.0);
+    let inner = ui.panel(r, title);
+    let mut v: Vec<&(String, f64, bool)> = rows.iter().filter(|x| x.1.is_finite()).collect();
+    v.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let (Some(low), Some(top)) = (v.first().map(|x| x.1), v.last().map(|x| x.1)) else { return r.h };
+    let track = Rect::new(inner.x + 12.0, inner.y + 14.0, inner.w - 24.0, 2.0);
+    ui.canvas.fill_round_rect(track, 1.0, t.border);
+    let rtl = ui.state.rtl;
+    let place = |v: f64| {
+        let u = (0.06 + 0.88 * (v - low) / (top - low).max(1e-9)).clamp(0.0, 1.0) as f32;
+        if rtl { track.right() - u * track.w } else { track.x + u * track.w }
+    };
+    let most = (inner.w / v.len().max(1) as f32 - 8.0).max(40.0);
+    // The names keep clear of each other: pushed along from one side, then back from the other.
+    let names: Vec<(String, f32)> = v.iter().map(|x| { let n = own(ui, &x.0); let w = ui.text_width(&n, 12.0, Font::Medium).max(ui.text_width(&n2(x.1), 12.0, Font::Bold)) + 6.0; (n, w.min(most)) }).collect();
+    let mut order: Vec<usize> = (0..v.len()).collect();
+    order.sort_by(|a, b| place(v[*a].1).total_cmp(&place(v[*b].1)));
+    let mut at = vec![0f32; v.len()];
+    let mut from = inner.x;
+    for &i in &order {
+        at[i] = (place(v[i].1) - names[i].1 / 2.0).max(from);
+        from = at[i] + names[i].1 + 8.0;
+    }
+    let mut to = inner.right();
+    for &i in order.iter().rev() {
+        at[i] = at[i].min(to - names[i].1);
+        to = at[i] - 8.0;
+    }
+    for i in 0..v.len() {
+        let (x, mine) = (place(v[i].1), v[i].2);
+        let mid = at[i] + names[i].1 / 2.0;
+        ui.canvas.line(x, track.y + 1.0, mid, inner.y + 34.0, 1.0, if mine { t.series } else { t.border });
+        let c = Rect::new(at[i], inner.y + 34.0, names[i].1, 16.0);
+        ui.label_center(c, &names[i].0, 12.0, if mine { Font::Bold } else { Font::Regular }, if mine { t.ink } else { t.ink2 });
+        ui.label_center(Rect::new(c.x, c.y + 16.0, c.w, 16.0), &n2(v[i].1), 12.0, Font::Bold, t.ink);
+        ui.tooltip(Rect::new(c.x, c.y, c.w, 32.0), format!("{} · {}", v[i].0, n2(v[i].1)));
+    }
+    for x in &v {
+        if x.2 {
+            ui.canvas.fill_circle(place(x.1), track.y + 1.0, 7.0, t.series);
+        } else {
+            ui.canvas.fill_circle(place(x.1), track.y + 1.0, 5.0, t.surface);
+            ui.canvas.stroke_circle(place(x.1), track.y + 1.0, 5.0, 1.8, t.ink2);
+        }
+    }
+    r.h
+}
+
+/// What the model thought would come at one place: every guess a disc as large as its chance,
+/// and what came in the end. `keep` is left free at the far end.
+fn expected(ui: &mut Ui, r: Rect, read: &Reading, i: usize, keep: f32) {
+    let t = ui.theme.clone();
+    let Some(p) = read.pieces.get(i) else { return };
     let before: String = std::iter::once(read.lead.as_str()).chain(read.pieces[..i].iter().map(|p| p.text.as_str())).collect();
     let n = before.chars().count();
     let tail: String = before.chars().skip(n.saturating_sub(26)).collect();
-    let h = 118.0 + p.expected.len() as f32 * 24.0 + if with_open { 34.0 } else { 0.0 };
-    let r = Rect::new(r.x, r.y, r.w, h);
-    let inner = ui.panel(r, &tr("What it expected here"));
     let after = if n > 26 { format!("…{tail}") } else { tail };
-    ui.label(ui.at(inner, 0.0, inner.w, inner.y - 2.0, 18.0), &trf("after “{}”", &[&util::visible(&after)]), 12.0, Font::Regular, t.muted);
-    let mut y = inner.y + 20.0;
-    for (s, q) in &p.expected {
+    let nw = (r.w * 0.27).clamp(120.0, 230.0);
+    ui.label(ui.at(r, 0.0, nw, r.y + 8.0, 18.0), &tr("What it expected here"), 12.5, Font::Bold, t.ink);
+    ui.label(ui.at(r, 0.0, nw, r.y + 27.0, 18.0), &trf("after “{}”", &[&util::visible(&after)]), 12.0, Font::Regular, t.muted);
+    ui.label(ui.at(r, 0.0, nw, r.y + 50.0, 18.0), &trf("What came: “{}”", &[&shown(&p.text)]), 12.5, Font::Medium, t.ink);
+    ui.label(ui.at(r, 0.0, nw, r.y + 68.0, 18.0), &trf("place {}, {} bits", &[&thousands(u64::from(p.rank)), &n2(f64::from(p.nats) / std::f64::consts::LN_2)]), 12.0, Font::Regular, t.ink2);
+    let room = ui.at(r, nw + 10.0, (r.w - nw - keep - 24.0).max(40.0), r.y, r.h);
+    let k = p.expected.len().clamp(1, 8);
+    let each = room.w / k as f32;
+    let largest = p.expected.iter().map(|e| e.1).fold(1e-6f32, f32::max);
+    let full = (each * 0.44).min(34.0);
+    for (j, (s, q)) in p.expected.iter().take(8).enumerate() {
+        if each < 34.0 && j as f32 * 34.0 > room.w {
+            break;
+        }
         let same = *s == p.text || (s.trim() == p.text.trim() && !s.trim().is_empty());
-        ui.label(ui.at(inner, 0.0, inner.w * 0.42, y, 20.0), &own(ui, &format!("“{}”", shown(s))), 12.5, if same { Font::Bold } else { Font::Regular }, if same { t.series_strong } else { t.ink });
-        bar(ui, ui.at(inner, inner.w * 0.44, inner.w * 0.32, y + 7.0, 6.0), *q, t.series);
-        ui.label(ui.at(inner, inner.w * 0.79, inner.w * 0.21, y, 20.0), &pct(f64::from(*q)), 11.5, Font::Regular, t.ink2);
-        y += 24.0;
+        let c = ui.at(room, j as f32 * each, each, room.y, room.h);
+        let (x, y) = (c.x + c.w / 2.0, room.y + 40.0);
+        let rad = (full * (q / largest).sqrt()).max(4.0);
+        ui.canvas.fill_circle(x, y, rad, if same { t.good } else { t.series }.with_alpha(0.26 + 0.4 * (q / largest)));
+        if same {
+            ui.canvas.stroke_circle(x, y, rad + 3.0, 1.6, t.good);
+        }
+        ui.label_center(Rect::new(c.x, y - 9.0, c.w, 18.0), &own(ui, &shown(s)), 13.0, Font::Bold, t.ink);
+        ui.label_center(Rect::new(c.x, room.y + 78.0, c.w, 16.0), &pct(f64::from(*q)), 11.5, Font::Medium, t.ink2);
     }
-    ui.label(ui.at(inner, 0.0, inner.w, y + 2.0, 18.0), &trf("What came: “{}”", &[&shown(&p.text)]), 12.5, Font::Medium, t.ink);
-    ui.label(ui.at(inner, 0.0, inner.w, y + 20.0, 18.0), &trf("place {}, {} bits", &[&thousands(u64::from(p.rank)), &n2(f64::from(p.nats) / std::f64::consts::LN_2)]), 12.0, Font::Regular, t.ink2);
-    h
 }

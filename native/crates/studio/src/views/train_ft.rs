@@ -844,7 +844,7 @@ impl FineTune {
         ui.scroll(id("ft-blueprint-scroll"), inner_box, |ui, a| {
             let mut y = a.y;
             // 1) Dynamic visual LoRA / DPO architecture schematic card.
-            let diag = Rect::new(a.x, y, a.w, 146.0);
+            let diag = Rect::new(a.x, y, a.w, if is_pref { 174.0 } else { 250.0 });
             ui.canvas.fill_round_rect(diag, 10.0, t.surface.mix(accent, if t.dark { 0.08 } else { 0.03 }));
             ui.canvas.stroke_round_rect(diag, 10.0, 1.0, accent.with_alpha(if t.dark { 0.34 } else { 0.24 }));
             let hdr_lbl = if is_pref {
@@ -853,20 +853,22 @@ impl FineTune {
                 trf("{} Low-Rank Adapter Pipeline", &[&method_lbl])
             };
             ui.label(ui.at(diag, 14.0, diag.w - 28.0, diag.y + 10.0, 18.0), &hdr_lbl, 12.0, Font::Bold, accent);
-            draw_adapter_diagram(ui, Rect::new(diag.x + 14.0, diag.y + 34.0, diag.w - 28.0, 98.0), is_pref, self.method == 1, rank, alpha, accent, ok_col, &t);
-            y += diag.h + 14.0;
-
-            // 2) Live 3-KPI summary strip (Adapter Config, Target Layers, Memory Guard).
-            let kw = (a.w - 20.0) / 3.0;
-            let kpis = [
-                (tr("Adapter"), format!("{method_lbl} · r={rank}")),
-                (tr("Target layers"), format!("{active_mods}/{} linear", MODULES.len())),
-                (tr("Memory guard"), budget.clone()),
+            // The figures of the run stand on the picture.
+            let figures = [
+                (format!("{method_lbl} · r={rank}"), Some(accent), tr("Adapter")),
+                (format!("{active_mods}/{} linear", MODULES.len()), None, tr("Target layers")),
+                (budget.clone(), None, tr("Memory guard")),
             ];
-            for (i, (kl, kv)) in kpis.iter().enumerate() {
-                stat(ui, ui.at(Rect::new(a.x, y, a.w, 60.0), i as f32 * (kw + 10.0), kw, y, 60.0), kl, kv);
+            crate::components::stagecraft::chips(ui, Rect::new(diag.x, diag.y + 22.0, diag.w, 40.0), 12.0, &figures);
+            let inside = Rect::new(diag.x + 14.0, diag.y + 62.0, diag.w - 28.0, diag.h - 70.0);
+            if is_pref {
+                draw_adapter_diagram(ui, inside, is_pref, self.method == 1, rank, alpha, accent, ok_col, &t);
+            } else {
+                // The frozen square of weights, and the two thin matrices that learn.
+                super::convert::lora_picture(ui, inside, 0, rank.parse().unwrap_or(16.0), accent);
+                ui.tooltip(inside, format!("{} · {}\n{} · {}", if self.method == 1 { tr("Frozen Base (4-bit)") } else { tr("Frozen Base W") }, tr("0% weights modified"), trf("Trainable A × B (r={})", &[&rank]), trf("Scale α={} · <1% params", &[&alpha])));
             }
-            y += 74.0;
+            y += diag.h + 14.0;
 
             // 3) 3-Step Readiness Checklist.
             ui.label(ui.at(a, 0.0, a.w, y, 18.0), &tr("Run readiness checklist"), 12.5, Font::Bold, t.ink);
@@ -1133,6 +1135,13 @@ fn draw_adapter_diagram(
     ui.canvas.line(m_out, n1_bot.y + n1_bot.h * 0.5, mid_r, n1_bot.y + n1_bot.h * 0.5, 1.3, accent);
     ui.canvas.line(mid_r, n1_top.y + n1_top.h * 0.5, mid_r, n1_bot.y + n1_bot.h * 0.5, 1.3, wire);
     draw_h_arrow(ui.canvas, mid_r, mid_y, r_edge, ok_col);
+
+    let time = super::build_parts::clock(ui);
+    for (b, c) in [(n1_top, wire), (n1_bot, accent)] {
+        let y = b.y + b.h * 0.5;
+        let way = modeldive_ui::motion::Path::new(vec![(l_edge, mid_y), (mid_l, mid_y), (mid_l, y), (m_in, y), (m_out, y), (mid_r, y), (mid_r, mid_y), (r_edge, mid_y)]);
+        modeldive_ui::motion::particles(ui.canvas, &way, time, 2, 0.25, 3.0, c);
+    }
 
     // Input node.
     ui.canvas.fill_round_rect(n0, 8.0, t.surface);

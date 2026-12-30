@@ -7,7 +7,8 @@ use modeldive_core::{Json, Source};
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
-use super::{empty, error, header, stat, working, View};
+use super::{empty, error, header, working, View};
+use crate::components::stagecraft;
 use crate::jobs::Job;
 use crate::util::{self, arr, f, s};
 use crate::Ctx;
@@ -83,6 +84,10 @@ pub struct Compare {
     waiting: bool,
     filter: String,
     table: crate::components::table::Table,
+    /// When the result shown came: its picture rises from then.
+    since: Option<f64>,
+    /// Whether the list of every tensor is open under the picture.
+    listing: bool,
 }
 
 impl View for Compare {
@@ -309,33 +314,113 @@ impl View for Compare {
         let Some(job) = self.job.as_mut() else { return };
         let j = match job.done() {
             None => {
+                self.since = None;
                 let (k, msg) = job.progress.get();
                 return working(ui, area, &format!("{}…", if msg.is_empty() { tr("Comparing") } else { msg.clone() }), k);
             }
             Some(Err(e)) => return error(ui, area, &e.clone()),
             Some(Ok(j)) => j.clone(),
         };
-        let cards = Rect::new(area.x, area.y, area.w, 64.0).columns(4, 10.0);
-        stat(ui, cards[0], &tr("Changed tensors"), &util::thousands(f(&j, "changed") as u64));
-        stat(ui, cards[1], &tr("Identical"), &util::thousands(f(&j, "identical") as u64));
-        stat(ui, cards[2], &tr("Only in this model"), &arr(&j, "only_in_a").len().to_string());
-        stat(ui, cards[3], &tr("Only in the other"), &arr(&j, "only_in_b").len().to_string());
-        let mut list = area.pad(0.0, 78.0, 0.0, 0.0);
+        // The picture: how far each layer moved, as one line over the model's depth, with the
+        // layer that moved most marked. It rises from the ground when the result comes.
+        let now = ui.input.time;
+        let since = *self.since.get_or_insert(now);
+        let grow = if now > 0.0 { ((now - since) / 1.8).clamp(0.0, 1.0) as f32 } else { 1.0 };
+        if grow < 1.0 {
+            ui.state.animating = true;
+        }
+        // The whole list of tensors is one press away; until then the picture has the page.
+        let all = arr(&j, "tensors");
+        let (stage, mut list) = if self.listing { area.take_top((area.h * 0.45).max(200.0)) } else { (area, Rect::new(area.x, area.bottom(), area.w, 0.0)) };
+        stagecraft::ground(ui, stage);
+        let only = |k: &str| arr(&j, k).len().to_string();
+        stagecraft::chips(ui, stage, 10.0, &[
+            (format!("{} {}", tr("Changed tensors"), util::thousands(f(&j, "changed") as u64)), Some(t.warning), String::new()),
+            (format!("{} {}", tr("Identical"), util::thousands(f(&j, "identical") as u64)), None, String::new()),
+            (format!("{} {}", tr("Only in this model"), only("only_in_a")), None, String::new()),
+            (format!("{} {}", tr("Only in the other"), only("only_in_b")), None, String::new()),
+        ]);
+        let word = tr("Tensors");
+        let bw = ui.button_width(&word).max(90.0);
+        if ui.button(ui.at(stage, stage.w - bw - 10.0, bw, stage.y + 8.0, 28.0), &word, if self.listing { ButtonKind::Primary } else { ButtonKind::Normal }) {
+            self.listing = !self.listing;
+        }
+        // The two models face each other: a column for each layer, a cell for each tensor, this
+        // model above the line and the other below. A scan runs along them; behind it every cell
+        // of the other model takes the heat of how far it moved.
+        let plot = stage.pad(20.0, 52.0, 20.0, 66.0);
+        let mut said = None;
+        if !all.is_empty() && plot.h > 60.0 {
+            let mut groups: Vec<(Option<usize>, Vec<&Json>)> = Vec::new();
+            for r in all {
+                let l = super::model::layer_of(s(r, "name"));
+                match groups.iter_mut().find(|g| g.0 == l) {
+                    Some(g) => g.1.push(r),
+                    None => groups.push((l, vec![r])),
+                }
+            }
+            groups.sort_by_key(|g| g.0.map_or(0, |l| l + 1));
+            let n = groups.len();
+            let tall = groups.iter().map(|g| g.1.len()).max().unwrap_or(1);
+            let colw = (plot.w / n as f32).min(120.0);
+            let x0 = (plot.w - colw * n as f32) / 2.0;
+            let half = plot.h / 2.0 - 12.0;
+            let ch = (half / tall as f32).min(26.0);
+            let mid = plot.y + plot.h / 2.0;
+            let top = all.iter().map(|r| f(r, "relative_change")).fold(1e-12, f64::max);
+            let scan = grow * (n as f32 + 0.5);
+            // The layer that moved most has its number marked.
+            let most = by_layer(all).into_iter().max_by(|a, b| a.1.total_cmp(&b.1)).map(|l| l.0);
+            let names = [ctx.model.as_ref().map(|m| m.name()).unwrap_or_default(), self.other.as_deref().map(|o| std::path::Path::new(o).file_name().map_or(o.to_string(), |n| n.to_string_lossy().to_string())).unwrap_or_default()];
+            ui.label(Rect::new(plot.x, plot.y - 4.0, plot.w, 14.0), &names[0], 11.0, Font::Medium, t.ink2);
+            ui.label(Rect::new(plot.x, plot.bottom() - 10.0, plot.w, 14.0), &names[1], 11.0, Font::Medium, t.ink2);
+            for (g, (layer, rows)) in groups.iter().enumerate() {
+                let col = ui.at(plot, x0 + g as f32 * colw, colw, mid, 0.0);
+                let lit = ((scan - g as f32) / 0.8).clamp(0.0, 1.0);
+                if colw >= 22.0 || g % (30.0 / colw).ceil().max(1.0) as usize == 0 {
+                    let label = layer.map_or("·".to_string(), |l| crate::lang::digits(&l.to_string()));
+                    ui.label_center(Rect::new(col.x - 10.0, mid - 8.0, colw + 20.0, 16.0), &label, 10.5, if *layer == most { Font::Bold } else { Font::Regular }, if *layer == most { t.warning } else { t.muted });
+                }
+                for (k, r) in rows.iter().enumerate() {
+                    let heat = ((f(r, "relative_change") / top) as f32).sqrt() * lit;
+                    let moved = f(r, "relative_change") > 0.0;
+                    let cw = (colw - 4.0).max(2.0);
+                    let above = Rect::new(col.x + 2.0, mid - 12.0 - (k + 1) as f32 * ch, cw, (ch - 2.0).max(1.5));
+                    let below = Rect::new(col.x + 2.0, mid + 12.0 + k as f32 * ch, cw, (ch - 2.0).max(1.5));
+                    let rad = (ch / 4.0).min(5.0);
+                    ui.canvas.fill_round_rect(above, rad, t.series.with_alpha(0.28));
+                    let hot = if moved { t.series.with_alpha(0.28).mix(t.warning, heat.min(0.6) / 0.6).mix(t.critical, ((heat - 0.6) / 0.4).clamp(0.0, 1.0)) } else { t.series.with_alpha(0.28) };
+                    ui.canvas.fill_round_rect(below, rad, hot);
+                    if ui.hover(above) || ui.hover(below) {
+                        ui.canvas.stroke_round_rect(above, rad, 1.6, t.ink);
+                        ui.canvas.stroke_round_rect(below, rad, 1.6, t.ink);
+                        ui.canvas.line(col.x + colw / 2.0, above.bottom(), col.x + colw / 2.0, below.y, 1.2, t.ink.with_alpha(0.5));
+                        said = Some(format!("{} · {} {:.3}% · {} {:.6} · {} {}", s(r, "name"), tr("Relative change"), f(r, "relative_change") * 100.0, tr("Cosine"), f(r, "cosine"), tr("Largest difference"), util::num(f(r, "max_abs_diff"))));
+                    }
+                }
+                if lit > 0.0 && lit < 1.0 {
+                    // The scan itself, on the column it is reading.
+                    ui.canvas.fill_round_rect(Rect::new(col.x, plot.y + 12.0, colw, plot.h - 24.0), 6.0, t.series.with_alpha(0.12));
+                }
+            }
+            ui.canvas.line(plot.x, mid - 11.0, plot.right(), mid - 11.0, 1.0, t.border.with_alpha(0.6));
+            ui.canvas.line(plot.x, mid + 11.0, plot.right(), mid + 11.0, 1.0, t.border.with_alpha(0.6));
+            // Pressing the picture reads it again.
+            if ui.clicked(plot) && now > 0.0 {
+                self.since = Some(now);
+            }
+        }
+        let line = verdict(&j);
+        stagecraft::caption(ui, stage, said.as_deref().unwrap_or(&line), &line, 8.0);
+        if !self.listing {
+            return;
+        }
+        list = list.pad(0.0, 10.0, 0.0, 0.0);
         if j.get("sampled").and_then(Json::as_bool) == Some(true) {
             let note = trf("A model is on Hugging Face: the first {} values of each tensor were compared, not every value.", &[&util::thousands(4096)]);
             let (n, rest) = list.take_top(26.0);
             ui.label(n, &note, 12.0, Font::Regular, t.warning);
             list = rest;
-        }
-        ui.label(Rect::new(list.x, list.y, list.w, 20.0), &verdict(&j), 13.5, Font::Bold, t.ink);
-        list = list.pad(0.0, 30.0, 0.0, 0.0);
-        let layers = by_layer(arr(&j, "tensors"));
-        if layers.len() > 1 && list.h > 330.0 {
-            let (c, rest) = list.take_top(150.0);
-            let inner = ui.panel(c, &tr("How far each layer moved"));
-            let v: Vec<f32> = layers.iter().map(|l| (l.1 * 100.0) as f32).collect();
-            modeldive_ui::charts::bar_chart(ui, inner, &v, &|i| trf("layer {}", &[&layers[i].0]), &|_| t.series);
-            list = rest.pad(0.0, 12.0, 0.0, 0.0);
         }
         let (search, list) = list.take_top(40.0);
         ui.text_field(id("cmp-filter"), search.pad(0.0, 0.0, 0.0, 6.0), &mut self.filter, &tr("Filter tensors"));

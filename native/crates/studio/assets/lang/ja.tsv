@@ -21024,3 +21024,227 @@ Word length k	語の長さ k
 {} takes at most {} letters of A, C, G and T	{}に使えるのは A、C、G、T の文字で最大 {} 文字です
 Show this page flat	このページを平面で表示
 Show this page in space	このページを立体で表示
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	1×1 で縮小、3×3、1×1 で拡大し、スキップ接続を加えます。ResNet-50 以上の深さで使われます。
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	2×2 の転置畳み込みでサイズを 2 倍にし、ダウンステップからのスキップを連結してから、3×3 の畳み込みを 2 回行います。
+3-D Gaussian splats	3D ガウシアンスプラット
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	7×7 の デプスワイズ 畳み込み、LayerNorm、逆ボトルネック型の MLP（×4）、レイヤースケール。Transformer の流儀を取り入れた CNN です。
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	1×1 畳み込みで、すべてのピクセルにクラスのスコアを出します（セマンティックセグメンテーション、マスク、クラス数 = 1 なら深度）。
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	変数の有向グラフで、ノードごとに条件付き確率表を持ちます。パラメータは親の数とともに増えます。
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	カーネルで決まる、関数についての分布です。誘導点を使うと大きなデータにも対応できます。平均と分散を予測します。
+A learned vector per position added to each token. Fixes the longest context at training time.	位置ごとに学習したベクトルを各トークンに足します。最長のコンテキストは学習時に決まります。
+A lighter gated recurrent cell (update and reset gates).	より軽いゲート付き再帰セル（更新ゲートとリセットゲート）です。
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	線形写像の出力を受けるニューロンが、電位を漏らしながら複数のステップにわたってスパイクを出します。代理勾配で学習します。
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	線形アテンション型の再帰（時間混合）とゲート付きのチャネル混合です。学習は Transformer のように並列で、実行は RNN のように動きます。パラメータ数は RWKV-4 に基づきます。v5-v7 では小さな LoRA ミキサーが加わります。
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	方策ヘッド（行動のロジットまたは平均）と価値ヘッドを、別々の MLP に載せます。Stable-Baselines3 と同じ形です。
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	入力・忘却・出力ゲートを持つ再帰セルです。長い系列でも記憶を保ちます。
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	シーンを多数の 3D ガウシアン（位置、スケール、回転、不透明度、球面調和関数の色）で表し、微分可能な形でラスタライズします。パラメータがシーンそのものです。
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	メインのエンコーダと並べて学習する 2 つ目のエンコーダです（CLIP のテキストタワー、2 タワー型の検索器）。独立した Transformer として数えます。メインの流れは変わらずに通り抜けます。
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	小さなラベル LSTM と、すべての（フレーム, ラベル）の組にスコアを付ける結合ネットワークです。ストリーミングに自然に対応します。
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	小さなネットワークがタスクコード z を線形層の重みに変えます。学習されるのはハイパーネットワークのパラメータです。
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	滑らかな ReLU（x × 正規分布の CDF）です。BERT、GPT-2、ViT の標準です。
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	圧縮ガウス方策と 2 つの Q ネットワーク（小さいほうを使用）に、エントロピーボーナスを加えます。
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	潜在パッチに対する Transformer ブロックで、正規化がタイムステップやクラスによって変調されます（シフト・スケール・ゲートの 6 つのベクトル）。
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	プロンプトトークンと画像トークンの間の双方向 Transformer に、アップサンプリングとマスクごとの MLP が続きます。パラメータ数は概算です。
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	ユーザータワーとアイテムタワーがそれぞれの側を埋め込みます。スコアは両者の内積なので、アイテムは前もって計算して検索できます。
+Absolute positions (learned)	絶対位置（学習済み）
+Actor-critic heads (PPO / A2C)	アクター・クリティックのヘッド（PPO / A2C）
+Average pool 2-D	平均プーリング 2D
+Averages each channel over the whole picture: one number per channel for the classifier.	各チャネルを画像全体で平均します。チャネルごとに 1 つの数が分類器に渡されます。
+Averages each k×k window.	k×k の各ウィンドウを平均します。
+BatchNorm 2-D	BatchNorm 2D
+Bayesian network (discrete)	ベイジアンネットワーク（離散）
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	双方向の自己アテンションのあとに MLP が続きます（BERT、ViT、Whisper のエンコーダ）。設定はデコーダ層と同じですが、因果マスクとキャッシュはありません。
+CTC head	CTC ヘッド
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	因果的な自己アテンションのあとに MLP が続き、それぞれに正規化と残差接続が付きます。kv_heads = heads（または 0）は MHA、1 は MQA、その間は GQA です。window > 0 はスライディングウィンドウアテンション、glu = 1 は SwiGLU、experts > 1 は top_k で振り分ける専門家の混合、diff = 1 は差分アテンションです。flash = 1 では逆伝播用のアテンション行列を保持しません。
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	因果的な自己アテンション、エンコーダ出力へのアテンション（mem 個の位置）、そして MLP。T5、BART、Whisper のデコーダです。
+Classical	古典的手法
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	ノードと、その（サンプリングした）隣接ノードの平均を連結します。巨大なグラフにも対応できます。
+Conv 1-D	畳み込み 1D
+Conv 2-D	畳み込み 2D
+ConvNeXt block	ConvNeXt ブロック
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	単語列の出現回数を、平滑化やバックオフとともに使います。パラメータは保存した n-gram（kept）です。
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	系列を重なり合うパッチに切り、それぞれをトークンとして埋め込んで Transformer に渡します。
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	画像を patch×patch の正方形に切り、それぞれをベクトルに射影します。クラストークンと学習した位置を加えます。
+DETR decoder (object queries)	DETR デコーダ（オブジェクトクエリ）
+Decision-transformer embedding	Decision Transformer の埋め込み
+Decoder layer with cross-attention	クロスアテンション付きデコーダ層
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	ブートストラップ標本とランダムな特徴量の部分集合で深い木を作り、平均します。最大の深さで数えます（枝刈りした森はもっと小さくなります）。
+Dense	全結合
+DiT block (adaLN-Zero)	DiT ブロック（adaLN-Zero）
+Differentiable logic layer (neuro-symbolic)	微分可能論理層（ニューロシンボリック）
+Diffusion UNet residual block	拡散 UNet の残差ブロック
+Diffusion timestep embedding	拡散タイムステップの埋め込み
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	複数の膨張率の膨張残差畳み込みを足し合わせます。ボコーダーが長いパターンと短いパターンを聞き取る方法です。
+Duration predictor (TTS)	継続時間予測器（TTS）
+E(n)-equivariant layer (EGNN)	E(n) 同変層（EGNN）
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	点は 1 つが 1 行、太い線は平均です。数値は損失、つまり単語片ごとの驚きの大きさで、すべて予想どおりなら 0 です。
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	各ノードが隣接ノードを平均し（次数で正規化）、共有の線形写像を適用します。
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	各ユニットが、ランダムに選ばれた 2 つの入力に対し、16 種類の 2 入力論理ゲートのどれになるかを学習します。学習後は普通の論理に離散化されます。
+Energy head (scalar)	エネルギーヘッド（スカラー）
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	各エッジが、重みの代わりに学習した 1 次元スプラインを持ちます。ノードは足すだけです。エッジごとに grid + order 個の係数があります。
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	1×1 で拡大し、k×k の デプスワイズ 畳み込みと squeeze-excite を経て、1×1 で元に射影します。形状が変わらないときはスキップを加えます。
+Filters sliding along time (audio, sequences, TCNs).	時間に沿って動くフィルターです（音声、系列、TCN）。
+Flatten	平坦化
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	グリッドのセルとアンカーごとに、ボックス（x, y, w, h）、物体らしさのスコア、クラスのスコアを出します。
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	ガウス潜在変数（VAE の再パラメータ化）
+Gaussian process (sparse, inducing points)	ガウス過程（スパース、誘導点）
+Generative	生成
+Gradient-boosted trees	勾配ブースティング木
+Graph attention (GAT)	グラフアテンション（GAT）
+Graph convolution (GCN)	グラフ畳み込み（GCN）
+Graph isomorphism layer (GIN)	グラフ同型層（GIN）
+Graph readout (mean/sum)	グラフの読み出し（平均/合計）
+GraphSAGE layer	GraphSAGE 層
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm、SiLU、3×3 畳み込みにタイムステップの埋め込みを加えたものを 2 回行い、スキップ接続を付けます。
+HiFi-GAN multi-receptive-field block	HiFi-GAN のマルチ受容野ブロック
+Hidden Markov model	隠れマルコフモデル
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	遷移確率と出力確率を持つ隠れ状態です。Baum-Welch（EM）で当てはめ、Viterbi で復号します。
+Hypernetwork-generated linear	ハイパーネットワークが作る線形層
+KAN layer (learned splines)	KAN 層（学習したスプライン）
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	最後のステップのベクトルだけを残します（系列分類、エンコーダからの予測）。
+Keeps the largest value in each k×k window: halves the picture with stride 2.	k×k の各ウィンドウで最大値を残します。ストライド 2 で画像が半分になります。
+Keypoint heat-map head	キーポイントのヒートマップヘッド
+L2 normalise	L2 正規化
+LSTM	LSTM
+Language-model head	言語モデルヘッド
+Last time step	最後の時間ステップ
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	学習したオブジェクトクエリが画像の特徴量にアテンションを向けます。各クエリがクラス（または該当なし）とボックスを予測し、正解と 1 対 1 で対応付けられます。
+Learned upsampling in time (vocoders go from frames to samples).	時間方向の学習型アップサンプリングです（ボコーダーはフレームから音声サンプルを作ります）。
+Learned upsampling: each input pixel paints a k×k patch of the output.	学習型のアップサンプリングです。入力の各ピクセルが、出力に k×k のパッチを描きます。
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	すべてのピクセルが、ほかのピクセルとテキストエンコーダのトークン（幅 ctx）にアテンションを向けられるようにします。GEGLU MLP 付きです。
+Linear (dense)	線形（全結合）
+Linear model / SVM	線形モデル / SVM
+Linear-chain CRF	線形鎖 CRF
+Liquid time-constant cell	リキッド時定数セル
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	トークン id ごとに、学習したベクトルを 1 つ引きます。埋め込みを共有する場合、この表を出力ヘッドでも使います。
+MBConv (EfficientNet / MobileNetV2)	MBConv（EfficientNet / MobileNetV2）
+Mamba (selective state space)	Mamba（選択的状態空間）
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	浅い木を多数使い、それぞれが前の木の誤差に当てはまります。葉の値に、分割の特徴量としきい値を加えて数えます。勾配降下ではなくブースティングで学習します。
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	符号化した 3D の点（と視線方向）を密度と色に写します。光線に沿ったボリュームレンダリングでピクセルが得られます。
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	別のタワーの特徴量（画像パッチ、音声フレーム）を、言語モデルの隠れ次元に写します。
+Matrix factorisation	行列分解
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	指数ゲートを持つ行列メモリの LSTM を、先に射影で広げるブロックにしたものです。パラメータ数は概算です（ブロック対角の射影）。
+Max pool 2-D	最大プーリング 2D
+Mean and standard deviation over time: one fixed-size vector per utterance.	時間方向の平均と標準偏差です。発話ごとに固定サイズのベクトルが 1 つ得られます。
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	メッセージは距離を使い、座標は相対位置に沿って更新されます。分子を回転や平行移動しても答えは変わりません。
+Modality projector (MLP)	モダリティ射影（MLP）
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	最後の次元に学習した行列を掛け、バイアスを足します。分類、回帰、方策のヘッドです。
+NeRF MLP (positional encoding)	NeRF MLP（位置エンコーディング）
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	隣接ノードを学習したアテンションで重み付けし、複数のヘッドを連結または平均します。
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	時定数が入力によって変わる ODE としてのニューロンです。各シナプスは重み、中心、幅、反転電位を持ちます。
+Norm	正規化
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	バッチ全体で各チャネルを正規化し、推論用に移動統計量を保持します。ある程度の大きさのバッチが必要です。
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	各ベクトルを平均 0、分散 1 に正規化し、学習したスケールとバイアスを適用します。pre-norm（各サブレイヤーの前）は post-norm より安定して学習できます。
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	サンプルごとに、チャネルのグループを正規化します。バッチサイズに左右されません（拡散 UNet、物体検出）。
+Novel	新しい方式
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	入力ごとに 1 つの数を出し、ありそうなデータほど低くなります。コントラスティブダイバージェンスや Langevin のサンプルで学習します。
+One vector and bias per user and per item; the rating is their dot product plus biases.	ユーザーとアイテムのそれぞれに、ベクトルとバイアスが 1 つずつあります。評価値は内積にバイアスを足したものです。
+One vector for the whole graph (graph classification, molecule properties).	グラフ全体で 1 つのベクトルです（グラフ分類、分子の性質）。
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	系列全体で 1 つのベクトルです。クラストークン（mode 0）または平均（mode 1）を使います。
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	クラスごと、特徴量ごとに 1 つの重みです。対数損失ならロジスティック回帰、ヒンジ損失なら線形 SVM になります。
+Patch embedding (+ class token, positions)	パッチ埋め込み（+ クラストークン、位置）
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	ステップごとに、文字集合と空白記号のスコアを出します。CTC 損失はあらゆる対応付けを合計するので、フレーム単位のラベルは不要です（ASR、OCR）。
+Picture columns to a sequence	画像の列を系列に
+Pool tokens (mean / class token)	トークンのプーリング（平均 / クラストークン）
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	各音素が何フレーム続くかを予測します。長さ調整器がその分だけ繰り返します。
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	各位置を語彙全体のスコアに射影します。tied = 1 では埋め込み表を再利用します（新しい重みはありません）。
+Promptable mask decoder (SAM-style)	プロンプト対応マスクデコーダ（SAM 型）
+RL	強化学習
+RMSNorm	RMSNorm
+RNN-T predictor + joint	RNN-T の予測器 + 結合ネットワーク
+RWKV layer (time-mix + channel-mix)	RWKV 層（時間混合 + チャネル混合）
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	特徴マップを列ごとに読みます。幅が時間になります（文字認識、スペクトログラム）。
+Regularisation	正則化
+Repeats each pixel 2×2; usually followed by a conv.	各ピクセルを 2×2 に繰り返します。普通はそのあとに畳み込みが続きます。
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	アテンションを選択的状態空間スキャンに置き換えます。計算量は系列長に比例し、増え続けるキャッシュの代わりに固定サイズの状態を持ちます。
+ResNet basic block	ResNet 基本ブロック
+ResNet bottleneck block	ResNet ボトルネックブロック
+Reshape to a picture	画像の形に変形
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	各ステップの残り報酬和、状態、行動が 3 つのトークンになり、タイムステップの埋め込みが加わります。因果的な Transformer が次の行動を予測します。
+SAC policy + twin Q	SAC 方策 + ツイン Q
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	各ベクトルを二乗平均平方根で割ってそろえます。平均もバイアスも使いません。LayerNorm より軽く、Llama 系モデルの標準です。
+Science	科学
+Second tower (text or image encoder)	2 つ目のタワー（テキストまたは画像エンコーダ）
+Segmentation head (per-pixel classes)	セグメンテーションヘッド（ピクセルごとのクラス）
+Sequence	系列
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	逐次アテンションが、各ステップで見る特徴量を選び（スパースマスク）、行ごとの特徴量の重要度が得られます。パラメータ数は概算です（GLU の特徴量変換器）。
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	短時間フーリエ変換、メルフィルターバンク、対数です。サンプル → メル × フレーム。重みはありません。
+SiLU / Swish	SiLU / Swish
+Sigmoid	シグモイド
+Simple RNN (Elman)	単純な RNN（Elman）
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	ノイズレベルの正弦波特徴量を小さな MLP に通し、すべての残差ブロックの中で足します。画像はそのまま通り抜けます。
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	学習した k×k のフィルターを画像の上で動かします。groups = チャネル数なら デプスワイズ、dil > 1 なら膨張（atrous）畳み込みです。
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	各潜在ベクトルを、K 個の学習したコードのうち最も近いものに置き換えます（ストレートスルー勾配、コミットメント損失）。
+Spatial transformer (self + cross attention)	空間 Transformer（自己 + クロスアテンション）
+Spiking layer (leaky integrate-and-fire)	スパイキング層（漏れ積分発火）
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	チャネルを平均と対数分散に分け、z = 平均 + 標準偏差 × ノイズ をサンプリングします。KL 項が正規分布の近くに保ちます。
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	(-1, 1) に押し込めます。導関数が滑らかで、物理情報ネットワークや小さな方策に向いています。
+Squashes to (0, 1): a probability for one yes/no output.	(0, 1) に押し込めます。はい/いいえの出力 1 つの確率です。
+Statistics pooling (speaker)	統計量プーリング（話者）
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	隣接ノードを学習した自己の重みとともに合計し、MLP に通します。Weisfeiler-Lehman テストと同じ表現力があります。
+Swap channels and time	チャネルと時間の入れ替え
+Swin stage (window attention + merge)	Swin ステージ（ウィンドウアテンション + マージ）
+TabNet decision steps	TabNet の決定ステップ
+Tanh	Tanh
+Temporal conv block (dilated, causal)	時間畳み込みブロック（膨張、因果的）
+Time-series patching (PatchTST)	時系列のパッチ化（PatchTST）
+Transformer decoder layer	Transformer デコーダ層
+Transformer encoder layer	Transformer エンコーダ層
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	シフトしたウィンドウの中でアテンションを行う Transformer 層のあとに、パッチの結合が続きます（4 トークン → 1、幅 ×2）。パラメータ数に小さな相対位置の表は含みません。
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	タグ間の遷移スコアです。学習では系列全体の尤度を最大化し、復号には Viterbi を使います。
+Transposed conv 1-D	転置畳み込み 1D
+Transposed conv 2-D	転置畳み込み 2D
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	転置畳み込みで特徴量をアップサンプリングし、関節ごとに 1 枚のヒートマップにします。ピークがキーポイントです。
+Turns a vector into channels × height × width (a GAN generator's first step).	ベクトルを チャネル × 高さ × 幅 に変えます（GAN の生成器の最初のステップ）。
+Turns any shape into one long vector.	どんな形状も 1 本の長いベクトルに変えます。
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	3×3 の畳み込みを 2 回（BatchNorm、ReLU）行い、2×2 の最大プーリングをかけます。畳み込みの出力は、対応するアップステップへのスキップ用に残します。
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	BatchNorm 付きの 3×3 畳み込みを 2 回と、スキップ接続です（サイズが変わるときは 1×1 の射影）。非常に深いネットワークの学習を可能にします。
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	スキップ付きの因果的な膨張畳み込みを 2 回行います。膨張率 1、2、4… と重ねると、少ない計算で遠い過去まで見えます。
+Two-tower retrieval model	2 タワー型の検索モデル
+UNet down step	UNet のダウンステップ
+UNet up step (with skip)	UNet のアップステップ（スキップ付き）
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	長さ 1 のベクトルにします。内積がコサイン類似度になります（検索、対照学習）。
+Upsample ×2 (nearest)	アップサンプリング ×2（最近傍）
+Vector-quantised codebook	ベクトル量子化コードブック
+YOLO detection head	YOLO 検出ヘッド
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	学習中に、値のランダムな割合 p をゼロにします。小さなデータでの過学習を減らします。大規模な事前学習では普通オフにします。
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[チャネル, 時間] ↔ [時間, チャネル]。畳み込みと Transformer 層の間で使います。
+actions	行動数
+anchors	アンカー数
+classes	クラス数
+codes	コード数
+count	個数
+depth	深さ
+expand	拡大率
+grid	グリッド
+groups	グループ数
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h)。最も単純な再帰で、長い区間では勾配が消えます。
+hidden	隠れ次元
+items	アイテム数
+joints	関節数
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	k 個の重心があり、各行は最も近いものに属します。割り当てと平均を交互に行って当てはめます。
+k-means clustering	k-means クラスタリング
+masks	マスク数
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x)。軽くて頑健です。学習率が高いと、ユニットが死ぬ（ゼロのままになる）ことがあります。
+mode	モード
+n-gram language model	n-gram 言語モデル
+order	次数
+outputs	出力数
+parents	親の数
+queries	クエリ数
+segments	セグメント数
+shared	共有
+states	状態数
+stride	ストライド
+symbols	記号数
+tied	重み共有
+units	ユニット数
+users	ユーザー数
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x × sigmoid(x)。滑らかで、EfficientNet、拡散 UNet、SwiGLU で使われます。
+xLSTM (mLSTM) block	xLSTM（mLSTM）ブロック
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	今は Elo を表示 · {} 票。Bradley–Terry には、どちらの側にも勝ちと負けが必要です。

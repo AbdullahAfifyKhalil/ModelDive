@@ -8,7 +8,8 @@ use modeldive_core::{obj, Json};
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
-use super::{empty, error, stat, working, View};
+use super::{empty, error, working, View};
+use crate::components::stagecraft;
 use crate::jobs::Job;
 use crate::pro::calibration;
 use crate::util::{arr, s};
@@ -24,11 +25,15 @@ pub struct Calibration {
     slices: crate::components::table::Table,
     mistakes: crate::components::table::Table,
     choosing: bool,
+    /// A result has come, or the other curve was asked for: the picture forms again.
+    fresh: bool,
+    /// When it began to form.
+    since: f64,
 }
 
 impl Default for Calibration {
     fn default() -> Self {
-        Calibration { input: String::new(), bins: 15, tab: 0, after: false, job: None, started: false, slices: Default::default(), mistakes: Default::default(), choosing: false }
+        Calibration { input: String::new(), bins: 15, tab: 0, after: false, job: None, started: false, slices: Default::default(), mistakes: Default::default(), choosing: false, fresh: true, since: 0.0 }
     }
 }
 
@@ -47,6 +52,7 @@ impl Calibration {
             return;
         }
         let bins = self.bins;
+        self.fresh = true;
         self.job = Some(
             Job::spawn(move |p| {
                 p.set(0.05, tr("Reading the predictions"));
@@ -63,77 +69,121 @@ impl Calibration {
         self.job.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok())
     }
 
-    fn reliability(&self, ui: &mut Ui, r: Rect, res: &Json) {
+    /// The three chips on the picture: the verdict, how often it is right, and how far its
+    /// confidence is off before and after the fix. The other scores are what pointing says.
+    fn chips(&self, ui: &mut Ui, r: Rect, res: &Json) {
         let t = ui.theme.clone();
-        ui.card(r);
-        let side = (r.h - 84.0).min(r.w * 0.6).max(60.0);
-        let plot = Rect::new(r.x + 54.0, r.y + 20.0, side, side);
-        ui.canvas.fill_rect(plot, t.inset);
-        for k in 0..=4 {
-            let v = k as f32 / 4.0;
-            let y = plot.bottom() - v * plot.h;
-            let x = plot.x + v * plot.w;
-            ui.canvas.line(plot.x, y, plot.right(), y, 1.0, t.grid);
-            ui.canvas.line(x, plot.y, x, plot.bottom(), 1.0, t.grid);
-            ui.label(Rect::new(plot.x - 40.0, y - 8.0, 34.0, 16.0), &format!("{v:.2}"), 10.5, Font::Mono, t.muted);
-            ui.label(Rect::new(x - 14.0, plot.bottom() + 4.0, 34.0, 16.0), &format!("{v:.2}"), 10.5, Font::Mono, t.muted);
+        let before = res.get("before").cloned().unwrap_or(Json::Null);
+        let after = res.get("after").cloned().unwrap_or(Json::Null);
+        let (col, word) = match s(res, "verdict") {
+            "well" => (t.good, tr("Well calibrated")),
+            "slightly" => (t.warning, tr("Slightly miscalibrated")),
+            "fixable" => (t.warning, tr("Miscalibrated, fixed by temperature scaling")),
+            _ => (t.critical, tr("Poorly calibrated")),
+        };
+        let file = std::path::Path::new(s(res, "file")).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let pct = |v: f64| format!("{:.1}%", v * 100.0);
+        let scores = format!("{} {:.4} · {} {:.4}", tr("Brier score"), f(&before, "brier"), tr("Log loss"), f(&before, "nll"));
+        let items = [
+            (word, Some(col), trf("{} rows, {} classes · {}", &[&crate::util::thousands(f(res, "rows") as u64), &f(res, "classes"), &file])),
+            (format!("{} {}", tr("Accuracy"), pct(f(&before, "accuracy"))), None, scores),
+            (format!("{} {} → {}", tr("ECE"), pct(f(&before, "ece")), pct(f(&after, "ece"))), None, format!("{} · {}", tr("Off by, on average (ECE)"), trf("After temperature {}", &[&format!("{:.2}", f(res, "temperature"))]))),
+        ];
+        stagecraft::chips(ui, r, 10.0, &items);
+    }
+
+    /// The picture: how often the model is right against how sure it says it is. A model whose
+    /// confidence can be trusted lies on the diagonal; the points grow away from it when a result
+    /// arrives, and what lies between is the gap.
+    fn reliability(&mut self, ui: &mut Ui, r: Rect, res: &Json) {
+        let t = ui.theme.clone();
+        let now = ui.input.time;
+        if std::mem::take(&mut self.fresh) {
+            self.since = now;
         }
-        ui.canvas.line(plot.x, plot.bottom(), plot.right(), plot.y, 1.5, t.axis);
-        let which = if self.after { "after" } else { "before" };
-        let sc = res.get(which).cloned().unwrap_or(Json::Null);
-        let bins = arr(&sc, "bins");
-        let total: f64 = bins.iter().map(|b| f(b, "count")).sum::<f64>().max(1.0);
-        for b in bins {
-            if f(b, "count") == 0.0 {
-                continue;
-            }
-            let (lo, hi) = (f(b, "lo") as f32, f(b, "hi") as f32);
-            let x0 = plot.x + lo * plot.w + 1.0;
-            let w = (hi - lo) * plot.w - 2.0;
-            let acc = f(b, "accuracy") as f32;
-            let conf = f(b, "confidence") as f32;
-            let bar = Rect::new(x0, plot.bottom() - acc * plot.h, w, acc * plot.h);
-            ui.canvas.fill_rect(bar, t.series.with_alpha(0.85));
-            // The gap to perfect calibration, from accuracy to confidence.
-            let (a, c) = (plot.bottom() - acc * plot.h, plot.bottom() - conf * plot.h);
-            let gap = Rect::new(x0, a.min(c), w, (a - c).abs());
-            ui.canvas.fill_rect(gap, t.critical.with_alpha(0.28));
-            // How many rows fell in the bin, as a strip under the axis.
-            let share = (f(b, "count") / total) as f32;
-            ui.canvas.fill_rect(Rect::new(x0, plot.bottom() + 22.0, w, 4.0 + 18.0 * share), t.muted.with_alpha(0.5));
+        let k = if now > 0.0 { ((now - self.since) / 0.9).clamp(0.0, 1.0) as f32 } else { 1.0 };
+        if k < 1.0 {
+            ui.state.animating = true;
         }
-        ui.label(Rect::new(plot.x, plot.bottom() + 44.0, plot.w, 16.0), &tr("Confidence"), 11.5, Font::Medium, t.ink2);
-        // The legend and reading, beside the plot.
-        let lx = plot.right() + 28.0;
-        let lw = (r.right() - lx - 16.0).max(0.0);
-        if lw < 120.0 {
-            return;
-        }
+        let grow = 1.0 - (1.0 - k) * (1.0 - k);
         let dir = match s(res, "direction") {
             "overconfident" => tr("Overconfident: it is sure more often than it is right."),
             "underconfident" => tr("Underconfident: it is right more often than it says."),
             "balanced" => tr("Over- and underconfidence balance out."),
             _ => String::new(),
         };
-        let mut y = plot.y;
-        ui.label(Rect::new(lx, y, lw, 20.0), &tr("Accuracy in each confidence bin"), 12.5, Font::Bold, t.ink);
-        y += 26.0;
-        for (c, text) in [(t.series, tr("Accuracy")), (t.critical.with_alpha(0.35), tr("Gap to the diagonal")), (t.muted.with_alpha(0.5), tr("Rows in the bin"))] {
-            let row = Rect::new(lx, y, lw, 18.0);
-            let sw = ui.at(row, 0.0, 14.0, y + 3.0, 10.0);
-            ui.canvas.fill_rect(sw, c);
-            let tr_ = ui.at(row, 22.0, lw - 22.0, y, 18.0);
-            ui.label(tr_, &text, 11.5, Font::Regular, t.ink2);
-            y += 22.0;
-        }
-        y += 8.0;
-        if !dir.is_empty() {
-            ui.label(Rect::new(lx, y, lw, 18.0), &dir, 12.0, Font::Regular, t.ink);
-            y += 24.0;
-        }
         let temp = f(res, "temperature");
         let ea = f(res.get("after").unwrap_or(&Json::Null), "ece");
-        ui.label(Rect::new(lx, y, lw, 18.0), &trf("Dividing its scores by {} brings the average gap to {}.", &[&format!("{temp:.2}"), &format!("{:.1}%", ea * 100.0)]), 12.0, Font::Regular, t.ink2);
+        let fix = trf("Dividing its scores by {} brings the average gap to {}.", &[&format!("{temp:.2}"), &format!("{:.1}%", ea * 100.0)]);
+        let say = if dir.is_empty() { fix.clone() } else { dir.clone() };
+        let side = (r.h - 44.0 - 34.0 - 62.0).min(r.w - 110.0).max(60.0);
+        let plot = Rect::new(r.x + (r.w - side) / 2.0 + 14.0, r.y + 46.0, side, side);
+        for i in 0..=4 {
+            let v = i as f32 / 4.0;
+            let y = plot.bottom() - v * plot.h;
+            let x = plot.x + v * plot.w;
+            ui.canvas.line(plot.x, y, plot.right(), y, 1.0, t.grid);
+            ui.canvas.line(x, plot.y, x, plot.bottom(), 1.0, t.grid);
+            ui.label_right(Rect::new(plot.x - 42.0, y - 8.0, 36.0, 16.0), &format!("{v:.2}"), 10.5, Font::Mono, t.muted);
+            ui.label_center(Rect::new(x - 18.0, plot.bottom() + 4.0, 36.0, 16.0), &format!("{v:.2}"), 10.5, Font::Mono, t.muted);
+        }
+        // The diagonal: where a model that can be trusted would lie.
+        for i in 0..24 {
+            let (a, b) = (i as f32 / 24.0, (i as f32 + 0.55) / 24.0);
+            ui.canvas.line(plot.x + a * plot.w, plot.bottom() - a * plot.h, plot.x + b * plot.w, plot.bottom() - b * plot.h, 1.4, t.axis);
+        }
+        let which = if self.after { "after" } else { "before" };
+        let sc = res.get(which).cloned().unwrap_or(Json::Null);
+        let bins: Vec<&Json> = arr(&sc, "bins").iter().filter(|b| f(b, "count") > 0.0).collect();
+        let total: f64 = bins.iter().map(|b| f(b, "count")).sum::<f64>().max(1.0);
+        let at = |c: f32, a: f32| (plot.x + c * plot.w, plot.bottom() - a * plot.h);
+        let pts: Vec<(f32, f32)> = bins.iter().map(|b| { let c = f(b, "confidence") as f32; at(c, c + (f(b, "accuracy") as f32 - c) * grow) }).collect();
+        let diag: Vec<(f32, f32)> = bins.iter().map(|b| { let c = f(b, "confidence") as f32; at(c, c) }).collect();
+        for i in 1..pts.len() {
+            ui.canvas.fill_triangle([pts[i - 1], pts[i], diag[i]], t.critical.with_alpha(0.13));
+            ui.canvas.fill_triangle([pts[i - 1], diag[i], diag[i - 1]], t.critical.with_alpha(0.13));
+        }
+        for (p, d) in pts.iter().zip(&diag) {
+            ui.canvas.line(p.0, p.1, d.0, d.1, 2.0, t.critical.with_alpha(0.55));
+        }
+        ui.canvas.polyline(&pts, 2.2, t.series);
+        // The widest gap is the one marked: a ring that breathes while the picture forms.
+        let worst = (0..bins.len()).max_by(|a, b| (f(bins[*a], "accuracy") - f(bins[*a], "confidence")).abs().total_cmp(&(f(bins[*b], "accuracy") - f(bins[*b], "confidence")).abs()));
+        for (i, b) in bins.iter().enumerate() {
+            let share = (f(b, "count") / total) as f32;
+            let rad = 3.5 + 9.0 * share.sqrt();
+            let p = pts[i];
+            ui.canvas.fill_circle(p.0, p.1, rad + 1.5, t.surface);
+            ui.canvas.fill_circle(p.0, p.1, rad, t.series);
+            if worst == Some(i) && pts.len() > 1 {
+                ui.canvas.stroke_circle(p.0, p.1, rad + 5.0 + 6.0 * (1.0 - grow), 1.6, t.critical.with_alpha(0.35 + 0.5 * grow));
+            }
+            let hit = Rect::new(p.0 - rad - 4.0, p.1 - rad - 4.0, 2.0 * rad + 8.0, 2.0 * rad + 8.0);
+            if ui.hover(hit) {
+                ui.canvas.stroke_circle(p.0, p.1, rad + 3.0, 1.5, t.ink);
+            }
+            ui.tooltip(hit, format!("{} {:.2}–{:.2} · {} {:.1}% · {}", tr("Confidence"), f(b, "lo"), f(b, "hi"), tr("Accuracy"), f(b, "accuracy") * 100.0, crate::util::thousands(f(b, "count") as u64)));
+        }
+        ui.label_center(Rect::new(plot.x, plot.bottom() + 20.0, plot.w, 16.0), &tr("Confidence"), 11.5, Font::Medium, t.ink2);
+        // What the marks are, beside the plot when there is room.
+        let lx = plot.right() + 26.0;
+        let lw = r.right() - lx - 12.0;
+        if lw >= 130.0 {
+            let mut y = plot.y + 4.0;
+            for (n, (c, text)) in [(t.series, tr("Accuracy")), (t.critical.with_alpha(0.5), tr("Gap to the diagonal")), (t.series.with_alpha(0.45), tr("Rows in the bin"))].into_iter().enumerate() {
+                match n {
+                    0 => ui.canvas.line(lx, y + 9.0, lx + 16.0, y + 9.0, 2.2, c),
+                    1 => ui.canvas.line(lx + 8.0, y + 2.0, lx + 8.0, y + 16.0, 2.0, c),
+                    _ => {
+                        ui.canvas.fill_circle(lx + 4.0, y + 9.0, 3.0, c);
+                        ui.canvas.fill_circle(lx + 13.0, y + 9.0, 5.5, c);
+                    }
+                }
+                ui.label(Rect::new(lx + 26.0, y, lw - 26.0, 18.0), &text, 11.5, Font::Regular, t.ink2);
+                y += 24.0;
+            }
+        }
+        stagecraft::caption(ui, r, &say, &format!("{dir} {fix}"), 8.0);
     }
 }
 
@@ -226,6 +276,7 @@ impl View for Calibration {
             }
             "scaled" => {
                 self.after = args.get("on").and_then(Json::as_bool)?;
+                self.fresh = true;
                 Some(if self.after { "after scaling" } else { "before scaling" }.into())
             }
             "read" => Some("read".into()),
@@ -261,7 +312,6 @@ impl View for Calibration {
                 }
             }
         }
-        let t = ui.theme.clone();
         let r = super::header(ui, r, &tr("Calibration"), &tr("Does \"90% sure\" mean right nine times in ten? Bring the predictions of any classifier, probabilities and true labels, and see how far its confidence can be trusted, and the one number that fixes it."));
         let (bar, rest) = r.take_top(44.0);
         let bw = 110.0;
@@ -302,29 +352,6 @@ impl View for Calibration {
             Some(Err(e)) => return error(ui, rest, &e.clone()),
             Some(Ok(j)) => j.clone(),
         };
-        let before = res.get("before").cloned().unwrap_or(Json::Null);
-        let after = res.get("after").cloned().unwrap_or(Json::Null);
-        // The verdict band.
-        let (band, rest) = rest.take_top(70.0);
-        let band = band.pad(0.0, 0.0, 0.0, 10.0);
-        ui.card(band);
-        let (col, word) = match s(&res, "verdict") {
-            "well" => (t.good, tr("Well calibrated")),
-            "slightly" => (t.warning, tr("Slightly miscalibrated")),
-            "fixable" => (t.warning, tr("Miscalibrated, fixed by temperature scaling")),
-            _ => (t.critical, tr("Poorly calibrated")),
-        };
-        ui.canvas.fill_round_rect(ui.at(band, 0.0, 5.0, band.y + 10.0, band.h - 20.0), 2.5, col);
-        let inner = band.pad(18.0, 8.0, 14.0, 6.0);
-        ui.label(Rect::new(inner.x, inner.y, inner.w, 24.0), &word, 16.0, Font::Bold, col);
-        ui.label(Rect::new(inner.x, inner.y + 26.0, inner.w, 18.0), &trf("{} rows, {} classes · {}", &[&crate::util::thousands(f(&res, "rows") as u64), &f(&res, "classes"), &std::path::Path::new(s(&res, "file")).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()]), 11.5, Font::Regular, t.ink2);
-        let (tiles, rest) = rest.take_top(78.0);
-        let ts = tiles.pad(0.0, 0.0, 0.0, 12.0).columns(5, 10.0);
-        stat(ui, ts[0], &tr("Accuracy"), &format!("{:.1}%", f(&before, "accuracy") * 100.0));
-        stat(ui, ts[1], &tr("Off by, on average (ECE)"), &format!("{:.1}%", f(&before, "ece") * 100.0));
-        stat(ui, ts[2], &tr("Brier score"), &format!("{:.4}", f(&before, "brier")));
-        stat(ui, ts[3], &tr("Log loss"), &format!("{:.4}", f(&before, "nll")));
-        stat(ui, ts[4], &trf("After temperature {}", &[&format!("{:.2}", f(&res, "temperature"))]), &format!("{:.1}%", f(&after, "ece") * 100.0));
         let (tabs_r, rest) = rest.take_top(40.0);
         if let Some(k) = super::segmented(ui, ui.at(tabs_r, 0.0, 460.0_f32.min(tabs_r.w), tabs_r.y, 30.0), &TABS, self.tab) {
             self.tab = k;
@@ -334,17 +361,20 @@ impl View for Calibration {
             let w = ui.button_width(&lab).max(140.0);
             if ui.button(ui.at(tabs_r, tabs_r.w - w, w, tabs_r.y, 30.0), &lab, ButtonKind::Normal) {
                 self.after = !self.after;
+                self.fresh = true;
             }
         }
         use crate::components::table::{Column, Value};
+        stagecraft::ground(ui, rest);
+        self.chips(ui, rest, &res);
+        let below = rest.pad(6.0, 40.0, 6.0, 6.0);
         match self.tab {
             0 => self.reliability(ui, rest, &res),
             1 => {
                 let groups: Vec<Json> = arr(&res, "groups").to_vec();
                 if groups.is_empty() {
-                    return empty(ui, rest, &tr("No slices"), &tr("Add a group column (for example language, source or device) to compare accuracy and calibration across slices."));
+                    return empty(ui, below, &tr("No slices"), &tr("Add a group column (for example language, source or device) to compare accuracy and calibration across slices."));
                 }
-                ui.card(rest);
                 let cols = [Column::new(mark("Group"), 0.32), Column::new(mark("Rows"), 0.12), Column::new(mark("Accuracy"), 0.16), Column::new(mark("ECE"), 0.14), Column::new(mark("Brier score"), 0.13), Column::new(mark("Log loss"), 0.13)];
                 let cell = |r: usize, c: usize| {
                     let g = &groups[r];
@@ -361,14 +391,13 @@ impl View for Calibration {
                         _ => n("nll", false),
                     }
                 };
-                self.slices.draw(ui, ctx, "calib-slices", rest.inset(6.0), &cols, groups.len(), 28.0, &cell, None);
+                self.slices.draw(ui, ctx, "calib-slices", below, &cols, groups.len(), 28.0, &cell, None);
             }
             _ => {
                 let ms: Vec<Json> = arr(&res, "mistakes").to_vec();
                 if ms.is_empty() {
-                    return empty(ui, rest, &tr("No mistakes"), &tr("Every row's most likely class is the true one."));
+                    return empty(ui, below, &tr("No mistakes"), &tr("Every row's most likely class is the true one."));
                 }
-                ui.card(rest);
                 let cols = [Column::new(mark("Row"), 0.12), Column::new(mark("True label"), 0.22), Column::new(mark("Predicted"), 0.22), Column::new(mark("Confidence"), 0.18), Column::new(mark("Group"), 0.26)];
                 let cell = |r: usize, c: usize| {
                     let m = &ms[r];
@@ -380,7 +409,7 @@ impl View for Calibration {
                         _ => Value::Text(s(m, "group").to_string()),
                     }
                 };
-                self.mistakes.draw(ui, ctx, "calib-mistakes", rest.inset(6.0), &cols, ms.len(), 28.0, &cell, None);
+                self.mistakes.draw(ui, ctx, "calib-mistakes", below, &cols, ms.len(), 28.0, &cell, None);
             }
         }
     }

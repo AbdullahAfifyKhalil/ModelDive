@@ -38,6 +38,8 @@ pub struct Hardware {
     last_tick: f64,
     clock: std::time::Instant,
     context: f32,
+    /// The part of the machine picture whose facts stay under it (a click chose it).
+    pick: Option<usize>,
 }
 
 impl Default for Hardware {
@@ -65,6 +67,7 @@ impl Default for Hardware {
             last_tick: -1.0,
             clock: std::time::Instant::now(),
             context: 4096.0,
+            pick: None,
         }
     }
 }

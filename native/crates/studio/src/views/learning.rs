@@ -5,12 +5,12 @@
 use modeldive_core::{obj, Json};
 use modeldive_engine::measure_step::{learn, Lesson, Parts, Plan};
 use modeldive_engine::train::llm::Role;
-use modeldive_ui::canvas::Rect;
-use modeldive_ui::charts::{self, Series};
+use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
-use super::creative5::depth_parts::{bar, model_name, numbers, own, pct, say, warn};
-use super::{empty, error, need_engine, working, ActionSpec};
+use super::creative5::depth_parts::{model_name, pct, say, warn};
+use crate::components::stagecraft::{self, Player};
+use super::{error, need_engine, ActionSpec};
 use crate::catalog::spec::{array_of, object, t as ty};
 use crate::components::{act, open_in_menu, open_in_width};
 use crate::jobs::Job;
@@ -20,8 +20,10 @@ use crate::workspace::Target;
 use crate::{Ctx, ModelKind};
 
 const STEPS: [usize; 5] = [1, 3, 5, 10, 20];
-/// Length of the first step as a share of the length of the weights, and its name.
-const SIZES: [(f32, &str); 4] = [(0.001, mark("very small steps")), (0.003, mark("small steps")), (0.01, mark("large steps")), (0.03, mark("very large steps"))];
+/// The greatest length of a step as a share of the length of the weights, the greatest share of
+/// the loss it may aim to take away, and its name. The second is what holds in a large model,
+/// whose slope is so steep that the first alone would throw it far off.
+const SIZES: [(f32, f32, &str); 4] = [(0.001, 0.05, mark("very small steps")), (0.003, 0.15, mark("small steps")), (0.01, 0.4, mark("large steps")), (0.03, 1.0, mark("very large steps"))];
 const SIZE_KEYS: [&str; 4] = ["very_small", "small", "large", "very_large"];
 const PART_KEYS: [&str; 4] = ["all", "attention", "feed_forward", "layer"];
 /// Longer sentences are cut here: every token needs a row of every matrix in memory.
@@ -48,11 +50,17 @@ pub struct Learning {
     layer: usize,
     job: Option<Job<Taught>>,
     run_next: bool,
+    /// The steps walked by themselves once a lesson is done, and which one is shown.
+    player: Player,
+    step: usize,
+    fresh: bool,
+    /// When the sketch shown without a lesson began to move.
+    sketched: Option<f64>,
 }
 
 impl Default for Learning {
     fn default() -> Self {
-        Learning { teach: TEACH.into(), related: RELATED.into(), steps: 3, size: 1, part: 0, layer: 0, job: None, run_next: false }
+        Learning { teach: TEACH.into(), related: RELATED.into(), steps: 3, size: 1, part: 0, layer: 0, job: None, run_next: false, player: Player::default(), step: 0, fresh: false, sketched: None }
     }
 }
 
@@ -152,6 +160,7 @@ impl Learning {
         self.job.as_ref()?.result.as_ref()?.as_ref().ok()
     }
     fn start(&mut self, e: std::sync::Arc<crate::Engine>, model: String) {
+        self.fresh = true;
         let (teach, related, steps) = (self.teach.clone(), self.related.clone(), self.steps);
         let parts = match self.part {
             0 => Parts::All,
@@ -159,7 +168,7 @@ impl Learning {
             2 => Parts::FeedForward,
             _ => Parts::Layer(self.layer.min(e.model.layers().saturating_sub(1))),
         };
-        let size = SIZES[self.size].0;
+        let (size, reach, _) = SIZES[self.size];
         self.job = Some(Job::spawn_model(move |p| {
             let ids = |s: &str| e.tokenizer.with_start(e.tokenizer.encode(s));
             let mut own = ids(&teach);
@@ -167,7 +176,7 @@ impl Learning {
             own.truncate(MOST);
             let mut others = vec![ids(&related), ids(OTHER)];
             others.iter_mut().for_each(|o| o.truncate(MOST));
-            let lesson = learn(&e.model, &own, &others, Plan { steps, size, parts }, &|k| p.set(k as f32, ""))
+            let lesson = learn(&e.model, &own, &others, Plan { steps, size, reach, parts }, &|k| p.set(k as f32, ""))
                 .map_err(|x| x.to_string())?
                 .ok_or_else(|| tr("The gradient is not worked out for this model's kind of layers yet. The other two tabs explain how it was trained."))?;
             let last = f64::from(*lesson.losses.last().unwrap_or(&0.0));
@@ -182,8 +191,8 @@ impl Learning {
         let mut layers = by_layer(l, t.layers);
         layers.sort_by(|a, b| b.1.total_cmp(&a.1));
         format!(
-            "How it learns: {} real steps of gradient descent on “{}”. Mean loss {:.3} before, {} after each step; a random step of the same length gives {:.3}. The related sentence “{}”: {:.3} to {:.3}. An unrelated text: {:.3} to {:.3}. {} Layers that moved most: {}. The model itself was not changed.",
-            t.steps, self.teach, l.losses[0], l.losses[1..].iter().map(|x| format!("{x:.3}")).collect::<Vec<_>>().join(", "), l.random, self.related, l.others[0].0, l.others[0].1, l.others[1].0, l.others[1].1, verdict(t).0,
+            "How it learns: {} real steps of gradient descent on “{}” (each no longer than lowers the loss). Mean loss {:.3} before, {} after each step; a random step of the same length gives {:.3}. The related sentence “{}”: {:.3} to {:.3}. An unrelated text: {:.3} to {:.3}. {} Layers that moved most: {}. The model itself was not changed.",
+            l.losses.len().saturating_sub(1), self.teach, l.losses[0], l.losses[1..].iter().map(|x| format!("{x:.3}")).collect::<Vec<_>>().join(", "), l.random, self.related, l.others[0].0, l.others[0].1, l.others[1].0, l.others[1].1, verdict(t).0,
             layers.iter().take(3).map(|x| format!("{} ({:.4}%)", x.0, x.1 * 100.0)).collect::<Vec<_>>().join(", ")
         )
     }
@@ -191,7 +200,7 @@ impl Learning {
         let Some(t) = self.done() else { return Json::Null };
         let l = &t.lesson;
         obj! {
-            "sentence" => self.teach.clone(), "steps" => t.steps, "part" => PART_KEYS[self.part], "size" => SIZE_KEYS[self.size], "learning_rate" => l.rate,
+            "sentence" => self.teach.clone(), "steps" => t.steps, "part" => PART_KEYS[self.part], "size" => SIZE_KEYS[self.size], "learning_rate" => l.rate, "first_step_length" => l.size, "steps_taken" => l.losses.len().saturating_sub(1), "times_halved" => l.halved,
             "loss_before" => l.losses[0], "loss_after" => *l.losses.last().unwrap_or(&f32::NAN), "loss_after_random_step" => l.random, "fall_promised_by_slope" => l.promised,
             "losses" => Json::Array(l.losses.iter().enumerate().map(|(i, x)| obj! { "step" => i, "loss" => *x }).collect()),
             "others" => Json::Array(["related", "unrelated"].iter().zip(&l.others).map(|(n, o)| obj! { "which" => *n, "loss_before" => o.0, "loss_after" => o.1 }).collect()),
@@ -206,7 +215,7 @@ impl Learning {
             .str("sentence", "The sentence to teach (at most 128 tokens are used).")
             .str("related", "A sentence that says the same thing in other words: did it learn the fact or only the words?")
             .int("steps", "How many steps (default 3).").range(1.0, 50.0)
-            .choice("size", "Length of the first step: 0.1%, 0.3%, 1% or 3% of the length of the weights.", &SIZE_KEYS)
+            .choice("size", "The longest a step may be: 0.1%, 0.3%, 1% or 3% of the length of the weights, and by the slope no more than 5%, 15%, 40% or 100% of the loss. A step that does not lower the loss is halved and tried again.", &SIZE_KEYS)
             .choice("part", "What may change.", &PART_KEYS)
             .int("layer", "The layer, when part is layer.").range(0.0, 1000.0)
             .long()
@@ -241,7 +250,11 @@ impl Learning {
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, body: Rect) {
         if !covers(ctx) {
             self.run_next = false;
-            return empty(ui, body, &tr("Not for this kind of model"), &tr("A real step is taken here with language models. For other kinds, the Train page trains them for real, and the next two tabs explain how."));
+            let k = self.sketch(ui, body, None);
+            let words: Vec<String> = self.teach.split_whitespace().map(String::from).collect();
+            lesson_picture(ui, body, &Shown::sketch(&words, k), ui.theme.muted);
+            stagecraft::caption(ui, body, &tr("Not for this kind of model"), &tr("A real step is taken here with language models. For other kinds, the Train page trains them for real, and the next two tabs explain how."), 10.0);
+            return;
         }
         let Some(e) = need_engine(ui, ctx, body) else { return };
         roomy(ui, "learn-page", body, 480.0, |ui, body| self.page(ui, ctx, body, e));
@@ -268,7 +281,7 @@ impl Learning {
             steps.sort_unstable();
         }
         let step_names: Vec<String> = steps.iter().map(|s| if *s == 1 { tr("1 step") } else { trf("{} steps", &[s]) }).collect();
-        let size_names: Vec<String> = SIZES.iter().map(|s| tr(s.1)).collect();
+        let size_names: Vec<String> = SIZES.iter().map(|s| tr(s.2)).collect();
         let label = if running { tr("Stop") } else { tr("Teach it") };
         let bw = ui.button_width(&label).max(104.0);
         let mut widths = [&step_names, &size_names, &layer_names].map(|v| v.iter().map(|n| ui.text_width(n, 13.0, Font::Regular)).fold(0.0, f32::max) + 40.0);
@@ -306,76 +319,237 @@ impl Learning {
         let Some(job) = self.job.as_mut() else { return };
         match job.done() {
             None => {
+                // While the steps are taken, the picture already moves: how far is how far the work is.
                 let k = job.progress.get().0;
-                return working(ui, body, &tr("Taking real steps down the gradient"), k);
+                ui.state.animating = true;
+                let words: Vec<String> = self.teach.split_whitespace().map(String::from).collect();
+                let tint = ui.theme.series;
+                lesson_picture(ui, body, &Shown::sketch(&words, k.max(((ui.input.time * 0.4).fract()) as f32 * 0.15)), tint);
+                stagecraft::caption(ui, body, &tr("Taking real steps down the gradient"), "", 10.0);
+                return;
             }
-            Some(Err(x)) => return error(ui, body, &x.clone()),
+            Some(Err(x)) => {
+                // What went wrong stays on top, said plainly; the picture of a step stays under it.
+                let x = x.clone();
+                let (top, rest) = body.take_top(96.0);
+                error(ui, top, &x);
+                if rest.h > 150.0 {
+                    let k = self.sketch(ui, rest, None);
+                    let words: Vec<String> = self.teach.split_whitespace().map(String::from).collect();
+                    lesson_picture(ui, rest, &Shown::sketch(&words, k), ui.theme.muted);
+                }
+                return;
+            }
             Some(Ok(_)) => {}
         }
         self.result(ui, ctx, body);
     }
 
-    fn result(&self, ui: &mut Ui, ctx: &mut Ctx, area: Rect) {
+    /// How far the sketch has come (0 to 1): it plays once when first shown, then rests.
+    fn sketch(&mut self, ui: &mut Ui, _r: Rect, _k: Option<f32>) -> f32 {
+        let now = ui.input.time;
+        let since = *self.sketched.get_or_insert(now);
+        let k = if now > 0.0 { ((now - since) / 3.0).clamp(0.0, 1.0) as f32 } else { 1.0 };
+        if k < 1.0 {
+            ui.state.animating = true;
+        }
+        k
+    }
+
+    fn result(&mut self, ui: &mut Ui, ctx: &mut Ctx, area: Rect) {
+        let now = ui.input.time;
+        let (mut player, mut step) = (self.player, self.step);
+        let fresh = std::mem::take(&mut self.fresh);
+        let teach = self.teach.clone();
         let Some(d) = self.done() else { return };
         let l = &d.lesson;
         let t = ui.theme.clone();
+        let n = l.losses.len().max(1);
+        if fresh {
+            // A new lesson walks its steps by itself; where no clock runs it shows the end.
+            step = if player.play(now) { 0 } else { n - 1 };
+        }
+        const SECS: [f64; 3] = [2.4, 1.2, 0.6];
         ui.scroll(id("learn-scroll"), area, |ui, a| {
             let a = clear(ui, a);
             let mut y = a.y;
             let line = |y: f32| Rect::new(a.x, y, a.w, 0.0);
             let (words, bad) = verdict(d);
-            y += if bad { warn(ui, line(y), &words) } else { say(ui, line(y), &words, t.ink) };
             if d.cut {
                 y += warn(ui, line(y), &trf("Only the first {} tokens were taught.", &[&MOST]));
             }
             let (first, last) = (f64::from(l.losses[0]), f64::from(*l.losses.last().unwrap_or(&0.0)));
             let to = |a: f64, b: f64| crate::util::from_to(n2(a), n2(b));
-            y += numbers(ui, line(y), &[
-                (tr("Loss on the sentence"), to(first, last)),
-                (tr("On the related sentence"), to(f64::from(l.others[0].0), f64::from(l.others[0].1))),
-                (tr("On an unrelated text"), to(f64::from(l.others[1].0), f64::from(l.others[1].1))),
-                (tr("After a random step instead"), to(first, f64::from(l.random))),
-            ]) + 8.0;
-            let wide = a.w >= 640.0;
-            let half = if wide { (a.w - 14.0) / 2.0 } else { a.w };
-            // Every word, before and after.
-            let order = { let mut v: Vec<usize> = (0..d.words.len()).collect(); if v.len() > 10 { v.sort_by(|i, j| (l.before[*j] - l.after[*j]).total_cmp(&(l.before[*i] - l.after[*i]))); v.truncate(10); v.sort_unstable(); } v };
-            let ph = 52.0 + 26.0 * order.len() as f32 + 22.0;
-            let title = if d.words.len() > 10 { tr("The ten tokens that gained most") } else { tr("The chance of every token") };
-            let inner = ui.panel(ui.at(a, 0.0, half, y, ph.max(262.0)), &title);
-            for (k, i) in order.iter().enumerate() {
-                let yy = inner.y + k as f32 * 26.0;
-                let (b, c) = (f64::from(-l.before[*i]).exp(), f64::from(-l.after[*i]).exp());
-                ui.label(ui.at(inner, 0.0, inner.w * 0.3, yy, 22.0), &own(ui, &shown(&d.words[*i])), 13.0, Font::Medium, t.ink);
-                let room = inner.w * 0.7 - 118.0;
-                bar(ui, ui.at(inner, inner.w * 0.3 + 4.0, room, yy + 4.0, 5.0), b as f32, t.muted);
-                bar(ui, ui.at(inner, inner.w * 0.3 + 4.0, room, yy + 12.0, 5.0), c as f32, if c >= b { t.series } else { t.critical });
-                let text = crate::util::from_to(pct(b), pct(c));
-                ui.label(ui.at(inner, inner.w - 106.0, 106.0, yy, 22.0), &text, 11.5, Font::Regular, t.ink2);
-            }
-            ui.label(Rect::new(inner.x, inner.y + order.len() as f32 * 26.0 + 2.0, inner.w, 18.0), &tr("Grey before, coloured after."), 11.0, Font::Regular, t.muted);
-            // The loss after every step.
-            let (px, py) = if wide { (half + 14.0, y) } else { (0.0, y + ph.max(262.0) + 14.0) };
-            let inner = ui.panel(ui.at(a, px, half, py, ph.max(262.0)), &tr("Loss after each step"));
-            charts::line_chart(ui, inner, &[Series { name: &tr("the sentence"), values: &l.losses, color: t.series }], &|i| digits(&i.to_string()));
-            y = py + ph.max(262.0) + 14.0;
-            // Where the change went.
-            let rows = by_layer(l, d.layers);
-            let inner = ui.panel(Rect::new(a.x, y, a.w, 250.0), &tr("How far each layer moved, as a share of its weights"));
-            let v: Vec<f32> = rows.iter().map(|x| (x.1 * 100.0) as f32).collect();
-            let chart = Rect::new(inner.x, inner.y, inner.w, inner.h - 34.0);
-            charts::bar_chart(ui, chart, &v, &|i| digits(&rows[i].0.to_string()), &|_| t.series);
+            // The picture has the page: every word climbing, the loss falling, the layers moving.
+            let stage = Rect::new(a.x, y, a.w, (area.h - (y - a.y) - 96.0).max(260.0));
+            stagecraft::ground(ui, stage);
+            stagecraft::chips(ui, stage, 10.0, &[
+                (format!("{} {}", tr("Loss on the sentence"), to(first, last)), Some(if bad { t.warning } else { t.good }), format!("{} {}", tr("After a random step instead"), to(first, f64::from(l.random)))),
+                (format!("{} {}", tr("On the related sentence"), to(f64::from(l.others[0].0), f64::from(l.others[0].1))), None, String::new()),
+                (format!("{} {}", tr("On an unrelated text"), to(f64::from(l.others[1].0), f64::from(l.others[1].1))), None, String::new()),
+            ]);
+            let within = if player.playing && step + 1 < n { player.within(now, SECS) } else { 0.0 };
+            let at = step as f32 + within;
+            // How far the lesson has come at this step: the share of the loss already gone.
+            let loss_at = |x: f32| { let i = (x.floor() as usize).min(n - 1); let j = (i + 1).min(n - 1); l.losses[i] + (l.losses[j] - l.losses[i]) * x.fract() };
+            let span = l.losses[0] - l.losses[n - 1];
+            let far = if n < 2 { 1.0 } else if span.abs() < 1e-9 { at / (n - 1) as f32 } else { ((l.losses[0] - loss_at(at)) / span).clamp(0.0, 1.0) };
+            let order = { let mut v: Vec<usize> = (0..d.words.len()).collect(); if v.len() > 12 { v.sort_by(|i, j| (l.before[*j] - l.after[*j]).total_cmp(&(l.before[*i] - l.after[*i]))); v.truncate(12); v.sort_unstable(); } v };
+            let shown_ = Shown {
+                words: order.iter().map(|i| shown(&d.words[*i])).collect(),
+                before: order.iter().map(|i| (-l.before[*i]).exp()).collect(),
+                after: order.iter().map(|i| (-l.after[*i]).exp()).collect(),
+                losses: l.losses.clone(),
+                layers: by_layer(l, d.layers),
+                far,
+                at,
+                real: true,
+            };
+            lesson_picture(ui, stage.pad(0.0, 0.0, 0.0, 96.0), &shown_, t.series);
+            stagecraft::caption(ui, stage, &stagecraft::one_sentence(&words), &words, 54.0);
+            player.bar(ui, Rect::new(stage.x + 10.0, stage.bottom() - 48.0, stage.w - 20.0, 40.0), id("learn-player"), &mut step, n, SECS, t.series, &|i| digits(&i.to_string()));
+            y += stage.h + 12.0;
+            // Where the change went most, and the way on from there.
             if let Some(m) = l.moved.iter().max_by(|a, b| a.change.total_cmp(&b.change)) {
                 let w = open_in_width(ui);
-                let at = Rect::new(inner.x, inner.bottom() - 24.0, inner.w, 22.0);
+                let at = Rect::new(a.x, y, a.w, 22.0);
                 ui.label(ui.at(at, 0.0, at.w - w - 10.0, at.y, 22.0), &trf("Moved most: the {} matrix of layer {}, by {}.", &[&tr(role_name(m.role)), &m.layer, &share(m.change)]), 12.0, Font::Regular, t.ink2);
-                let target = || Target::new().layer(m.layer).prompt(&self.teach);
+                let target = || Target::new().layer(m.layer).prompt(&teach);
                 open_in_menu(ui, ctx, ui.at(at, at.w - w, w, at.y, 22.0), None, id("learn-open"), &[("Attribution", target()), ("Logit lens", target()), ("Architecture", target()), ("Train", target())]);
+                y += 30.0;
             }
-            y += 264.0;
-            y += say(ui, line(y), &trf("By the slope alone the first step should lower the loss by {}; it lowered it by {}. The model you opened was not changed: the steps were kept beside its weights and are gone now.", &[&n2(l.promised), &n2(f64::from(l.losses[0] - l.losses[1]))]), t.ink2);
+            y += say(ui, line(y), &trf("By the slope alone the first step should lower the loss by {}; it lowered it by {}. The model you opened was not changed: the steps were kept beside its weights and are gone now.", &[&n2(l.promised), &n2(f64::from(l.losses[0] - l.losses.get(1).copied().unwrap_or(l.losses[0])))]), t.ink2);
             y - a.y
         });
+        (self.player, self.step) = (player, step);
+    }
+}
+
+/// What the picture of a lesson is drawn from.
+struct Shown {
+    words: Vec<String>,
+    /// The chance of each word before and after, 0 to 1.
+    before: Vec<f32>,
+    after: Vec<f32>,
+    losses: Vec<f32>,
+    layers: Vec<(usize, f64)>,
+    /// How far the lesson has come, 0 to 1, and the step it stands at.
+    far: f32,
+    at: f32,
+    /// Measured on the open model; a sketch only shows how a step goes.
+    real: bool,
+}
+
+impl Shown {
+    /// The idea of a step without a lesson: the words of the sentence rise, the loss falls and
+    /// the late layers move most. No number of it is shown.
+    fn sketch(words: &[String], far: f32) -> Shown {
+        let n = words.len().clamp(1, 12);
+        Shown {
+            words: words.iter().take(n).cloned().collect(),
+            before: (0..n).map(|i| 0.06 + 0.05 * ((i * 5 % 3) as f32)).collect(),
+            after: (0..n).map(|i| 0.45 + 0.4 * ((i * 7 % 4) as f32 / 4.0)).collect(),
+            losses: (0..6).map(|i| 4.0 * (-(i as f32) * 0.55).exp() + 0.4).collect(),
+            layers: (0..8).map(|i| (i, 0.2 + 0.1 * i as f64)).collect(),
+            far,
+            at: far * 5.0,
+            real: false,
+        }
+    }
+}
+
+/// The picture of a lesson in `r`: every word as a column on which its chance climbs from where
+/// it was (the ring) to where it is now (the dot); beside it the loss falling step by step with
+/// the step shown marked, and under that the layers, each warming by how far it has moved.
+fn lesson_picture(ui: &mut Ui, r: Rect, d: &Shown, tint: Color) {
+    let t = ui.theme.clone();
+    let room = r.pad(20.0, 50.0, 20.0, 14.0);
+    if room.w < 160.0 || room.h < 70.0 || d.words.is_empty() {
+        return;
+    }
+    if !d.real {
+        stagecraft::chips(ui, r, 12.0, &[(tr("Sketch: illustrative numbers."), Some(t.warning), String::new())]);
+    }
+    let wide = room.w >= 520.0;
+    let (left, right) = if wide { let (l, rr) = ui.lead(room, room.w * 0.6); (l, rr) } else { (room, Rect::new(0.0, 0.0, 0.0, 0.0)) };
+    // The words.
+    let n = d.words.len();
+    let colw = (left.w - if wide { 18.0 } else { 0.0 }) / n as f32;
+    let (top, base) = (left.y + 26.0, left.bottom() - 34.0);
+    let py = |p: f32| base - p.clamp(0.0, 1.0) * (base - top);
+    ui.canvas.line(left.x, base, left.x + colw * n as f32, base, 1.0, t.border);
+    ui.canvas.line(left.x, top, left.x + colw * n as f32, top, 1.0, t.grid);
+    for i in 0..n {
+        let col = ui.at(left, i as f32 * colw, colw, top, base - top);
+        let x = col.x + colw / 2.0;
+        let (b, a) = (d.before[i], d.after[i]);
+        let now = b + (a - b) * d.far;
+        let c = if a >= b { tint } else { t.critical };
+        ui.canvas.line(x, top, x, base, 1.0, t.grid);
+        ui.canvas.line(x, py(b), x, py(now), (colw * 0.18).clamp(3.0, 9.0), c.with_alpha(0.3));
+        ui.canvas.fill_circle(x, py(b), 5.0, t.surface);
+        ui.canvas.stroke_circle(x, py(b), 5.0, 1.6, t.muted);
+        let dot = (colw * 0.16).clamp(5.0, 9.0);
+        ui.canvas.fill_circle(x, py(now), dot, c);
+        if d.real && colw >= 46.0 {
+            // Over the dot, and over the ring too where that stands just above it.
+            let over = py(now) - dot;
+            let ring = py(b) - 6.5;
+            let foot = if ring < over && ring > over - 30.0 { ring } else { over };
+            ui.label_center(Rect::new(col.x, foot - 17.0, colw, 14.0), &pct(f64::from(now)), 11.0, Font::Bold, t.ink);
+        }
+        ui.label_center(Rect::new(col.x + 1.0, base + 14.0, colw - 2.0, 16.0), &d.words[i], if colw >= 60.0 { 12.5 } else { 10.5 }, Font::Medium, t.ink);
+        if d.real {
+            ui.tooltip(Rect::new(col.x, top, colw, base - top + 32.0), format!("{} · {}", d.words[i], crate::util::from_to(pct(f64::from(b)), pct(f64::from(a)))));
+        }
+    }
+    if !wide {
+        return;
+    }
+    // The loss, falling.
+    let m = d.losses.len();
+    let (curve, strip) = right.take_top((right.h * 0.62).max(40.0));
+    let curve = curve.pad(0.0, 18.0, 0.0, 14.0);
+    if m >= 2 && curve.h > 20.0 {
+        let (lo, hi) = d.losses.iter().fold((f32::MAX, f32::MIN), |a, v| (a.0.min(*v), a.1.max(*v)));
+        let span = (hi - lo).max(1e-6);
+        let rtl = ui.state.rtl;
+        let px = |x: f32| { let u = x / (m - 1) as f32; curve.x + curve.w * if rtl { 1.0 - u } else { u } };
+        let ly = |v: f32| curve.bottom() - (v - lo) / span * (curve.h - 6.0);
+        let mut pts: Vec<(f32, f32)> = d.losses.iter().enumerate().map(|(i, v)| (px(i as f32), ly(*v))).collect();
+        if rtl {
+            pts.reverse();
+        }
+        ui.canvas.line(curve.x, curve.bottom(), curve.right(), curve.bottom(), 1.0, t.border);
+        ui.canvas.fill_under(&pts, curve.bottom(), tint.with_alpha(0.14));
+        ui.canvas.polyline(&pts, 2.0, tint);
+        let at = d.at.clamp(0.0, (m - 1) as f32);
+        let (i, j) = (at.floor() as usize, (at.floor() as usize + 1).min(m - 1));
+        let v = d.losses[i] + (d.losses[j] - d.losses[i]) * at.fract();
+        ui.canvas.line(px(at), ly(v), px(at), curve.bottom(), 1.2, tint.with_alpha(0.5));
+        ui.canvas.fill_circle(px(at), ly(v), 6.0, tint);
+        ui.canvas.stroke_circle(px(at), ly(v), 10.0, 1.5, tint.with_alpha(0.4));
+        if d.real {
+            ui.label(Rect::new(curve.x, curve.y - 18.0, curve.w, 14.0), &tr("Loss after each step"), 11.0, Font::Medium, t.ink2);
+        }
+    }
+    // The layers, warming.
+    let k = d.layers.len();
+    if k > 0 && strip.h > 34.0 {
+        let most = d.layers.iter().map(|x| x.1).fold(1e-12, f64::max);
+        let cw = strip.w / k as f32;
+        let cell_h = (strip.h - 26.0).clamp(10.0, 46.0);
+        for (i, (layer, moved)) in d.layers.iter().enumerate() {
+            let cell = ui.at(strip, i as f32 * cw, (cw - 2.0).max(1.5), strip.bottom() - cell_h, cell_h);
+            let heat = ((moved / most) as f32).sqrt() * d.far;
+            ui.canvas.fill_round_rect(cell, (cw / 4.0).min(5.0), t.track.mix(t.warning, heat));
+            if d.real {
+                ui.tooltip(cell, format!("{} · {}", trf("layer {}", &[layer]), share(*moved)));
+            }
+        }
+        if d.real {
+            ui.label(Rect::new(strip.x, strip.bottom() - cell_h - 18.0, strip.w, 14.0), &tr("How far each layer moved, as a share of its weights"), 11.0, Font::Medium, t.ink2);
+        }
     }
 }
 

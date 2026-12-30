@@ -8,7 +8,8 @@ use modeldive_core::{obj, Json, Source};
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
-use super::{stat, ActionSpec, View};
+use super::{ActionSpec, View};
+use crate::components::stagecraft;
 use crate::jobs::Stream;
 use crate::lang::{mark, tr, trf};
 use crate::Ctx;
@@ -195,16 +196,10 @@ impl View for Sound {
                 self.error = Some(e);
             }
         }
-        y += 42.0;
-        let tiles = Rect::new(r.x, y, r.w, 64.0).columns(4, 10.0);
+        y += 40.0;
         let p = self.piece.clone();
-        stat(ui, tiles[0], &tr("Notes"), &p.as_ref().map_or(format!("{} / {}", self.scored.0, self.scored.1), |p| p.notes.len().to_string()));
-        stat(ui, tiles[1], &tr("Length"), &p.as_ref().map_or("…".into(), |p| format!("{:.1} s", p.seconds())));
-        stat(ui, tiles[2], &tr("Lowest note"), &p.as_ref().and_then(|p| p.notes.iter().map(|n| n.hz).reduce(f64::min)).map_or("…".into(), |v| format!("{v:.0} Hz")));
-        stat(ui, tiles[3], &tr("Highest note"), &p.as_ref().and_then(|p| p.notes.iter().map(|n| n.hz).reduce(f64::max)).map_or("…".into(), |v| format!("{v:.0} Hz")));
-        y += 76.0;
         if let Some(e) = &self.error {
-            ui.label(ui.at(r, 0.0, r.w, y, 18.0), &trf("⚠ {}", &[e]), 12.5, Font::Medium, t.critical);
+            ui.label(ui.at(r, 0.0, r.w, y - 4.0, 18.0), &trf("⚠ {}", &[e]), 12.5, Font::Medium, t.critical);
             y += 24.0;
         }
         if let Some(s) = &self.saved {
@@ -217,40 +212,70 @@ impl View for Sound {
             y += 24.0;
         }
         let Some(p) = p else { return };
-        // The score: a piano roll, time left to right, pitch bottom to top; a playhead while playing.
-        let roll = ui.panel(Rect::new(r.x, y, r.w, (r.bottom() - y - 52.0).max(140.0)), &tr("The score, tensor by tensor"));
+        // The score is the picture: time runs along it, pitch goes up, and the tune is the line
+        // through the notes. While it plays, the notes heard light up and the one sounding rings.
+        let stage = Rect::new(r.x, y, r.w, (r.bottom() - y).max(140.0));
+        stagecraft::ground(ui, stage);
+        let (low, high) = p.notes.iter().fold((f64::MAX, 0.0f64), |a, n| (a.0.min(n.hz), a.1.max(n.hz)));
+        stagecraft::chips(ui, stage, 10.0, &[
+            (format!("{} {}", tr("Notes"), p.notes.len()), Some(t.series), tr("The score, tensor by tensor")),
+            (format!("{} {:.1} s", tr("Length"), p.seconds()), None, String::new()),
+            (format!("{low:.0}–{high:.0} Hz"), None, format!("{} · {}", tr("Lowest note"), tr("Highest note"))),
+        ]);
+        let roll = stage.pad(16.0, 48.0, 16.0, 64.0);
         let end = p.notes.last().map_or(1.0, |n| n.start + n.seconds).max(1e-6);
         let now = self.playing.map(|a| a.elapsed().as_secs_f64());
         let (lo, hi) = (sonify::pitch(0).ln(), sonify::pitch(14).ln());
         let mirror = ui.state.rtl;
-        let mut hovered = None;
-        for (i, n) in p.notes.iter().enumerate() {
+        for k in 0..=14 {
+            let yy = roll.bottom() - ((sonify::pitch(k).ln() - lo) / (hi - lo)) as f32 * (roll.h - 10.0) - 5.0;
+            ui.canvas.line(roll.x, yy, roll.right(), yy, 1.0, t.grid.with_alpha(if k % 7 == 0 { 0.9 } else { 0.4 }));
+        }
+        let place = |n: &sonify::Note| {
             let x0 = (n.start / end) as f32 * roll.w;
             let w = ((n.seconds / end) as f32 * roll.w).max(1.0);
             let x = if mirror { roll.right() - x0 - w } else { roll.x + x0 };
-            let yy = roll.bottom() - ((n.hz.ln() - lo) / (hi - lo)) as f32 * (roll.h - 10.0) - 10.0;
+            (x, roll.bottom() - ((n.hz.ln() - lo) / (hi - lo)) as f32 * (roll.h - 10.0) - 5.0, w)
+        };
+        let tune: Vec<(f32, f32)> = p.notes.iter().map(|n| { let (x, yy, w) = place(n); (x + w / 2.0, yy) }).collect();
+        if tune.len() > 1 && tune.len() <= 400 {
+            ui.canvas.polyline(&tune, 1.2, t.series.with_alpha(0.28));
+        }
+        let mut hovered = None;
+        for (i, n) in p.notes.iter().enumerate() {
+            let (x, yy, w) = place(n);
             let on = now.is_some_and(|s| s >= n.start && s < n.start + n.seconds);
+            let heard = now.is_none_or(|s| s >= n.start);
             let c = t.series_strong.mix(t.warning, n.bright as f32);
-            let c = if on { t.critical } else { t.track.mix(c, 0.4 + 0.6 * n.loud as f32) };
-            let cell = Rect::new(x, yy, w, 8.0);
-            ui.canvas.fill_rect(cell, c);
+            let c = if on { t.critical } else { t.track.mix(c, (0.4 + 0.6 * n.loud as f32) * if heard { 1.0 } else { 0.45 }) };
+            let tall = 6.0 + 6.0 * n.loud as f32;
+            let cell = Rect::new(x, yy - tall / 2.0, (w - 1.0).max(1.0), tall);
+            ui.canvas.fill_round_rect(cell, (tall / 2.0).min(cell.w / 2.0), c);
+            if on {
+                let u = now.map_or(0.0, |s| ((s - n.start) / n.seconds.max(1e-6)) as f32);
+                ui.canvas.stroke_circle(x + w / 2.0, yy, 8.0 + 14.0 * u, 1.6, t.critical.with_alpha(0.7 * (1.0 - u)));
+            }
             if ui.hover(Rect::new(x, roll.y, w, roll.h)) {
                 hovered = Some(i);
+                ui.canvas.stroke_round_rect(Rect::new(cell.x - 2.0, cell.y - 2.0, cell.w + 4.0, cell.h + 4.0), 5.0, 1.4, t.ink);
             }
         }
         if let Some(s) = now {
             let x0 = (s / end).min(1.0) as f32 * roll.w;
             let x = if mirror { roll.right() - x0 } else { roll.x + x0 };
-            ui.canvas.fill_rect(Rect::new(x, roll.y, 2.0, roll.h), t.critical);
+            ui.canvas.fill_rect(Rect::new(x, roll.y, 2.0, roll.h), t.critical.with_alpha(0.8));
         }
-        let caption = match hovered {
+        let full = tr("Point at a note to see its tensor. Colour: blue for smooth tensors, amber for heavy-tailed ones.");
+        match hovered {
             Some(i) => {
                 let n = &p.notes[i];
-                trf("{} · {} Hz · brightness {} · loudness {}", &[&n.tensor, &format!("{:.0}", n.hz), &format!("{:.2}", n.bright), &format!("{:.2}", n.loud)])
+                let say = trf("{} · {} Hz · brightness {} · loudness {}", &[&n.tensor, &format!("{:.0}", n.hz), &format!("{:.2}", n.bright), &format!("{:.2}", n.loud)]);
+                stagecraft::caption(ui, stage, &say, &say, 8.0);
             }
-            None => tr("Point at a note to see its tensor. Colour: blue for smooth tensors, amber for heavy-tailed ones."),
-        };
-        ui.paragraph(ui.at(r, 0.0, r.w, roll.bottom() + 12.0, 18.0), &caption, 11.5, Font::Regular, t.muted);
+            None => {
+                stagecraft::caption(ui, stage, &stagecraft::one_sentence(&full), &full, 8.0);
+            }
+        }
     }
 }
 

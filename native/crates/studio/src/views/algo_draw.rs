@@ -131,8 +131,20 @@ pub fn draw_frame(ui: &mut Ui, r: Rect, f: &Frame, input: &Input, th: &Theme) {
                 let xv = if x.is_finite() { x } else { hi_v };
                 let top = r.bottom() - 16.0 - ((xv - lo) / span) as f32 * (r.h - 30.0);
                 let (y0, y1) = if top < zero { (top, zero) } else { (zero, top) };
-                let c = if h.contains(&k) { hi } else if s.contains(&k) { sel } else { base };
-                ui.canvas.fill_rect(Rect::new(r.x + k as f32 * bw + bw * 0.08, y0, (bw * 0.84).max(1.0), (y1 - y0).max(1.0)), c);
+                // The taller a bar, the deeper its colour; what the step touches stands out and is
+                // marked by a dot above it.
+                let u = (((xv - lo) / span) as f32).clamp(0.0, 1.0);
+                let marked = h.contains(&k);
+                let c = if marked { hi } else if s.contains(&k) { sel } else { th.surface.mix(base, 0.38 + 0.5 * u) };
+                let bar = Rect::new(r.x + k as f32 * bw + bw * 0.12, y0, (bw * 0.76).max(1.0), (y1 - y0).max(1.0));
+                if bar.w >= 6.0 {
+                    ui.canvas.fill_round_rect(bar, (bar.w * 0.25).min(5.0).min(bar.h / 2.0), c);
+                } else {
+                    ui.canvas.fill_rect(bar, c);
+                }
+                if marked && bar.w >= 6.0 && bar.y - 8.0 > r.y {
+                    ui.canvas.fill_circle(bar.x + bar.w / 2.0, bar.y - 7.0, 3.0, hi);
+                }
                 if n <= 40 && bw >= 18.0 {
                     let lab = fmt(x);
                     ui.label_center(Rect::new(r.x + k as f32 * bw, r.bottom() - 14.0, bw, 12.0), &lab, if n <= 20 { 10.5 } else { 8.5 }, Font::Mono, th.ink2);

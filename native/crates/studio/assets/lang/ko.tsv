@@ -21024,3 +21024,227 @@ Word length k	단어 길이 k
 {} takes at most {} letters of A, C, G and T	{}: A, C, G, T 글자를 최대 {}개까지 쓸 수 있습니다
 Show this page flat	이 페이지를 평면으로 보기
 Show this page in space	이 페이지를 입체로 보기
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	1×1로 줄이고, 3×3을 거쳐, 1×1로 늘리며 스킵 연결을 더합니다. ResNet-50 이상의 깊은 모델에 쓰입니다.
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	2×2 전치 합성곱으로 크기를 두 배로 키우고, 다운 단계의 스킵을 이어 붙인 뒤 3×3 합성곱을 두 번 합니다.
+3-D Gaussian splats	3D 가우시안 스플랫
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	7×7 깊이별 합성곱, LayerNorm, 역병목 MLP(×4), 레이어 스케일로 이루어집니다. 트랜스포머의 습관을 가진 CNN입니다.
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	1×1 합성곱으로 모든 픽셀에 클래스 점수를 매깁니다(의미론적 분할, 마스크, 클래스 수가 1이면 깊이).
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	변수들의 유향 그래프로, 노드마다 조건부 확률표가 있습니다. 부모가 많을수록 파라미터가 늘어납니다.
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	커널로 정해지는 함수들의 분포입니다. 유도점을 쓰면 큰 데이터에도 쓸 수 있습니다. 평균과 분산을 예측합니다.
+A learned vector per position added to each token. Fixes the longest context at training time.	위치마다 학습된 벡터를 각 토큰에 더합니다. 최대 컨텍스트 길이는 학습할 때 정해집니다.
+A lighter gated recurrent cell (update and reset gates).	더 가벼운 게이트 순환 셀입니다(업데이트 게이트와 리셋 게이트).
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	선형 변환의 출력이 뉴런으로 들어가고, 뉴런의 전위는 새어 나가면서 여러 단계에 걸쳐 스파이크를 냅니다. 대리 그래디언트로 학습합니다.
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	선형 어텐션 방식의 순환(시간 혼합)과 게이트가 있는 채널 혼합입니다. 트랜스포머처럼 병렬로 학습하고 RNN처럼 실행됩니다. 파라미터 수는 RWKV-4 기준이며, v5-v7에는 작은 LoRA 믹서가 더해집니다.
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	정책 헤드(행동 로짓 또는 평균)와 가치 헤드를 별도의 MLP에 둡니다. Stable-Baselines3와 같은 방식입니다.
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	입력, 망각, 출력 게이트가 있는 순환 셀입니다. 긴 시퀀스에서도 기억을 유지합니다.
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	장면을 수많은 3D 가우시안(위치, 크기, 회전, 불투명도, 구면 조화 색상)으로 나타내고 미분 가능하게 래스터화합니다. 파라미터가 곧 장면입니다.
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	주 인코더와 함께 학습하는 두 번째 인코더입니다(CLIP의 텍스트 타워, 투타워 검색기). 별도의 트랜스포머로 계산하며, 주 흐름은 바뀌지 않고 지나갑니다.
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	작은 레이블 LSTM과, 모든 (프레임, 레이블) 쌍에 점수를 매기는 결합 네트워크입니다. 스트리밍에 자연스럽게 맞습니다.
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	작은 네트워크가 작업 코드 z를 선형 레이어의 가중치로 바꿉니다. 학습되는 것은 하이퍼네트워크의 파라미터입니다.
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	부드러운 ReLU(x에 정규 분포의 CDF를 곱함)입니다. BERT, GPT-2, ViT의 기본값입니다.
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	압축 가우시안 정책과 Q 네트워크 두 개(더 작은 값을 사용)에 엔트로피 보너스를 더합니다.
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	잠재 패치를 처리하는 트랜스포머 블록으로, 타임스텝과 클래스가 정규화를 조절합니다(이동/크기/게이트 벡터 여섯 개).
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	프롬프트 토큰과 이미지 토큰 사이의 양방향 트랜스포머에 이어 업샘플링과 마스크별 MLP가 옵니다. 파라미터 수는 근삿값입니다.
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	사용자 타워와 아이템 타워가 각각 임베딩을 만듭니다. 점수는 두 임베딩의 내적이므로 아이템은 미리 계산해 두고 검색할 수 있습니다.
+Absolute positions (learned)	절대 위치(학습됨)
+Actor-critic heads (PPO / A2C)	액터-크리틱 헤드(PPO / A2C)
+Average pool 2-D	평균 풀링 2D
+Averages each channel over the whole picture: one number per channel for the classifier.	각 채널을 이미지 전체에서 평균 냅니다. 채널마다 숫자 하나가 분류기로 갑니다.
+Averages each k×k window.	k×k 윈도마다 평균을 냅니다.
+BatchNorm 2-D	BatchNorm 2D
+Bayesian network (discrete)	베이즈 네트워크(이산)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	양방향 셀프 어텐션 다음에 MLP가 옵니다(BERT, ViT, Whisper 인코더). 설정은 디코더 레이어와 같지만 인과 마스크와 캐시가 없습니다.
+CTC head	CTC 헤드
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	인과 셀프 어텐션 다음에 MLP가 오며, 각각 정규화와 잔차 연결이 있습니다. kv_heads = heads(또는 0)이면 MHA, 1이면 MQA, 그 사이면 GQA입니다. window > 0이면 슬라이딩 윈도우 어텐션, glu = 1이면 SwiGLU, experts > 1이면 top_k 라우팅을 쓰는 전문가 혼합, diff = 1이면 차분 어텐션입니다. flash = 1이면 역전파용 어텐션 행렬을 보관하지 않습니다.
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	인과 셀프 어텐션, 인코더 출력에 대한 어텐션(위치 mem개), 그다음 MLP가 옵니다. T5, BART, Whisper의 디코더입니다.
+Classical	고전 방식
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	노드를 (표본으로 뽑은) 이웃의 평균과 이어 붙입니다. 거대한 그래프에도 쓸 수 있습니다.
+Conv 1-D	합성곱 1D
+Conv 2-D	합성곱 2D
+ConvNeXt block	ConvNeXt 블록
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	단어열의 횟수를 세고 평활화/백오프를 적용합니다. 저장된 n-gram(kept)이 파라미터입니다.
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	시계열을 서로 겹치는 패치로 자르고, 패치마다 토큰으로 임베딩해 트랜스포머에 넣습니다.
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	이미지를 patch×patch 정사각형으로 자르고 각각을 벡터로 투영합니다. 클래스 토큰과 학습된 위치를 더합니다.
+DETR decoder (object queries)	DETR 디코더(객체 쿼리)
+Decision-transformer embedding	디시전 트랜스포머 임베딩
+Decoder layer with cross-attention	교차 어텐션이 있는 디코더 레이어
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	부트스트랩 표본과 무작위 특성 부분집합으로 깊은 트리를 만들어 평균 냅니다. 최대 깊이로 계산합니다(가지치기한 포레스트는 더 작습니다).
+Dense	완전 연결
+DiT block (adaLN-Zero)	DiT 블록(adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	미분 가능 논리 레이어(신경 기호)
+Diffusion UNet residual block	확산 UNet 잔차 블록
+Diffusion timestep embedding	확산 타임스텝 임베딩
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	여러 팽창률의 팽창 잔차 합성곱을 모두 더합니다. 보코더가 길고 짧은 패턴을 함께 듣는 방법입니다.
+Duration predictor (TTS)	길이 예측기(TTS)
+E(n)-equivariant layer (EGNN)	E(n) 등변 레이어(EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	점 하나가 행 하나이고 굵은 선은 평균입니다. 숫자는 손실, 곧 단어 조각마다 모델이 놀란 정도이며 모두 예상했다면 0입니다.
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	각 노드가 이웃의 평균을 내고(차수로 정규화) 공유 선형 변환을 적용합니다.
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	각 유닛은 무작위로 고른 입력 한 쌍에 대해 2입력 논리 게이트 16가지 중 무엇이 될지 학습합니다. 학습이 끝나면 일반 논리로 이산화됩니다.
+Energy head (scalar)	에너지 헤드(스칼라)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	엣지마다 가중치 대신 학습된 1D 스플라인이 있고, 노드는 더하기만 합니다. 엣지마다 계수가 grid + order개 있습니다.
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	1×1로 늘리고, k×k 깊이별 합성곱과 squeeze-excite를 거쳐, 1×1로 다시 투영합니다. 모양이 그대로이면 스킵을 더합니다.
+Filters sliding along time (audio, sequences, TCNs).	시간을 따라 움직이는 필터입니다(오디오, 시퀀스, TCN).
+Flatten	평탄화
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	격자 칸과 앵커마다 상자(x, y, w, h), 객체 존재 점수, 클래스 점수를 냅니다.
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	가우시안 잠재 변수(VAE 재매개변수화)
+Gaussian process (sparse, inducing points)	가우시안 과정(희소, 유도점)
+Generative	생성
+Gradient-boosted trees	그래디언트 부스팅 트리
+Graph attention (GAT)	그래프 어텐션(GAT)
+Graph convolution (GCN)	그래프 합성곱(GCN)
+Graph isomorphism layer (GIN)	그래프 동형 레이어(GIN)
+Graph readout (mean/sum)	그래프 리드아웃(평균/합)
+GraphSAGE layer	GraphSAGE 레이어
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, SiLU, 3×3 합성곱에 타임스텝 임베딩을 더하는 과정을 두 번 하고, 스킵 연결을 둡니다.
+HiFi-GAN multi-receptive-field block	HiFi-GAN 다중 수용 영역 블록
+Hidden Markov model	은닉 마르코프 모델
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	전이 확률과 방출 확률이 있는 은닉 상태입니다. Baum-Welch(EM)로 맞추고 Viterbi로 디코딩합니다.
+Hypernetwork-generated linear	하이퍼네트워크가 만든 선형 레이어
+KAN layer (learned splines)	KAN 레이어(학습된 스플라인)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	마지막 단계의 벡터만 남깁니다(시퀀스 분류, 인코더를 쓴 예측).
+Keeps the largest value in each k×k window: halves the picture with stride 2.	k×k 윈도마다 가장 큰 값을 남깁니다. 스트라이드가 2이면 이미지가 절반이 됩니다.
+Keypoint heat-map head	키포인트 히트맵 헤드
+L2 normalise	L2 정규화
+LSTM	LSTM
+Language-model head	언어 모델 헤드
+Last time step	마지막 시간 단계
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	학습된 객체 쿼리가 이미지 특성에 주목합니다. 쿼리마다 클래스(또는 없음)와 상자를 예측하고, 정답과 일대일로 짝지어집니다.
+Learned upsampling in time (vocoders go from frames to samples).	시간 방향의 학습된 업샘플링입니다(보코더는 프레임에서 오디오 샘플을 만듭니다).
+Learned upsampling: each input pixel paints a k×k patch of the output.	학습된 업샘플링입니다. 입력 픽셀마다 출력에 k×k 패치를 그립니다.
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	모든 픽셀이 다른 픽셀과 텍스트 인코더의 토큰(너비 ctx)에 주목할 수 있게 하며, GEGLU MLP가 있습니다.
+Linear (dense)	선형(완전 연결)
+Linear model / SVM	선형 모델 / SVM
+Linear-chain CRF	선형 사슬 CRF
+Liquid time-constant cell	리퀴드 시간 상수 셀
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	토큰 id마다 학습된 벡터 하나를 찾아옵니다. 임베딩을 공유하면 이 표를 출력 헤드와 함께 씁니다.
+MBConv (EfficientNet / MobileNetV2)	MBConv(EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba(선택적 상태 공간)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	얕은 트리를 많이 쓰며, 각 트리는 앞선 트리들의 오차를 맞춥니다. 잎의 값에 분할 특성과 임곗값을 더해 계산합니다. 경사 하강법이 아니라 부스팅으로 학습합니다.
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	인코딩된 3D 점(과 시선 방향)을 밀도와 색으로 바꿉니다. 광선을 따라 볼륨 렌더링하면 픽셀이 됩니다.
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	다른 타워의 특성(이미지 패치, 오디오 프레임)을 언어 모델의 은닉 크기로 변환합니다.
+Matrix factorisation	행렬 분해
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	지수 게이트를 쓰는 행렬 메모리 LSTM을, 먼저 차원을 늘리는 블록으로 만든 것입니다. 파라미터 수는 근삿값입니다(블록 대각 투영).
+Max pool 2-D	최대 풀링 2D
+Mean and standard deviation over time: one fixed-size vector per utterance.	시간에 대한 평균과 표준편차입니다. 발화마다 크기가 일정한 벡터 하나가 나옵니다.
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	메시지는 거리를 쓰고, 좌표는 상대 위치를 따라 갱신됩니다. 분자를 회전하거나 옮겨도 답이 바뀌지 않습니다.
+Modality projector (MLP)	모달리티 투영기(MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	마지막 차원에 학습된 행렬을 곱하고 편향을 더합니다. 분류, 회귀, 정책 헤드로 쓰입니다.
+NeRF MLP (positional encoding)	NeRF MLP(위치 인코딩)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	이웃에 학습된 어텐션으로 가중치를 주고, 여러 헤드를 이어 붙이거나 평균 냅니다.
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	시간 상수가 입력에 따라 달라지는 ODE로 된 뉴런입니다. 시냅스마다 가중치, 중심, 너비, 역전 전위가 있습니다.
+Norm	정규화
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	배치 전체에서 각 채널을 정규화하고, 추론에 쓸 이동 통계를 보관합니다. 배치가 어느 정도 커야 합니다.
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	각 벡터를 평균 0, 분산 1로 정규화한 뒤 학습된 크기 비율과 편향을 적용합니다. pre-norm(각 하위 레이어 앞)이 post-norm보다 더 안정적으로 학습됩니다.
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	예시마다 채널을 그룹으로 묶어 정규화합니다. 배치 크기와 무관합니다(확산 UNet, 객체 검출).
+Novel	새로운 방식
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	입력마다 숫자 하나를 내며, 그럴듯한 데이터일수록 낮습니다. 대조 발산 / Langevin 표본으로 학습합니다.
+One vector and bias per user and per item; the rating is their dot product plus biases.	사용자와 아이템마다 벡터와 편향이 하나씩 있습니다. 평점은 두 벡터의 내적에 편향을 더한 값입니다.
+One vector for the whole graph (graph classification, molecule properties).	그래프 전체를 나타내는 벡터 하나입니다(그래프 분류, 분자 성질).
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	시퀀스 전체를 나타내는 벡터 하나입니다. 클래스 토큰(mode 0) 또는 평균(mode 1)을 씁니다.
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	클래스마다, 특성마다 가중치가 하나씩 있습니다. 로그 손실이면 로지스틱 회귀, 힌지 손실이면 선형 SVM입니다.
+Patch embedding (+ class token, positions)	패치 임베딩(+ 클래스 토큰, 위치)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	단계마다 문자 집합과 공백 기호에 대한 점수를 냅니다. CTC 손실은 모든 정렬을 합산하므로 프레임별 레이블이 필요 없습니다(ASR, OCR).
+Picture columns to a sequence	이미지 열을 시퀀스로
+Pool tokens (mean / class token)	토큰 풀링(평균 / 클래스 토큰)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	음소마다 몇 프레임 동안 이어지는지 예측합니다. 길이 조절기가 그만큼 반복합니다.
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	각 위치를 어휘 전체의 점수로 투영합니다. tied = 1이면 임베딩 표를 다시 씁니다(새 가중치 없음).
+Promptable mask decoder (SAM-style)	프롬프트를 받는 마스크 디코더(SAM 방식)
+RL	강화 학습
+RMSNorm	RMSNorm
+RNN-T predictor + joint	RNN-T 예측기 + 결합 네트워크
+RWKV layer (time-mix + channel-mix)	RWKV 레이어(시간 혼합 + 채널 혼합)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	특징 맵을 열 단위로 읽습니다. 너비가 시간이 됩니다(글자 인식, 스펙트로그램).
+Regularisation	규제
+Repeats each pixel 2×2; usually followed by a conv.	각 픽셀을 2×2로 반복합니다. 보통 뒤에 합성곱이 옵니다.
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	어텐션을 선택적 상태 공간 스캔으로 바꿉니다. 계산량은 시퀀스 길이에 비례하고, 계속 커지는 캐시 대신 크기가 고정된 상태를 씁니다.
+ResNet basic block	ResNet 기본 블록
+ResNet bottleneck block	ResNet 병목 블록
+Reshape to a picture	이미지 모양으로 바꾸기
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	각 단계의 남은 보상 합, 상태, 행동이 토큰 세 개가 되고 타임스텝 임베딩이 더해집니다. 인과 트랜스포머가 다음 행동을 예측합니다.
+SAC policy + twin Q	SAC 정책 + 트윈 Q
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	각 벡터를 제곱평균제곱근으로 조정합니다. 평균도 편향도 없습니다. LayerNorm보다 가볍고 Llama 계열 모델의 표준입니다.
+Science	과학
+Second tower (text or image encoder)	두 번째 타워(텍스트 또는 이미지 인코더)
+Segmentation head (per-pixel classes)	분할 헤드(픽셀별 클래스)
+Sequence	시퀀스
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	순차 어텐션이 단계마다 볼 특성을 고르므로(희소 마스크) 행마다 특성 중요도를 알 수 있습니다. 파라미터 수는 근삿값입니다(GLU 특성 변환기).
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	단시간 푸리에 변환, 멜 필터 뱅크, 로그입니다. 샘플 → 멜 × 프레임. 가중치는 없습니다.
+SiLU / Swish	SiLU / Swish
+Sigmoid	시그모이드
+Simple RNN (Elman)	단순 RNN(Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	노이즈 수준의 사인파 특성을 작은 MLP에 통과시켜 모든 잔차 블록 안에서 더합니다. 이미지는 그대로 지나갑니다.
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	학습된 k×k 필터를 이미지 위로 움직입니다. groups = 채널 수이면 깊이별 합성곱, dil > 1이면 팽창(atrous) 합성곱입니다.
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	각 잠재 벡터를 학습된 코드 K개 중 가장 가까운 것으로 바꿉니다(스트레이트 스루 그래디언트, 커밋먼트 손실).
+Spatial transformer (self + cross attention)	공간 트랜스포머(셀프 + 교차 어텐션)
+Spiking layer (leaky integrate-and-fire)	스파이킹 레이어(누설 적분 발화)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	채널을 평균과 로그 분산으로 나누고 z = 평균 + 표준편차 × 노이즈를 샘플링합니다. KL 항이 정규 분포에 가깝게 유지합니다.
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	(-1, 1)로 압축합니다. 도함수가 부드러워 물리 정보 신경망과 작은 정책에 알맞습니다.
+Squashes to (0, 1): a probability for one yes/no output.	(0, 1)로 압축합니다. 예/아니요 출력 하나의 확률입니다.
+Statistics pooling (speaker)	통계 풀링(화자)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	이웃을 학습된 자기 가중치와 함께 더한 뒤 MLP에 통과시킵니다. Weisfeiler-Lehman 검정만큼 표현력이 있습니다.
+Swap channels and time	채널과 시간 바꾸기
+Swin stage (window attention + merge)	Swin 스테이지(윈도 어텐션 + 병합)
+TabNet decision steps	TabNet 결정 단계
+Tanh	Tanh
+Temporal conv block (dilated, causal)	시간 합성곱 블록(팽창, 인과)
+Time-series patching (PatchTST)	시계열 패치 나누기(PatchTST)
+Transformer decoder layer	트랜스포머 디코더 레이어
+Transformer encoder layer	트랜스포머 인코더 레이어
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	이동한 윈도 안에서 어텐션을 하는 트랜스포머 레이어 다음에 패치를 합칩니다(토큰 4개 → 1개, 너비 ×2). 파라미터 수에 작은 상대 위치 표는 들어가지 않습니다.
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	태그 사이의 전이 점수입니다. 학습은 시퀀스 전체의 가능도를 최대화하고, 디코딩은 Viterbi로 합니다.
+Transposed conv 1-D	전치 합성곱 1D
+Transposed conv 2-D	전치 합성곱 2D
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	전치 합성곱이 특성을 업샘플링해 관절마다 히트맵 하나를 만듭니다. 가장 높은 곳이 키포인트입니다.
+Turns a vector into channels × height × width (a GAN generator's first step).	벡터를 채널 × 높이 × 너비로 바꿉니다(GAN 생성기의 첫 단계).
+Turns any shape into one long vector.	어떤 모양이든 긴 벡터 하나로 바꿉니다.
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	3×3 합성곱 두 번(BatchNorm, ReLU) 뒤에 2×2 최대 풀링을 합니다. 합성곱 출력은 짝이 되는 업 단계로 가는 스킵을 위해 보관합니다.
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	BatchNorm이 있는 3×3 합성곱 두 번과 스킵 연결입니다(크기가 바뀌면 1×1 투영). 아주 깊은 네트워크도 학습할 수 있게 합니다.
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	스킵이 있는 인과 팽창 합성곱 두 번입니다. 팽창률을 1, 2, 4…로 쌓으면 적은 비용으로 먼 과거까지 봅니다.
+Two-tower retrieval model	투타워 검색 모델
+UNet down step	UNet 다운 단계
+UNet up step (with skip)	UNet 업 단계(스킵 포함)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	길이가 1인 벡터로 만들어 내적이 곧 코사인 유사도가 됩니다(검색, 대조 학습).
+Upsample ×2 (nearest)	업샘플링 ×2(최근접)
+Vector-quantised codebook	벡터 양자화 코드북
+YOLO detection head	YOLO 검출 헤드
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	학습 중에 값의 무작위 비율 p를 0으로 만듭니다. 작은 데이터에서 과적합을 줄입니다. 대규모 사전 학습에서는 보통 끕니다.
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[채널, 시간] ↔ [시간, 채널]. 합성곱과 트랜스포머 레이어 사이에 씁니다.
+actions	행동 수
+anchors	앵커 수
+classes	클래스 수
+codes	코드 수
+count	개수
+depth	깊이
+expand	확장 비율
+grid	격자
+groups	그룹 수
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h). 가장 단순한 순환이며, 구간이 길면 그래디언트가 사라집니다.
+hidden	은닉 크기
+items	아이템 수
+joints	관절 수
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	중심이 k개 있고, 각 행은 가장 가까운 중심에 속합니다. 배정과 평균 계산을 번갈아 하며 맞춥니다.
+k-means clustering	k-means 군집화
+masks	마스크 수
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x). 가볍고 튼튼합니다. 학습률이 높으면 유닛이 죽을 수 있습니다(0에 머묾).
+mode	모드
+n-gram language model	n-gram 언어 모델
+order	차수
+outputs	출력 수
+parents	부모 수
+queries	쿼리 수
+segments	구간 수
+shared	공유
+states	상태 수
+stride	스트라이드
+symbols	기호 수
+tied	가중치 공유
+units	유닛 수
+users	사용자 수
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x에 sigmoid(x)를 곱합니다. 부드러우며 EfficientNet, 확산 UNet, SwiGLU에 쓰입니다.
+xLSTM (mLSTM) block	xLSTM(mLSTM) 블록
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	지금은 Elo · {}표. Bradley–Terry에는 모든 쪽의 승리와 패배가 필요합니다.

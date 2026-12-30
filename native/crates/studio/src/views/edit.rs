@@ -15,11 +15,14 @@ use modeldive_ui::{id, id2, ButtonKind, Font, Ui};
 
 use super::{empty, error, need_engine, pairs, working, ActionSpec, Section, View};
 use crate::components::act;
+use crate::components::stagecraft::{self as sc, Sign};
 use crate::jobs::Job;
 use crate::lang::{mark, tr, trf};
 use crate::{Ctx, Engine, ModelKind};
 
 const KINDS: [&str; 8] = [mark("Remove layers"), mark("Prune heads"), mark("Prune neurons"), mark("Replace layer"), mark("Steering vector"), mark("Direction"), mark("Fact (ROME)"), mark("Freeze")];
+/// The small moving sign of each kind of edit.
+const KIND_SIGNS: [Sign; 8] = [Sign::Reads, Sign::Dots, Sign::Dots, Sign::Table, Sign::Curve, Sign::States, Sign::Letters, Sign::Tube];
 const KIND_IDS: [&str; 8] = ["remove_layers", "prune_heads", "prune_neurons", "replace_layer", "steer", "direction", "rome", "freeze"];
 const BY: [&str; 3] = [mark("Magnitude"), mark("Activation"), mark("Gradient")];
 const BY_IDS: [&str; 3] = ["magnitude", "activation", "gradient"];
@@ -120,6 +123,9 @@ pub struct Edit {
     result: Option<(&'static str, Json)>,
     report: usize,
     auto_done: bool,
+    /// The kind whose picture is shown, and when it began to play.
+    pic_kind: usize,
+    pic_at: f64,
 }
 
 impl Default for Edit {
@@ -137,6 +143,8 @@ impl Default for Edit {
             result: None,
             report: std::env::var("MODELDIVE_EDIT_REPORT").ok().and_then(|k| k.parse().ok()).unwrap_or(0),
             auto_done: false,
+            pic_kind: usize::MAX,
+            pic_at: 0.0,
         };
         if let Some(r) = std::env::var("MODELDIVE_EDIT_RECIPE").ok().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| Json::parse(&t).ok()) {
             e.set_recipe(&r);
@@ -673,10 +681,26 @@ impl View for Edit {
             self.act(ctx, "open_in_canvas", &Json::object());
         }
         let Some(_engine) = need_engine(ui, ctx, body) else { return };
-        if let Some(k) = crate::components::segmented_strip(ui, "edit-kinds", Rect::new(body.x, body.y, body.w, 30.0), &KINDS, self.kind) {
-            self.kind = k;
-        }
-        let form = Rect::new(body.x, body.y + 38.0, body.w, if matches!(KIND_IDS[self.kind], "steer" | "direction" | "rome") { 102.0 } else { 50.0 });
+        // The kinds of edit as cards with a moving sign each; in a narrow window, the plain strip.
+        let labels: Vec<String> = KINDS.iter().map(|k| tr(k)).collect();
+        let widths: Vec<f32> = labels.iter().map(|l| sc::card_width(ui, l)).collect();
+        let kinds_h = if widths.iter().sum::<f32>() + 6.0 * (KINDS.len() - 1) as f32 <= body.w {
+            let mut x = 0.0;
+            for (k, (l, w)) in labels.iter().zip(&widths).enumerate() {
+                let tint = ui.theme.palette[k % ui.theme.palette.len()];
+                if sc::card(ui, ui.at(body, x, *w, body.y, 36.0), l, KIND_SIGNS[k], tint, k == self.kind, "") {
+                    self.kind = k;
+                }
+                x += w + 6.0;
+            }
+            44.0
+        } else {
+            if let Some(k) = crate::components::segmented_strip(ui, "edit-kinds", Rect::new(body.x, body.y, body.w, 30.0), &KINDS, self.kind) {
+                self.kind = k;
+            }
+            38.0
+        };
+        let form = Rect::new(body.x, body.y + kinds_h, body.w, if matches!(KIND_IDS[self.kind], "steer" | "direction" | "rome") { 102.0 } else { 50.0 });
         self.draw_form(ui, form);
         let by = form.bottom() + 6.0;
         let running = self.job.as_mut().is_some_and(|j| j.running());
@@ -725,7 +749,33 @@ impl View for Edit {
         self.draw_recipe(ui, Rect::new(left.x, left.y + 42.0, left.w, left.h - 42.0));
         let right = Rect::new(area.x + lw + 14.0, area.y, area.w - lw - 14.0, area.h);
         if self.result.is_none() && self.job.is_none() && self.recipe.is_empty() {
-            if super::empty_button(ui, right, &tr("Try one: leave out a layer"), &tr("The app measures which layer matters least, takes it out of a copy in memory, and shows how the answers to the prompts change. The model you opened stays as it is, and nothing is written until you press Apply."), &tr("Preview it")) {
+            // Nothing yet: the model as a stack of layers, and what the chosen kind of edit does to
+            // it, played once; one sentence under it and the button that tries one.
+            let now = ui.input.time;
+            if self.pic_kind != self.kind {
+                self.pic_kind = self.kind;
+                self.pic_at = now;
+            }
+            let k = if now > 0.0 { ((now - self.pic_at) / 1.6).clamp(0.0, 1.0) as f32 } else { 1.0 };
+            if k < 1.0 {
+                ui.state.animating = true;
+            }
+            sc::ground(ui, right);
+            let low = right.h < 300.0;
+            // Under the picture: the title, the button and room for two lines of the sentence.
+            let pic = Rect::new(right.x + 20.0, right.y + 14.0, right.w - 40.0, (right.h - if low { 156.0 } else { 176.0 }).max(40.0));
+            if pic.h >= 70.0 {
+                stack_picture(ui, pic, self.kind, 1.0 - (1.0 - k) * (1.0 - k));
+            }
+            let title_y = if pic.h >= 70.0 { pic.bottom() + 4.0 } else { right.y + 10.0 };
+            ui.label_center(Rect::new(right.x + 12.0, title_y, right.w - 24.0, 20.0), &tr("Try one: leave out a layer"), 15.0, Font::Bold, ui.theme.ink);
+            let more = tr("The app measures which layer matters least, takes it out of a copy in memory, and shows how the answers to the prompts change. The model you opened stays as it is, and nothing is written until you press Apply.");
+            if right.h >= 160.0 {
+                sc::caption(ui, right, &sc::one_sentence(&more), &more, if low { 6.0 } else { 12.0 });
+            }
+            let go = tr("Preview it");
+            let bw = ui.button_width(&go).max(120.0);
+            if ui.button(Rect::new(right.x + (right.w - bw) / 2.0, title_y + 28.0, bw, 32.0), &go, ButtonKind::Primary) {
                 self.push_undo();
                 self.kind = 0;
                 self.form.layers.clear();
@@ -739,6 +789,71 @@ impl View for Edit {
             return;
         }
         self.draw_result(ui, right);
+    }
+}
+
+/// The model as a stack of layers, and what an edit of `kind` does to it; `k` (0 to 1) is how far
+/// the edit has come.
+fn stack_picture(ui: &mut Ui, r: Rect, kind: usize, k: f32) {
+    let t = ui.theme.clone();
+    let n = 7usize;
+    let sh = (r.h / (n as f32 + 0.5)).min(42.0);
+    let sw = (r.w * 0.5).clamp(120.0, 420.0).min(r.w - 80.0);
+    let (x0, y0) = (r.x + (r.w - sw) / 2.0, r.y + (r.h - sh * n as f32) / 2.0);
+    let dir = if ui.state.rtl { -1.0 } else { 1.0 };
+    let slab = |i: usize| Rect::new(x0, y0 + (n - 1 - i) as f32 * sh, sw, sh - 5.0);
+    for i in 0..n {
+        let mut b = slab(i);
+        let mut c = t.surface.mix(t.series, 0.22 + 0.07 * i as f32);
+        match KIND_IDS[kind] {
+            // The layer that matters least slides out of the stack.
+            "remove_layers" if i == 4 => {
+                b.x += dir * k * (r.w - sw) * 0.42;
+                c = c.with_alpha(1.0 - 0.75 * k);
+            }
+            // Another layer takes a layer's place.
+            "replace_layer" if i == 3 => c = c.mix(t.palette[1], k),
+            // The layers set hard from the bottom up.
+            "freeze" if (i as f32) < k * n as f32 * 0.6 => c = t.surface.mix(t.muted, 0.5),
+            _ => {}
+        }
+        ui.canvas.fill_round_rect(b, (b.h * 0.3).min(7.0), c);
+        // The parts inside a layer: heads, or more and smaller neurons. Some go out.
+        let parts = match KIND_IDS[kind] {
+            "prune_heads" => 6,
+            "prune_neurons" => 14,
+            "rome" if i == 2 => 6,
+            _ => 0,
+        };
+        for p in 0..parts {
+            let cx = b.x + b.w * (p as f32 + 0.5) / parts as f32;
+            let rad = (b.h * 0.28).min(b.w / parts as f32 * 0.32);
+            if KIND_IDS[kind] == "rome" {
+                // One place in one layer is rewritten.
+                let hit = p == 3;
+                ui.canvas.fill_circle(cx, b.y + b.h / 2.0, if hit { rad * (1.0 + 0.9 * k) } else { rad }, if hit { t.surface.mix(t.warning, k) } else { t.surface.with_alpha(0.8) });
+            } else {
+                let out = (i * 5 + p * 3) % 4 == 0;
+                ui.canvas.fill_circle(cx, b.y + b.h / 2.0, rad, t.surface.with_alpha(if out { 0.9 - 0.75 * k } else { 0.9 }));
+            }
+        }
+    }
+    let (top, bottom, mid) = (y0 - 4.0, y0 + n as f32 * sh, x0 + sw / 2.0);
+    match KIND_IDS[kind] {
+        // A push added on the way up through the layers.
+        "steer" => {
+            let y = bottom - (bottom - top) * k;
+            let x = if dir < 0.0 { x0 - 26.0 } else { x0 + sw + 26.0 };
+            ui.canvas.line(x, bottom, x, y, 3.0, t.warning);
+            ui.canvas.fill_triangle([(x - 7.0, y + 2.0), (x + 7.0, y + 2.0), (x, y - 10.0)], t.warning);
+        }
+        // One direction is taken out of what flows through.
+        "direction" => {
+            let half = sw * 0.62 * (1.0 - 0.8 * k);
+            let y = (top + bottom) / 2.0;
+            ui.canvas.line(mid - half, y + half * 0.35, mid + half, y - half * 0.35, 3.0, t.critical.with_alpha(1.0 - 0.6 * k));
+        }
+        _ => {}
     }
 }
 

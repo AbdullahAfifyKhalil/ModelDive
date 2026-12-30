@@ -576,10 +576,11 @@ impl Page {
             let h = ui.paragraph_height(w, &intro, 13.0, Font::Regular);
             ui.paragraph(ui.at(a, 0.0, w, y, h), &intro, 13.0, Font::Regular, t.ink2);
             y += h + 10.0;
-            for (i, p) in PROJECTS.iter().enumerate() {
+            // The one that is open tells its steps at the top; the others are tiles below it.
+            for (i, p) in PROJECTS.iter().enumerate().filter(|(_, p)| current == Some(p.id)) {
                 let place = at(&ctx.settings, p);
                 let k = place.map_or(0, |x| x.0);
-                let open = current == Some(p.id);
+                let open = true;
                 let label = match place {
                     Some((k, _)) if k == p.steps.len() => tr("Once more"),
                     Some(_) => tr("Go on"),
@@ -676,9 +677,24 @@ impl Page {
                         bx += bw + 6.0;
                     }
                 }
-                y += head + body + 10.0;
+                y += head + body + 14.0;
             }
-            y - a.y
+            let cols = ((w + 14.0) / 254.0).floor().max(1.0) as usize;
+            let cw = (w - 14.0 * (cols - 1) as f32) / cols as f32;
+            let ch = (cw * 300.0 / 640.0).round() + 48.0;
+            let mut n = 0;
+            for (i, p) in PROJECTS.iter().enumerate().filter(|(_, p)| current != Some(p.id)) {
+                let Some(l) = p.learn.iter().find_map(|l| super::find(l)) else { continue };
+                let card = ui.at(a, (n % cols) as f32 * (cw + 14.0), cw, y + (n / cols) as f32 * (ch + 14.0), ch);
+                n += 1;
+                let share = at(&ctx.settings, p).map_or(0.0, |x| x.0 as f32 / p.steps.len() as f32);
+                let name = format!("{} · {}", crate::lang::digits(&(i + 1).to_string()), tr(p.title));
+                if super::picture_tile(ui, card, area, l, &name, share, &tr(p.about)) {
+                    self.open = Some(p.id);
+                    ui.scroll_to_top(id("course-projects"));
+                }
+            }
+            y + n.div_ceil(cols) as f32 * (ch + 14.0) - a.y
         });
         if let Some(step) = leave {
             go(ctx, step);

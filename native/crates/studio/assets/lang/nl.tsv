@@ -21025,3 +21025,227 @@ Word length k	Woordlengte k
 {} takes at most {} letters of A, C, G and T	{} mag hoogstens {} letters A, C, G en T bevatten
 Show this page flat	Deze pagina plat tonen
 Show this page in space	Deze pagina ruimtelijk tonen
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	1×1 verkleinen, 3×3, 1×1 vergroten, met een skip: ResNet-50 en dieper.
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	Getransponeerde 2×2-convolutie om de grootte te verdubbelen, de skip van de stap omlaag erachter plakken, dan twee 3×3-convoluties.
+3-D Gaussian splats	Gaussische 3D-splats
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	Depthwise 7×7-convolutie, LayerNorm, een omgekeerde MLP (×4) en laagschaling: een CNN met transformergewoonten.
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	Een 1×1-convolutie die voor elke pixel klassescores geeft (semantische segmentatie, maskers, diepte met klassen = 1).
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	Een gerichte graaf van variabelen met een tabel met voorwaardelijke kansen per knoop; de parameters groeien met het aantal ouders.
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	Een verdeling over functies, gegeven door een kernel; inducing points maken hem schaalbaar. Voorspelt een gemiddelde en een variantie.
+A learned vector per position added to each token. Fixes the longest context at training time.	Een geleerde vector per positie die bij elk token wordt opgeteld. Legt de langste context al bij de training vast.
+A lighter gated recurrent cell (update and reset gates).	Een lichtere recurrente cel met poorten (een update- en een resetpoort).
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	Een lineaire afbeelding voedt neuronen waarvan de potentiaal weglekt en die over de stappen pulsen afvuren; getraind met een surrogaatgradiënt.
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	Een recurrentie met lineaire attention (tijdmenging) en een kanaalmenging met poort: traint parallel zoals een transformer, draait zoals een RNN. De telling volgt RWKV-4; v5-v7 voegen kleine LoRA-mixers toe.
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	Een beleidshead (logits of gemiddelden van de acties) en een waardehead op aparte MLP’s, zoals in Stable-Baselines3.
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	Een recurrente cel met invoer-, vergeet- en uitvoerpoorten: houdt geheugen vast over lange reeksen.
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	Een scène van heel veel 3D-Gaussianen (positie, schaal, rotatie, dekking, kleur in sferische harmonischen), differentieerbaar gerasterd. De parameters zijn de scène.
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	Een tweede encoder die naast de hoofdencoder wordt getraind (de teksttoren van CLIP, een zoekmodel met twee torens). Telt als een eigen transformer; de hoofdstroom gaat er ongewijzigd doorheen.
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	Een kleine LSTM voor labels en een gezamenlijk netwerk dat elk paar (frame, label) scoort; van nature geschikt voor streaming.
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	Een klein netwerk maakt van een taakcode z de gewichten van een lineaire laag; getraind worden de parameters van het hypernetwerk.
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	Een vloeiende ReLU (x maal de cumulatieve normale verdeling): de standaard in BERT, GPT-2 en ViT.
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	Een samengedrukt Gaussisch beleid en twee Q-netwerken (het kleinste telt), met een entropiebonus.
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	Een transformerblok over latente patches waarvan de normen worden gestuurd door de tijdstap en de klasse (zes vectoren voor verschuiving, schaal en poort).
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	Een transformer in twee richtingen tussen prompttokens en beeldtokens, daarna upsampling en een MLP per masker. De telling is bij benadering.
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	Een gebruikerstoren en een itemtoren maken elk een embedding van hun kant; de score is hun inproduct, dus items kunnen vooraf worden berekend en doorzocht.
+Absolute positions (learned)	Absolute posities (geleerd)
+Actor-critic heads (PPO / A2C)	Actor-critic-heads (PPO / A2C)
+Average pool 2-D	Gemiddelde pooling 2D
+Averages each channel over the whole picture: one number per channel for the classifier.	Neemt het gemiddelde van elk kanaal over het hele beeld: één getal per kanaal voor de classifier.
+Averages each k×k window.	Neemt het gemiddelde van elk k×k-venster.
+BatchNorm 2-D	BatchNorm 2D
+Bayesian network (discrete)	Bayesiaans netwerk (discreet)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	Bidirectionele self-attention en dan een MLP (BERT, ViT, Whisper-encoder). Dezelfde opties als de decoderlaag, zonder het causale masker en de cache.
+CTC head	CTC-head
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	Causale self-attention en dan een MLP, elk met een norm en een residuele verbinding. kv_heads = heads (of 0) is MHA, 1 is MQA, daartussen GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is een mixture of experts met top_k-routering; diff = 1 is differentiële attention; flash = 1 bewaart geen attentionmatrix voor de achterwaartse pass.
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	Causale self-attention, attention op de uitvoer van een encoder (mem posities) en dan een MLP: de decoder van T5, BART en Whisper.
+Classical	Klassiek
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	Voegt aan een knoop het gemiddelde van zijn (gesamplede) buren toe; schaalt naar enorme grafen.
+Conv 1-D	Convolutie 1D
+Conv 2-D	Convolutie 2D
+ConvNeXt block	ConvNeXt-blok
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	Tellingen van woordreeksen met afvlakking en back-off. De parameters zijn de bewaarde n-grammen (kept).
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	Knipt een reeks in overlappende patches en maakt van elke patch een token voor een transformer.
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	Knipt het beeld in vierkanten van patch×patch en projecteert elk naar een vector; voegt een klassetoken en geleerde posities toe.
+DETR decoder (object queries)	DETR-decoder (objectquery’s)
+Decision-transformer embedding	Embedding van Decision Transformer
+Decoder layer with cross-attention	Decoderlaag met cross-attention
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	Diepe bomen op bootstrapsteekproeven en willekeurige deelverzamelingen van kenmerken, gemiddeld. Geteld op volle diepte (gesnoeide bossen zijn kleiner).
+Dense	Dense
+DiT block (adaLN-Zero)	DiT-blok (adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	Differentieerbare logische laag (neurosymbolisch)
+Diffusion UNet residual block	Residueel blok van een diffusie-UNet
+Diffusion timestep embedding	Embedding van de diffusietijdstap
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	Residuele convoluties met verschillende dilataties, bij elkaar opgeteld: zo hoort de vocoder korte en lange patronen.
+Duration predictor (TTS)	Duurvoorspeller (TTS)
+E(n)-equivariant layer (EGNN)	E(n)-equivariante laag (EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	Elke stip is een rij en de dikke lijn is het gemiddelde. Het getal is de loss: de verrassing bij elk stukje woord, 0 als ze allemaal waren voorzien.
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	Elke knoop neemt het gemiddelde van zijn buren (genormaliseerd naar graad) en past een gedeelde lineaire afbeelding toe.
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	Elke eenheid leert welke van 16 logische poorten met twee ingangen ze moet zijn, over een willekeurig paar ingangen; na de training wordt het zuivere logica.
+Energy head (scalar)	Energiehead (scalair)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	Elke verbinding draagt een geleerde 1D-spline in plaats van een gewicht; knopen tellen alleen op. grid + order coëfficiënten per verbinding.
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	Vergroten met 1×1, depthwise k×k, squeeze-excite, terugprojecteren met 1×1; een skip als de vorm gelijk blijft.
+Filters sliding along time (audio, sequences, TCNs).	Filters die langs de tijd schuiven (audio, reeksen, TCN’s).
+Flatten	Afvlakken
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	Voor elke rastercel en elk anker: een kader (x, y, w, h), een objectscore en klassescores.
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	Gaussische latent (reparametrisatie van de VAE)
+Gaussian process (sparse, inducing points)	Gaussisch proces (ijl, inducing points)
+Generative	Generatief
+Gradient-boosted trees	Bomen met gradient boosting
+Graph attention (GAT)	Attention op grafen (GAT)
+Graph convolution (GCN)	Convolutie op grafen (GCN)
+Graph isomorphism layer (GIN)	Laag voor graafisomorfie (GIN)
+Graph readout (mean/sum)	Uitlezing van de graaf (gemiddelde/som)
+GraphSAGE layer	GraphSAGE-laag
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, SiLU, 3×3-convolutie, plus de embedding van de tijdstap, twee keer, met een skip.
+HiFi-GAN multi-receptive-field block	HiFi-GAN-blok met meerdere receptieve velden
+Hidden Markov model	Verborgen Markov-model
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	Verborgen toestanden met overgangs- en emissiekansen; gefit met Baum-Welch (EM), gedecodeerd met Viterbi.
+Hypernetwork-generated linear	Lineaire laag uit hypernetwerk
+KAN layer (learned splines)	KAN-laag (geleerde splines)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	Houdt alleen de vector van de laatste stap over (reeksen classificeren, voorspellen vanuit een encoder).
+Keeps the largest value in each k×k window: halves the picture with stride 2.	Houdt de grootste waarde in elk k×k-venster: halveert het beeld bij stapgrootte 2.
+Keypoint heat-map head	Head voor warmtekaarten van sleutelpunten
+L2 normalise	L2-normalisatie
+LSTM	LSTM
+Language-model head	Taalmodelhead
+Last time step	Laatste tijdstap
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	Geleerde objectquery’s letten op beeldkenmerken; elke query voorspelt een klasse (of niets) en een kader, één op één gekoppeld aan de doelen.
+Learned upsampling in time (vocoders go from frames to samples).	Geleerde upsampling in de tijd (vocoders gaan van frames naar samples).
+Learned upsampling: each input pixel paints a k×k patch of the output.	Geleerde upsampling: elke invoerpixel schildert een k×k-patch van de uitvoer.
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	Laat elke pixel op de andere letten en op de tokens van de tekstencoder (breedte ctx), met een GEGLU-MLP.
+Linear (dense)	Lineair (dense)
+Linear model / SVM	Lineair model / SVM
+Linear-chain CRF	CRF met lineaire keten
+Liquid time-constant cell	Cel met vloeibare tijdconstante
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	Zoekt één geleerde vector per token-id op. Gekoppelde embeddings delen deze tabel met de uitvoerhead.
+MBConv (EfficientNet / MobileNetV2)	MBConv (EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (selectieve toestandsruimte)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	Veel ondiepe bomen, waarvan elke de fouten van de vorige leert. Geteld worden de bladwaarden plus de kenmerken en drempels van de splitsingen. Getraind met boosting, niet met gradiëntafdaling.
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	Zet een gecodeerd 3D-punt (en de kijkrichting) om in dichtheid en kleur; volumerendering langs stralen geeft de pixels.
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	Brengt de kenmerken van een andere toren (beeldpatches, audioframes) naar de verborgen grootte van het taalmodel.
+Matrix factorisation	Matrixfactorisatie
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	LSTM met matrixgeheugen en exponentiële poorten, als blok met een projectie omhoog vooraf. Het aantal parameters is bij benadering (blokdiagonale projecties).
+Max pool 2-D	Max-pooling 2D
+Mean and standard deviation over time: one fixed-size vector per utterance.	Gemiddelde en standaardafwijking over de tijd: één vector van vaste grootte per uiting.
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	Berichten gebruiken afstanden, en coördinaten schuiven langs relatieve posities: een molecuul draaien of verplaatsen verandert het antwoord niet.
+Modality projector (MLP)	Modaliteitsprojector (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	Vermenigvuldigt de laatste dimensie met een geleerde matrix en telt er een bias bij op: de head voor classificatie, regressie of beleid.
+NeRF MLP (positional encoding)	NeRF-MLP (positionele codering)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	Buren krijgen gewichten uit geleerde attention, met meerdere heads achter elkaar gezet of gemiddeld.
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	Neuronen als ODE’s waarvan de tijdconstante van de invoer afhangt; elke synaps heeft een gewicht, midden, breedte en omkeerpotentiaal.
+Norm	Norm
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	Normaliseert elk kanaal over de batch; houdt lopende statistieken bij voor inferentie. Heeft batches van redelijke grootte nodig.
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	Brengt elke vector naar gemiddelde nul en variantie één, en past dan een geleerde schaal en bias toe. Pre-norm (vóór elke sublaag) traint stabieler dan post-norm.
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	Normaliseert groepen kanalen per voorbeeld: onafhankelijk van de batchgrootte (diffusie-UNets, detectie).
+Novel	Nieuw
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	Eén getal per invoer: laag voor waarschijnlijke data. Getraind met contrastieve divergentie of Langevin-samples.
+One vector and bias per user and per item; the rating is their dot product plus biases.	Eén vector en bias per gebruiker en per item; de beoordeling is hun inproduct plus de biases.
+One vector for the whole graph (graph classification, molecule properties).	Eén vector voor de hele graaf (grafen classificeren, eigenschappen van moleculen).
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	Eén vector voor de hele reeks: het klassetoken (mode 0) of het gemiddelde (mode 1).
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	Eén gewicht per kenmerk per klasse: logistische regressie met log loss, een lineaire SVM met hinge loss.
+Patch embedding (+ class token, positions)	Patch-embedding (+ klassetoken, posities)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	Scores per stap over het alfabet plus een leeg teken; de CTC-loss telt alle uitlijningen op, dus labels per frame zijn niet nodig (ASR, OCR).
+Picture columns to a sequence	Beeldkolommen naar een reeks
+Pool tokens (mean / class token)	Tokens samenvoegen (gemiddelde / klassetoken)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	Voorspelt hoeveel frames elk foneem duurt; de lengteregelaar herhaalt ze.
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	Projecteert elke positie naar scores over het vocabulaire. tied = 1 hergebruikt de embeddingtabel (geen nieuwe gewichten).
+Promptable mask decoder (SAM-style)	Maskerdecoder met prompt (SAM-stijl)
+RL	RL
+RMSNorm	RMSNorm
+RNN-T predictor + joint	RNN-T-voorspeller + gezamenlijk netwerk
+RWKV layer (time-mix + channel-mix)	RWKV-laag (tijdmenging + kanaalmenging)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	Leest een kenmerkkaart kolom voor kolom: breedte wordt tijd (tekstherkenning, spectrogrammen).
+Regularisation	Regularisatie
+Repeats each pixel 2×2; usually followed by a conv.	Herhaalt elke pixel 2×2; meestal gevolgd door een convolutie.
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	Vervangt attention door een selectieve scan over de toestandsruimte: lineair in de lengte van de reeks, met een toestand van vaste grootte in plaats van een groeiende cache.
+ResNet basic block	ResNet-basisblok
+ResNet bottleneck block	ResNet-flessenhalsblok
+Reshape to a picture	Omvormen tot beeld
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	Het resterende rendement, de toestand en de actie van elke stap worden drie tokens met een embedding van de tijdstap; een causale transformer voorspelt de volgende actie.
+SAC policy + twin Q	SAC-beleid + twee Q’s
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	Schaalt elke vector met zijn kwadratisch gemiddelde: geen gemiddelde, geen bias. Goedkoper dan LayerNorm en standaard in modellen in Llama-stijl.
+Science	Wetenschap
+Second tower (text or image encoder)	Tweede toren (tekst- of beeldencoder)
+Segmentation head (per-pixel classes)	Segmentatiehead (klassen per pixel)
+Sequence	Reeks
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	Sequentiële attention kiest naar welke kenmerken elke stap kijkt (ijle maskers) en laat zo per rij zien hoe belangrijk elk kenmerk is. De telling is bij benadering (GLU-kenmerktransformers).
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	Korte-tijd-Fouriertransformatie, een mel-filterbank en een logaritme: samples → mels × frames. Geen gewichten.
+SiLU / Swish	SiLU / Swish
+Sigmoid	Sigmoïde
+Simple RNN (Elman)	Eenvoudige RNN (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	Sinusvormige kenmerken van het ruisniveau gaan door een kleine MLP en worden in elk residueel blok opgeteld. Het beeld gaat er ongewijzigd doorheen.
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	Schuift geleerde k×k-filters over een beeld. groups = kanalen is depthwise; dil > 1 is gedilateerd (atrous).
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	Vervangt elke latente vector door de dichtstbijzijnde van K geleerde codes (straight-through-gradiënt, commitment loss).
+Spatial transformer (self + cross attention)	Ruimtelijke transformer (self-attention + cross-attention)
+Spiking layer (leaky integrate-and-fire)	Spiking laag (leaky integrate-and-fire)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	Splitst de kanalen in gemiddelde en log-variantie en trekt z = gemiddelde + standaardafwijking × ruis; de KL-term houdt het dicht bij een normale verdeling.
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	Drukt samen tot (-1, 1): vloeiende afgeleiden voor fysica-geïnformeerde netwerken en kleine beleidsnetwerken.
+Squashes to (0, 1): a probability for one yes/no output.	Drukt samen tot (0, 1): een kans voor één ja/nee-uitvoer.
+Statistics pooling (speaker)	Statistische pooling (spreker)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	Telt buren op met een geleerd eigen gewicht en past dan een MLP toe: even expressief als de Weisfeiler-Lehman-test.
+Swap channels and time	Kanalen en tijd omwisselen
+Swin stage (window attention + merge)	Swin-fase (attention per venster + samenvoegen)
+TabNet decision steps	Beslisstappen van TabNet
+Tanh	Tanh
+Temporal conv block (dilated, causal)	Temporeel convolutieblok (gedilateerd, causaal)
+Time-series patching (PatchTST)	Tijdreeksen in patches (PatchTST)
+Transformer decoder layer	Transformer-decoderlaag
+Transformer encoder layer	Transformer-encoderlaag
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	Transformerlagen met attention binnen verschoven vensters, daarna patches samenvoegen (4 tokens → 1, breedte ×2). De telling laat de kleine tabellen met relatieve posities weg.
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	Overgangsscores tussen tags; de training maximaliseert de aannemelijkheid van de hele reeks, het decoderen gaat met Viterbi.
+Transposed conv 1-D	Getransponeerde convolutie 1D
+Transposed conv 2-D	Getransponeerde convolutie 2D
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	Getransponeerde convoluties vergroten de kenmerken tot één warmtekaart per gewricht; de piek is het sleutelpunt.
+Turns a vector into channels × height × width (a GAN generator's first step).	Maakt van een vector kanalen × hoogte × breedte (de eerste stap van een GAN-generator).
+Turns any shape into one long vector.	Maakt van elke vorm één lange vector.
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	Twee 3×3-convoluties (BatchNorm, ReLU) en dan 2×2-max-pooling; de uitvoer van de convoluties wordt bewaard voor de skip naar de bijbehorende stap omhoog.
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	Twee 3×3-convoluties met BatchNorm en een skip-verbinding (een 1×1-projectie als de grootte verandert). Maakt heel diepe netwerken trainbaar.
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	Twee causale gedilateerde convoluties met een skip; gestapeld met dilataties 1, 2, 4… kijken ze goedkoop ver terug.
+Two-tower retrieval model	Zoekmodel met twee torens
+UNet down step	UNet-stap omlaag
+UNet up step (with skip)	UNet-stap omhoog (met skip)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	Vectoren van lengte één, zodat een inproduct een cosinusgelijkenis is (zoeken, contrastief leren).
+Upsample ×2 (nearest)	Vergroten ×2 (dichtstbijzijnde)
+Vector-quantised codebook	Vectorgekwantiseerd codeboek
+YOLO detection head	YOLO-detectiehead
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	Zet tijdens de training een willekeurig deel p van de waarden op nul: minder overfitting bij weinig data. Meestal uit bij grote pretraining.
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[kanalen, tijd] ↔ [tijd, kanalen], tussen convoluties en transformerlagen.
+actions	acties
+anchors	ankers
+classes	klassen
+codes	codes
+count	aantal
+depth	diepte
+expand	uitbreiding
+grid	raster
+groups	groepen
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): de eenvoudigste recurrentie; over lange stukken verdwijnen de gradiënten.
+hidden	verborgen
+items	items
+joints	gewrichten
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	k zwaartepunten; elke rij hoort bij het dichtstbijzijnde. Gefit door afwisselend toe te wijzen en te middelen.
+k-means clustering	K-means-clustering
+masks	maskers
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x). Goedkoop en robuust; eenheden kunnen doodgaan (op nul blijven) bij een hoge leersnelheid.
+mode	modus
+n-gram language model	N-gram-taalmodel
+order	orde
+outputs	uitvoeren
+parents	ouders
+queries	query’s
+segments	segmenten
+shared	gedeeld
+states	toestanden
+stride	stapgrootte
+symbols	symbolen
+tied	gekoppeld
+units	eenheden
+users	gebruikers
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x maal sigmoïde(x): vloeiend, gebruikt in EfficientNet, diffusie-UNets en SwiGLU.
+xLSTM (mLSTM) block	xLSTM-blok (mLSTM)
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	Voorlopig Elo · {} stemmen. Bradley–Terry heeft winst en verlies aan elke kant nodig.

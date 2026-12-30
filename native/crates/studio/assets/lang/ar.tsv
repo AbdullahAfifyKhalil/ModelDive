@@ -21027,3 +21027,227 @@ Word length k	طول الكلمة k
 {} takes at most {} letters of A, C, G and T	الحد الأقصى في {} هو {} من الحروف A وC وG وT
 Show this page flat	عرض هذه الصفحة مسطّحة
 Show this page in space	عرض هذه الصفحة مجسّمة
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	تصغير 1×1، ثم 3×3، ثم توسيع 1×1، مع وصلة تخطٍّ: ResNet-50 وما هو أعمق.
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	التفاف منقول 2×2 لمضاعفة الحجم، ثم ضمّ وصلة التخطي القادمة من مرحلة النزول، ثم التفافان 3×3.
+3-D Gaussian splats	لطخات غاوسية ثلاثية الأبعاد
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	التفاف منفصل لكل قناة 7×7، ثم LayerNorm، ثم MLP معكوس (×4) ومقياس للطبقة: شبكة CNN بعادات المحوِّل.
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	التفاف 1×1 يعطي درجات الفئات لكل بكسل (التجزئة الدلالية، والأقنعة، والعمق عندما تكون الفئات = 1).
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	رسم موجّه من المتغيرات، لكل عقدة فيه جدول احتمالات شرطية؛ وتزداد المعامِلات بعدد الآباء.
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	توزيع على الدوال تحدده نواة؛ والنقاط المُستحثّة تجعله صالحًا للبيانات الكبيرة. يتنبأ بمتوسط وتباين.
+A learned vector per position added to each token. Fixes the longest context at training time.	متجه متعلَّم لكل موضع يُضاف إلى كل رمز. يثبّت أطول سياق ممكن منذ وقت التدريب.
+A lighter gated recurrent cell (update and reset gates).	خلية تكرارية أخف ذات بوابات (بوابة التحديث وبوابة إعادة الضبط).
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	تحويل خطي يغذي عصبونات يتسرب جهدها وتطلق نبضات عبر الخطوات؛ ويُدرَّب بتدرّج بديل.
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	تكرار بانتباه خطي (مزج عبر الزمن) ومزج للقنوات ببوابات: يتدرب بالتوازي كالمحوِّل، ويعمل مثل RNN. يتبع العدد RWKV-4؛ وتضيف الإصدارات v5-v7 مازجات LoRA صغيرة.
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	رأس سياسة (logits الأفعال أو متوسطاتها) ورأس قيمة على شبكتي MLP منفصلتين، كما في Stable-Baselines3.
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	خلية تكرارية ببوابات دخل ونسيان وخرج: تحفظ الذاكرة عبر التسلسلات الطويلة.
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	مشهد مكوّن من عدد كبير من الأشكال الغاوسية ثلاثية الأبعاد (الموضع، والمقياس، والدوران، والعتامة، ولون بالتوافقيات الكروية)، يُحوَّل إلى صورة نقطية بطريقة قابلة للاشتقاق. المعامِلات هي المشهد نفسه.
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	مرمّز ثانٍ يُدرَّب إلى جانب الأساسي (برج النص في CLIP، أو نموذج استرجاع ببرجين). يُحسب محوِّلًا قائمًا بذاته؛ ويمر التيار الأساسي دون تغيير.
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	شبكة LSTM صغيرة للتسميات وشبكة دمج تعطي درجة لكل زوج (إطار، تسمية)؛ وتعمل بالبث المباشر بطبيعتها.
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	شبكة صغيرة تحوّل رمز المهمة z إلى أوزان طبقة خطية؛ وما يُدرَّب هو معامِلات الشبكة الفائقة.
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	ReLU ملساء (x مضروبًا في دالة التوزيع التراكمي الطبيعي): الافتراضية في BERT وGPT-2 وViT.
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	سياسة غاوسية مضغوطة وشبكتا Q (تُستخدم القيمة الأصغر)، مع مكافأة على الإنتروبيا.
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	كتلة محوِّل على رقع كامنة، تُضبط عمليات التطبيع فيها بحسب الخطوة الزمنية والفئة (ستة متجهات للإزاحة والمقياس والبوابة).
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	محوِّل ثنائي الاتجاه بين رموز الموجّه ورموز الصورة، ثم رفع للدقة وشبكات MLP لكل قناع. العدد تقريبي.
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	برج للمستخدم وبرج للعنصر يضمّن كل منهما جانبه؛ والدرجة هي حاصل ضربهما النقطي، فيمكن حساب العناصر مسبقًا والبحث فيها.
+Absolute positions (learned)	المواضع المطلقة (متعلَّمة)
+Actor-critic heads (PPO / A2C)	رأسا الممثل والناقد (PPO / A2C)
+Average pool 2-D	تجميع بالمتوسط ثنائي الأبعاد
+Averages each channel over the whole picture: one number per channel for the classifier.	يأخذ متوسط كل قناة على الصورة كلها: رقم واحد لكل قناة من أجل المصنِّف.
+Averages each k×k window.	يأخذ متوسط كل نافذة k×k.
+BatchNorm 2-D	BatchNorm ثنائي الأبعاد
+Bayesian network (discrete)	شبكة بايزية (متقطعة)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	انتباه ذاتي في الاتجاهين ثم MLP (BERT وViT ومرمّز Whisper). له خيارات طبقة المفكّك نفسها، دون القناع السببي والذاكرة المؤقتة.
+CTC head	رأس CTC
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	انتباه ذاتي سببي ثم MLP، لكل منهما تطبيع واتصال متبقٍّ. kv_heads = عدد الرؤوس (أو 0) هو MHA، و1 هو MQA، وما بينهما GQA؛ النافذة > 0 تعني انتباه النافذة المنزلقة؛ glu = 1 هو SwiGLU؛ عدد الخبراء > 1 يعني خليط خبراء بتوجيه top_k؛ diff = 1 هو الانتباه التفاضلي؛ وflash = 1 لا يحتفظ بمصفوفة انتباه من أجل التمرير العكسي.
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	انتباه ذاتي سببي، ثم انتباه إلى خرج مرمّز (mem من المواضع)، ثم MLP: هذا هو المفكّك في T5 وBART وWhisper.
+Classical	كلاسيكية
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	يضم العقدة إلى متوسط جيرانها (المأخوذين بالعينة)؛ ويصلح للرسوم البيانية الضخمة.
+Conv 1-D	التفاف أحادي البعد
+Conv 2-D	التفاف ثنائي الأبعاد
+ConvNeXt block	كتلة ConvNeXt
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	عدّ لتتابعات الكلمات مع التنعيم والرجوع إلى تتابع أقصر. المعامِلات هي تتابعات n-gram المخزّنة (المحتفظ بها).
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	يقطّع السلسلة إلى رقع متداخلة ويضمّن كلًّا منها كرمز للمحوِّل.
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	يقطّع الصورة إلى مربعات بحجم رقعة×رقعة ويُسقط كلًّا منها على متجه؛ ويضيف رمز فئة ومواضع متعلَّمة.
+DETR decoder (object queries)	مفكّك DETR (استعلامات الأجسام)
+Decision-transformer embedding	تضمين محوِّل القرار
+Decoder layer with cross-attention	طبقة مفكّك بانتباه متقاطع
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	أشجار عميقة على عينات معادة ومجموعات عشوائية من السمات، يؤخذ متوسطها. تُحسب بعمقها الكامل (الغابات المقلَّمة أصغر).
+Dense	كثيفة
+DiT block (adaLN-Zero)	كتلة DiT ‏(adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	طبقة منطق قابلة للاشتقاق (عصبية رمزية)
+Diffusion UNet residual block	الكتلة المتبقية في UNet الانتشار
+Diffusion timestep embedding	تضمين الخطوة الزمنية للانتشار
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	التفافات متبقية متباعدة بعدة درجات تباعد، يُجمع ناتجها: طريقة المُركِّب الصوتي في سماع الأنماط الطويلة والقصيرة.
+Duration predictor (TTS)	متنبئ المدة (TTS)
+E(n)-equivariant layer (EGNN)	طبقة متكافئة تحت E(n) ‏(EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	كل نقطة صف، والخط السميك هو المتوسط. الرقم هو الخسارة: المفاجأة عند كل جزء من كلمة، وتكون 0 عندما تُتوقَّع كلها.
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	تأخذ كل عقدة متوسط جيرانها (مطبَّعًا بالدرجة) وتطبّق تحويلًا خطيًا مشتركًا.
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	تتعلم كل وحدة أي بوابة تكون من 16 بوابة منطقية ثنائية المدخل، على زوج عشوائي من المدخلات؛ وتتحول بعد التدريب إلى منطق صريح.
+Energy head (scalar)	رأس الطاقة (قيمة واحدة)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	تحمل كل حافة منحنى spline متعلَّمًا أحادي البعد بدلًا من وزن؛ والعقد تجمع فقط. لكل حافة معامِلات عددها الشبكة + الرتبة.
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	توسيع بـ1×1، ثم التفاف منفصل لكل قناة k×k، ثم squeeze-excite، ثم إسقاط عائد بـ1×1؛ مع وصلة تخطٍّ عندما يبقى الشكل كما هو.
+Filters sliding along time (audio, sequences, TCNs).	مرشّحات تنزلق على امتداد الزمن (الصوت، والتسلسلات، وشبكات TCN).
+Flatten	تسطيح
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	لكل خلية في الشبكة ولكل مرساة: مربع (x, y, w, h)، ودرجة لوجود جسم، ودرجات للفئات.
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	كامن غاوسي (إعادة صياغة المعامِلات في VAE)
+Gaussian process (sparse, inducing points)	عملية غاوسية (متناثرة، بنقاط مُستحثّة)
+Generative	توليدية
+Gradient-boosted trees	أشجار معزّزة بالتدرّج
+Graph attention (GAT)	انتباه الرسم البياني (GAT)
+Graph convolution (GCN)	التفاف الرسم البياني (GCN)
+Graph isomorphism layer (GIN)	طبقة تماثل الرسوم البيانية (GIN)
+Graph readout (mean/sum)	قراءة الرسم البياني (متوسط/مجموع)
+GraphSAGE layer	طبقة GraphSAGE
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm وSiLU والتفاف 3×3 مع إضافة تضمين الخطوة الزمنية، مرتين، مع وصلة تخطٍّ.
+HiFi-GAN multi-receptive-field block	كتلة HiFi-GAN متعددة الحقول الاستقبالية
+Hidden Markov model	نموذج ماركوف الخفي
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	حالات خفية لها احتمالات انتقال وإصدار؛ تُلاءَم بخوارزمية Baum-Welch ‏(EM)، ويُفك ترميزها بخوارزمية فيتربي.
+Hypernetwork-generated linear	طبقة خطية تولّدها شبكة فائقة
+KAN layer (learned splines)	طبقة KAN (منحنيات spline متعلَّمة)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	يُبقي متجه الخطوة الأخيرة فقط (تصنيف التسلسلات، والتنبؤ انطلاقًا من مرمّز).
+Keeps the largest value in each k×k window: halves the picture with stride 2.	يُبقي أكبر قيمة في كل نافذة k×k: وتُنصَّف الصورة عندما تكون خطوة الإزاحة 2.
+Keypoint heat-map head	رأس خرائط حرارية للنقاط المفتاحية
+L2 normalise	تطبيع L2
+LSTM	LSTM
+Language-model head	رأس نموذج اللغة
+Last time step	الخطوة الزمنية الأخيرة
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	استعلامات أجسام متعلَّمة تنتبه إلى سمات الصورة؛ يتنبأ كل استعلام بفئة (أو بلا شيء) وبمربع، وتُطابَق مع الأهداف واحدًا لواحد.
+Learned upsampling in time (vocoders go from frames to samples).	رفع دقة متعلَّم عبر الزمن (تنتقل المُركِّبات الصوتية من الإطارات إلى العينات).
+Learned upsampling: each input pixel paints a k×k patch of the output.	رفع دقة متعلَّم: يرسم كل بكسل من الدخل رقعة k×k في الخرج.
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	يتيح لكل بكسل أن ينتبه إلى البكسلات الأخرى وإلى رموز مرمّز النص (بعرض ctx)، مع MLP من نوع GEGLU.
+Linear (dense)	خطية (كثيفة)
+Linear model / SVM	نموذج خطي / SVM
+Linear-chain CRF	CRF بسلسلة خطية
+Liquid time-constant cell	خلية سائلة الثابت الزمني
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	يجلب متجهًا متعلَّمًا واحدًا لكل معرّف رمز. عند ربط التضمينات يتشارك هذا الجدول مع رأس الخرج.
+MBConv (EfficientNet / MobileNetV2)	MBConv ‏(EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (فضاء حالة انتقائي)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	أشجار كثيرة ضحلة، تتعلم كل منها أخطاء الأشجار السابقة. تُحسب بقيم الأوراق إضافةً إلى سمات التقسيم وعتباته. تُدرَّب بالتعزيز لا بالنزول التدرّجي.
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	يحوّل نقطة ثلاثية الأبعاد مرمَّزة (مع اتجاه النظر) إلى كثافة ولون؛ ويعطي التصيير الحجمي على امتداد الأشعة البكسلات.
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	يحوّل سمات برج آخر (رقع الصورة، أو إطارات الصوت) إلى الحجم الخفي لنموذج اللغة.
+Matrix factorisation	تحليل المصفوفات إلى عوامل
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	شبكة LSTM بذاكرة مصفوفية وبوابات أسّية، في كتلة يسبقها إسقاط موسِّع. عدد المعامِلات تقريبي (إسقاطات قطرية الكتل).
+Max pool 2-D	تجميع بالقيمة العظمى ثنائي الأبعاد
+Mean and standard deviation over time: one fixed-size vector per utterance.	المتوسط والانحراف المعياري عبر الزمن: متجه واحد ثابت الحجم لكل مقطع كلام.
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	تستخدم الرسائل المسافات، وتُحدَّث الإحداثيات على امتداد المواضع النسبية: فتدوير الجزيء أو إزاحته لا يغيّر الجواب.
+Modality projector (MLP)	مُسقِط الوسائط (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	يضرب البُعد الأخير في مصفوفة متعلَّمة ويضيف انحيازًا: هذا هو رأس التصنيف أو الانحدار أو السياسة.
+NeRF MLP (positional encoding)	شبكة MLP في NeRF (ترميز الموضع)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	يُوزَن الجيران بانتباه متعلَّم، بعدة رؤوس تُضم أو يؤخذ متوسطها.
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	عصبونات على شكل معادلات تفاضلية عادية يعتمد ثابتها الزمني على الدخل؛ لكل مشبك وزن ومركز وعرض وجهد انعكاس.
+Norm	التطبيع
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	يطبّع كل قناة على مستوى الدفعة؛ ويحتفظ بإحصاءات جارية للاستدلال. يحتاج إلى دفعات بحجم معقول.
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	يطبّع كل متجه إلى متوسط صفر وتباين واحد، ثم يطبّق مقياسًا وانحيازًا متعلَّمين. التطبيع القبلي (قبل كل طبقة فرعية) أكثر استقرارًا في التدريب من التطبيع البعدي.
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	يطبّع مجموعات من القنوات لكل مثال: مستقل عن حجم الدفعة (شبكات UNet للانتشار، والكشف).
+Novel	جديدة
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	رقم واحد لكل دخل: منخفض للبيانات المرجّحة. يُدرَّب بالتباعد التبايني أو بعينات لانجفان.
+One vector and bias per user and per item; the rating is their dot product plus biases.	متجه وانحياز لكل مستخدم ولكل عنصر؛ والتقييم هو حاصل ضربهما النقطي مضافًا إليه الانحيازان.
+One vector for the whole graph (graph classification, molecule properties).	متجه واحد للرسم البياني كله (تصنيف الرسوم البيانية، وخصائص الجزيئات).
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	متجه واحد للتسلسل كله: رمز الفئة (الوضع 0) أو المتوسط (الوضع 1).
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	وزن واحد لكل سمة في كل فئة: انحدار لوجستي بخسارة لوغاريتمية، أو SVM خطي بخسارة المفصل.
+Patch embedding (+ class token, positions)	تضمين الرقع (+ رمز الفئة والمواضع)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	درجات في كل خطوة على حروف الأبجدية مع رمز فراغ؛ تجمع خسارة CTC كل المحاذاات الممكنة، فلا حاجة إلى تسميات للإطارات (ASR وOCR).
+Picture columns to a sequence	أعمدة الصورة إلى تسلسل
+Pool tokens (mean / class token)	تجميع الرموز (المتوسط / رمز الفئة)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	يتنبأ بعدد الإطارات التي يدومها كل فونيم؛ ثم يكررها منظّم الطول.
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	يُسقط كل موضع على درجات للمفردات كلها. مربوط = 1 يعيد استخدام جدول التضمين (دون أوزان جديدة).
+Promptable mask decoder (SAM-style)	مفكّك أقنعة قابل للتوجيه (بأسلوب SAM)
+RL	تعلّم معزَّز
+RMSNorm	RMSNorm
+RNN-T predictor + joint	متنبئ RNN-T + شبكة الدمج
+RWKV layer (time-mix + channel-mix)	طبقة RWKV (مزج الزمن + مزج القنوات)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	يقرأ خريطة السمات عمودًا بعد عمود: فيصبح العرض زمنًا (التعرّف على النصوص، والمخططات الطيفية).
+Regularisation	التنظيم
+Repeats each pixel 2×2; usually followed by a conv.	يكرر كل بكسل 2×2؛ ويتبعه التفاف في العادة.
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	يستبدل بالانتباه مسحًا انتقائيًا لفضاء الحالة: خطي في طول التسلسل، وبحالة ثابتة الحجم بدل ذاكرة مؤقتة تكبر.
+ResNet basic block	كتلة ResNet الأساسية
+ResNet bottleneck block	كتلة ResNet بعنق الزجاجة
+Reshape to a picture	إعادة التشكيل إلى صورة
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	العائد المتبقي والحالة والفعل في كل خطوة تصبح ثلاثة رموز مع تضمين للخطوة الزمنية؛ ثم يتنبأ محوِّل سببي بالفعل التالي.
+SAC policy + twin Q	سياسة SAC + شبكتا Q
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	يقسم كل متجه على جذر متوسط مربعاته: بلا متوسط ولا انحياز. أرخص من LayerNorm، وهو المعتاد في النماذج من طراز Llama.
+Science	العلوم
+Second tower (text or image encoder)	البرج الثاني (مرمّز نص أو صورة)
+Segmentation head (per-pixel classes)	رأس التجزئة (فئات لكل بكسل)
+Sequence	التسلسل
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	يختار انتباه متتابع السمات التي تنظر إليها كل خطوة (أقنعة متناثرة)، فيعطي أهمية السمات لكل صف. العدد تقريبي (محوِّلات سمات من نوع GLU).
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	تحويل فورييه قصير المدى، ثم بنك مرشّحات ميل، ثم لوغاريتم: عينات ← نطاقات ميل × إطارات. بلا أوزان.
+SiLU / Swish	SiLU / Swish
+Sigmoid	سيغمويد
+Simple RNN (Elman)	RNN بسيطة (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	سمات جيبية لمستوى الضجيج تمر عبر MLP صغيرة، وتُضاف داخل كل كتلة متبقية. أما الصورة فتمر كما هي.
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	يمرّر مرشّحات k×k متعلَّمة على الصورة. المجموعات = القنوات تعني التفافًا منفصلًا لكل قناة؛ وdil > 1 تعني التفافًا متباعدًا (atrous).
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	يستبدل بكل متجه كامن أقرب رمز إليه من K رموز متعلَّمة (بتدرّج يمر مباشرة وخسارة التزام).
+Spatial transformer (self + cross attention)	محوِّل مكاني (انتباه ذاتي + متقاطع)
+Spiking layer (leaky integrate-and-fire)	طبقة نبضية (تكامل بتسريب ثم إطلاق)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	يقسم القنوات إلى متوسط ولوغاريتم التباين، ويأخذ العينة z = المتوسط + الانحراف المعياري × الضجيج؛ ويبقيها حد KL قريبة من التوزيع الطبيعي.
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	يضغط القيم إلى (-1, 1): مشتقات ملساء للشبكات المبنية على الفيزياء وللسياسات الصغيرة.
+Squashes to (0, 1): a probability for one yes/no output.	يضغط القيم إلى (0, 1): احتمال لخرج واحد بنعم أو لا.
+Statistics pooling (speaker)	تجميع الإحصاءات (المتحدث)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	يجمع الجيران مع وزن ذاتي متعلَّم ثم MLP: قدرته التعبيرية مساوية لاختبار Weisfeiler-Lehman.
+Swap channels and time	تبديل القنوات والزمن
+Swin stage (window attention + merge)	مرحلة Swin (انتباه النوافذ + الدمج)
+TabNet decision steps	خطوات القرار في TabNet
+Tanh	Tanh
+Temporal conv block (dilated, causal)	كتلة التفاف زمني (متباعد، سببي)
+Time-series patching (PatchTST)	تقطيع السلاسل الزمنية إلى رقع (PatchTST)
+Transformer decoder layer	طبقة مفكّك المحوِّل
+Transformer encoder layer	طبقة مرمّز المحوِّل
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	طبقات محوِّل تنتبه داخل نوافذ مُزاحة، ثم تُدمج الرقع (4 رموز ← 1، والعرض ×2). لا يشمل العدد جداول المواضع النسبية الصغيرة.
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	درجات الانتقال بين الوسوم؛ يعظّم التدريب أرجحية التسلسل كله، ويكون فك الترميز بخوارزمية فيتربي.
+Transposed conv 1-D	التفاف منقول أحادي البعد
+Transposed conv 2-D	التفاف منقول ثنائي الأبعاد
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	ترفع الالتفافات المنقولة دقة السمات إلى خريطة حرارية لكل مفصل؛ والقمة هي النقطة المفتاحية.
+Turns a vector into channels × height × width (a GAN generator's first step).	يحوّل متجهًا إلى قنوات × ارتفاع × عرض (الخطوة الأولى في مولّد GAN).
+Turns any shape into one long vector.	يحوّل أي شكل إلى متجه واحد طويل.
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	التفافان 3×3 ‏(BatchNorm وReLU) ثم تجميع بالقيمة العظمى 2×2؛ ويُحفظ خرج الالتفاف لوصلة التخطي إلى مرحلة الصعود المقابلة.
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	التفافان 3×3 مع BatchNorm ووصلة تخطٍّ (إسقاط 1×1 عندما يتغير الحجم). يتيح تدريب الشبكات العميقة جدًا.
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	التفافان سببيان متباعدان مع وصلة تخطٍّ؛ وتكديسها بدرجات تباعد 1, 2, 4… يرى الماضي البعيد بتكلفة زهيدة.
+Two-tower retrieval model	نموذج استرجاع ببرجين
+UNet down step	مرحلة النزول في UNet
+UNet up step (with skip)	مرحلة الصعود في UNet (مع وصلة تخطٍّ)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	متجهات طولها واحد، فيصبح الضرب النقطي هو تشابه جيب التمام (الاسترجاع، والتعلّم التبايني).
+Upsample ×2 (nearest)	رفع الدقة ×2 (الأقرب)
+Vector-quantised codebook	دفتر رموز بالتكميم المتجهي
+YOLO detection head	رأس الكشف في YOLO
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	يصفّر نسبة عشوائية p من القيم أثناء التدريب: فيقل الإفراط في الملاءمة على البيانات الصغيرة. يُعطَّل عادةً في التدريب المسبق الكبير.
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[القنوات، الزمن] ↔ [الزمن، القنوات]، بين الالتفافات وطبقات المحوِّل.
+actions	الأفعال
+anchors	المراسي
+classes	الفئات
+codes	الرموز المشفّرة
+count	العدد
+depth	العمق
+expand	التوسيع
+grid	الشبكة
+groups	المجموعات
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): أبسط تكرار؛ وتتلاشى التدرّجات على المسافات الطويلة.
+hidden	الخفي
+items	العناصر
+joints	المفاصل
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	عدد k من المراكز؛ ينتمي كل صف إلى أقربها. تُلاءَم بالتناوب بين الإسناد وأخذ المتوسط.
+k-means clustering	التجميع العنقودي k-means
+masks	الأقنعة
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x). رخيصة ومتينة؛ وقد تموت بعض الوحدات (تبقى عند الصفر) عندما يكون معدل التعلم مرتفعًا.
+mode	الوضع
+n-gram language model	نموذج لغة n-gram
+order	الرتبة
+outputs	المخرجات
+parents	الآباء
+queries	الاستعلامات
+segments	المقاطع
+shared	مشترك
+states	الحالات
+stride	خطوة الإزاحة
+symbols	الرموز
+tied	مربوط
+units	الوحدات
+users	المستخدمون
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x مضروبًا في sigmoid(x): ملساء، وتُستخدم في EfficientNet وشبكات UNet للانتشار وSwiGLU.
+xLSTM (mLSTM) block	كتلة xLSTM ‏(mLSTM)
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	Elo مؤقتًا · {} أصوات. يحتاج Bradley–Terry إلى فوز وخسارة عند كل طرف.

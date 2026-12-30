@@ -1211,10 +1211,13 @@ impl Studio {
                     // instead of `animating = true` (120 Hz continuous CPU burn while idle).
                     ui.state.next_wake = Some(ui.state.next_wake.map_or(0.05, |w| w.min(0.05)));
                 }
-                let row_h = 54.0;
-                let row_gap = 6.0;
+                let cols = if col_w >= 600.0 { 3usize } else if col_w >= 340.0 { 2 } else { 1 };
+                let gap = 10.0;
+                let tile_w = (col_w - 28.0 - gap * (cols - 1) as f32) / cols as f32;
+                let art_h = (tile_w * 0.46).clamp(74.0, 116.0);
+                let tile_h = art_h + 46.0;
                 let n_steps = learn::LEARNING_PATH.len();
-                let card_h = 16.0 + 26.0 + 8.0 + 5.0 + 12.0 + n_steps as f32 * row_h + (n_steps.saturating_sub(1)) as f32 * row_gap + 14.0;
+                let card_h = 16.0 + 26.0 + 8.0 + 5.0 + 12.0 + n_steps.div_ceil(cols) as f32 * (tile_h + gap) - gap + 14.0;
                 let card = Rect::new(x0, y, col_w, card_h);
                 let card_bg = if t.dark { Color::hex(0x141923) } else { t.page };
                 ui.canvas.fill_round_rect(card, 14.0, card_bg);
@@ -1241,111 +1244,62 @@ impl Studio {
                 }
 
                 let step_accents = [t.series, t.palette[2], t.palette[3], t.palette[1], t.palette[4], t.palette[5]];
-                let mut ly = bar.bottom() + 12.0;
+                let ly = bar.bottom() + 12.0;
                 let arrow_s = if ui.state.rtl { "←" } else { "→" };
                 for (i, lesson) in learn::LEARNING_PATH.iter().enumerate() {
                     let done = lesson_flags[i];
                     let is_next = next_lesson == Some(i);
                     let accent = step_accents[i % step_accents.len()];
-                    let row = Rect::new(card.x + 12.0, ly, card.w - 24.0, row_h);
+                    let row = ui.at(card, 14.0 + (i % cols) as f32 * (tile_w + gap), tile_w, ly + (i / cols) as f32 * (tile_h + gap), tile_h);
                     let hov = ui.hover(row);
-                    if is_next {
-                        ui.canvas.fill_round_rect(row, 10.0, accent.with_alpha(if hov { if t.dark { 0.20 } else { 0.12 } } else if t.dark { 0.14 } else { 0.07 }));
-                        ui.canvas.stroke_round_rect(row, 10.0, 1.0, accent.with_alpha(if hov { 0.65 } else { 0.40 }));
-                    } else if hov {
-                        ui.canvas.fill_round_rect(row, 10.0, accent.with_alpha(if t.dark { 0.12 } else { 0.055 }));
-                        ui.canvas.stroke_round_rect(row, 10.0, 1.0, accent.with_alpha(0.42));
-                    } else {
-                        ui.canvas.fill_round_rect(row, 10.0, t.surface.with_alpha(if t.dark { 0.55 } else { 0.65 }));
-                        ui.canvas.stroke_round_rect(row, 10.0, 1.0, t.border.with_alpha(0.55));
-                    }
+                    let bright = is_next || hov;
+                    ui.canvas.fill_round_rect(row, 12.0, if bright { accent.with_alpha(if t.dark { 0.16 } else { 0.08 }) } else { t.surface });
+                    ui.canvas.stroke_round_rect(row, 12.0, if is_next { 1.6 } else { 1.0 }, if bright { accent.with_alpha(0.6) } else { t.border });
                     if hov {
                         ui.set_cursor(Cursor::Hand);
                     }
 
-                    // Leading live animated mini motion-graphic thumbnail (48x38) illustrating the concept!
-                    let thumb = ui.at(row, 9.0, 48.0, row.y + (row.h - 38.0) * 0.5, 38.0);
-                    draw_lesson_motion(ui.canvas, thumb, (i + 5) % 6, anim_t, accent, &t.palette, is_next || hov, t.dark);
+                    // The idea of the lesson as a moving picture, drawn as large as the tile.
+                    let art = Rect::new(row.x + 6.0, row.y + 6.0, row.w - 12.0, art_h);
+                    let k = art_h / 38.0;
+                    let before = ui.canvas.zoom_in(k);
+                    let small = Rect::new(art.x / k, art.y / k, art.w / k, art.h / k);
+                    draw_lesson_motion(ui.canvas, small, (i + 5) % 6, anim_t, accent, &t.palette, bright, t.dark);
+                    ui.canvas.zoom_out(before);
 
-                    // Trailing cue: prominent "Start →" pill on active next step (with gentle pulse glide), green "Done" pill on completed, chevron on upcoming.
-                    let trail_w = if is_next {
-                        let lbl = format!("{} {arrow_s}", if i == 0 { tr("Start") } else { tr("Continue") });
-                        let pw = (ui.text_width(&lbl, 11.5, Font::Bold) + 18.0).clamp(68.0, 114.0);
-                        if row.w > 280.0 {
-                            let nudge = if reduced { 0.0 } else { pulse(anim_t, 2.0) * 2.0 };
-                            let pr = ui.at(row, row.w - pw - 10.0 + if hov { nudge } else { 0.0 }, pw, row.y + (row.h - 26.0) * 0.5, 26.0);
-                            ui.canvas.fill_round_rect(pr, 7.0, accent);
-                            ui.label_center(pr, &lbl, 11.5, Font::Bold, Color::WHITE);
-                            pw + 20.0
-                        } else {
-                            14.0
-                        }
-                    } else if done {
-                        let lbl = tr("Done");
-                        let pw = (ui.text_width(&lbl, 11.0, Font::Bold) + 16.0).clamp(48.0, 88.0);
-                        if row.w > 260.0 {
-                            let pr = ui.at(row, row.w - pw - 10.0, pw, row.y + (row.h - 22.0) * 0.5, 22.0);
-                            ui.canvas.fill_round_rect(pr, 11.0, t.good.with_alpha(if t.dark { 0.22 } else { 0.14 }));
-                            ui.label_center(pr, &lbl, 11.0, Font::Bold, t.good);
-                            pw + 20.0
-                        } else {
-                            14.0
-                        }
-                    } else {
-                        let ch_r = ui.at(row, row.w - 24.0, 14.0, row.y + (row.h - 14.0) * 0.5, 14.0);
-                        let ccx = ch_r.x + 7.0;
-                        let ccy = ch_r.y + 7.0;
-                        let ccol = if hov { accent } else { t.muted.with_alpha(0.65) };
-                        if ui.state.rtl {
-                            ui.canvas.line(ccx + 2.0, ccy - 3.8, ccx - 2.0, ccy, 1.4, ccol);
-                            ui.canvas.line(ccx - 2.0, ccy, ccx + 2.0, ccy + 3.8, 1.4, ccol);
-                        } else {
-                            ui.canvas.line(ccx - 2.0, ccy - 3.8, ccx + 2.0, ccy, 1.4, ccol);
-                            ui.canvas.line(ccx + 2.0, ccy, ccx - 2.0, ccy + 3.8, 1.4, ccol);
-                        }
-                        30.0
-                    };
-
-                    // Crisp 2-line step header: small step number / check badge + bold title on line 1, clear explanation on line 2.
-                    let content_x = 67.0;
-                    let text_w = (row.w - content_x - trail_w).max(60.0);
-                    let badge = ui.at(row, content_x, 18.0, row.y + 8.0, 18.0);
-                    let bcx = badge.x + 9.0;
-                    let bcy = badge.y + 9.0;
+                    // Where it stands: a tick when done, a push to go on at the next one, else its number.
+                    let foot = Rect::new(row.x, art.bottom(), row.w, row.bottom() - art.bottom());
+                    let badge = ui.at(foot, 12.0, 20.0, foot.y + (foot.h - 20.0) / 2.0, 20.0);
+                    let (bcx, bcy) = (badge.x + 10.0, badge.y + 10.0);
                     if done {
-                        ui.canvas.fill_circle(bcx, bcy, 8.5, t.good.with_alpha(if t.dark { 0.28 } else { 0.16 }));
-                        ui.canvas.polyline(&[(bcx - 3.2, bcy + 0.2), (bcx - 0.6, bcy + 2.8), (bcx + 3.6, bcy - 2.4)], 1.6, t.good);
-                    } else if is_next || hov {
-                        ui.canvas.fill_circle(bcx, bcy, 8.5, accent);
-                        ui.label_center(badge, &lesson.step.to_string(), 10.0, Font::Bold, Color::WHITE);
+                        ui.canvas.fill_circle(bcx, bcy, 9.5, t.good);
+                        ui.canvas.polyline(&[(bcx - 4.0, bcy + 0.2), (bcx - 1.0, bcy + 3.4), (bcx + 4.4, bcy - 3.2)], 1.9, Color::WHITE);
                     } else {
-                        ui.canvas.fill_circle(bcx, bcy, 8.5, accent.with_alpha(if t.dark { 0.20 } else { 0.12 }));
-                        ui.label_center(badge, &lesson.step.to_string(), 10.0, Font::Bold, accent);
+                        ui.canvas.fill_circle(bcx, bcy, 9.5, if bright { accent } else { accent.with_alpha(if t.dark { 0.24 } else { 0.14 }) });
+                        ui.label_center(badge, &lang::digits(&lesson.step.to_string()), 11.0, Font::Bold, if bright { Color::WHITE } else { accent });
                     }
-
+                    if is_next {
+                        let lbl = format!("{} {arrow_s}", if i == 0 { tr("Start") } else { tr("Continue") });
+                        let pw = (ui.text_width(&lbl, 11.5, Font::Bold) + 18.0).min(row.w - 24.0);
+                        let nudge = if reduced { 0.0 } else { pulse(anim_t, 2.0) * 2.0 };
+                        let pr = ui.at(art, art.w - pw - 8.0 + nudge, pw, art.bottom() - 32.0, 26.0);
+                        ui.canvas.fill_round_rect(pr, 7.0, accent);
+                        ui.label_center(pr, &lbl, 11.5, Font::Bold, Color::WHITE);
+                    }
                     let ltitle = tr(lesson.title);
                     let lsum = tr(lesson.summary);
-                    let r_title = ui.at(row, content_x + 24.0, (text_w - 24.0).max(40.0), row.y + 8.0, 18.0);
-                    let r_sum = ui.at(row, content_x, text_w, row.y + 29.0, 17.0);
-                    ui.canvas.push_clip(r_title);
-                    ui.label(
-                        r_title,
-                        &ltitle,
-                        13.0,
-                        if is_next { Font::Bold } else { Font::Medium },
-                        if done { t.ink2 } else { t.ink },
-                    );
-                    ui.canvas.pop_clip();
-                    ui.canvas.push_clip(r_sum);
-                    ui.label(r_sum, &lsum, 11.5, Font::Regular, if is_next { t.ink2 } else { t.muted });
-                    ui.canvas.pop_clip();
+                    let tw = (row.w - 50.0).max(40.0);
+                    let lines = ui.text.wrap(&ltitle, tw, 12.5, Font::Bold, ui.canvas.scale);
+                    let shown = lines.len().min(2);
+                    for (k, line) in lines.iter().take(2).enumerate() {
+                        ui.label(ui.at(foot, 40.0, tw, foot.y + foot.h / 2.0 - 8.5 * shown as f32 + 17.0 * k as f32, 17.0), line, 12.5, Font::Bold, t.ink);
+                    }
                     if hov {
                         ui.tooltip(row, lsum);
                     }
                     if ui.clicked(row) | ui.a11y_control(modeldive_ui::a11y::Role::Button, row, &ltitle, done) {
                         act = Some(Act::Lesson(lesson.view, lesson.needs_model));
                     }
-                    ly += row_h + row_gap;
                 }
                 y += card_h + 18.0;
             }
@@ -1359,13 +1313,7 @@ impl Studio {
             let wf_cols = if col_w >= 480.0 { 2 } else { 1 };
             let wgap = 10.0;
             let ww = if wf_cols == 2 { (col_w - wgap) * 0.5 } else { col_w };
-            let mut max_sum_h = 34.0f32;
-            for &wf_i in ordered_wf.iter().take(wf_shown_count) {
-                let wf = &super::workflows::WORKFLOWS[wf_i];
-                let lines = ui.text.wrap(tr_s(wf.summary), (ww - 28.0).max(60.0), 12.0, Font::Regular, ui.canvas.scale);
-                max_sum_h = max_sum_h.max(lines.len().max(1) as f32 * 17.5);
-            }
-            let wf_card_h = (12.0 + 26.0 + 8.0 + max_sum_h + 12.0).ceil();
+            let wf_card_h = 66.0f32;
             let wf_rows = wf_shown_count.div_ceil(wf_cols);
             let wf_accents = [t.series, t.palette[2], t.palette[1], t.palette[3], t.palette[4], t.palette[5]];
             let grid_r = Rect::new(x0, y, col_w, wf_rows as f32 * wf_card_h + (wf_rows.saturating_sub(1)) as f32 * wgap);
@@ -1392,36 +1340,27 @@ impl Studio {
                     ui.set_cursor(Cursor::Hand);
                 }
 
-                // Top header inside card: colored 26x26 vector icon badge + bold title + hover arrow.
-                let icon_r = ui.at(wr, 13.0, 26.0, wr.y + 12.0, 26.0);
-                ui.canvas.fill_round_rect(icon_r, 7.0, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
+                // A large sign that moves when pointed at, and the name; what it is comes on hover.
+                let icon_r = ui.at(wr, 11.0, 44.0, wr.y + 11.0, 44.0);
+                ui.canvas.fill_round_rect(icon_r, 11.0, accent.with_alpha(if t.dark { 0.22 } else { 0.13 }));
                 if whov && !reduced && !self.in_snapshot {
                     ui.state.animating = true;
                 }
-                draw_workflow_icon(ui.canvas, icon_r, wf_idx, accent, anim_t, whov && !reduced);
+                let k = 44.0 / 26.0;
+                let before = ui.canvas.zoom_in(k);
+                draw_workflow_icon(ui.canvas, Rect::new(icon_r.x / k, icon_r.y / k, 26.0, 26.0), wf_idx, accent, anim_t, whov && !reduced);
+                ui.canvas.zoom_out(before);
 
                 let wt = tr_s(wf.title);
-                let ws = tr_s(wf.summary);
-                let title_r = ui.at(wr, 46.0, (wr.w - 66.0).max(40.0), wr.y + 12.0, 26.0);
-                ui.canvas.push_clip(title_r);
-                ui.label(title_r, wt, 13.5, Font::Bold, if whov { accent } else { t.ink });
-                ui.canvas.pop_clip();
-
-                if whov {
-                    let ar = ui.at(wr, wr.w - 22.0, 16.0, wr.y + 12.0, 26.0);
-                    ui.label_center(ar, if ui.state.rtl { "←" } else { "→" }, 13.0, Font::Bold, accent);
+                let tw = (wr.w - 92.0).max(40.0);
+                let lines = ui.text.wrap(wt, tw, 14.0, Font::Bold, ui.canvas.scale);
+                let shown = lines.len().min(2);
+                for (li, line) in lines.iter().take(2).enumerate() {
+                    ui.label(ui.at(wr, 67.0, tw, wr.y + wr.h / 2.0 - 9.5 * shown as f32 + 19.0 * li as f32, 19.0), line, 14.0, Font::Bold, if whov { accent } else { t.ink });
                 }
-
-                // Breathable description underneath with comfortable 1.45x line height.
-                let sum_lines = ui.text.wrap(ws, (wr.w - 28.0).max(40.0), 12.0, Font::Regular, ui.canvas.scale);
-                for (li, line) in sum_lines.iter().take(3).enumerate() {
-                    ui.label(
-                        ui.at(wr, 14.0, (wr.w - 28.0).max(40.0), wr.y + 45.0 + li as f32 * 17.5, 17.5),
-                        line,
-                        12.0,
-                        Font::Regular,
-                        t.ink2,
-                    );
+                if whov {
+                    ui.label_center(ui.at(wr, wr.w - 24.0, 16.0, wr.y, wr.h), if ui.state.rtl { "←" } else { "→" }, 14.0, Font::Bold, accent);
+                    ui.tooltip(wr, tr_s(wf.summary));
                 }
                 if ui.clicked(wr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, wr, wt, false) {
                     act = Some(Act::Workflow(wf_idx));
@@ -1434,8 +1373,7 @@ impl Studio {
             y += 22.0;
             let e_cols = if col_w >= 720.0 { 4 } else if col_w >= 430.0 { 2 } else { 1 };
             let ew = (col_w - wgap * (e_cols as f32 - 1.0)) / e_cols as f32;
-            let texts: Vec<Vec<String>> = ENGINES.iter().map(|e| ui.text.wrap(tr_s(e.what), (ew - 28.0).max(60.0), 11.5, Font::Regular, ui.canvas.scale)).collect();
-            let eh = 46.0 + texts.iter().map(Vec::len).max().unwrap_or(2) as f32 * 16.0 + 10.0;
+            let eh = 60.0;
             for (i, e) in ENGINES.iter().enumerate() {
                 let (col, row) = (i % e_cols, i / e_cols);
                 let er = ui.at(Rect::new(x0, y, col_w, eh), col as f32 * (ew + wgap), ew, y + row as f32 * (eh + wgap), eh);
@@ -1443,16 +1381,19 @@ impl Studio {
                 let hov = ui.hover(er);
                 ui.canvas.fill_round_rect(er, 12.0, if hov { accent.with_alpha(if t.dark { 0.14 } else { 0.07 }) } else { t.surface });
                 ui.canvas.stroke_round_rect(er, 12.0, 1.0, if hov { accent.with_alpha(0.6) } else { t.border });
-                let tile = ui.at(er, 12.0, 26.0, er.y + 11.0, 26.0);
-                ui.canvas.fill_round_rect(tile, 7.0, accent.with_alpha(if t.dark { 0.24 } else { 0.14 }));
-                super::icons::draw_for_view(ui, e.view, tile.inset(6.0), accent);
+                let tile = ui.at(er, 10.0, 40.0, er.y + 10.0, 40.0);
+                ui.canvas.fill_round_rect(tile, 10.0, accent.with_alpha(if t.dark { 0.24 } else { 0.14 }));
+                super::icons::draw_big(ui, super::icons::for_view(e.view), tile.inset(9.0), accent);
                 let title = tr_s(e.title);
-                ui.label(ui.at(er, 45.0, er.w - 55.0, er.y + 11.0, 26.0), title, 13.0, Font::Bold, if hov { accent } else { t.ink });
-                for (k, line) in texts[i].iter().enumerate() {
-                    ui.label(ui.at(er, 14.0, er.w - 28.0, er.y + 44.0 + k as f32 * 16.0, 16.0), line, 11.5, Font::Regular, t.ink2);
+                let tw = er.w - 68.0;
+                let lines = ui.text.wrap(title, tw, 12.5, Font::Bold, ui.canvas.scale);
+                let shown = lines.len().min(2);
+                for (k, line) in lines.iter().take(2).enumerate() {
+                    ui.label(ui.at(er, 60.0, tw, er.y + er.h / 2.0 - 8.5 * shown as f32 + 17.0 * k as f32, 17.0), line, 12.5, Font::Bold, if hov { accent } else { t.ink });
                 }
                 if hov {
                     ui.set_cursor(Cursor::Hand);
+                    ui.tooltip(er, tr_s(e.what));
                 }
                 if ui.clicked(er) | ui.a11y_control(modeldive_ui::a11y::Role::Button, er, title, false) {
                     act = Some(Act::Lesson(e.page(self.ctx.model.as_ref().map(|m| m.kind)), e.model));

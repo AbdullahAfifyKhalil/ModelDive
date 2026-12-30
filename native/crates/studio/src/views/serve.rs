@@ -368,7 +368,7 @@ impl View for Serve {
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let r = super::header(ui, r, &tr("Serve"), &tr("Other apps and agents can use ModelDive from this computer: the open model through the OpenAI API, and every feature of the app through the HTTP API and MCP (Model Context Protocol). It listens on this computer only; every route needs a client token with the right scopes (Tokens tab), and the window asks you before a client changes anything."));
+        let r = super::header(ui, r, &tr("Serve"), &crate::components::stagecraft::one_sentence(&tr("Other apps and agents can use ModelDive from this computer: the open model through the OpenAI API, and every feature of the app through the HTTP API and MCP (Model Context Protocol). It listens on this computer only; every route needs a client token with the right scopes (Tokens tab), and the window asks you before a client changes anything.")));
         if std::mem::take(&mut self.try_next) {
             self.run_try(ctx);
         }
@@ -387,9 +387,12 @@ impl View for Serve {
         let on = ctx.settings.api_enabled;
         self.advanced = ctx.settings.is_advanced();
 
-        // Unified Framed Server Status & Endpoints Studio Card.
-        let ep_rows = if self.advanced { 4 } else { 3 };
-        let card_h = 54.0 + ep_rows as f32 * 32.0 + 16.0;
+        // One card: the switch, then the picture of who can reach this computer and how.
+        let wide = r.w >= 720.0;
+        // On the simple page the picture takes the height the request and its answer leave.
+        let ep_h = if !wide { 34.0 } else if self.advanced { 46.0 } else { ((r.h - 60.0 - 28.0 - 24.0 - 210.0) / 3.0).clamp(46.0, 104.0) };
+        let pic_h = 3.0 * ep_h + if wide { 16.0 } else { 2.0 };
+        let card_h = 60.0 + pic_h + if self.advanced { 40.0 } else { 0.0 } + 12.0;
         let card = Rect::new(r.x, y, r.w, card_h);
         ui.canvas.fill_round_rect(card, 12.0, t.surface);
         ui.canvas.stroke_round_rect(card, 12.0, 1.0, if on { t.good.with_alpha(0.38) } else { t.border });
@@ -442,21 +445,76 @@ impl View for Serve {
         let lw_base = ui.text_width(&app_tok, 12.0, Font::Bold).max(86.0);
         let lw = rows.iter().map(|r| ui.text_width(&r.2, 12.0, Font::Bold)).fold(lw_base, f32::max) + 34.0;
         let val_base = ui.text_width(&shown, 11.5, Font::Mono);
-        let val_w = rows.iter().map(|r| ui.text_width(&r.3, 11.5, Font::Mono)).fold(val_base, f32::max).min((ci.w - lw - 230.0).max(160.0)) + 22.0;
         let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(62.0);
+        // The hub the three doors lead to: this computer, with the open model.
+        let hub_w = if wide { (ci.w * 0.24).clamp(170.0, 290.0) } else { 0.0 };
+        let link_w = if wide { (ci.w * 0.12).clamp(60.0, 150.0) } else { 0.0 };
+        let doors_w = ci.w - hub_w - link_w;
+        let val_w = rows.iter().map(|r| ui.text_width(&r.3, 11.5, Font::Mono)).fold(val_base, f32::max).min((doors_w - lw - cw - 30.0).max(120.0)) + 22.0;
+        let hub_h = (3.0 * ep_h - 6.0).min(230.0);
+        let hub = ui.at(ci, ci.w - hub_w, hub_w, cy + (3.0 * ep_h - 6.0 - hub_h) / 2.0, hub_h);
+        let rtl = ui.state.rtl;
+        let now = ui.input.time as f32;
+        let mut alive = false;
         for (i, (ik, icol, label, url, note)) in rows.iter().enumerate() {
-            let row_r = Rect::new(ci.x, cy, ci.w, 28.0);
-            let icon_box = ui.at(row_r, 0.0, 22.0, cy + 3.0, 22.0);
+            let door_h = (ep_h - 6.0).min(60.0);
+            let door = ui.at(ci, 0.0, doors_w, cy + (ep_h - 6.0 - door_h) / 2.0, door_h);
+            // Only the doors that answer carry traffic: the OpenAI one needs a language model.
+            let live = status_live && (i != 0 || engine);
+            ui.canvas.fill_round_rect(door, 10.0, if live { icol.with_alpha(if t.dark { 0.12 } else { 0.06 }) } else { t.inset.with_alpha(0.5) });
+            ui.canvas.stroke_round_rect(door, 10.0, 1.0, if live { icol.with_alpha(0.5) } else { t.border.with_alpha(0.6) });
+            let mid = door.y + door.h / 2.0;
+            let icon_box = ui.at(door, 9.0, 22.0, mid - 11.0, 22.0);
             ui.canvas.fill_round_rect(icon_box, 6.0, icol.with_alpha(if t.dark { 0.22 } else { 0.12 }));
             draw_serve_icon(ui, icon_box, *ik, *icol);
-            ui.label(ui.at(row_r, 28.0, lw - 28.0, cy, 28.0), label, 12.0, Font::Bold, t.ink);
-            let url_box = ui.at(row_r, lw, val_w - 8.0, cy + 2.0, 24.0);
+            ui.label(ui.at(door, 38.0, lw - 28.0, door.y, door.h), label, 12.0, Font::Bold, t.ink);
+            let url_box = ui.at(door, lw + 10.0, val_w - 8.0, mid - 12.0, 24.0);
             ui.canvas.fill_round_rect(url_box, 6.0, t.inset);
             ui.label(Rect::new(url_box.x + 8.0, url_box.y, (url_box.w - 14.0).max(20.0), url_box.h), url, 11.5, Font::Mono, t.ink);
-            self.copy_button(ui, ui.at(row_r, lw + val_w, cw, cy + 2.0, 24.0), &format!("url{i}"), url.clone());
-            ui.label(ui.at(row_r, lw + val_w + cw + 12.0, (row_r.w - lw - val_w - cw - 12.0).max(40.0), cy, 28.0), note, 11.5, Font::Regular, t.muted);
-            cy += 32.0;
+            self.copy_button(ui, ui.at(door, lw + 10.0 + val_w, cw, mid - 12.0, 24.0), &format!("url{i}"), url.clone());
+            let note_x = lw + 10.0 + val_w + cw + 12.0;
+            if door.w - note_x > 150.0 {
+                ui.label(ui.at(door, note_x, door.w - note_x - 8.0, door.y, door.h), note, 11.5, Font::Regular, t.muted);
+            } else {
+                ui.tooltip(ui.at(door, 0.0, lw, door.y, door.h), note.clone());
+            }
+            if wide {
+                // The way from this door to the hub; what travels along it shows that it is open.
+                let (x0, x1) = if rtl { (door.x, hub.right()) } else { (door.right(), hub.x) };
+                let (y0, y1) = (mid, hub.y + hub.h * (0.25 + 0.25 * i as f32));
+                let way = |u: f32| {
+                    let e = u * u * (3.0 - 2.0 * u);
+                    (x0 + (x1 - x0) * u, y0 + (y1 - y0) * e)
+                };
+                let pts: Vec<(f32, f32)> = (0..=20).map(|k| way(k as f32 / 20.0)).collect();
+                ui.canvas.polyline(&pts, if live { 3.0 } else { 2.0 }, if live { icol.with_alpha(0.6) } else { t.muted.with_alpha(0.4) });
+                if live {
+                    for k in 0..2 {
+                        let u = (now * 0.45 + k as f32 * 0.5 + i as f32 * 0.21).fract();
+                        let (px, py) = way(u);
+                        ui.canvas.fill_circle(px, py, 4.5, *icol);
+                    }
+                    alive = true;
+                }
+            }
+            cy += ep_h;
         }
+        if wide {
+            let c = if status_live { t.good } else { t.muted };
+            ui.canvas.fill_round_rect(hub, 14.0, c.with_alpha(if t.dark { 0.16 } else { 0.08 }));
+            ui.canvas.stroke_round_rect(hub, 14.0, if status_live { 2.2 } else { 1.5 }, c.with_alpha(if status_live { 0.8 } else { 0.55 }));
+            let big = hub.h >= 150.0;
+            let (hc, sz) = (hub.y + hub.h / 2.0, if big { 64.0 } else { 30.0 });
+            crate::components::stagecraft::sign(ui, Rect::new(hub.x + hub.w / 2.0 - sz / 2.0, hc - sz / 2.0 - if big { 34.0 } else { 23.0 }, sz, sz), crate::components::stagecraft::Sign::Orbit, if status_live { now } else { 0.6 }, c);
+            let name = ctx.model.as_ref().map(|m| m.name()).unwrap_or_else(|| "ModelDive".into());
+            ui.label_center(Rect::new(hub.x + 6.0, hc + if big { 10.0 } else { -4.0 }, hub.w - 12.0, 22.0), &name, if big { 16.0 } else { 13.0 }, Font::Bold, t.ink);
+            ui.label_center(Rect::new(hub.x + 6.0, hc + if big { 36.0 } else { 18.0 }, hub.w - 12.0, 18.0), &format!("127.0.0.1:{port_now}"), if big { 12.5 } else { 11.5 }, Font::Mono, t.ink2);
+            ui.tooltip(hub, tr("Switch to Advanced for client tokens, keyless OpenAI routes, call logs, and full capability schemas."));
+        }
+        if alive {
+            ui.state.animating = true;
+        }
+        cy += if wide { 10.0 } else { 0.0 };
         if self.advanced {
             let row_r = Rect::new(ci.x, cy, ci.w, 28.0);
             let kcol = Color::hex(0xF59E0B);
@@ -579,53 +637,75 @@ impl Serve {
         }
         y += 38.0;
 
-        // Ready cURL snippet box.
+        // The request and what comes back, side by side where there is room; one under the
+        // other in a narrow window.
+        let room = Rect::new(r.x, y, r.w, (r.bottom() - y).max(60.0));
+        let beside = room.w >= 760.0;
         let lines = curl_preview.lines().count() as f32;
-        let snip_h = (lines * 18.0 + 16.0).min((r.bottom() - y - 90.0).max(56.0));
-        if snip_h >= 50.0 {
-            let b = Rect::new(r.x, y, r.w.min(860.0), snip_h);
-            ui.canvas.fill_round_rect(b, 6.0, t.wash);
-            let rtl = ui.state.rtl;
-            ui.state.rtl = false;
-            for (k, l) in curl_preview.lines().enumerate() {
-                if b.y + 8.0 + (k as f32 + 1.0) * 18.0 <= b.bottom() {
-                    ui.label(Rect::new(b.x + 12.0, b.y + 8.0 + k as f32 * 18.0, b.w - 24.0, 18.0), l, 11.5, Font::Mono, t.ink);
-                }
+        let (ask_box, answer) = if beside {
+            let h = room.h.min(360.0);
+            let aw = (room.w * 0.46).min(640.0);
+            (ui.at(room, 0.0, aw, room.y, h), ui.at(room, aw + 44.0, room.w - aw - 44.0, room.y, h))
+        } else {
+            let h = (lines * 18.0 + 16.0).min((room.h - 60.0).max(50.0));
+            (Rect::new(room.x, room.y, room.w, h), Rect::new(room.x, room.y + h + 10.0, room.w, (room.h - h - 10.0).max(48.0)))
+        };
+        let rtl = ui.state.rtl;
+        crate::components::stagecraft::ground(ui, ask_box);
+        ui.state.rtl = false;
+        for (k, l) in curl_preview.lines().enumerate() {
+            if ask_box.y + 10.0 + (k as f32 + 1.0) * 18.0 <= ask_box.bottom() {
+                ui.label(Rect::new(ask_box.x + 14.0, ask_box.y + 10.0 + k as f32 * 18.0, ask_box.w - 28.0, 18.0), l, 11.5, Font::Mono, t.ink);
             }
-            ui.state.rtl = rtl;
-            y += snip_h + 12.0;
         }
-
-        // Quick test output panel.
-        let res_h = (r.bottom() - y - 24.0).max(48.0);
-        if res_h >= 48.0 {
-            let box_r = Rect::new(r.x, y, r.w.min(860.0), res_h);
-            ui.canvas.fill_round_rect(box_r, 6.0, t.wash);
+        ui.state.rtl = rtl;
+        if beside {
+            // The request goes over and the answer comes back: dots travel while one is on its way.
+            let (x0, x1) = if rtl { (ask_box.x - 6.0, answer.right() + 6.0) } else { (ask_box.right() + 6.0, answer.x - 6.0) };
+            let my = ask_box.y + ask_box.h.min(120.0) / 2.0;
+            let col = if running { t.series } else { t.border };
+            ui.canvas.line(x0, my, x1, my, 1.6, col);
+            let dir = if x1 > x0 { 1.0 } else { -1.0 };
+            ui.canvas.fill_triangle([(x1, my), (x1 - 7.0 * dir, my - 5.0), (x1 - 7.0 * dir, my + 5.0)], col);
             if running {
-                ui.spinner(box_r.x + 20.0, box_r.y + 20.0, 8.0);
-                ui.state.animating = true;
+                let u = (ui.input.time as f32 * 1.2).fract();
+                ui.canvas.fill_circle(x0 + (x1 - x0) * u, my, 3.5, t.series);
             }
-            let out = self.result.lock().ok().and_then(|res| res.clone()).filter(|_| !ctx.hide.tokens);
-            let text = out.unwrap_or_else(|| if running { String::new() } else { if ctx.server.is_some() { tr("Press Quick test: it sends a real request to the running server and shows what comes back.") } else { tr("The server is off. Turn it on above, then press Quick test.") } });
-            let inner = box_r.inset(10.0);
-            let rtl = ui.state.rtl;
-            ui.state.rtl = false;
-            ui.scroll(id("serve-basic-result"), inner, |ui, at| {
-                let mut yy = at.y;
-                for l in text.lines().take(500) {
-                    if yy + 18.0 > inner.y - 20.0 && yy < inner.bottom() + 20.0 {
-                        let l: String = l.chars().take(400).collect();
-                        ui.label(Rect::new(at.x, yy, at.w, 18.0), &l, 11.5, Font::Mono, t.ink);
-                    }
-                    yy += 17.0;
-                }
-                yy - at.y
-            });
-            ui.state.rtl = rtl;
-            y = box_r.bottom() + 6.0;
         }
-        if y + 16.0 <= r.bottom() {
-            ui.label(Rect::new(r.x, y, r.w, 18.0), &tr("Switch to Advanced for client tokens, keyless OpenAI routes, call logs, and full capability schemas."), 11.5, Font::Regular, t.muted);
+        crate::components::stagecraft::ground(ui, answer);
+        if running {
+            ui.spinner(if rtl { answer.right() - 20.0 } else { answer.x + 20.0 }, answer.y + 20.0, 8.0);
+            ui.state.animating = true;
+        }
+        let out = self.result.lock().ok().and_then(|res| res.clone()).filter(|_| !ctx.hide.tokens);
+        match out {
+            Some(text) => {
+                let inner = answer.inset(12.0);
+                ui.state.rtl = false;
+                ui.scroll(id("serve-basic-result"), inner, |ui, at| {
+                    let mut yy = at.y;
+                    for l in text.lines().take(500) {
+                        if yy + 18.0 > inner.y - 20.0 && yy < inner.bottom() + 20.0 {
+                            let l: String = l.chars().take(400).collect();
+                            ui.label(Rect::new(at.x, yy, at.w, 18.0), &l, 11.5, Font::Mono, t.ink);
+                        }
+                        yy += 17.0;
+                    }
+                    yy - at.y
+                });
+                ui.state.rtl = rtl;
+            }
+            None if !running => {
+                // Nothing came back yet: one sentence where the answer will stand.
+                let say = if ctx.server.is_some() { tr("Press Quick test: it sends a real request to the running server and shows what comes back.") } else { tr("The server is off. Turn it on above, then press Quick test.") };
+                let h = ui.paragraph_height(answer.w - 40.0, &say, 13.0, Font::Regular);
+                ui.paragraph(Rect::new(answer.x + 20.0, answer.y + ((answer.h - h) / 2.0).max(10.0), answer.w - 40.0, h + 6.0), &say, 13.0, Font::Regular, t.muted);
+            }
+            None => {}
+        }
+        if !beside || r.w < 720.0 {
+            // No hub to carry it in a narrow window.
+            ui.tooltip(ask_box, tr("Switch to Advanced for client tokens, keyless OpenAI routes, call logs, and full capability schemas."));
         }
     }
     fn capabilities(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {

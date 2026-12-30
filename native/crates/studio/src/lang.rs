@@ -714,9 +714,28 @@ mod tests {
         let mut out: Vec<String> = scan::strings(&source("src")).into_iter().map(|(_, s)| s).collect();
         // The live processes of Bioinformatics name themselves, in the analysis crate.
         out.extend(scan::strings(&source("../analysis/src/life")).into_iter().map(|(_, s)| s));
+        out.extend(block_texts());
         out.sort();
         out.dedup();
         out
+    }
+
+    /// The name, the group and the description of every block of Design, which are data: they
+    /// reach the page through `tr_dyn`. The papers' names stay as they are.
+    fn block_texts() -> Vec<String> {
+        let text = std::fs::read_to_string(source("assets/design/blocks.json")).unwrap();
+        let all = modeldive_core::Json::parse(&text).unwrap();
+        let blocks = all.get("blocks").and_then(modeldive_core::Json::as_array).unwrap();
+        blocks.iter().flat_map(|b| ["title", "cat", "about"].into_iter().filter_map(|k| b.get(k)?.as_str().map(String::from))).filter(|s| !s.is_empty()).collect()
+    }
+
+    #[test]
+    fn the_scan_reads_the_blocks_of_design() {
+        let keys = keys();
+        for s in ["Token embedding", "Mixer", "Looks up one learned vector per token id. Tied embeddings share this table with the output head."] {
+            assert!(keys.iter().any(|k| k == s), "{s}");
+        }
+        assert!(!keys.iter().any(|k| k == "Bengio et al. 2003"), "papers keep their names");
     }
 
     /// The languages of the app with the text of their files.

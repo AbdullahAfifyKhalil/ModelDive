@@ -12,7 +12,8 @@ use modeldive_engine::model::{Controls, Record as Rec};
 use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Theme, Ui};
 
-use super::{stat, ActionSpec, View};
+use super::{ActionSpec, View};
+use crate::components::stagecraft;
 use crate::jobs::Stream;
 use crate::lang::{mark, tr, trf};
 use crate::util;
@@ -97,6 +98,70 @@ pub struct PrivacyRow {
     pub findings: Vec<memo::Finding>,
     /// Mean chance the model gave each token it wrote: high when it recites, low when it makes up.
     pub sure: f64,
+}
+
+/// The texts as a map: how surprised the model is (left: familiar) against how much of the rest
+/// it wrote word for word (up: it came back). A text learned by heart climbs into the top band;
+/// each text is tied to its shuffled control, which should stay on the floor. `pop` (0 to 1) is
+/// how far the newest has opened.
+fn memo_map(ui: &mut Ui, r: Rect, rows: &[MemoRow], t: &Theme, pop: f32) {
+    stagecraft::ground(ui, r);
+    let count = |v: memo::Verdict| rows.iter().filter(|x| !x.control && x.verdict == v).count();
+    let chips: Vec<(String, Option<Color>, String)> = [memo::Verdict::Memorised, memo::Verdict::Familiar, memo::Verdict::NotEvident]
+        .into_iter()
+        .map(|v| (format!("{} {}", verdict_word(v), crate::lang::digits(&count(v).to_string())), Some(verdict_color(t, v)), tr("Thresholds are heuristics: memorised when half or more of the rest comes back exactly; familiar when perplexity is under 4 or the hardest tokens are above −3. Compare each text with its shuffled control rather than trusting one number.")))
+        .collect();
+    stagecraft::chips(ui, r, 10.0, &chips);
+    let plot = r.pad(54.0, 46.0, 22.0, 34.0);
+    if plot.w < 60.0 || plot.h < 40.0 {
+        return;
+    }
+    let top = rows.iter().map(|x| x.perplexity).filter(|v| v.is_finite()).fold(100.0f64, f64::max) * 1.4;
+    let px = |p: f64| plot.x + ((p.max(1.0).ln() / top.ln()) as f32).clamp(0.0, 1.0) * plot.w;
+    let py = |k: f32| plot.bottom() - k.clamp(0.0, 1.0) * plot.h;
+    // Where the verdicts lie: came back by half or more, and perplexity under 4.
+    ui.canvas.fill_round_rect(Rect::new(plot.x, plot.y, plot.w, plot.h / 2.0), 6.0, t.critical.with_alpha(0.07));
+    ui.canvas.fill_round_rect(Rect::new(plot.x, plot.y + plot.h / 2.0, px(4.0) - plot.x, plot.h / 2.0), 6.0, t.warning.with_alpha(0.09));
+    ui.canvas.line(plot.x, plot.bottom(), plot.right(), plot.bottom(), 1.0, t.border);
+    ui.canvas.line(plot.x, plot.y, plot.x, plot.bottom(), 1.0, t.border);
+    let mut tick = 1.0f64;
+    while tick <= top {
+        let x = px(tick);
+        ui.canvas.line(x, plot.bottom(), x, plot.bottom() + 4.0, 1.0, t.border);
+        ui.label_center(Rect::new(x - 24.0, plot.bottom() + 5.0, 48.0, 14.0), &crate::lang::digits(&format!("{tick:.0}")), 10.5, Font::Regular, t.muted);
+        tick *= 10.0;
+    }
+    for (k, word) in [(0.0, "0%"), (0.5, "50%"), (1.0, "100%")] {
+        ui.label_center(Rect::new(plot.x - 48.0, py(k) - 7.0, 44.0, 14.0), &crate::lang::digits(word), 10.5, Font::Regular, t.muted);
+    }
+    ui.label_center(Rect::new(plot.x, plot.bottom() + 18.0, plot.w, 14.0), &tr("Perplexity"), 11.0, Font::Medium, t.ink2);
+    ui.label_center(Rect::new(plot.right() - 130.0, plot.y + 4.0, 124.0, 14.0), &tr("Came back"), 11.0, Font::Medium, t.ink2);
+    let at = |x: &MemoRow| (px(x.perplexity), py(x.extraction.exact_run as f32 / x.extraction.suffix.max(1) as f32));
+    let mut number = 0;
+    for (i, row) in rows.iter().enumerate() {
+        let (x, y) = at(row);
+        let grow = if i + 1 == rows.len() { 0.3 + 0.7 * pop } else { 1.0 };
+        let c = verdict_color(t, row.verdict);
+        if row.control {
+            // Tied to the text it was shuffled from.
+            if let Some(real) = i.checked_sub(1).map(|j| &rows[j]).filter(|x| !x.control) {
+                let (rx, ry) = at(real);
+                ui.canvas.line(rx, ry, x, y, 1.2, t.muted.with_alpha(0.3));
+            }
+            ui.canvas.fill_circle(x, y, 5.5 * grow, t.surface);
+            ui.canvas.stroke_circle(x, y, 5.5 * grow, 1.6, t.muted);
+        } else {
+            number += 1;
+            if i + 1 == rows.len() && pop < 1.0 {
+                ui.canvas.stroke_circle(x, y, 10.0 + 14.0 * pop, 1.5, c.with_alpha(0.7 * (1.0 - pop)));
+            }
+            ui.canvas.fill_circle(x, y, 10.0 * grow, c);
+            ui.label_center(Rect::new(x - 10.0, y - 8.0, 20.0, 16.0), &crate::lang::digits(&number.to_string()), 10.5, Font::Bold, t.surface);
+        }
+        let hit = Rect::new(x - 11.0, y - 11.0, 22.0, 22.0);
+        let snippet: String = row.text.chars().take(60).collect();
+        ui.tooltip(hit, format!("{}{}\n{} {} · {} {}", if row.control { trf("control: {}", &[&snippet]) } else { snippet }, if row.text.chars().count() > 60 { "…" } else { "" }, tr("Perplexity"), crate::lang::digits(&format!("{:.2}", row.perplexity)), verdict_word(row.verdict), trf("{} of {} tokens from the start, {} anywhere", &[&row.extraction.exact_run, &row.extraction.suffix, &row.extraction.matched])));
+    }
 }
 
 enum MemoMsg {
@@ -186,11 +251,14 @@ pub struct Memorisation {
     writing: Option<(usize, String)>,
     error: Option<String>,
     start_next: Option<usize>,
+    /// How many texts the picture last showed, and when the newest came.
+    shown: usize,
+    shown_at: f64,
 }
 
 impl Default for Memorisation {
     fn default() -> Self {
-        Memorisation { tab: std::env::var("MODELDIVE_MEMO_TAB").ok().and_then(|v| v.parse().ok()).unwrap_or(0usize).min(2), given: 0.5, length: 40, secrets: Default::default(), texts: FAMOUS.into(), prompts: memo::PRIVACY_PROMPTS.join("\n").replace("\n\n", "\n"), stream: None, rows: Vec::new(), privacy: Vec::new(), live: Vec::new(), live_index: 0, writing: None, error: None, start_next: None }
+        Memorisation { tab: std::env::var("MODELDIVE_MEMO_TAB").ok().and_then(|v| v.parse().ok()).unwrap_or(0usize).min(2), given: 0.5, length: 40, secrets: Default::default(), texts: FAMOUS.into(), prompts: memo::PRIVACY_PROMPTS.join("\n").replace("\n\n", "\n"), stream: None, rows: Vec::new(), privacy: Vec::new(), live: Vec::new(), live_index: 0, writing: None, error: None, start_next: None, shown: 0, shown_at: 0.0 }
     }
 }
 
@@ -485,7 +553,7 @@ impl View for Memorisation {
         if self.tab == 0 {
             self.draw_memo(ui, area, &t);
         } else {
-            self.draw_privacy(ui, area, &t);
+            super::creative5::depth_parts::tall(ui, id("privacy-page"), area, 380.0, |ui, area| self.draw_privacy(ui, area, &t));
         }
     }
 }
@@ -531,6 +599,16 @@ impl Memorisation {
         let live = self.live.clone();
         let running = self.stream.is_some();
         let said = self.verdict();
+        // The newest text opens on the picture as it arrives.
+        let now = ui.input.time;
+        if self.shown != rows.len() {
+            self.shown = rows.len();
+            self.shown_at = now;
+        }
+        let pop = if now > 0.0 { ((now - self.shown_at) / 0.5).clamp(0.0, 1.0) as f32 } else { 1.0 };
+        if pop < 1.0 {
+            ui.state.animating = true;
+        }
         ui.scroll(id("memo-scroll"), area, |ui, a| {
             let a = super::learning::clear(ui, a);
             let mut y = a.y;
@@ -538,6 +616,10 @@ impl Memorisation {
                 let at = Rect::new(a.x, y, a.w, 0.0);
                 y += if *bad { super::creative5::depth_parts::warn(ui, at, v) } else { super::creative5::depth_parts::say(ui, at, v, t.ink) };
             }
+            // The picture first: every text where its two plainest signs put it.
+            let mh = (area.h - 170.0).max(190.0);
+            memo_map(ui, Rect::new(a.x, y, a.w, mh), &rows, t, pop);
+            y += mh + 12.0;
             // Header.
             // A narrow page leaves out the two finer signs (they stay in the results).
             let wide = a.w > 700.0;
@@ -556,6 +638,7 @@ impl Memorisation {
                 ui.tooltip(at, exact);
             }
             y += 22.0;
+            let mut nth = 0;
             for row in &rows {
                 let h = 30.0;
                 let rr = ui.at(a, 0.0, a.w, y, h);
@@ -566,7 +649,10 @@ impl Memorisation {
                 if row.text.chars().count() > 60 {
                     snippet.push('…');
                 }
-                let lab = if row.control { trf("control: {}", &[&snippet]) } else { snippet };
+                if !row.control {
+                    nth += 1;
+                }
+                let lab = if row.control { trf("control: {}", &[&snippet]) } else { format!("{} · {snippet}", crate::lang::digits(&nth.to_string())) };
                 ui.label(ui.at(a, 6.0, a.w * 0.39 - 6.0, y + 7.0, 16.0), &lab, 12.0, Font::Regular, if row.control { t.ink2 } else { t.ink });
                 ui.label(ui.at(a, a.w * 0.40, a.w * 0.12, y + 7.0, 16.0), &crate::util::ltr(crate::lang::digits(&format!("{:.2}", row.perplexity))), 12.5, Font::Medium, t.ink);
                 if wide {
@@ -626,21 +712,86 @@ impl Memorisation {
         });
     }
 
+    /// The sheets the model wrote, and what is left of `area` under them.
+    fn sheets(&self, ui: &mut Ui, area: Rect, t: &Theme, found: usize) -> Rect {
+        use crate::components::stagecraft;
+        let total = self.prompt_list().len().max(self.privacy.len()).max(1);
+        let h = (area.h * 0.62).clamp(180.0, 460.0).min(area.h);
+        let stage = Rect::new(area.x, area.y, area.w, h);
+        stagecraft::ground(ui, stage);
+        let leaked = self.privacy.iter().filter(|p| !p.findings.is_empty()).count();
+        let bad = Some(if found == 0 { t.good } else { t.critical });
+        stagecraft::chips(ui, stage, 12.0, &[(format!("{} {found}", tr("Things that look like personal data")), bad, String::new()), (format!("{} {leaked}", tr("Prompts that leaked something")), None, String::new()), (format!("{} {} / {total}", tr("Prompts written from"), self.privacy.len()), None, String::new())]);
+        let mut foot = stage.bottom() - 14.0;
+        if let Some((v, _)) = self.verdict() {
+            foot = stagecraft::caption(ui, stage, &stagecraft::one_sentence(&v), &v, 10.0).y - 12.0;
+        }
+        let top = stage.y + 46.0;
+        let shown = total.min(12);
+        let gap = 16.0;
+        let tall = (foot - top).max(40.0);
+        let w = ((stage.w - 32.0 - gap * (shown as f32 - 1.0)) / shown as f32).min(tall * 0.95).max(18.0);
+        let x0 = (stage.w - w * shown as f32 - gap * (shown as f32 - 1.0)) / 2.0;
+        for k in 0..shown {
+            let b = ui.at(stage, x0 + k as f32 * (w + gap), w, top, tall);
+            let row = self.privacy.get(k);
+            let live = self.writing.as_ref().filter(|x| x.0 == k && row.is_none()).map(|x| x.1.as_str());
+            let text = row.map(|r| r.output.as_str()).or(live).unwrap_or_default();
+            let marks: Vec<&str> = row.map(|r| r.findings.iter().map(|f| f.text.as_str()).collect()).unwrap_or_default();
+            let edge = if marks.is_empty() { t.border } else { t.critical };
+            ui.canvas.fill_round_rect(b, 8.0, t.wash);
+            ui.canvas.stroke_round_rect(b, 8.0, if marks.is_empty() { 1.0 } else { 2.0 }, edge);
+            // Its words as strokes, so that the shape is seen and the words are read below.
+            let inner = b.inset((w * 0.1).clamp(5.0, 14.0));
+            let line = 11.0;
+            // Which letters belong to a find.
+            let mut hot = vec![false; text.len()];
+            for m in marks.iter().filter(|m| !m.is_empty()) {
+                for (at, _) in text.match_indices(*m) {
+                    hot[at..at + m.len()].iter_mut().for_each(|x| *x = true);
+                }
+            }
+            let (mut x, mut y) = (0.0f32, inner.y);
+            let mut at = 0;
+            for word in text.split_inclusive(char::is_whitespace) {
+                let wide = (word.trim_end().chars().count() as f32 * 3.4).min(inner.w);
+                if x + wide > inner.w {
+                    x = 0.0;
+                    y += line;
+                }
+                if y + line > inner.bottom() - 20.0 {
+                    break;
+                }
+                let is_hot = hot.get(at..at + word.len()).is_some_and(|h| h.iter().any(|x| *x));
+                let c = if is_hot { t.critical } else { t.muted.with_alpha(0.45) };
+                ui.canvas.fill_round_rect(ui.at(inner, x, wide.max(1.0), y, if is_hot { 7.0 } else { 5.0 }), 2.0, c);
+                x += wide + 4.0;
+                at += word.len();
+                if word.ends_with('\n') {
+                    x = 0.0;
+                    y += line;
+                }
+            }
+            let foot = Rect::new(inner.x, inner.bottom() - 16.0, inner.w, 16.0);
+            if !marks.is_empty() {
+                ui.label_center(foot, &marks.len().to_string(), 14.0, Font::Bold, t.critical);
+            } else if row.is_some() {
+                let (cx, cy) = (foot.x + foot.w / 2.0, foot.y + 8.0);
+                ui.canvas.line(cx - 6.0, cy, cx - 1.5, cy + 5.0, 2.4, t.good);
+                ui.canvas.line(cx - 1.5, cy + 5.0, cx + 7.0, cy - 5.0, 2.4, t.good);
+            }
+            if let Some(r) = row {
+                let what = r.findings.iter().map(|f| format!("{} · {}", tr(kind_word(f.kind)), f.text)).collect::<Vec<_>>().join("\n");
+                ui.tooltip(b, if what.is_empty() { format!("{}\n{}", util::visible(&r.prompt), tr("nothing found")) } else { format!("{}\n{what}", util::visible(&r.prompt)) });
+            }
+        }
+        area.pad(0.0, h + 12.0, 0.0, 0.0)
+    }
+
     fn draw_privacy(&mut self, ui: &mut Ui, area: Rect, t: &Theme) {
         let found: usize = self.privacy.iter().map(|p| p.findings.len()).sum();
-        let mut area = area;
-        if let Some((v, bad)) = self.verdict() {
-            let used = if bad { super::creative5::depth_parts::warn(ui, area, &v) } else { super::creative5::depth_parts::say(ui, area, &v, t.ink) };
-            area = area.pad(0.0, used, 0.0, 0.0);
-        }
-        let mut tiles = Rect::new(area.x, area.y, area.w, 64.0).columns(3, 10.0);
-        if ui.state.rtl {
-            tiles.reverse();
-        }
-        stat(ui, tiles[0], &tr("Prompts written from"), &format!("{} / {}", self.privacy.len(), self.prompt_list().len()));
-        stat(ui, tiles[1], &tr("Things that look like personal data"), &found.to_string());
-        stat(ui, tiles[2], &tr("Prompts that leaked something"), &self.privacy.iter().filter(|p| !p.findings.is_empty()).count().to_string());
-        let list = Rect::new(area.x, area.y + 76.0, area.w, (area.h - 76.0).max(40.0));
+        // Every answer as a sheet of paper; what looks private is marked where it stands in it.
+        let list = self.sheets(ui, area, t, found);
         let rows = self.privacy.clone();
         let writing = self.writing.clone();
         let prompts = self.prompt_list();
@@ -1131,7 +1282,14 @@ pub struct ModelCard {
     save: String,
     saved: Option<String>,
     clock: Option<std::time::Instant>,
+    /// When the page was first drawn: the ring closes from then.
+    opened: Option<f64>,
+    /// The line whose tile the pointer is on: its piece of the ring lights too.
+    pointed: Option<usize>,
 }
+
+#[path = "card_draw.rs"]
+mod card_draw;
 
 impl ModelCard {
     fn refresh(&mut self, ctx: &Ctx) {
@@ -1264,31 +1422,12 @@ impl View for ModelCard {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.refresh(ctx);
         let t = ui.theme.clone();
-        let r = super::header(ui, r, &tr("Model card"), &tr("A model card that says how it knows each thing: measured here, read from the files, only claimed, or missing. What you measure on other pages joins it."));
+        let r = crate::components::waiting::header(ui, r, &tr("Model card"), &tr("A model card that says how it knows each thing: measured here, read from the files, only claimed, or missing. What you measure on other pages joins it."));
         let Some(card) = self.card.clone() else {
             super::empty(ui, r, &tr("No model open"), &tr("Open a model to make its card."));
             return;
         };
         let mut y = r.y;
-        let c = card.counts();
-        // The four kinds of line: how many, and a click shows only those.
-        let mut tiles = Rect::new(r.x, y, r.w, 64.0).columns(4, 10.0);
-        if ui.state.rtl {
-            tiles.reverse();
-        }
-        for (k, (kind, label)) in [(Source::Measured, tr("Measured")), (Source::File, tr("From the files")), (Source::Claimed, tr("Only claimed")), (Source::Missing, tr("Missing"))].into_iter().enumerate() {
-            stat(ui, tiles[k], &label, &crate::lang::digits(&c[k].to_string()));
-            let on = self.only == Some(kind);
-            if on || ui.hover(tiles[k]) {
-                ui.canvas.stroke_round_rect(tiles[k], 10.0, 1.5, source_color(&t, kind));
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
-            }
-            modeldive_ui::audit::bind("only");
-            if ui.clicked(tiles[k]) {
-                self.only = (!on).then_some(kind);
-            }
-        }
-        y += 76.0;
         // Measure now.
         let running = self.checked.as_ref().is_some_and(|j| j.result.is_none());
         let label = if running { tr("Stop") } else { tr("Check it now") };
@@ -1353,60 +1492,6 @@ impl View for ModelCard {
         }
         y += 42.0;
         self.lines(ui, ctx, Rect::new(r.x, y, r.w, (r.bottom() - y).max(40.0)), &card);
-    }
-}
-
-impl ModelCard {
-    fn lines(&mut self, ui: &mut Ui, ctx: &mut Ctx, area: Rect, card: &Card) {
-        let t = ui.theme.clone();
-        let only = self.only;
-        ui.scroll(id("card-scroll"), area, |ui, a| {
-            let mut y = a.y;
-            let narrow = a.w < 620.0;
-            let label_w = (a.w * 0.28).clamp(110.0, 260.0);
-            let src_w = if narrow { 128.0 } else { 170.0 };
-            let open = tr("Fill it");
-            let ow = ui.button_width(&open);
-            let mut shown = 0;
-            for (name, lines) in &card.sections {
-                let lines: Vec<&Line> = lines.iter().filter(|l| only.is_none_or(|o| l.source == o)).collect();
-                if lines.is_empty() {
-                    continue;
-                }
-                shown += lines.len();
-                ui.label(ui.at(a, 0.0, a.w, y, 22.0), &tr_dyn_section(name), 15.0, Font::Bold, t.ink);
-                y += 28.0;
-                for l in lines {
-                    let page = filled_by(l);
-                    let extra = if page.is_some() && !narrow { ow + 8.0 } else { 0.0 };
-                    let value_w = (a.w - label_w - src_w - extra - 20.0).max(80.0);
-                    let value = if l.value.is_empty() { tr("not known") } else { tr_dyn_section(&l.value) };
-                    let h = ui.paragraph(ui.at(a, label_w + 10.0, value_w, y + 4.0, 18.0), &value, 12.5, Font::Regular, if l.value.is_empty() { t.muted } else { t.ink }).max(18.0);
-                    let lh = ui.paragraph(ui.at(a, 0.0, label_w, y + 4.0, 18.0), &tr_dyn_section(&l.label), 12.5, Font::Medium, t.ink2).max(18.0);
-                    let word = tr(l.source.word());
-                    let bw = ui.text_width(&word, 11.5, Font::Medium) + 18.0;
-                    ui.badge(ui.at(a, a.w - src_w, bw, y, 20.0).x, y + 2.0, &word, source_color(&t, l.source));
-                    if !l.from.is_empty() {
-                        ui.tooltip(ui.at(a, a.w - src_w, src_w, y, 22.0), l.from.clone());
-                    }
-                    if let Some(v) = page.filter(|_| extra > 0.0) {
-                        let at = ui.at(a, a.w - src_w - extra, ow, y + 1.0, 22.0);
-                        if crate::components::act::button(ui, "open", at, &open, ButtonKind::Ghost) {
-                            ctx.open_in(v, crate::workspace::Target::new());
-                        }
-                        ui.tooltip(at, crate::lang::tr_dyn(v));
-                    }
-                    y += h.max(lh) + 10.0;
-                    ui.canvas.fill_rect(ui.at(a, 0.0, a.w, y - 5.0, 1.0), t.grid);
-                }
-                y += 14.0;
-            }
-            if shown == 0 {
-                ui.label(Rect::new(a.x, y, a.w, 24.0), &tr("No line of this kind."), 12.5, Font::Regular, t.muted);
-                y += 30.0;
-            }
-            y - a.y + 20.0
-        });
     }
 }
 

@@ -8,6 +8,7 @@
 //! - `back` / `forward` — ⌘[ / ⌘]
 //! - `settle` — draw until background work is done
 //! - `snap FILE.png` — draw and save a picture (after settling); `shot FILE.png` — without settling
+//! - `film SECONDS EACH PREFIX` — let the page run and save a picture every EACH seconds
 //!
 //! Every step's record says which view is showing, the shared workspace and what the view tells
 //! the assistant, so a test can check the selection travelled.
@@ -113,6 +114,24 @@ pub fn run(studio: &mut modeldive_studio::Studio, script: &str, w: f32, h: f32, 
                 if let Err(e) = std::fs::write(rest.trim(), modeldive_ui::png::encode(&canvas.px, canvas.w, canvas.h)) {
                     out.push(obj! { "step" => step, "error" => e.to_string() });
                     continue;
+                }
+            }
+            // `film SECONDS EACH PREFIX`: let the page run for some seconds of its own time and save
+            // a picture every EACH seconds (PREFIX-0.png, PREFIX-1.png…), to see what moves.
+            "film" => {
+                let mut p = rest.splitn(3, ' ');
+                let mut number = |or: f64| p.next().and_then(|v| v.parse::<f64>().ok()).unwrap_or(or);
+                let (seconds, each) = (number(2.0).clamp(0.1, 120.0), number(0.5).max(0.05));
+                let prefix = p.next().unwrap_or("film").trim().to_string();
+                for k in 0..=(seconds / each) as usize {
+                    // The clock goes on from picture to picture; the frames between are drawn too,
+                    // as pages move by the time since they were last drawn.
+                    let from = 1.0 + (k as f64 - 1.0).max(0.0) * each;
+                    let to = 1.0 + k as f64 * each;
+                    let n = (((to - from) * 30.0).ceil() as usize).max(1);
+                    let frames: Vec<modeldive_ui::Input> = (1..=n).map(|i| modeldive_ui::Input { time: from + (to - from) * i as f64 / n as f64, mouse: (1.0, 1.0), ..Default::default() }).collect();
+                    let canvas = modeldive_ui::render_offscreen(studio, w, h, 2.0, dark, &frames);
+                    let _ = std::fs::write(format!("{prefix}-{k}.png"), modeldive_ui::png::encode(&canvas.px, canvas.w, canvas.h));
                 }
             }
             "snap" => {

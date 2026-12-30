@@ -18,6 +18,12 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 - **A 2-D | 3-D switch in the top bar, for every page.** A page with a 3-D picture of its own is shown flat, straight on. A flat page is shown in space as the scene it gives a headset, and stays live. `MODELDIVE_DIM=2d|3d` does the same for pictures taken from the command line.
 
+### The picture first, on every page
+
+- **The pages were drawn again.** The picture leads and fills the page, one sentence stands under it, and tables, lists and prose are a hover or a click away. Rows of bars became the thing they stood for: the machine with its cores and memory, the network with a signal running through it, two models facing each other tensor by tensor, a data table whose faults are mended in front of you.
+- Pages that opened blank (3-D world, Embedding space, Loss landscape, Thought timeline, Concept search, Neuron biographies, Model MRI) open with a moving picture of what they will show, marked as an example.
+- For contributors: `film SECONDS EACH PREFIX` in `MODELDIVE_STEPS` saves pictures of a page while it runs, to see what moves.
+
 ### Languages
 
 - **Add your language with one file.** `modeldive lang new sw --name "Kiswahili"` writes it with every English text, the ones seen most first. Translate, start ModelDive again, and it is in every list of languages; nothing has to be built. What is not translated yet is shown in English.
@@ -26,6 +32,7 @@ adheres to [Semantic Versioning](https://semver.org/).
 - With the Western digits setting on, the lessons in Persian write 151,936 with an ordinary comma too.
 - **Every language was read again, line by line, as someone who speaks it would.** One word for one idea in the whole app, one way to address you, buttons that carry the name the text gives them, the punctuation of the language, and no English left where the language has its own word. The first pass was over what is seen most, the second over the rest. It was not read by native speakers; the words they should look at first are listed in `docs/translating.md`.
 - The making of a protein has a name of its own; it shared the word for translating between languages.
+- The building blocks of the Design page speak your language: names, descriptions, groups and everyday settings.
 
 ### The 3-D world in a headset
 
@@ -69,6 +76,10 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **How it learns made real models worse.** The first step was far too long for a model of any size. It is now capped, and halved until the loss falls; the page says which size it used.
+- The arena gave a rating an interval of no width after two votes. While a model has only won or only lost, it shows Elo and says why.
+- A secret detail could be reported as known because a year of another century looked less likely. Years are compared with years of the same century.
+- **Probes could not find anything in a model of more than four layers.** The permutation test multiplied its p-value by the number of layers, and with 99 shuffles that can never be small enough: a layer that was right on every example was still called luck. Every shuffle is now scored by its best layer, which allows for the choice without closing the door. `modeldive probe` did not allow for the choice at all; now it does.
 - Small networks run from a headset, the API or an agent show their result: they were done before the app looked, and the page kept waiting.
 - A picture network of your own runs on a drawn digit when no picture is given. It said that it ran, and waited for a picture.
 - A damaged file whose tensors claim an impossible size is refused; in some formats it could stop the reader.

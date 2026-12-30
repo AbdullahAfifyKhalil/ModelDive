@@ -25,6 +25,7 @@ pub mod readout;
 pub mod showcase;
 pub mod stagecraft;
 pub mod table;
+pub mod waiting;
 pub mod playback;
 pub mod practice;
 pub mod recorder;

@@ -290,17 +290,39 @@ pub struct Permutation {
 /// Refit the k-fold probe `rounds` times with the labels shuffled (folds re-stratified on each
 /// shuffle, as `fit` does) and compare. `each(i)` after every shuffle; false stops early.
 pub fn permutation_test(xs: &[&[f32]], ys: &[bool], k: usize, lambda: f64, rounds: usize, seed: u64, each: &mut dyn FnMut(usize) -> bool) -> Permutation {
-    let k = k.clamp(2, xs.len().max(2));
-    let n = xs.len().max(1) as f64;
-    let observed = cross_validate(xs, ys, k, lambda).0 as f64 / n;
+    permutation_test_best(&[xs.to_vec()], ys, k, lambda, rounds, seed, each)
+}
+
+/// The same test for the best of several layers: every shuffle is given to all the layers and
+/// its best accuracy is kept (Westfall & Young's max statistic), so `p` already allows for the
+/// best layer having been chosen after the fact. Multiplying the p-value of one layer by the
+/// number of layers would not do: with 99 shuffles it cannot go below 0.01, so past four layers
+/// no result could ever pass.
+pub fn permutation_test_best(layers: &[Vec<&[f32]>], ys: &[bool], k: usize, lambda: f64, rounds: usize, seed: u64, each: &mut dyn FnMut(usize) -> bool) -> Permutation {
+    let n = ys.len();
+    let k = k.clamp(2, n.max(2));
+    let best = |y: &[bool]| layers.iter().map(|xs| cross_validate(xs, y, k, lambda).0).max().unwrap_or(0) as f64 / n.max(1) as f64;
+    let observed = best(ys);
     let mut s = seed.max(1);
+    let shuffles: Vec<Vec<bool>> = (0..rounds)
+        .map(|_| {
+            let mut y = ys.to_vec();
+            shuffle(&mut y, &mut s);
+            y
+        })
+        .collect();
+    let threads = std::thread::available_parallelism().map_or(1, |c| c.get()).min(8);
     let mut null = Vec::with_capacity(rounds);
-    for i in 0..rounds {
-        let mut y = ys.to_vec();
-        shuffle(&mut y, &mut s);
-        null.push(cross_validate(xs, &y, k, lambda).0 as f64 / n);
-        if !each(i + 1) {
-            break;
+    'rounds: for some in shuffles.chunks(threads) {
+        let got: Vec<f64> = std::thread::scope(|t| {
+            let jobs: Vec<_> = some.iter().map(|y| t.spawn(|| best(y))).collect();
+            jobs.into_iter().map(|j| j.join().expect("a shuffle does not panic")).collect()
+        });
+        for a in got {
+            null.push(a);
+            if !each(null.len()) {
+                break 'rounds;
+            }
         }
     }
     let above = null.iter().filter(|&&a| a >= observed - 1e-12).count();
@@ -396,5 +418,31 @@ mod tests {
             grad[20] -= yy * sgm;
         }
         assert!(grad.iter().all(|g| g.abs() < 1e-8), "{grad:?}");
+    }
+
+    #[test]
+    fn a_clear_property_passes_however_many_layers_were_tried() {
+        let mut s = 11u64;
+        let mut r = || {
+            s ^= s << 13;
+            s ^= s >> 7;
+            s ^= s << 17;
+            (s % 10_000) as f32 / 10_000.0 - 0.5
+        };
+        let ys: Vec<bool> = (0..32).map(|i| i < 16).collect();
+        let mut noise: Vec<Vec<Vec<f32>>> = (0..29).map(|_| ys.iter().map(|_| (0..12).map(|_| r()).collect()).collect()).collect();
+        let run = |l: &[Vec<Vec<f32>>]| {
+            let refs: Vec<Vec<&[f32]>> = l.iter().map(|x| x.iter().map(Vec::as_slice).collect()).collect();
+            permutation_test_best(&refs, &ys, 5, 1.0, 99, 3, &mut |_| true)
+        };
+        // Luck alone: the best of 29 layers looks good, and so do the shuffles.
+        let luck = run(&noise);
+        assert!(luck.p > 0.05, "{luck:?}");
+        // One layer of the 29 holds the property.
+        for (x, &y) in noise[9].iter_mut().zip(&ys) {
+            x[0] += if y { 3.0 } else { -3.0 };
+        }
+        let found = run(&noise);
+        assert!(found.observed > 0.95 && found.p <= 0.05, "{found:?}");
     }
 }

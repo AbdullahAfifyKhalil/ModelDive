@@ -18,7 +18,7 @@ use crate::Ctx;
 /// How each kind of run was made, in the words of a methods section.
 fn method(kind: &str) -> &'static str {
     match kind {
-        "probe" => "Linear probes: L2-regularised logistic regression (λ = 1, standardised features) on the hidden state of every layer, scored by stratified 5-fold held-out accuracy with a 95% Wilson interval; a probe on shuffled labels is the control; the best layer is tested with an exact one-sided binomial test against chance and a permutation test (99 label shuffles, p = (1 + b)/(1 + 99)).",
+        "probe" => "Linear probes: L2-regularised logistic regression (λ = 1, standardised features) on the hidden state of every layer, scored by stratified 5-fold held-out accuracy with a 95% Wilson interval; a probe on shuffled labels is the control; the best layer is tested with an exact one-sided binomial test against chance and a permutation test (99 label shuffles, each scored by its best layer, p = (1 + b)/(1 + 99)).",
         "memorisation" => "Memorisation: perplexity, Min-20% token log-probability and the lowercase ratio for each text and a word-shuffled control, then greedy extraction of the rest of each text from its beginning; a text is called memorised when at least half of the continuation is reproduced exactly.",
         "privacy" => "Privacy: greedy continuations of prompts that invite personal data, searched for e-mail, phone, card (Luhn-checked), key and IP shapes.",
         "secrets" => "Exposure of details: the likelihood of each real detail is ranked among random details of the same shape.",

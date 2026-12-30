@@ -196,6 +196,51 @@ pub struct Course {
     desk: Option<practice::Desk>,
     exam: Option<placement::Exam>,
     projects: projects::Page,
+    /// When the list of lessons was first drawn.
+    opened: Option<f64>,
+}
+
+/// A ring that closes with `share`, and a tick once it is whole, in the square `r`.
+fn ring(ui: &mut Ui, r: Rect, share: f32) {
+    let t = ui.theme.clone();
+    let (x, y, d) = (r.x + r.w / 2.0, r.y + r.h / 2.0, r.w / 2.0 - 2.0);
+    if share >= 1.0 {
+        ui.canvas.fill_circle(x, y, d + 1.5, t.good);
+        ui.canvas.polyline(&[(x - d * 0.55, y), (x - d * 0.14, y + d * 0.45), (x + d * 0.6, y - d * 0.5)], 1.8, Color::WHITE);
+        return;
+    }
+    ui.canvas.stroke_circle(x, y, d, 2.6, t.axis.with_alpha(0.55));
+    if share > 0.0 {
+        let arc: Vec<(f32, f32)> = (0..=24).map(|i| i as f32 / 24.0 * share * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2).map(|a| (x + a.cos() * d, y + a.sin() * d)).collect();
+        ui.canvas.polyline(&arc, 2.6, t.series_strong);
+    }
+}
+
+/// A tile with a lesson's picture, which plays when pointed at, how far one is, and a name.
+/// True when it is pressed.
+fn picture_tile(ui: &mut Ui, card: Rect, seen: Rect, l: &'static Lesson, name: &str, share: f32, tip: &str) -> bool {
+    let t = ui.theme.clone();
+    let hot = ui.hover(card) && ui.hover(seen);
+    ui.canvas.fill_round_rect(card, 10.0, t.surface);
+    ui.canvas.stroke_round_rect(card, 10.0, 1.0, if hot { t.series } else { t.border });
+    if hot {
+        ui.set_cursor(Cursor::Hand);
+        ui.tooltip(card, tip.to_string());
+    }
+    let plays = hot && !ui.state.reduced_motion;
+    ui.state.animating |= plays;
+    let time = plays.then(|| (ui.input.time as f32) % 8.0);
+    player::thumb(ui, l, Rect::new(card.x + 5.0, card.y + 5.0, card.w - 10.0, card.h - 53.0), time);
+    let foot = Rect::new(card.x, card.bottom() - 46.0, card.w, 44.0);
+    ring(ui, ui.at(foot, 11.0, 20.0, foot.y + 12.0, 20.0), share);
+    let tw = card.w - 50.0;
+    let scale = ui.canvas.scale;
+    let lines = ui.text.wrap(name, tw, 13.0, Font::Medium, scale);
+    let n = lines.len().min(2);
+    for (k, line) in lines.iter().take(2).enumerate() {
+        ui.label(ui.at(foot, 40.0, tw, foot.y + 22.0 - 8.5 * n as f32 + 17.0 * k as f32, 17.0), line, 13.0, Font::Medium, t.ink);
+    }
+    ui.clicked(card) | ui.a11y_control(modeldive_ui::a11y::Role::Button, card, name, share >= 1.0)
 }
 
 /// A number that differs from one round to the next.
@@ -375,10 +420,10 @@ impl Course {
                         ui.set_cursor(Cursor::Hand);
                     }
                     ui.paragraph(ui.at(item, 10.0, w - 58.0, y + 7.0, h), &name, 13.0, Font::Medium, if on { t.series_strong } else { t.ink });
-                    let pc = if k == n { "✓".to_string() } else { trf("{}%", &[&(k * 100 / n.max(1))]) };
-                    let pr = ui.at(item, w - 44.0, 38.0, y, h);
-                    let col = if k > 0 { t.series_strong } else { t.muted };
-                    ui.text.draw_in(ui.canvas, &pc, pr, 11.5, Font::Mono, col, if ui.state.rtl { 0.0 } else { 1.0 });
+                    // How much of it is done: a ring that closes, then a tick.
+                    let pr = ui.at(item, w - 30.0, 18.0, y + h / 2.0 - 9.0, 18.0);
+                    ring(ui, pr, k as f32 / n.max(1) as f32);
+                    ui.tooltip(item, trf("{} of {} lessons done", &[&k, &n]));
                     if ui.clicked(item) | ui.a11y_control(modeldive_ui::a11y::Role::Tab, item, &name, on) {
                         chosen = Some(i);
                     }
@@ -412,10 +457,15 @@ impl Course {
         }
         let mut chosen = None;
         let settings = &ctx.settings;
+        let opened = *self.opened.get_or_insert(ui.input.time);
         ui.scroll(id("course-grid"), grid, |ui, a| {
             let w = a.w - 10.0;
-            let cols = ((w + 14.0) / 214.0).floor().max(1.0) as usize;
-            let cw = (w - 14.0 * (cols - 1) as f32) / cols as f32;
+            // As large as fits: the fewest columns whose rows all stay in view, else small ones.
+            let most = ((w + 14.0) / 214.0).floor().max(1.0) as usize;
+            let wide = |cols: usize| (w - 14.0 * (cols - 1) as f32) / cols as f32;
+            let fits = |cols: &usize| wide(*cols) <= 620.0 && shown.len().div_ceil(*cols) as f32 * ((wide(*cols) * 300.0 / 640.0).round() + 66.0) <= grid.h + 14.0;
+            let cols = (1..=most).find(fits).unwrap_or(most);
+            let cw = wide(cols);
             let th = (cw * 300.0 / 640.0).round();
             let ch = th + 52.0;
             for (i, l) in shown.iter().enumerate() {
@@ -427,11 +477,12 @@ impl Course {
                 let hot = ui.hover(card) && ui.hover(grid);
                 ui.canvas.fill_round_rect(card, 10.0, t.surface);
                 ui.canvas.stroke_round_rect(card, 10.0, 1.0, if hot { t.series } else { t.border });
-                let still = ui.state.reduced_motion || !hot;
+                // The lesson to go on with plays by itself for a while; any other when pointed at.
+                let still = ui.state.reduced_motion || ui.input.time <= 0.0 || !(hot || l.id == next.id && ui.input.time - opened < 30.0);
                 if hot {
                     ui.set_cursor(Cursor::Hand);
-                    ui.state.animating |= !still;
                 }
+                ui.state.animating |= !still;
                 let time = (!still).then(|| (ui.input.time as f32) % 8.0);
                 player::thumb(ui, l, Rect::new(card.x + 5.0, card.y + 5.0, cw - 10.0, th - 5.0), time);
                 let is_done = done(settings, l);
@@ -481,31 +532,28 @@ impl Course {
         let settings = &ctx.settings;
         let mut chosen = None;
         ui.scroll(id("practice-list"), list, |ui, a| {
-            let mut y = a.y;
             let w = a.w - 10.0;
+            let cols = ((w + 14.0) / 214.0).floor().max(1.0) as usize;
+            let cw = (w - 14.0 * (cols - 1) as f32) / cols as f32;
+            let ch = (cw * 300.0 / 640.0).round() + 48.0;
+            let mut k = 0;
             for (i, name) in road() {
                 let items: Vec<practice::Item> = all().filter(|l| l.chapter == i).flat_map(practice::items_of).collect();
-                if items.is_empty() {
+                let Some(first) = all().find(|l| l.chapter == i).filter(|_| !items.is_empty()) else { continue };
+                let card = ui.at(a, (k % cols) as f32 * (cw + 14.0), cw, a.y + (k / cols) as f32 * (ch + 14.0), ch);
+                k += 1;
+                if card.bottom() < list.y || card.y > list.bottom() {
                     continue;
                 }
                 let name = tr_dyn(name);
                 let firm = items.iter().filter(|x| x.firm(settings)).count();
-                let label = tr("Practise");
-                let bw = ui.button_width(&label);
-                let tw = (w - bw - 170.0).max(80.0);
-                let h = ui.paragraph_height(tw, &name, 13.5, Font::Medium).max(20.0) + 18.0;
-                let item = ui.at(a, 0.0, w, y, h);
-                ui.canvas.stroke_round_rect(item, 8.0, 1.0, t.border);
-                ui.paragraph(ui.at(item, 12.0, tw, y + 9.0, h), &name, 13.5, Font::Medium, t.ink);
-                let of = trf("{} of {}", &[&firm, &items.len()]);
-                ui.label(ui.at(item, w - bw - 146.0, 60.0, y, h), &of, 11.5, Font::Regular, t.ink2);
-                ui.progress(ui.at(item, w - bw - 82.0, 62.0, y + h / 2.0 - 3.0, 6.0), firm as f32 / items.len() as f32);
-                if ui.button(ui.at(item, w - bw - 7.0, bw, y + (h - 28.0) / 2.0, 28.0), &label, ButtonKind::Normal) {
+                let share = firm as f32 / items.len() as f32;
+                let press = picture_tile(ui, card, list, first, &name, share, &format!("{} · {}", tr("Practise"), trf("{} of {}", &[&firm, &items.len()])));
+                if press {
                     chosen = Some(items);
                 }
-                y += h + 8.0;
             }
-            y - a.y
+            k.div_ceil(cols) as f32 * (ch + 14.0)
         });
         if let Some(mut items) = chosen {
             // The weakest first; among equals another order each time.

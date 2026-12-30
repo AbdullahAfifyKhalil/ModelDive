@@ -20,7 +20,7 @@ use modeldive_engine::train::llm::{linear_of, ROLES};
 use modeldive_engine::train::lora::{qk_permuted, Adapter};
 use modeldive_engine::train::params::Rng;
 use modeldive_ui::canvas::Rect;
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::{id, Font, Ui};
 
 use super::f3d::{model_name, rgb, scene_spec, short, text_nll, Stage};
 use super::{ActionSpec, View};
@@ -546,7 +546,7 @@ impl View for Landscape {
         let model = model_name(ctx);
         self.pump(&model);
         let t = ui.theme;
-        let body = super::header(ui, r, &tr("Loss landscape"), &tr("The loss on a text around the current weights, along two random directions scaled to every row of the weights (filter-normalised). The middle bead is the model as it is; height and colour are the loss. Choose a LoRA adapter to explore an adapter of a big model, or leave it empty to move all matrices of a small one."));
+        let body = crate::components::waiting::header(ui, r, &tr("Loss landscape"), &tr("The loss on a text around the current weights, along two random directions scaled to every row of the weights (filter-normalised). The middle bead is the model as it is; height and colour are the loss. Choose a LoRA adapter to explore an adapter of a big model, or leave it empty to move all matrices of a small one."));
         let Some(engine) = super::need_engine(ui, ctx, body) else { return };
         if std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1") && self.points.is_empty() && self.stream.is_none() && self.error.is_none() {
             if let Ok(a) = std::env::var("MODELDIVE_LAND_ADAPTER") {
@@ -577,7 +577,7 @@ impl View for Landscape {
         crate::components::act::slider(ui, "map", id("land-span"), ui.at(side, 0.0, side.w, y, 22.0), &mut self.span, 0.05, 2.0);
         y += 32.0;
         let asked = std::mem::take(&mut self.start_next);
-        if (crate::components::act::button_enabled(ui, "map", ui.at(side, 0.0, side.w, y, 30.0), &tr("Map the landscape"), ButtonKind::Primary, !running) || asked) && !running {
+        if (crate::components::act::button_enabled(ui, "map", ui.at(side, 0.0, side.w, y, 30.0), &tr("Map the landscape"), crate::components::waiting::beside(self.error.is_none() && self.points.is_empty()), !running) || asked) && !running {
             let path = ctx.model.as_ref().map(|m| m.path.clone()).unwrap_or_default();
             self.start(engine.clone(), path.display().to_string(), model.clone());
         }
@@ -604,9 +604,10 @@ impl View for Landscape {
         }
         if self.points.is_empty() {
             if running {
-                return super::working(ui, main, &tr("Preparing the directions"), -1.0);
+                return crate::components::waiting::working(ui, main, crate::components::waiting::Ghost::Land, 0, &tr("Preparing the directions"), -1.0);
             }
-            return super::empty(ui, main, &tr("No landscape yet"), &tr("Press Map the landscape."));
+            self.start_next |= crate::components::waiting::stage(ui, main, crate::components::waiting::Ghost::Land, 0, &tr(self.hint()), "map", &tr("Map the landscape"));
+            return;
         }
         let key = format!("{}:{}:{}", self.points.len(), self.grid, t.dark);
         if key != self.stage.s3.key {

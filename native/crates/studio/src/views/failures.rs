@@ -9,7 +9,7 @@ use modeldive_ui::canvas::Rect;
 use modeldive_ui::charts;
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
-use super::{empty, error, stat, View};
+use super::{empty, error, View};
 use crate::lang::{mark, tr, trf};
 use crate::pro::{eval, failures};
 use crate::util::{arr, f, s};
@@ -157,7 +157,7 @@ impl Failures {
     fn clusters(&mut self, ui: &mut Ui, r: Rect, res: &Json) {
         let t = ui.theme.clone();
         let map = arr(res, "map");
-        let (top, bottom) = r.take_top((r.h * 0.5).max(160.0));
+        let (top, bottom) = r.take_top((r.h - 176.0).max(160.0));
         let top = top.pad(0.0, 0.0, 0.0, 8.0);
         ui.card(top);
         let pts: Vec<(f32, f32)> = map.iter().map(|p| (f(p, "x") as f32, f(p, "y") as f32)).collect();
@@ -391,13 +391,14 @@ impl View for Failures {
             }
             return;
         };
-        let (tiles, rest) = rest.take_top(76.0);
-        let ts = tiles.pad(0.0, 0.0, 0.0, 10.0).columns(4, 10.0);
-        stat(ui, ts[0], &tr("Examples"), &crate::util::thousands(f(&res, "rows") as u64));
-        stat(ui, ts[1], &tr("Failures"), &crate::util::thousands(f(&res, "failures") as u64));
-        stat(ui, ts[2], &tr("Accuracy"), &format!("{:.1}%", f(&res, "accuracy") * 100.0));
+        // The figures as chips: the room goes to the picture.
+        let (tiles, rest) = rest.take_top(34.0);
         let worst = arr(&res, "slices").first().map(|w| format!("{} = {} · {:.0}%", s(w, "field"), s(w, "value"), f(w, "accuracy") * 100.0)).unwrap_or_else(|| "—".into());
-        stat(ui, ts[3], &tr("Weakest slice"), &worst);
+        crate::components::stagecraft::chips(ui, Rect::new(tiles.x, tiles.y - 10.0, tiles.w, 44.0), 0.0, &[
+            (format!("{} {:.1}%", tr("Accuracy"), f(&res, "accuracy") * 100.0), Some(t.series), String::new()),
+            (format!("{} {} / {}", tr("Failures"), crate::util::thousands(f(&res, "failures") as u64), crate::util::thousands(f(&res, "rows") as u64)), Some(t.critical), tr("Examples")),
+            (format!("{} {worst}", tr("Weakest slice")), None, String::new()),
+        ]);
         let (tabs_r, rest) = rest.take_top(40.0);
         if let Some(k) = super::segmented(ui, ui.at(tabs_r, 0.0, 380.0f32.min(tabs_r.w), tabs_r.y, 30.0), &TABS, self.tab) {
             self.tab = k;

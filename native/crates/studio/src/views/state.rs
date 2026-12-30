@@ -241,9 +241,18 @@ impl View for StateView {
         ui.label(Rect::new(map.x + label_w, map.y + map.h + 6.0, map.w - label_w, 16.0), &trf("{}, mean over the channels, per token", &[&gate_name]), 11.0, Font::Regular, t.muted);
         let gates: Vec<f32> = (0..n).map(|tk| (0..c).map(|ch| m.gate[tk * c + ch]).sum::<f32>() / c as f32).collect();
         let gmax = gates.iter().fold(1e-9f32, |a, v| a.max(v.abs()));
+        let line: Vec<(f32, f32)> = gates.iter().enumerate().map(|(tk, g)| (strip.x + (tk as f32 + 0.5) * cell_w, strip.bottom() - g.abs() / gmax * (strip.h - 6.0))).collect();
+        ui.canvas.fill_under(&line, strip.bottom(), t.series.with_alpha(0.18));
+        ui.canvas.polyline(&line, 1.8, t.series);
+        if let Some(peak) = (0..n).max_by(|a, b| gates[*a].abs().total_cmp(&gates[*b].abs())) {
+            ui.canvas.fill_circle(line[peak].0, line[peak].1, 4.0, t.series_strong);
+        }
         for (tk, g) in gates.iter().enumerate() {
-            let h = g.abs() / gmax * (strip.h - 4.0);
-            ui.canvas.fill_rect(Rect::new(strip.x + tk as f32 * cell_w, strip.bottom() - h, (cell_w - 1.0).max(1.0), h), t.series.with_alpha(0.8));
+            let col = Rect::new(strip.x + tk as f32 * cell_w, strip.y, cell_w.max(1.0), strip.h);
+            if ui.hover(col) {
+                ui.canvas.fill_circle(line[tk].0, line[tk].1, 3.5, t.ink);
+                ui.tip_here(format!("“{}”: {g:.3}", res.tokens[tk]));
+            }
         }
         // The side panel: the longest memories, and the state's size.
         let panel = Rect::new(area.right() - side, area.y, side, area.h);
@@ -253,21 +262,43 @@ impl View for StateView {
         let pw = panel.w - 28.0;
         ui.label(Rect::new(px, y, pw, 20.0), &tr("Longest memory"), 14.0, Font::Bold, t.ink);
         y += 26.0;
-        let best = life[order[0]].clamp(1e-6, 1e4);
-        let ch_w = 84.0f32.min(pw * 0.44);
-        let val_w = 50.0f32.min(pw * 0.30);
-        let bar_x = px + ch_w + 4.0;
-        let bar_max = (pw - ch_w - val_w - 10.0).max(0.0);
-        for &ch in order.iter().take(8) {
-            let h = life[ch].min(1e4);
-            ui.label(Rect::new(px, y, ch_w, 18.0), &trf("channel {}", &[&ch]), 11.5, Font::Mono, t.ink2);
-            if bar_max > 4.0 {
-                let bar = Rect::new(bar_x, y + 4.0, bar_max * (h.ln_1p() / best.ln_1p()).clamp(0.02, 1.0), 10.0);
-                ui.canvas.fill_round_rect(bar, 3.0, t.series);
+        // How the longest memories fade: what is left of a state after so many tokens, one
+        // curve per channel, the longest one marked.
+        let plot = Rect::new(px, y, pw, ((panel.bottom() - y - 250.0).clamp(70.0, 150.0)).min(panel.h * 0.3));
+        let span = (life[order[0]].min(1e4) * 6.0).clamp(8.0, (n as f32).max(8.0)).round();
+        ui.canvas.line(plot.x, plot.bottom(), plot.right(), plot.bottom(), 1.0, t.grid);
+        ui.canvas.line(plot.x, plot.y + plot.h / 2.0, plot.right(), plot.y + plot.h / 2.0, 1.0, t.grid.with_alpha(0.6));
+        let top: Vec<usize> = order.iter().take(8).copied().collect();
+        for (k, &ch) in top.iter().enumerate().rev() {
+            let h = life[ch].clamp(1e-3, 1e4);
+            let pts: Vec<(f32, f32)> = (0..=32)
+                .map(|i| {
+                    let u = i as f32 / 32.0;
+                    (if ui.state.rtl { plot.right() - plot.w * u } else { plot.x + plot.w * u }, plot.bottom() - plot.h * 0.5f32.powf(u * span / h))
+                })
+                .collect();
+            if k == 0 {
+                let mut under = pts.clone();
+                under.sort_by(|a, b| a.0.total_cmp(&b.0));
+                ui.canvas.fill_under(&under, plot.bottom(), t.series.with_alpha(0.14));
             }
-            ui.label_right(Rect::new(px + pw - val_w, y, val_w, 18.0), &life_text(h), 11.5, Font::Mono, t.ink);
-            y += 22.0;
+            ui.canvas.polyline(&pts, if k == 0 { 2.4 } else { 1.2 }, if k == 0 { t.series_strong } else { t.series.with_alpha(0.75 - k as f32 * 0.07) });
         }
+        ui.label(Rect::new(plot.x, plot.bottom() + 2.0, plot.w / 2.0, 14.0), &crate::lang::digits("0"), 10.0, Font::Mono, t.muted);
+        ui.label_right(Rect::new(plot.x + plot.w / 2.0, plot.bottom() + 2.0, plot.w / 2.0, 14.0), &trf("{} tokens", &[&(span as usize)]), 10.0, Font::Mono, t.muted);
+        ui.tooltip(plot, tr("This model has no attention: each layer carries a fixed-size state that every token updates. Channels that keep most of their state per token remember longest; their half-life is how many tokens it takes to forget half."));
+        y += plot.h + 22.0;
+        // The same channels by name, two to a line.
+        let cell_w = pw / 2.0;
+        for (k, &ch) in top.iter().enumerate() {
+            let cell = ui.at(Rect::new(px, y, pw, 18.0), (k % 2) as f32 * cell_w, cell_w - 6.0, y + (k / 2) as f32 * 20.0, 18.0);
+            let dot_x = if ui.state.rtl { cell.right() - 4.0 } else { cell.x + 4.0 };
+            ui.canvas.fill_circle(dot_x, cell.y + 9.0, if k == 0 { 4.0 } else { 3.0 }, if k == 0 { t.series_strong } else { t.series.with_alpha(0.75 - k as f32 * 0.07) });
+            let text = Rect::new(if ui.state.rtl { cell.x } else { cell.x + 12.0 }, cell.y, cell.w - 12.0, 18.0);
+            ui.label(text, &format!("{}  {}", ch, life_text(life[ch].min(1e4))), 11.5, if k == 0 { Font::Bold } else { Font::Mono }, if k == 0 { t.ink } else { t.ink2 });
+            ui.tooltip(cell, format!("{}: {}", trf("channel {}", &[&ch]), trf("{} tokens", &[&life_text(life[ch].min(1e4))])));
+        }
+        y += top.len().div_ceil(2) as f32 * 20.0;
         y += 10.0;
         let stats = [
             (tr("median half-life"), trf("{} tokens", &[&life_text(median(life.clone()))])),

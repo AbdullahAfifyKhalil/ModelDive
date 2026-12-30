@@ -21025,3 +21025,227 @@ Word length k	Panjang kata k
 {} takes at most {} letters of A, C, G and T	{} menerima paling banyak {} huruf A, C, G, dan T
 Show this page flat	Tampilkan halaman ini datar
 Show this page in space	Tampilkan halaman ini dalam ruang
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	Penyempitan 1×1, 3×3, lalu pelebaran 1×1, dengan sambungan lompat: ResNet-50 dan yang lebih dalam.
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	Konvolusi transpos 2×2 untuk melipatgandakan ukuran, menggabungkan sambungan lompat dari langkah turun, lalu dua konvolusi 3×3.
+3-D Gaussian splats	Gaussian splat 3D
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	Konvolusi depthwise 7×7, LayerNorm, MLP terbalik (×4), dan skala lapisan: CNN dengan kebiasaan transformer.
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	Konvolusi 1×1 yang memberi skor kelas untuk setiap piksel (segmentasi semantik, mask, dan kedalaman bila kelas = 1).
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	Graf berarah dari variabel-variabel dengan tabel probabilitas bersyarat per simpul; parameter bertambah seiring jumlah induk.
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	Distribusi atas fungsi yang ditentukan oleh kernel; titik penginduksi membuatnya sanggup menangani data besar. Memprediksi rata-rata dan varians.
+A learned vector per position added to each token. Fixes the longest context at training time.	Vektor hasil belajar untuk setiap posisi yang ditambahkan ke setiap token. Konteks terpanjang sudah ditetapkan saat pelatihan.
+A lighter gated recurrent cell (update and reset gates).	Sel rekuren ber-gate yang lebih ringan (gate update dan reset).
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	Pemetaan linear yang memberi masukan ke neuron yang potensialnya bocor dan menembakkan spike dari langkah ke langkah; dilatih lewat gradien surrogat.
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	Rekurensi atensi linear (pencampuran waktu) dan pencampuran kanal ber-gate: dilatih paralel seperti transformer, berjalan seperti RNN. Hitungannya mengikuti RWKV-4; v5-v7 menambahkan mixer LoRA kecil.
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	Head policy (logit aksi atau rata-ratanya) dan head nilai pada MLP terpisah, seperti di Stable-Baselines3.
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	Sel rekuren dengan gate masukan, lupa, dan keluaran: menjaga memori sepanjang urutan yang panjang.
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	Adegan yang terdiri dari banyak Gaussian 3D (posisi, skala, rotasi, opasitas, warna harmonik sferis), dirasterisasi secara terdiferensialkan. Parameternya adalah adegan itu sendiri.
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	Encoder kedua yang dilatih bersama encoder utama (menara teks CLIP, model pencarian dua menara). Dihitung sebagai transformer tersendiri; aliran utama lewat tanpa berubah.
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	LSTM label yang kecil dan jaringan gabungan yang memberi skor pada setiap pasangan (frame, label); secara alami cocok untuk streaming.
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	Jaringan kecil mengubah kode tugas z menjadi bobot sebuah lapisan linear; yang dilatih adalah parameter hypernetwork-nya.
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	ReLU yang halus (x dikali CDF normal): bawaan di BERT, GPT-2, dan ViT.
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	Policy Gaussian yang dimampatkan dan dua jaringan Q (yang lebih kecil yang dipakai), dengan bonus entropi.
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	Blok transformer atas patch laten yang normalisasinya diatur oleh langkah waktu/kelas (enam vektor geser/skala/gate).
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	Transformer dua arah antara token prompt dan token gambar, lalu upsampling dan MLP per mask. Hitungannya perkiraan.
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	Menara pengguna dan menara item masing-masing membuat embedding sisinya; skornya adalah hasil kali titik keduanya, sehingga item bisa dihitung lebih dulu dan dicari.
+Absolute positions (learned)	Posisi absolut (hasil belajar)
+Actor-critic heads (PPO / A2C)	Head actor-critic (PPO / A2C)
+Average pool 2-D	Pooling rata-rata 2D
+Averages each channel over the whole picture: one number per channel for the classifier.	Merata-ratakan setiap kanal atas seluruh gambar: satu angka per kanal untuk pengklasifikasi.
+Averages each k×k window.	Merata-ratakan setiap jendela k×k.
+BatchNorm 2-D	BatchNorm 2D
+Bayesian network (discrete)	Jaringan Bayes (diskret)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	Atensi diri dua arah lalu MLP (BERT, ViT, encoder Whisper). Pilihannya sama dengan lapisan decoder, tanpa masker kausal dan cache.
+CTC head	Head CTC
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	Atensi diri kausal lalu MLP, masing-masing dengan normalisasi dan sambungan residual. kv_heads = head (atau 0) adalah MHA, 1 adalah MQA, di antaranya GQA; jendela > 0 adalah atensi jendela geser; glu = 1 adalah SwiGLU; expert > 1 adalah campuran para expert dengan perutean top_k; diff = 1 adalah atensi diferensial; flash = 1 tidak menyimpan matriks atensi untuk backward pass.
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	Atensi diri kausal, atensi ke keluaran encoder (mem posisi), lalu MLP: decoder T5, BART, dan Whisper.
+Classical	Klasik
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	Menggabungkan sebuah simpul dengan rata-rata tetangganya (yang disampel); sanggup untuk graf yang sangat besar.
+Conv 1-D	Konvolusi 1D
+Conv 2-D	Konvolusi 2D
+ConvNeXt block	Blok ConvNeXt
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	Hitungan urutan kata dengan penghalusan/back-off. Parameternya adalah n-gram yang disimpan (dipertahankan).
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	Memotong deret menjadi patch yang bertumpang tindih dan membuat embedding masing-masing sebagai token untuk transformer.
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	Memotong gambar menjadi kotak patch×patch dan memproyeksikan masing-masing ke sebuah vektor; menambahkan token kelas dan posisi hasil belajar.
+DETR decoder (object queries)	Decoder DETR (kueri objek)
+Decision-transformer embedding	Embedding decision transformer
+Decoder layer with cross-attention	Lapisan decoder dengan atensi silang
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	Pohon-pohon dalam pada sampel bootstrap dan himpunan bagian fitur acak, dirata-ratakan. Dihitung pada kedalaman penuh (hutan yang dipangkas lebih kecil).
+Dense	Padat
+DiT block (adaLN-Zero)	Blok DiT (adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	Lapisan logika terdiferensialkan (neuro-simbolik)
+Diffusion UNet residual block	Blok residual UNet difusi
+Diffusion timestep embedding	Embedding langkah waktu difusi
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	Konvolusi residual berdilatasi pada beberapa dilasi, dijumlahkan: cara vokoder mendengar pola panjang dan pendek.
+Duration predictor (TTS)	Prediktor durasi (TTS)
+E(n)-equivariant layer (EGNN)	Lapisan ekuivarian E(n) (EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	Setiap titik adalah satu baris dan garis tebalnya adalah rata-rata. Angkanya adalah loss: keterkejutan pada setiap potongan kata, 0 bila semuanya sudah diduga.
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	Setiap simpul merata-ratakan tetangganya (dinormalkan menurut derajat) dan menerapkan pemetaan linear bersama.
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	Setiap unit belajar menjadi yang mana dari 16 gerbang logika dua masukan, atas sepasang masukan acak; setelah pelatihan menjadi logika biasa.
+Energy head (scalar)	Head energi (skalar)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	Setiap sisi membawa splin 1D hasil belajar sebagai pengganti bobot; simpul hanya menjumlahkan. Ada kisi + orde koefisien per sisi.
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	Perluasan dengan 1×1, depthwise k×k, squeeze-excite, lalu proyeksi kembali dengan 1×1; sambungan lompat bila bentuknya tetap.
+Filters sliding along time (audio, sequences, TCNs).	Filter yang bergeser sepanjang waktu (audio, urutan, TCN).
+Flatten	Ratakan
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	Untuk setiap sel kisi dan anchor: sebuah kotak (x, y, w, h), skor keberadaan objek, dan skor kelas.
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	Laten Gaussian (reparameterisasi VAE)
+Gaussian process (sparse, inducing points)	Proses Gaussian (jarang, titik penginduksi)
+Generative	Generatif
+Gradient-boosted trees	Pohon gradient boosting
+Graph attention (GAT)	Atensi graf (GAT)
+Graph convolution (GCN)	Konvolusi graf (GCN)
+Graph isomorphism layer (GIN)	Lapisan isomorfisme graf (GIN)
+Graph readout (mean/sum)	Pembacaan graf (rata-rata/jumlah)
+GraphSAGE layer	Lapisan GraphSAGE
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, SiLU, konvolusi 3×3, ditambah embedding langkah waktu, dua kali, dengan sambungan lompat.
+HiFi-GAN multi-receptive-field block	Blok multi-receptive-field HiFi-GAN
+Hidden Markov model	Model Markov tersembunyi
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	Keadaan tersembunyi dengan probabilitas transisi dan emisi; dicocokkan dengan Baum-Welch (EM), didekode dengan Viterbi.
+Hypernetwork-generated linear	Linear buatan hypernetwork
+KAN layer (learned splines)	Lapisan KAN (splin hasil belajar)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	Hanya menyimpan vektor langkah terakhir (klasifikasi urutan, prakiraan dari encoder).
+Keeps the largest value in each k×k window: halves the picture with stride 2.	Menyimpan nilai terbesar di setiap jendela k×k: gambar menjadi separuh dengan stride 2.
+Keypoint heat-map head	Head peta panas titik kunci
+L2 normalise	Normalisasi L2
+LSTM	LSTM
+Language-model head	Head model bahasa
+Last time step	Langkah waktu terakhir
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	Kueri objek hasil belajar memperhatikan fitur gambar; setiap kueri memprediksi satu kelas (atau tidak ada) dan satu kotak, yang dicocokkan dengan target satu lawan satu.
+Learned upsampling in time (vocoders go from frames to samples).	Upsampling hasil belajar dalam waktu (vokoder berjalan dari frame ke sampel).
+Learned upsampling: each input pixel paints a k×k patch of the output.	Upsampling hasil belajar: setiap piksel masukan melukis patch k×k pada keluaran.
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	Membuat setiap piksel dapat memperhatikan piksel lain dan token encoder teks (lebar ctx), dengan MLP GEGLU.
+Linear (dense)	Linear (padat)
+Linear model / SVM	Model linear / SVM
+Linear-chain CRF	CRF rantai linear
+Liquid time-constant cell	Sel liquid time-constant
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	Mengambil satu vektor hasil belajar per id token. Embedding terikat berbagi tabel ini dengan head keluaran.
+MBConv (EfficientNet / MobileNetV2)	MBConv (EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (ruang keadaan selektif)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	Banyak pohon dangkal, masing-masing mencocokkan kesalahan pohon sebelumnya. Dihitung sebagai nilai daun ditambah fitur dan ambang pembagian. Dilatih dengan boosting, bukan penurunan gradien.
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	Memetakan titik 3D yang dikodekan (dan arah pandang) ke kepadatan dan warna; rendering volume di sepanjang sinar menghasilkan piksel.
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	Memetakan fitur menara lain (patch gambar, frame audio) ke ukuran tersembunyi model bahasa.
+Matrix factorisation	Faktorisasi matriks
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	LSTM bermemori matriks dengan gate eksponensial, sebagai blok yang diperlebar lebih dulu. Jumlah parameternya perkiraan (proyeksi blok-diagonal).
+Max pool 2-D	Max pooling 2D
+Mean and standard deviation over time: one fixed-size vector per utterance.	Rata-rata dan simpangan baku sepanjang waktu: satu vektor berukuran tetap per ujaran.
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	Pesan memakai jarak, dan koordinat diperbarui di sepanjang posisi relatif: memutar atau menggeser molekul tidak mengubah jawabannya.
+Modality projector (MLP)	Proyektor modalitas (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	Mengalikan dimensi terakhir dengan matriks hasil belajar dan menambahkan bias: head klasifikasi, regresi, atau policy.
+NeRF MLP (positional encoding)	MLP NeRF (pengodean posisi)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	Tetangga diberi bobot oleh atensi hasil belajar, dengan beberapa head yang digabung atau dirata-ratakan.
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	Neuron sebagai ODE yang konstanta waktunya bergantung pada masukan; setiap sinapsis punya bobot, pusat, lebar, dan potensial balik.
+Norm	Normalisasi
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	Menormalkan setiap kanal atas batch; menyimpan statistik berjalan untuk inferensi. Memerlukan batch berukuran wajar.
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	Menormalkan setiap vektor ke rata-rata nol dan varians satu, lalu skala dan bias hasil belajar. Pre-norm (sebelum setiap sublapisan) lebih stabil dilatih daripada post-norm.
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	Menormalkan kelompok kanal per contoh: tidak bergantung pada ukuran batch (UNet difusi, deteksi).
+Novel	Baru
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	Satu angka per masukan: rendah untuk data yang mungkin. Dilatih dengan contrastive divergence / sampel Langevin.
+One vector and bias per user and per item; the rating is their dot product plus biases.	Satu vektor dan bias per pengguna dan per item; ratingnya adalah hasil kali titik keduanya ditambah bias.
+One vector for the whole graph (graph classification, molecule properties).	Satu vektor untuk seluruh graf (klasifikasi graf, sifat molekul).
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	Satu vektor untuk seluruh urutan: token kelas (mode 0) atau rata-rata (mode 1).
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	Satu bobot per fitur per kelas: regresi logistik dengan log loss, SVM linear dengan hinge loss.
+Patch embedding (+ class token, positions)	Embedding patch (+ token kelas, posisi)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	Skor per langkah atas alfabet ditambah tanda kosong; loss CTC menjumlahkan semua penjajaran, sehingga label frame tidak diperlukan (ASR, OCR).
+Picture columns to a sequence	Kolom gambar menjadi urutan
+Pool tokens (mean / class token)	Pooling token (rata-rata / token kelas)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	Memprediksi berapa frame lamanya setiap fonem; pengatur panjang mengulanginya.
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	Memproyeksikan setiap posisi ke skor atas kosakata. terikat = 1 memakai ulang tabel embedding (tanpa bobot baru).
+Promptable mask decoder (SAM-style)	Decoder mask yang bisa diberi prompt (gaya SAM)
+RL	RL
+RMSNorm	RMSNorm
+RNN-T predictor + joint	Prediktor RNN-T + gabungan
+RWKV layer (time-mix + channel-mix)	Lapisan RWKV (campur waktu + campur kanal)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	Membaca peta fitur kolom demi kolom: lebar menjadi waktu (pengenalan teks, spektrogram).
+Regularisation	Regularisasi
+Repeats each pixel 2×2; usually followed by a conv.	Mengulang setiap piksel 2×2; biasanya diikuti konvolusi.
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	Mengganti atensi dengan pemindaian ruang keadaan selektif: linear terhadap panjang urutan, dengan keadaan berukuran tetap alih-alih cache yang terus membesar.
+ResNet basic block	Blok dasar ResNet
+ResNet bottleneck block	Blok bottleneck ResNet
+Reshape to a picture	Bentuk ulang menjadi gambar
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	Return yang tersisa, keadaan, dan aksi setiap langkah menjadi tiga token dengan embedding langkah waktu; transformer kausal memprediksi aksi berikutnya.
+SAC policy + twin Q	Policy SAC + Q kembar
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	Menskalakan setiap vektor dengan akar rata-rata kuadratnya: tanpa rata-rata, tanpa bias. Lebih murah daripada LayerNorm dan lazim di model bergaya Llama.
+Science	Sains
+Second tower (text or image encoder)	Menara kedua (encoder teks atau gambar)
+Segmentation head (per-pixel classes)	Head segmentasi (kelas per piksel)
+Sequence	Urutan
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	Atensi berurutan memilih fitur mana yang dilihat setiap langkah (mask jarang), sehingga memberi tingkat kepentingan fitur per baris. Hitungannya perkiraan (transformer fitur GLU).
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	Transformasi Fourier waktu pendek, bank filter mel, dan log: sampel → mel × frame. Tanpa bobot.
+SiLU / Swish	SiLU / Swish
+Sigmoid	Sigmoid
+Simple RNN (Elman)	RNN sederhana (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	Fitur sinusoidal dari tingkat derau melewati MLP kecil dan ditambahkan di dalam setiap blok residual. Gambarnya lewat begitu saja.
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	Menggeser filter k×k hasil belajar di atas gambar. grup = kanal adalah depthwise; dil > 1 adalah berdilatasi (atrous).
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	Menempelkan setiap vektor laten ke yang terdekat dari K kode hasil belajar (gradien straight-through, commitment loss).
+Spatial transformer (self + cross attention)	Transformer spasial (atensi diri + silang)
+Spiking layer (leaky integrate-and-fire)	Lapisan spiking (leaky integrate-and-fire)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	Membagi kanal menjadi rata-rata dan log-varians lalu mengambil sampel z = rata-rata + simpangan baku × derau; suku KL menjaganya tetap dekat dengan distribusi normal.
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	Memampatkan ke (-1, 1): turunan yang halus untuk jaringan berbasis fisika dan policy kecil.
+Squashes to (0, 1): a probability for one yes/no output.	Memampatkan ke (0, 1): probabilitas untuk satu keluaran ya/tidak.
+Statistics pooling (speaker)	Pooling statistik (pembicara)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	Menjumlahkan tetangga dengan bobot diri hasil belajar lalu MLP: seekspresif uji Weisfeiler-Lehman.
+Swap channels and time	Tukar kanal dan waktu
+Swin stage (window attention + merge)	Tahap Swin (atensi jendela + penggabungan)
+TabNet decision steps	Langkah keputusan TabNet
+Tanh	Tanh
+Temporal conv block (dilated, causal)	Blok konvolusi temporal (berdilatasi, kausal)
+Time-series patching (PatchTST)	Pemotongan deret waktu menjadi patch (PatchTST)
+Transformer decoder layer	Lapisan decoder transformer
+Transformer encoder layer	Lapisan encoder transformer
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	Lapisan transformer dengan atensi di dalam jendela yang digeser, lalu penggabungan patch (4 token → 1, lebar ×2). Hitungannya tidak mencakup tabel posisi relatif yang kecil.
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	Skor transisi antartag; pelatihan memaksimalkan likelihood seluruh urutan, dekodenya Viterbi.
+Transposed conv 1-D	Konvolusi transpos 1D
+Transposed conv 2-D	Konvolusi transpos 2D
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	Konvolusi transpos memperbesar fitur menjadi satu peta panas per sendi; puncaknya adalah titik kunci.
+Turns a vector into channels × height × width (a GAN generator's first step).	Mengubah vektor menjadi kanal × tinggi × lebar (langkah pertama generator GAN).
+Turns any shape into one long vector.	Mengubah bentuk apa pun menjadi satu vektor panjang.
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	Dua konvolusi 3×3 (BatchNorm, ReLU) lalu max pooling 2×2; keluaran konvolusinya disimpan untuk sambungan lompat ke langkah naik yang sepadan.
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	Dua konvolusi 3×3 dengan BatchNorm dan sambungan lompat (proyeksi 1×1 bila ukurannya berubah). Membuat jaringan yang sangat dalam bisa dilatih.
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	Dua konvolusi kausal berdilatasi dengan sambungan lompat; ditumpuk dengan dilasi 1, 2, 4… ia melihat jauh ke belakang dengan murah.
+Two-tower retrieval model	Model pencarian dua menara
+UNet down step	Langkah turun UNet
+UNet up step (with skip)	Langkah naik UNet (dengan lompatan)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	Vektor sepanjang satu satuan, sehingga hasil kali titik adalah kemiripan kosinus (pencarian, pembelajaran kontrastif).
+Upsample ×2 (nearest)	Upsample ×2 (terdekat)
+Vector-quantised codebook	Codebook terkuantisasi vektor
+YOLO detection head	Head deteksi YOLO
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	Menolkan sebagian acak p dari nilai saat pelatihan: overfitting berkurang pada data kecil. Biasanya dimatikan untuk prapelatihan besar.
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[kanal, waktu] ↔ [waktu, kanal], di antara konvolusi dan lapisan transformer.
+actions	aksi
+anchors	anchor
+classes	kelas
+codes	kode
+count	jumlah
+depth	kedalaman
+expand	perluasan
+grid	kisi
+groups	grup
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): rekurensi paling sederhana; gradien menghilang pada rentang panjang.
+hidden	tersembunyi
+items	item
+joints	sendi
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	k sentroid; setiap baris menjadi milik yang terdekat. Dicocokkan dengan penetapan dan perata-rataan bergantian.
+k-means clustering	Klastering k-means
+masks	mask
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x). Murah dan tangguh; unit bisa mati (tetap di nol) bila laju pembelajaran tinggi.
+mode	mode
+n-gram language model	Model bahasa n-gram
+order	orde
+outputs	keluaran
+parents	induk
+queries	kueri
+segments	segmen
+shared	bersama
+states	keadaan
+stride	stride
+symbols	simbol
+tied	terikat
+units	unit
+users	pengguna
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x dikali sigmoid(x): halus, dipakai di EfficientNet, UNet difusi, dan SwiGLU.
+xLSTM (mLSTM) block	Blok xLSTM (mLSTM)
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	Elo untuk sementara · {} suara. Bradley–Terry membutuhkan kemenangan dan kekalahan di setiap pihak.

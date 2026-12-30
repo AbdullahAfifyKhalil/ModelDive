@@ -4,10 +4,10 @@
 
 use crate::lang::{mark, tr, trf};
 use modeldive_core::{obj, Json};
-use modeldive_ui::canvas::Rect;
+use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{ButtonKind, Font, Ui};
 
-use super::{empty, error, stat, working, View};
+use super::{empty, error, working, View};
 use crate::jobs::{Job, Stream};
 use crate::trust;
 use crate::util::{arr, s};
@@ -23,6 +23,36 @@ pub struct Trust {
     imports: crate::components::table::Table,
     fields: crate::components::table::Table,
     files: crate::components::table::Table,
+    /// When the verdict was first shown: the scan passes over the picture from there.
+    seen: f64,
+}
+
+/// A shield in the verdict's colour: a tick when nothing was found, a mark when something was.
+/// `pass` (0 to 1) is how far the scan line has come down it.
+fn shield(ui: &mut Ui, cx: f32, cy: f32, size: f32, c: Color, clean: bool, pass: f32) {
+    let (w, h) = (size * 0.42, size * 0.5);
+    let mut edge: Vec<(f32, f32)> = vec![(cx, cy - h), (cx + w, cy - h * 0.72), (cx + w, cy + h * 0.05)];
+    for k in 1..=8 {
+        let a = k as f32 / 8.0 * std::f32::consts::FRAC_PI_2;
+        edge.push((cx + w * a.cos(), cy + h * 0.05 + h * 0.95 * a.sin()));
+    }
+    let left: Vec<(f32, f32)> = edge[1..edge.len() - 1].iter().rev().map(|p| (2.0 * cx - p.0, p.1)).collect();
+    edge.extend(left);
+    edge.push(edge[0]);
+    for pair in edge.windows(2) {
+        ui.canvas.fill_triangle([(cx, cy), pair[0], pair[1]], c.with_alpha(0.14));
+    }
+    ui.canvas.polyline(&edge, 2.4, c);
+    if clean {
+        ui.canvas.polyline(&[(cx - w * 0.45, cy), (cx - w * 0.1, cy + h * 0.3), (cx + w * 0.5, cy - h * 0.3)], 3.0, c);
+    } else {
+        ui.canvas.line(cx, cy - h * 0.4, cx, cy + h * 0.12, 3.2, c);
+        ui.canvas.fill_circle(cx, cy + h * 0.4, 2.4, c);
+    }
+    if pass < 1.0 {
+        let y = cy - h + 2.0 * h * pass;
+        ui.canvas.line(cx - w - 6.0, y, cx + w + 6.0, y, 2.0, c.with_alpha(0.8 * (1.0 - pass) + 0.2));
+    }
 }
 
 const TABS: [&str; 3] = [mark("Safety"), mark("Provenance and licence"), mark("Fingerprints")];
@@ -34,6 +64,7 @@ impl Trust {
         let path = m.path.clone();
         let (meta, config, format) = (m.source.metadata(), m.source.config(), m.source.format());
         let ready = if rescan { None } else { trust::on_open_result(&path) };
+        self.seen = 0.0;
         self.job = Some(Job::spawn(move |p| {
             p.set(0.1, tr("Reading the files"));
             let safety = match ready {
@@ -123,6 +154,7 @@ impl View for Trust {
         self.job = None;
         self.hashes = None;
         self.saved = None;
+        self.seen = 0.0;
     }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none()) || self.hashes.as_ref().is_some_and(|h| h.open)
@@ -261,8 +293,27 @@ impl View for Trust {
         };
         let safety = j.get("safety").cloned().unwrap_or(Json::Null);
         let card = j.get("card").cloned().unwrap_or(Json::Null);
-        // The verdict band, always visible.
-        let (band, rest) = rest.take_top(102.0);
+        // The verdict as a picture, always visible: a shield over the files that were read, and
+        // the licence's seal. The counts are chips; the long words are what pointing says.
+        use crate::components::stagecraft::{chips, ground};
+        let now = ui.input.time;
+        if self.seen <= 0.0 {
+            self.seen = now;
+        }
+        let pass = if now <= 0.0 { 1.0 } else { ((now - self.seen) / 1.3).clamp(0.0, 1.0) as f32 };
+        if pass < 1.0 {
+            ui.state.animating = true;
+        }
+        // With little to list under it, the picture takes the height that is free.
+        let listed_rows = match self.tab {
+            0 => arr(&safety, "findings").len() + arr(&safety, "imports").len() + 3,
+            _ => 40,
+        };
+        let band_h = (rest.h - listed_rows as f32 * 28.0 - 70.0).clamp(178.0, (rest.h * 0.72).max(178.0));
+        let grow = band_h - 178.0;
+        let (band, rest) = rest.take_top(band_h);
+        let stage = band.pad(0.0, 0.0, 0.0, 12.0);
+        ground(ui, stage);
         let verdict = s(&safety, "verdict");
         let col = match verdict {
             "danger" => t.critical,
@@ -276,12 +327,18 @@ impl View for Trust {
             "no" => t.critical,
             _ => t.warning,
         };
-        let halves = band.pad(0.0, 0.0, 0.0, 12.0).columns(2, 12.0);
+        let count = |k: &str| safety.get(k).and_then(Json::as_i64).unwrap_or(0);
+        let figure = |k: &str, label: &'static str| format!("{}  {}", crate::lang::quantity(&crate::util::thousands((count(k) as f32 * pass).round() as u64)), tr(label));
+        chips(ui, stage, 12.0, &[
+            (figure("files_scanned", mark("Files read")), None, String::new()),
+            (figure("pickles", mark("Pickles walked")), None, String::new()),
+            (figure("danger", mark("Could run code")), (count("danger") > 0).then_some(t.critical), String::new()),
+            (figure("review", mark("To review")), (count("review") > 0).then_some(t.warning), String::new()),
+        ]);
+        let found: Vec<Json> = arr(&safety, "findings").to_vec();
+        let listed: Vec<Json> = arr(&card, "files").to_vec();
+        let halves = stage.pad(14.0, 44.0 + grow * 0.22, 14.0, 10.0).columns(2, 20.0);
         for (k, half) in halves.iter().enumerate() {
-            ui.card(*half);
-            let stripe = ui.at(*half, 0.0, 5.0, half.y + 10.0, half.h - 20.0);
-            ui.canvas.fill_round_rect(stripe, 2.5, if k == 0 { col } else { lcol });
-            let inner = half.pad(18.0, 10.0, 14.0, 8.0);
             let (title, line) = if k == 0 {
                 let (w, expl) = trust::report::verdict_words(verdict);
                 (w, expl)
@@ -292,27 +349,86 @@ impl View for Trust {
                     (name, if note.trim_end_matches('.') == cw { cw } else { format!("{cw}. {note}") })
                 }
             };
+            let c = if k == 0 { col } else { lcol };
+            let big = 1.0 + (grow / 260.0).min(1.0) * if half.w >= 420.0 { 1.6 } else { 0.0 };
+            let sign_w = if half.w >= 250.0 { 76.0 * big } else { 0.0 };
+            if sign_w > 0.0 {
+                let sr = ui.at(*half, 0.0, sign_w, half.y, 76.0 * big);
+                let (cx, cy) = (sr.x + sr.w / 2.0, sr.y + 36.0 * big);
+                if k == 0 {
+                    shield(ui, cx, cy, 68.0 * big, c, verdict != "danger" && verdict != "review", pass);
+                } else {
+                    // The licence's seal: a ring that closes, and a mark for what it allows.
+                    ui.canvas.stroke_circle(cx, cy, 27.0 * big, 2.4, c.with_alpha(0.25));
+                    let pts: Vec<(f32, f32)> = (0..=40).map(|i| { let a = i as f32 / 40.0 * pass * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2; (cx + a.cos() * 27.0 * big, cy + a.sin() * 27.0 * big) }).collect();
+                    ui.canvas.polyline(&pts, 2.4, c);
+                    ui.canvas.fill_circle(cx, cy, 19.0 * big, c.with_alpha(0.14));
+                    match commercial {
+                        "yes" => ui.canvas.polyline(&[(cx - 9.0 * big, cy), (cx - 2.0 * big, cy + 7.0 * big), (cx + 10.0 * big, cy - 7.0 * big)], 3.0, c),
+                        "no" => {
+                            ui.canvas.line(cx - 8.0 * big, cy - 8.0 * big, cx + 8.0 * big, cy + 8.0 * big, 3.0, c);
+                            ui.canvas.line(cx + 8.0 * big, cy - 8.0 * big, cx - 8.0 * big, cy + 8.0 * big, 3.0, c);
+                        }
+                        _ => ui.label_center(Rect::new(cx - 20.0, cy - 16.0, 40.0, 32.0), "?", 18.0 * big, Font::Bold, c),
+                    }
+                }
+            }
             let kicker = if k == 0 { tr("Safety scan") } else { tr("Licence") };
-            ui.label(Rect::new(inner.x, inner.y, inner.w, 16.0), &kicker.to_uppercase(), 10.5, Font::Bold, t.muted);
-            ui.label(Rect::new(inner.x, inner.y + 16.0, inner.w, 24.0), &title, 16.0, Font::Bold, if k == 0 { col } else { t.ink });
-            ui.paragraph(Rect::new(inner.x, inner.y + 42.0, inner.w, 34.0), &line, 12.0, Font::Regular, t.ink2);
+            let text = |ui: &Ui, y: f32, h: f32| ui.at(*half, sign_w + if sign_w > 0.0 { 10.0 } else { 0.0 }, half.w - sign_w - if sign_w > 0.0 { 10.0 } else { 0.0 }, y, h);
+            let (kr, tr_, lr) = (text(ui, half.y, 16.0), text(ui, half.y + 16.0, 24.0 * big), text(ui, half.y + 18.0 + 24.0 * big, 18.0));
+            ui.label(kr, &kicker.to_uppercase(), 10.5, Font::Bold, t.muted);
+            ui.label(tr_, &title, 16.0 * (0.5 + big * 0.5), Font::Bold, if k == 0 { col } else { t.ink });
+            // The sentence wraps: up to three lines, the rest on hover.
+            let scale = ui.canvas.scale;
+            let wrapped = ui.text.wrap(&line, lr.w, 12.0, Font::Regular, scale);
+            let room = if k == 0 { 1 + usize::from(big > 1.2) } else { 3 };
+            for (n, l) in wrapped.iter().take(room).enumerate() {
+                let text = if n + 1 == room && wrapped.len() > room { format!("{}…", l.trim_end()) } else { l.clone() };
+                ui.label(Rect::new(lr.x, lr.y + n as f32 * 17.0, lr.w, 17.0), &text, 12.0, Font::Regular, t.ink2);
+            }
+            ui.tooltip(Rect::new(lr.x, half.y, lr.w, 60.0), format!("{title}\n{line}"));
+            if k == 0 {
+                // Every file that was read, in the colour of the worst thing found in it; the
+                // scan reaches them one after another.
+                let tiles = text(ui, half.y + 44.0 + 24.0 * big + if big > 1.2 { 17.0 } else { 0.0 }, 26.0);
+                let files: Vec<String> = if listed.is_empty() { found.iter().map(|f| s(f, "file").to_string()).fold(Vec::new(), |mut v, f| { if !v.contains(&f) { v.push(f); } v }) } else { listed.iter().map(|f| s(f, "file").to_string()).collect() };
+                let room = ((tiles.w / 22.0).floor() as usize).max(1);
+                for (i, file) in files.iter().take(room).enumerate() {
+                    let worst = found.iter().filter(|f| s(f, "file") == file).map(|f| match s(f, "severity") { "danger" => 2, "review" => 1, _ => 0 }).max();
+                    let c = match worst { Some(2) => t.critical, Some(1) => t.warning, Some(_) => t.good, None => t.muted };
+                    let reached = pass * files.len().min(room) as f32 > i as f32;
+                    let tile = ui.at(tiles, i as f32 * 22.0, 17.0, tiles.y, 22.0);
+                    ui.canvas.fill_round_rect(tile, 3.5, c.with_alpha(if reached { 0.22 } else { 0.06 }));
+                    ui.canvas.stroke_round_rect(tile, 3.5, 1.2, c.with_alpha(if reached { 0.9 } else { 0.3 }));
+                    for l in 0..3 {
+                        ui.canvas.fill_rect(Rect::new(tile.x + 4.0, tile.y + 6.0 + l as f32 * 4.5, tile.w - 8.0 - if l == 2 { 3.0 } else { 0.0 }, 1.5), c.with_alpha(if reached { 0.8 } else { 0.25 }));
+                    }
+                    if ui.hover(tile) {
+                        let mut tip = file.clone();
+                        for f in found.iter().filter(|f| s(f, "file") == file) {
+                            tip.push_str(&format!("\n{}: {}", trust::report::severity_word(s(f, "severity")), s(f, "what")));
+                        }
+                        ui.tip_here(tip);
+                    }
+                }
+                if files.len() > room {
+                    ui.label(ui.at(tiles, room as f32 * 22.0, 40.0, tiles.y + 2.0, 18.0), &format!("+{}", crate::lang::digits(&(files.len() - room).to_string())), 11.0, Font::Bold, t.muted);
+                }
+            }
         }
+        let mid = stage.x + stage.w / 2.0;
+        ui.canvas.fill_rect(Rect::new(mid, stage.y + 50.0, 1.0, stage.h - 64.0), t.border.with_alpha(0.6));
         use crate::components::table::{Column, Value};
         match self.tab {
             0 => {
-                let (cards, rest) = rest.take_top(76.0);
-                let cs = cards.pad(0.0, 0.0, 0.0, 12.0).columns(4, 10.0);
-                let n = |k: &str| safety.get(k).and_then(Json::as_i64).unwrap_or(0);
-                stat(ui, cs[0], &tr("Files read"), &crate::util::thousands(n("files_scanned") as u64));
-                stat(ui, cs[1], &tr("Pickles walked"), &n("pickles").to_string());
-                stat(ui, cs[2], &tr("Could run code"), &n("danger").to_string());
-                stat(ui, cs[3], &tr("To review"), &n("review").to_string());
                 let findings: Vec<Json> = arr(&safety, "findings").to_vec();
                 let imports: Vec<Json> = arr(&safety, "imports").to_vec();
                 if findings.is_empty() {
                     return empty(ui, rest, &tr("Nothing to report"), &tr("No pickles, code, templates or headers were found to check."));
                 }
                 let (top, bottom) = if imports.is_empty() { (rest, Rect::new(rest.x, rest.bottom(), rest.w, 0.0)) } else { rest.take_top(rest.h * 0.55) };
+                // The list is as high as its rows.
+                let top = Rect::new(top.x, top.y, top.w, top.h.min(findings.len() as f32 * 28.0 + 50.0));
                 ui.card(top);
                 let cols = [Column::new(mark("Severity"), 0.12), Column::new(mark("File"), 0.3).mono(), Column::new(mark("Finding"), 0.58)];
                 let sev_rank = |s: &str| match s {

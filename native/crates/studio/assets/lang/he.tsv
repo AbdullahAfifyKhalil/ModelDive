@@ -21024,3 +21024,227 @@ Word length k	אורך המילה k
 {} takes at most {} letters of A, C, G and T	{} יכול להכיל עד {} אותיות מתוך A, ‏C, ‏G ו-T
 Show this page flat	הצגת העמוד שטוח
 Show this page in space	הצגת העמוד במרחב
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	צמצום ב-1×1, אחר כך 3×3, אחר כך הרחבה ב-1×1, עם חיבור דילוג: ResNet-50 ועמוקות ממנה.
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	קונבולוציה משוחלפת 2×2 להכפלת הגודל, שרשור חיבור הדילוג משלב הירידה, ואז שתי קונבולוציות 3×3.
+3-D Gaussian splats	כתמים גאוסיים בתלת־ממד
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	קונבולוציית depthwise ‏7×7, ‏LayerNorm, ‏MLP הפוך (×4) וקנה מידה לשכבה: CNN עם הרגלים של טרנספורמר.
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	קונבולוציה 1×1 שנותנת ציוני מחלקות לכל פיקסל (סגמנטציה סמנטית, מסכות, ועומק כאשר מחלקות = 1).
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	גרף מכוון של משתנים, עם טבלת הסתברויות מותנות לכל צומת; מספר הפרמטרים גדל עם מספר ההורים.
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	התפלגות על פונקציות שנקבעת על ידי גרעין; נקודות משרות מאפשרות לה לגדול לנתונים רבים. חוזה ממוצע ושונות.
+A learned vector per position added to each token. Fixes the longest context at training time.	וקטור נלמד לכל מיקום, שנוסף לכל טוקן. קובע כבר בזמן האימון את ההקשר הארוך ביותר.
+A lighter gated recurrent cell (update and reset gates).	תא חוזר קל יותר עם שערים (שער עדכון ושער איפוס).
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	מיפוי ליניארי שמזין נוירונים שהפוטנציאל שלהם דולף ושיורים דחפים לאורך צעדים; מאומן באמצעות גרדיאנט חלופי.
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	רקורסיה של קשב ליניארי (ערבוב בזמן) וערבוב ערוצים עם שער: מתאמנת במקביל כמו טרנספורמר, רצה כמו RNN. הספירה לפי RWKV-4; ‏v5-v7 מוסיפות מערבלי LoRA קטנים.
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	ראש מדיניות (logits של פעולות או ממוצעים) וראש ערך על רשתות MLP נפרדות, כמו ב-Stable-Baselines3.
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	תא חוזר עם שערי קלט, שכחה ופלט: שומר זיכרון לאורך רצפים ארוכים.
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	סצנה של הרבה גאוסיאנים בתלת־ממד (מיקום, קנה מידה, סיבוב, אטימות, צבע בהרמוניות כדוריות), שמרונדרת לפיקסלים באופן גזיר. הפרמטרים הם הסצנה עצמה.
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	מקודד שני שמאומן לצד הראשי (מגדל הטקסט של CLIP, מודל אחזור דו־מגדלי). נספר כטרנספורמר בפני עצמו; הזרם הראשי עובר ללא שינוי.
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	LSTM קטן לתוויות ורשת משולבת שנותנת ציון לכל זוג (פריים, תווית); מתאים מטבעו לעיבוד בזרימה.
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	רשת קטנה הופכת קוד משימה z למשקלים של שכבה ליניארית; מה שמאומן הוא הפרמטרים של רשת־העל.
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	ReLU חלק (x כפול פונקציית ההתפלגות המצטברת הנורמלית): ברירת המחדל ב-BERT, ‏GPT-2 ו-ViT.
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	מדיניות גאוסיאנית מכווצת ושתי רשתות Q (משתמשים בערך הקטן), עם בונוס אנטרופיה.
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	בלוק טרנספורמר על טלאים לטנטיים, שהנרמולים שלו מווסתים לפי צעד הזמן והמחלקה (שישה וקטורים של הזזה, קנה מידה ושער).
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	טרנספורמר דו־כיווני בין טוקני הפרומפט לטוקני התמונה, ואז הגדלת רזולוציה ו-MLP לכל מסכה. הספירה מקורבת.
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	מגדל משתמש ומגדל פריט מטמיעים כל אחד את הצד שלו; הציון הוא המכפלה הסקלרית שלהם, ולכן אפשר לחשב את הפריטים מראש ולחפש בהם.
+Absolute positions (learned)	מיקומים מוחלטים (נלמדים)
+Actor-critic heads (PPO / A2C)	ראשי שחקן־מבקר (PPO / A2C)
+Average pool 2-D	איגום ממוצע דו־ממדי
+Averages each channel over the whole picture: one number per channel for the classifier.	ממצע כל ערוץ על פני כל התמונה: מספר אחד לכל ערוץ עבור המסווג.
+Averages each k×k window.	ממצע כל חלון k×k.
+BatchNorm 2-D	BatchNorm דו־ממדי
+Bayesian network (discrete)	רשת בייסיאנית (בדידה)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	קשב עצמי דו־כיווני ואז MLP ‏(BERT, ‏ViT, מקודד Whisper). אותן אפשרויות כמו בשכבת המפענח, בלי המסכה הסיבתית והמטמון.
+CTC head	ראש CTC
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	קשב עצמי סיבתי ואז MLP, כל אחד עם נרמול וחיבור שארית. kv_heads = ראשים (או 0) הוא MHA, ‏1 הוא MQA, וביניהם GQA; חלון > 0 הוא קשב בחלון נע; glu = 1 הוא SwiGLU; מומחים > 1 הוא תערובת מומחים עם ניתוב top_k; ‏diff = 1 הוא קשב דיפרנציאלי; flash = 1 לא שומר מטריצת קשב למעבר לאחור.
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	קשב עצמי סיבתי, קשב לפלט של מקודד (mem מיקומים), ואז MLP: המפענח של T5, ‏BART ו-Whisper.
+Classical	קלאסיות
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	משרשר צומת עם הממוצע של שכניו (שנדגמו); מתאים גם לגרפים עצומים.
+Conv 1-D	קונבולוציה חד־ממדית
+Conv 2-D	קונבולוציה דו־ממדית
+ConvNeXt block	בלוק ConvNeXt
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	ספירות של רצפי מילים עם החלקה ונסיגה לרצף קצר יותר. הפרמטרים הם ה-n-grams השמורים (שנשארו).
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	חותך סדרה לטלאים חופפים ומטמיע כל אחד כטוקן עבור טרנספורמר.
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	חותך את התמונה לריבועים של טלאי×טלאי ומטיל כל אחד לווקטור; מוסיף טוקן מחלקה ומיקומים נלמדים.
+DETR decoder (object queries)	מפענח DETR (שאילתות עצמים)
+Decision-transformer embedding	הטמעה של טרנספורמר החלטות
+Decoder layer with cross-attention	שכבת מפענח עם קשב צולב
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	עצים עמוקים על דגימות bootstrap ותת־קבוצות אקראיות של תכונות, בממוצע. נספר בעומק מלא (יערות גזומים קטנים יותר).
+Dense	צפופה
+DiT block (adaLN-Zero)	בלוק DiT ‏(adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	שכבת לוגיקה גזירה (נוירו־סימבולית)
+Diffusion UNet residual block	בלוק שארית של UNet לדיפוזיה
+Diffusion timestep embedding	הטמעת צעד הזמן בדיפוזיה
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	קונבולוציות שארית מרווחות בכמה מרווחים, שמסוכמות יחד: הדרך של הווקודר לשמוע תבניות ארוכות וקצרות.
+Duration predictor (TTS)	חוזה משך (TTS)
+E(n)-equivariant layer (EGNN)	שכבה אקוויוריאנטית ל-E(n) ‏(EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	כל נקודה היא שורה והקו העבה הוא הממוצע. המספר הוא ההפסד: ההפתעה בכל חלק מילה, ו-0 כאשר כולם נחזו מראש.
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	כל צומת ממצע את שכניו (בנרמול לפי הדרגה) ומפעיל מיפוי ליניארי משותף.
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	כל יחידה לומדת איזה מ-16 השערים הלוגיים בעלי שני קלטים להיות, על זוג קלטים אקראי; אחרי האימון היא הופכת ללוגיקה פשוטה.
+Energy head (scalar)	ראש אנרגיה (סקלר)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	כל קשת נושאת ספליין חד־ממדי נלמד במקום משקל; הצמתים רק מסכמים. רשת + סדר מקדמים לכל קשת.
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	הרחבה ב-1×1, ‏depthwise k×k, ‏squeeze-excite, והטלה חזרה ב-1×1; חיבור דילוג כאשר הצורה נשמרת.
+Filters sliding along time (audio, sequences, TCNs).	מסננים שגולשים לאורך הזמן (אודיו, רצפים, TCN).
+Flatten	שיטוח
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	לכל תא ברשת ולכל עוגן: תיבה (x, y, w, h), ציון לקיום עצם וציוני מחלקות.
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	לטנטי גאוסיאני (רה־פרמטריזציה של VAE)
+Gaussian process (sparse, inducing points)	תהליך גאוסיאני (דליל, נקודות משרות)
+Generative	יוצרות
+Gradient-boosted trees	עצים בחיזוק גרדיאנט
+Graph attention (GAT)	קשב על גרף (GAT)
+Graph convolution (GCN)	קונבולוציה על גרף (GCN)
+Graph isomorphism layer (GIN)	שכבת איזומורפיזם של גרפים (GIN)
+Graph readout (mean/sum)	קריאת הגרף (ממוצע/סכום)
+GraphSAGE layer	שכבת GraphSAGE
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, ‏SiLU, קונבולוציה 3×3, ובתוספת הטמעת צעד הזמן, פעמיים, עם חיבור דילוג.
+HiFi-GAN multi-receptive-field block	בלוק HiFi-GAN עם כמה שדות קליטה
+Hidden Markov model	מודל מרקוב חבוי
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	מצבים חבויים עם הסתברויות מעבר ופליטה; מותאמים ב-Baum-Welch ‏(EM), מפוענחים בוויטרבי.
+Hypernetwork-generated linear	שכבה ליניארית שנוצרת מרשת־על
+KAN layer (learned splines)	שכבת KAN (ספליינים נלמדים)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	שומר רק את הווקטור של הצעד האחרון (סיווג רצפים, חיזוי ממקודד).
+Keeps the largest value in each k×k window: halves the picture with stride 2.	שומר את הערך הגדול ביותר בכל חלון k×k: עם צעד 2 התמונה קטנה בחצי.
+Keypoint heat-map head	ראש מפות חום לנקודות מפתח
+L2 normalise	נרמול L2
+LSTM	LSTM
+Language-model head	ראש מודל שפה
+Last time step	צעד הזמן האחרון
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	שאילתות עצמים נלמדות קושבות לתכונות התמונה; כל שאילתה חוזה מחלקה (או כלום) ותיבה, ומותאמת ליעדים אחת לאחת.
+Learned upsampling in time (vocoders go from frames to samples).	הגדלה נלמדת בזמן (ווקודרים עוברים מפריימים לדגימות).
+Learned upsampling: each input pixel paints a k×k patch of the output.	הגדלה נלמדת: כל פיקסל קלט צובע טלאי k×k בפלט.
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	מאפשר לכל פיקסל לקשוב לאחרים ולטוקנים של מקודד הטקסט (ברוחב ctx), עם MLP מסוג GEGLU.
+Linear (dense)	ליניארית (צפופה)
+Linear model / SVM	מודל ליניארי / SVM
+Linear-chain CRF	CRF בשרשרת ליניארית
+Liquid time-constant cell	תא נוזלי עם קבוע זמן משתנה
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	שולף וקטור נלמד אחד לכל מזהה טוקן. בהטמעות קשורות הטבלה הזו משותפת עם ראש הפלט.
+MBConv (EfficientNet / MobileNetV2)	MBConv ‏(EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (מרחב מצבים סלקטיבי)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	הרבה עצים רדודים, שכל אחד מותאם לשגיאות של העצים הקודמים. נספר כערכי העלים ועוד תכונות וספי הפיצול. מאומן בחיזוק, לא במורד הגרדיאנט.
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	ממפה נקודה מקודדת בתלת־ממד (וכיוון מבט) לצפיפות וצבע; רינדור נפחי לאורך קרניים נותן את הפיקסלים.
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	ממפה את התכונות של מגדל אחר (טלאי תמונה, פריימים של אודיו) לממד החבוי של מודל השפה.
+Matrix factorisation	פירוק מטריצה לגורמים
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	LSTM עם זיכרון מטריצה ושערים מעריכיים, כבלוק עם הטלה מרחיבה בכניסה. מספר הפרמטרים מקורב (הטלות אלכסוניות־בלוקים).
+Max pool 2-D	איגום מקסימום דו־ממדי
+Mean and standard deviation over time: one fixed-size vector per utterance.	ממוצע וסטיית תקן לאורך הזמן: וקטור אחד בגודל קבוע לכל היגד.
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	ההודעות משתמשות במרחקים, והקואורדינטות מתעדכנות לאורך מיקומים יחסיים: סיבוב והזזה של מולקולה לא משנים את התשובה.
+Modality projector (MLP)	מטיל אופנויות (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	מכפיל את הממד האחרון במטריצה נלמדת ומוסיף הטיה: ראש הסיווג, הרגרסיה או המדיניות.
+NeRF MLP (positional encoding)	MLP של NeRF (קידוד מיקום)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	השכנים משוקללים בקשב נלמד, עם כמה ראשים שמשורשרים או ממוצעים.
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	נוירונים כמשוואות דיפרנציאליות רגילות, שקבוע הזמן שלהם תלוי בקלט; לכל סינפסה יש משקל, מרכז, רוחב ופוטנציאל היפוך.
+Norm	נרמול
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	מנרמל כל ערוץ על פני האצווה; שומר סטטיסטיקות מתעדכנות להסקה. צריך אצוות בגודל סביר.
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	מנרמל כל וקטור לממוצע אפס ושונות אחת, ואז מפעיל קנה מידה והטיה נלמדים. נרמול מקדים (לפני כל תת־שכבה) מתאמן ביציבות רבה יותר מנרמול מאוחר.
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	מנרמל קבוצות של ערוצים לכל דוגמה: בלתי תלוי בגודל האצווה (UNet לדיפוזיה, זיהוי עצמים).
+Novel	חדשניות
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	מספר אחד לכל קלט: נמוך עבור נתונים סבירים. מאומן בדיברגנציה ניגודית / דגימות לנז׳ווין.
+One vector and bias per user and per item; the rating is their dot product plus biases.	וקטור והטיה אחת לכל משתמש ולכל פריט; הדירוג הוא המכפלה הסקלרית שלהם ועוד ההטיות.
+One vector for the whole graph (graph classification, molecule properties).	וקטור אחד לגרף כולו (סיווג גרפים, תכונות של מולקולות).
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	וקטור אחד לרצף כולו: טוקן המחלקה (מצב 0) או הממוצע (מצב 1).
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	משקל אחד לכל תכונה בכל מחלקה: רגרסיה לוגיסטית עם הפסד לוגריתמי, SVM ליניארי עם הפסד ציר.
+Patch embedding (+ class token, positions)	הטמעת טלאים (+ טוקן מחלקה, מיקומים)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	ציונים בכל צעד על פני האלפבית ועוד סימן ריק; הפסד CTC מסכם על כל היישורים, ולכן אין צורך בתוויות לפריימים (ASR, ‏OCR).
+Picture columns to a sequence	עמודות תמונה לרצף
+Pool tokens (mean / class token)	איגום טוקנים (ממוצע / טוקן מחלקה)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	חוזה כמה פריימים נמשכת כל פונמה; וסת האורך חוזר עליהם.
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	מטיל כל מיקום לציונים על פני אוצר המילים. קשור = 1 משתמש שוב בטבלת ההטמעה (בלי משקלים חדשים).
+Promptable mask decoder (SAM-style)	מפענח מסכות לפי פרומפט (בסגנון SAM)
+RL	RL
+RMSNorm	RMSNorm
+RNN-T predictor + joint	חוזה RNN-T + רשת משולבת
+RWKV layer (time-mix + channel-mix)	שכבת RWKV (ערבוב זמן + ערבוב ערוצים)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	קורא מפת תכונות עמודה אחר עמודה: הרוחב הופך לזמן (זיהוי טקסט, ספקטרוגרמות).
+Regularisation	רגולריזציה
+Repeats each pixel 2×2; usually followed by a conv.	חוזר על כל פיקסל 2×2; בדרך כלל באה אחריו קונבולוציה.
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	מחליף את הקשב בסריקה סלקטיבית של מרחב מצבים: ליניארי באורך הרצף, עם מצב בגודל קבוע במקום מטמון שגדל.
+ResNet basic block	בלוק ResNet בסיסי
+ResNet bottleneck block	בלוק צוואר בקבוק של ResNet
+Reshape to a picture	שינוי צורה לתמונה
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	התגמול שנותר, המצב והפעולה של כל צעד הופכים לשלושה טוקנים עם הטמעת צעד זמן; טרנספורמר סיבתי חוזה את הפעולה הבאה.
+SAC policy + twin Q	מדיניות SAC + שתי רשתות Q
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	משנה את קנה המידה של כל וקטור לפי שורש ממוצע הריבועים שלו: בלי ממוצע, בלי הטיה. זול יותר מ-LayerNorm ומקובל במודלים בסגנון Llama.
+Science	מדע
+Second tower (text or image encoder)	מגדל שני (מקודד טקסט או תמונה)
+Segmentation head (per-pixel classes)	ראש סגמנטציה (מחלקות לכל פיקסל)
+Sequence	רצף
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	קשב סדרתי בוחר באילו תכונות כל צעד מסתכל (מסכות דלילות), ונותן חשיבות תכונות לכל שורה. הספירה מקורבת (טרנספורמרי תכונות GLU).
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	התמרת פורייה קצרת־זמן, בנק מסנני mel ולוגריתם: דגימות → mels × פריימים. בלי משקלים.
+SiLU / Swish	SiLU / Swish
+Sigmoid	סיגמואיד
+Simple RNN (Elman)	RNN פשוטה (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	תכונות סינוסיות של רמת הרעש עוברות ב-MLP קטן ונוספות בתוך כל בלוק שארית. התמונה עוברת כמו שהיא.
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	מחליק מסנני k×k נלמדים על פני תמונה. קבוצות = ערוצים הוא depthwise; ‏dil > 1 הוא מרווח (atrous).
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	מצמיד כל וקטור לטנטי לקרוב ביותר מבין K קודים נלמדים (גרדיאנט ישיר, הפסד מחויבות).
+Spatial transformer (self + cross attention)	טרנספורמר מרחבי (קשב עצמי + צולב)
+Spiking layer (leaky integrate-and-fire)	שכבת דחפים (צבירה דולפת וירי)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	מחלק את הערוצים לממוצע ולוג־שונות ודוגם z = ממוצע + סטיית תקן × רעש; איבר ה-KL שומר אותו קרוב להתפלגות נורמלית.
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	מכווץ אל (-1, 1): נגזרות חלקות לרשתות מבוססות פיזיקה ולמדיניות קטנה.
+Squashes to (0, 1): a probability for one yes/no output.	מכווץ אל (0, 1): הסתברות לפלט יחיד של כן/לא.
+Statistics pooling (speaker)	איגום סטטיסטי (דובר)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	מסכם את השכנים עם משקל עצמי נלמד ואז MLP: בעל כוח ביטוי כמו מבחן Weisfeiler-Lehman.
+Swap channels and time	החלפה בין ערוצים לזמן
+Swin stage (window attention + merge)	שלב Swin (קשב חלונות + מיזוג)
+TabNet decision steps	צעדי החלטה של TabNet
+Tanh	Tanh
+Temporal conv block (dilated, causal)	בלוק קונבולוציה בזמן (מרווחת, סיבתית)
+Time-series patching (PatchTST)	חלוקת סדרה עתית לטלאים (PatchTST)
+Transformer decoder layer	שכבת מפענח של טרנספורמר
+Transformer encoder layer	שכבת מקודד של טרנספורמר
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	שכבות טרנספורמר שקושבות בתוך חלונות מוזזים, ואז מיזוג טלאים (4 טוקנים → 1, רוחב ×2). הספירה לא כוללת את טבלאות המיקום היחסי הקטנות.
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	ציוני מעבר בין תגיות; האימון ממקסם את הנראות של הרצף כולו, והפענוח הוא ויטרבי.
+Transposed conv 1-D	קונבולוציה משוחלפת חד־ממדית
+Transposed conv 2-D	קונבולוציה משוחלפת דו־ממדית
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	קונבולוציות משוחלפות מגדילות את התכונות למפת חום אחת לכל מפרק; השיא הוא נקודת המפתח.
+Turns a vector into channels × height × width (a GAN generator's first step).	הופך וקטור לערוצים × גובה × רוחב (הצעד הראשון של מחולל GAN).
+Turns any shape into one long vector.	הופך כל צורה לווקטור ארוך אחד.
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	שתי קונבולוציות 3×3 ‏(BatchNorm, ‏ReLU) ואז איגום מקסימום 2×2; פלט הקונבולוציה נשמר לחיבור הדילוג אל שלב העלייה התואם.
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	שתי קונבולוציות 3×3 עם BatchNorm וחיבור דילוג (הטלה 1×1 כשהגודל משתנה). מאפשר לאמן רשתות עמוקות מאוד.
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	שתי קונבולוציות סיבתיות מרווחות עם חיבור דילוג; ערימה שלהן במרווחים 1, 2, 4… רואה רחוק אחורה בזול.
+Two-tower retrieval model	מודל אחזור דו־מגדלי
+UNet down step	שלב ירידה של UNet
+UNet up step (with skip)	שלב עלייה של UNet (עם דילוג)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	וקטורים באורך יחידה, כך שמכפלה סקלרית היא דמיון קוסינוס (אחזור, למידה ניגודית).
+Upsample ×2 (nearest)	הגדלה ×2 (השכן הקרוב)
+Vector-quantised codebook	ספר קוד בקוונטיזציה וקטורית
+YOLO detection head	ראש זיהוי YOLO
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	מאפס חלק אקראי p מהערכים בזמן האימון: פחות התאמת יתר על נתונים מעטים. בדרך כלל כבוי באימון מקדים גדול.
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[ערוצים, זמן] ↔ [זמן, ערוצים], בין קונבולוציות לשכבות טרנספורמר.
+actions	פעולות
+anchors	עוגנים
+classes	מחלקות
+codes	קודים
+count	מספר
+depth	עומק
+expand	הרחבה
+grid	רשת
+groups	קבוצות
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): הרקורסיה הפשוטה ביותר; הגרדיאנטים דועכים לאורך טווחים ארוכים.
+hidden	חבוי
+items	פריטים
+joints	מפרקים
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	k מרכזים; כל שורה שייכת לקרוב ביותר. מותאם על ידי שיוך ומיצוע לסירוגין.
+k-means clustering	קיבוץ k-means
+masks	מסכות
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x). זול ועמיד; יחידות עלולות למות (להישאר באפס) בקצב למידה גבוה.
+mode	מצב
+n-gram language model	מודל שפה n-gram
+order	סדר
+outputs	פלטים
+parents	הורים
+queries	שאילתות
+segments	מקטעים
+shared	משותף
+states	מצבים
+stride	צעד
+symbols	סמלים
+tied	קשור
+units	יחידות
+users	משתמשים
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x כפול sigmoid(x): חלק, בשימוש ב-EfficientNet, ב-UNet לדיפוזיה וב-SwiGLU.
+xLSTM (mLSTM) block	בלוק xLSTM ‏(mLSTM)
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	בינתיים Elo · {} הצבעות. Bradley–Terry דורש ניצחונות והפסדים בכל צד.

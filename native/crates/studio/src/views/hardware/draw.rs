@@ -258,6 +258,8 @@ impl View for Hardware {
         let cuda_active = modeldive_engine::gpu::cuda_available();
         let metal_active = cfg!(target_os = "macos") && backend.contains("Metal");
         let gpu_accel_active = metal_active || cuda_active;
+        // What the open model takes, from its file (the footprint card below has the exact parts).
+        let model_take = ctx.model.as_ref().map(|m| (m.name(), needs(&m.summary, None).resident));
         let mut do_refresh = false;
         let mut do_demo = false;
         let mut do_open = false;
@@ -267,6 +269,12 @@ impl View for Hardware {
             // Reserve a clean gutter on the scrollbar edge so trailing labels never touch the thumb in LTR or RTL.
             let r = if ui.state.rtl { r.pad(12.0, 0.0, 0.0, 0.0) } else { r.pad(0.0, 0.0, 12.0, 0.0) };
             let mut y = r.y;
+
+            // The machine itself comes first; the figures follow under it.
+            let stage_h = (r.w * 0.42).clamp(300.0, 480.0);
+            let resting = crate::components::stagecraft::one_sentence(&[tr("There is room for a model"), tr("Other apps use most of the memory. Close some before a big model."), tr("Memory is nearly full. Choose a smaller model, or a 4-bit one.")][pressure]);
+            self.machine_picture(ui, Rect::new(r.x, y, r.w, stage_h), model_take.clone(), bw_display, &resting);
+            y += stage_h + 10.0;
 
             // =========================================================================
             // 1. SIX PRO HARDWARE KPI CARDS (3×2 on desktop/compact, 2×3 on narrow)
@@ -550,91 +558,6 @@ impl View for Hardware {
             );
 
             y += kpi_rows as f32 * (kpi_h + kpi_gap) + 2.0;
-
-            // =========================================================================
-            // 2. LIVE TELEMETRY SPARKLINE CARDS (2 or 3 framed cards)
-            // =========================================================================
-            let has_gpu = self.gpu.as_ref().is_some_and(|g| g.vram_total > 0);
-            let n_charts = if has_gpu { 3 } else { 2 };
-            let chart_h = 124.0;
-            let chart_rects = if r.w >= 640.0 {
-                Rect::new(r.x, y, r.w, chart_h).columns(n_charts, 9.0)
-            } else {
-                (0..n_charts).map(|i| Rect::new(r.x, y + i as f32 * (chart_h + 9.0), r.w, chart_h)).collect()
-            };
-            let compact_charts = chart_rects[0].w < 260.0;
-            let ram_top = (self.machine.memory as f32 / (1u64 << 30) as f32).max(1.0);
-            let vram_top = self.gpu.as_ref().map(|g| (g.vram_total as f32 / (1u64 << 30) as f32).max(1.0)).unwrap_or(1.0);
-            let mem_peak = self.memory.iter().copied().fold(0.0f32, f32::max);
-            let cpu_peak = self.cpu.iter().copied().fold(0.0f32, f32::max);
-            let vram_peak = self.vram.iter().copied().fold(0.0f32, f32::max);
-            let live_cpu = self.cpu.last().copied().unwrap_or(0.0);
-            let live_vram_bytes = self.gpu.as_ref().and_then(|g| g.vram_used).unwrap_or(0);
-
-            let mem_peak_str = if mem_peak < 0.1 && used > 0 {
-                format_live_mem(used.max((mem_peak * (1u64 << 30) as f32) as u64))
-            } else {
-                format!("{mem_peak:.2} GB")
-            };
-            let cpu_peak_str = format!("{cpu_peak:.1}");
-            let mem_title = if compact_charts { tr("App memory") } else { tr("ModelDive memory") };
-            let cpu_title = if compact_charts { tr("App CPU") } else { tr("ModelDive CPU") };
-            let cpu_foot = if compact_charts {
-                format!("{}c · {} s", self.machine.cores, HISTORY / 2)
-            } else {
-                trf("{} cores · {} s", &[&self.machine.cores, &(HISTORY / 2)])
-            };
-
-            draw_telemetry_card(
-                ui,
-                chart_rects[0],
-                HwIcon::Memory,
-                pal.blue,
-                &mem_title,
-                &format_live_mem(used),
-                &self.memory,
-                ram_top,
-                &format!("{ram_top:.0} GB"),
-                &trf("Peak {}", &[&mem_peak_str]),
-                &trf("last {} s", &[&(HISTORY / 2)]),
-            );
-            draw_telemetry_card(
-                ui,
-                chart_rects[1],
-                HwIcon::Activity,
-                pal.cyan,
-                &cpu_title,
-                &format!("{live_cpu:.1} %"),
-                &self.cpu,
-                100.0,
-                "100%",
-                &trf("Peak {}%", &[&cpu_peak_str]),
-                &cpu_foot,
-            );
-            if has_gpu {
-                let vram_title = if compact_charts { tr("GPU VRAM") } else { tr("GPU / VRAM active") };
-                let vram_cap_lbl = format!("Cap {}", util::mem_bytes(self.gpu.as_ref().map(|g| g.vram_total).unwrap_or(0) as f64));
-                let vram_peak_lbl = if vram_peak < 0.05 && live_vram_bytes > 0 {
-                    trf("Peak {}", &[&format_live_mem(live_vram_bytes)])
-                } else {
-                    trf("Peak {} GB", &[&format!("{vram_peak:.2}")])
-                };
-                draw_telemetry_card(
-                    ui,
-                    chart_rects[2],
-                    HwIcon::Gpu,
-                    pal.violet,
-                    &vram_title,
-                    &format_live_mem(live_vram_bytes),
-                    &self.vram,
-                    vram_top,
-                    &format!("{vram_top:.0} GB"),
-                    &vram_peak_lbl,
-                    &vram_cap_lbl,
-                );
-            }
-            let charts_total_h = if r.w >= 640.0 { chart_h } else { n_charts as f32 * (chart_h + 9.0) - 9.0 };
-            y += charts_total_h + 10.0;
 
             // =========================================================================
             // 3. COMPUTE ENGINE & ACCELERATORS PANEL (GPUs, Neural Engine, NPUs & TPUs)
@@ -1191,8 +1114,14 @@ impl View for Hardware {
                     ui.canvas.fill_round_rect(cell, 7.0, if hov { t.wash } else { t.chrome });
                     ui.canvas.stroke_round_rect(cell, 7.0, 1.0, if hov { col.with_alpha(0.75) } else { col.with_alpha(if t.dark { 0.28 } else { 0.24 }) });
 
-                    // Leading accent bar along the left (or right in RTL) edge of the core tile.
-                    ui.canvas.fill_round_rect(ui.at(cell, 0.0, 3.0, cell.y + 6.0, cell.h - 12.0), 1.5, col.with_alpha(0.85));
+                    // How busy the core is, as a level that rises and falls inside its tile.
+                    let level_col = if load.is_some_and(|v| v >= 85.0) { pal.amber } else { col };
+                    let level_h = (cell.h - 2.0) * load_frac;
+                    if level_h > 0.5 {
+                        ui.canvas.push_clip(Rect::new(cell.x, cell.bottom() - 1.0 - level_h, cell.w, level_h));
+                        ui.canvas.fill_round_rect(cell.inset(1.0), 6.0, level_col.with_alpha(if t.dark { 0.30 } else { 0.20 }));
+                        ui.canvas.pop_clip();
+                    }
 
                     let pad_c = cell.pad(8.0, 6.0, 7.0, 6.0);
                     // Top row: Core index + type badge (`P` / `E` / `LP` / `C`).
@@ -1221,18 +1150,16 @@ impl View for Hardware {
                     } else if core.logical_threads > 1 {
                         format!("{} · {}T", tr(core.kind.label()), core.logical_threads)
                     } else {
-                        tr(core.kind.label())
+                        // The badge already names the kind; pointing at the tile says the rest.
+                        String::new()
                     };
                     let pct_s = load.map(|v| format!("{v:.0}%")).unwrap_or_else(|| "—".into());
-                    let pw = ui.text_width(&pct_s, 10.0, Font::Mono) + 4.0;
-                    let mid_y = pad_c.y + if compact_cell { 17.0 } else { 19.0 };
-                    ui.label(ui.at(pad_c, 0.0, (pad_c.w - pw - 4.0).max(24.0), mid_y, 14.0), &spec, 10.0, Font::Regular, t.muted);
-                    ui.label_right(ui.at(pad_c, pad_c.w - pw, pw, mid_y, 14.0), &pct_s, 10.0, Font::Mono, if load.is_some_and(|v| v >= 80.0) { pal.amber } else { t.ink2 });
-
-                    // Bottom row: live load meter bar.
-                    let bar = Rect::new(pad_c.x, pad_c.bottom() - 5.0, pad_c.w, 5.0);
-                    let bar_col = if load.is_some_and(|v| v >= 85.0) { pal.amber } else { col };
-                    draw_meter(ui, bar, load_frac, bar_col, t.track);
+                    let pw = ui.text_width(&pct_s, 13.0, Font::Bold) + 4.0;
+                    let low_y = pad_c.bottom() - 17.0;
+                    if !spec.is_empty() {
+                        ui.label(ui.at(pad_c, 0.0, (pad_c.w - pw - 4.0).max(24.0), low_y + 2.0, 14.0), &spec, 10.0, Font::Regular, t.muted);
+                    }
+                    ui.label_right(ui.at(pad_c, pad_c.w - pw, pw, low_y, 16.0), &crate::lang::quantity(&pct_s), 13.0, Font::Bold, if load.is_some_and(|v| v >= 80.0) { pal.amber } else { t.ink });
 
                     if hov {
                         let mut parts = vec![
@@ -1523,6 +1450,91 @@ impl View for Hardware {
 
                 y = acc_panel.bottom() + 10.0;
             }
+
+            // =========================================================================
+            // 2. LIVE TELEMETRY SPARKLINE CARDS (2 or 3 framed cards)
+            // =========================================================================
+            let has_gpu = self.gpu.as_ref().is_some_and(|g| g.vram_total > 0);
+            let n_charts = if has_gpu { 3 } else { 2 };
+            let chart_h = 124.0;
+            let chart_rects = if r.w >= 640.0 {
+                Rect::new(r.x, y, r.w, chart_h).columns(n_charts, 9.0)
+            } else {
+                (0..n_charts).map(|i| Rect::new(r.x, y + i as f32 * (chart_h + 9.0), r.w, chart_h)).collect()
+            };
+            let compact_charts = chart_rects[0].w < 260.0;
+            let ram_top = (self.machine.memory as f32 / (1u64 << 30) as f32).max(1.0);
+            let vram_top = self.gpu.as_ref().map(|g| (g.vram_total as f32 / (1u64 << 30) as f32).max(1.0)).unwrap_or(1.0);
+            let mem_peak = self.memory.iter().copied().fold(0.0f32, f32::max);
+            let cpu_peak = self.cpu.iter().copied().fold(0.0f32, f32::max);
+            let vram_peak = self.vram.iter().copied().fold(0.0f32, f32::max);
+            let live_cpu = self.cpu.last().copied().unwrap_or(0.0);
+            let live_vram_bytes = self.gpu.as_ref().and_then(|g| g.vram_used).unwrap_or(0);
+
+            let mem_peak_str = if mem_peak < 0.1 && used > 0 {
+                format_live_mem(used.max((mem_peak * (1u64 << 30) as f32) as u64))
+            } else {
+                format!("{mem_peak:.2} GB")
+            };
+            let cpu_peak_str = format!("{cpu_peak:.1}");
+            let mem_title = if compact_charts { tr("App memory") } else { tr("ModelDive memory") };
+            let cpu_title = if compact_charts { tr("App CPU") } else { tr("ModelDive CPU") };
+            let cpu_foot = if compact_charts {
+                format!("{}c · {} s", self.machine.cores, HISTORY / 2)
+            } else {
+                trf("{} cores · {} s", &[&self.machine.cores, &(HISTORY / 2)])
+            };
+
+            draw_telemetry_card(
+                ui,
+                chart_rects[0],
+                HwIcon::Memory,
+                pal.blue,
+                &mem_title,
+                &format_live_mem(used),
+                &self.memory,
+                ram_top,
+                &format!("{ram_top:.0} GB"),
+                &trf("Peak {}", &[&mem_peak_str]),
+                &trf("last {} s", &[&(HISTORY / 2)]),
+            );
+            draw_telemetry_card(
+                ui,
+                chart_rects[1],
+                HwIcon::Activity,
+                pal.cyan,
+                &cpu_title,
+                &format!("{live_cpu:.1} %"),
+                &self.cpu,
+                100.0,
+                "100%",
+                &trf("Peak {}%", &[&cpu_peak_str]),
+                &cpu_foot,
+            );
+            if has_gpu {
+                let vram_title = if compact_charts { tr("GPU VRAM") } else { tr("GPU / VRAM active") };
+                let vram_cap_lbl = format!("Cap {}", util::mem_bytes(self.gpu.as_ref().map(|g| g.vram_total).unwrap_or(0) as f64));
+                let vram_peak_lbl = if vram_peak < 0.05 && live_vram_bytes > 0 {
+                    trf("Peak {}", &[&format_live_mem(live_vram_bytes)])
+                } else {
+                    trf("Peak {} GB", &[&format!("{vram_peak:.2}")])
+                };
+                draw_telemetry_card(
+                    ui,
+                    chart_rects[2],
+                    HwIcon::Gpu,
+                    pal.violet,
+                    &vram_title,
+                    &format_live_mem(live_vram_bytes),
+                    &self.vram,
+                    vram_top,
+                    &format!("{vram_top:.0} GB"),
+                    &vram_peak_lbl,
+                    &vram_cap_lbl,
+                );
+            }
+            let charts_total_h = if r.w >= 640.0 { chart_h } else { n_charts as f32 * (chart_h + 9.0) - 9.0 };
+            y += charts_total_h + 10.0;
 
             // =========================================================================
             // 4A. NO MODEL OPEN → LOCAL AI MODEL CAPACITY & SYSTEM READINESS DASHBOARD
@@ -2032,3 +2044,237 @@ pub(super) fn flow_fit(ui: &mut Ui, r: Rect, name: &str, parts: &[modeldive_engi
     (y - r.y) + 14.0
 }
 
+
+impl Hardware {
+    /// The machine as one picture: the chip as a floor plan (each processor core a cell as bright
+    /// as it is busy, the graphics cores a grid, the accelerators beside them) inside the block
+    /// of memory, which fills with what is in use, what this app holds and what the open model
+    /// takes; dots run between memory and chip as fast as the memory bandwidth. Only what the
+    /// computer reports is drawn. Pointing at a part says its facts under the picture; a click
+    /// keeps them there.
+    fn machine_picture(&mut self, ui: &mut Ui, stage: Rect, model: Option<(String, u64)>, bw: Option<f64>, resting: &str) {
+        let t = ui.theme.clone();
+        let pal = hw_palette(t.dark);
+        crate::components::stagecraft::ground(ui, stage);
+        let now = ui.input.time as f32;
+        let total = self.machine.memory;
+        let avail = self.avail.min(total);
+        let mine = self.used.min(total.saturating_sub(avail));
+        let others = total.saturating_sub(avail).saturating_sub(mine);
+        // Up to four figures over the picture.
+        let mut figures = vec![(format!("{} · {}", tr("Memory"), util::mem_bytes(total as f64)), None, String::new()), (trf("{} free", &[&util::mem_bytes(avail as f64)]), Some(pal.emerald), String::new())];
+        if let Some(b) = bw {
+            figures.push((crate::lang::quantity(&format!("~{b:.0} GB/s")), Some(pal.amber), tr("MEMORY BANDWIDTH")));
+        }
+        if let Some((name, need)) = &model {
+            figures.push((format!("{name} · {}", util::mem_bytes(*need as f64)), Some(pal.violet), tr("The open model")));
+        }
+        crate::components::stagecraft::chips(ui, stage, 12.0, &figures);
+        let cap_h = 50.0;
+        let mem = Rect::new(stage.x + 14.0, stage.y + 42.0, stage.w - 28.0, (stage.h - 56.0 - cap_h).max(120.0));
+        let chip_w = (mem.w * 0.58).clamp(180.0f32.min(mem.w - 60.0), (mem.w - 110.0).max(180.0f32.min(mem.w - 60.0)));
+        let chip_h = (mem.h * 0.66).max(mem.h - 110.0).min(mem.h - 44.0);
+        let chip = Rect::new(mem.x + (mem.w - chip_w) / 2.0, mem.y + (mem.h - chip_h) / 2.0, chip_w, chip_h);
+        // Every part that can be pointed at: its number, where it is, what it says.
+        let mut parts: Vec<(usize, Rect, String)> = Vec::new();
+
+        // The memory: cells all round the chip, filled from the bottom.
+        let s = 15.0f32;
+        let cols = ((mem.w + 3.0) / s).floor().max(1.0) as usize;
+        let rows = ((mem.h + 3.0) / s).floor().max(1.0) as usize;
+        let (ox, oy) = (mem.x + (mem.w - cols as f32 * s + 3.0) / 2.0, mem.y + (mem.h - rows as f32 * s + 3.0) / 2.0);
+        let keep = Rect::new(chip.x - 22.0, chip.y - 22.0, chip.w + 44.0, chip.h + 44.0);
+        let mut cells: Vec<Rect> = Vec::new();
+        for j in (0..rows).rev() {
+            for i in 0..cols {
+                let c = Rect::new(ox + i as f32 * s, oy + j as f32 * s, s - 3.0, s - 3.0);
+                if c.right() < keep.x || c.x > keep.right() || c.bottom() < keep.y || c.y > keep.bottom() {
+                    cells.push(c);
+                }
+            }
+        }
+        let n = cells.len().max(1);
+        let share = |b: u64| if total == 0 { 0 } else { ((b as f64 / total as f64) * n as f64).round() as usize };
+        let (n_others, n_mine) = (share(others), if mine > 0 && total > 0 { share(mine).max(1) } else { 0 });
+        let n_model = model.as_ref().map_or(0, |(_, need)| if *need > 0 && total > 0 { share(*need).max(1) } else { 0 });
+        for (k, c) in cells.iter().enumerate() {
+            if k < n_others {
+                ui.canvas.fill_round_rect(*c, 3.0, pal.slate.with_alpha(0.55));
+            } else if k < n_others + n_mine {
+                ui.canvas.fill_round_rect(*c, 3.0, pal.blue.with_alpha(0.85));
+            } else if k < n_others + n_mine + n_model {
+                // What the open model takes of the free part: it shimmers.
+                let a = 0.45 + 0.3 * (now * 2.2 + k as f32 * 0.6).sin();
+                ui.canvas.fill_round_rect(*c, 3.0, pal.violet.with_alpha(if now > 0.0 { a } else { 0.6 }));
+            } else {
+                ui.canvas.fill_round_rect(*c, 3.0, t.track.with_alpha(0.75));
+            }
+        }
+        if total > 0 {
+            let in_use = format!("{} · {} {} · {}", tr("Memory"), util::mem_bytes(total.saturating_sub(avail) as f64), tr("in use"), trf("{} free", &[&util::mem_bytes(avail as f64)]));
+            parts.push((3000, mem, in_use));
+        }
+
+        // The ways between memory and chip, and what travels on them.
+        let ways: Vec<((f32, f32), (f32, f32))> = (1..=3)
+            .flat_map(|k| {
+                let (u, v) = (chip.x + chip.w * k as f32 / 4.0, chip.y + chip.h * k as f32 / 4.0);
+                [((u, keep.y), (u, chip.y)), ((u, keep.bottom()), (u, chip.bottom())), ((keep.x, v), (chip.x, v)), ((keep.right(), v), (chip.right(), v))]
+            })
+            .collect();
+        for (k, (a, b)) in ways.iter().enumerate() {
+            ui.canvas.line(a.0, a.1, b.0, b.1, 2.0, pal.amber.with_alpha(0.35));
+            if let Some(b_gbs) = bw.filter(|_| now > 0.0) {
+                let speed = (b_gbs as f32 / 90.0).clamp(0.4, 4.0);
+                let u = (now * speed + k as f32 * 0.29).fract();
+                // Half of them carry towards the chip, half back.
+                let u = if k % 2 == 0 { u } else { 1.0 - u };
+                ui.canvas.fill_circle(a.0 + (b.0 - a.0) * u, a.1 + (b.1 - a.1) * u, 2.8, pal.amber);
+                ui.state.animating = true;
+            }
+        }
+
+        // The chip.
+        ui.canvas.fill_round_rect(chip, 12.0, t.surface);
+        ui.canvas.stroke_round_rect(chip, 12.0, 1.5, t.border);
+        ui.label(Rect::new(chip.x + 12.0, chip.y + 6.0, chip.w - 24.0, 18.0), &self.machine.chip, 12.0, Font::Bold, t.ink);
+        let plan = Rect::new(chip.x + 10.0, chip.y + 28.0, chip.w - 20.0, chip.h - 38.0);
+        let gpu = self.gpu.clone();
+        let accs = self.accelerators.clone();
+        let (w_cpu, w_gpu, w_acc): (f32, f32, f32) = (if self.machine.core_list.is_empty() { 0.0 } else { 0.44 }, if gpu.is_some() { 0.36 } else { 0.0 }, if accs.is_empty() { 0.0 } else { 0.2 });
+        let sum = (w_cpu + w_gpu + w_acc).max(0.01);
+        let gap = 8.0;
+        let mut x = plan.x;
+        let mut section = |w: f32| {
+            let r = Rect::new(x, plan.y, (plan.w + gap) * w / sum - gap, plan.h);
+            x += r.w + gap;
+            r
+        };
+        // A grid of `count` cells in `r`; returns the cell rectangles.
+        let grid = |r: Rect, count: usize| -> Vec<Rect> {
+            let count = count.max(1);
+            let cols = ((count as f32 * r.w / r.h.max(1.0)).sqrt().ceil() as usize).clamp(1, count);
+            let rows = count.div_ceil(cols);
+            let (cw, ch) = (r.w / cols as f32, r.h / rows as f32);
+            (0..count).map(|k| Rect::new(r.x + (k % cols) as f32 * cw + 1.5, r.y + (k / cols) as f32 * ch + 1.5, cw - 3.0, ch - 3.0)).collect()
+        };
+        if w_cpu > 0.0 {
+            let sec = section(w_cpu);
+            let cores = self.machine.core_list.clone();
+            for (k, (core, cell)) in cores.iter().zip(grid(Rect::new(sec.x, sec.y, sec.w, sec.h - 16.0), cores.len())).enumerate() {
+                let col = match core.kind {
+                    sys::CoreKind::Performance => pal.blue,
+                    sys::CoreKind::Efficiency => pal.emerald,
+                    sys::CoreKind::LowPower => pal.amber,
+                    sys::CoreKind::Standard => pal.cyan,
+                };
+                // The smaller kinds of core are drawn smaller.
+                let cell = if matches!(core.kind, sys::CoreKind::Efficiency | sys::CoreKind::LowPower) { cell.inset(cell.w.min(cell.h) * 0.12) } else { cell };
+                let load = self.core_loads.get(k).copied();
+                let lit = load.map_or(0.0, |v| (v / 100.0).clamp(0.0, 1.0));
+                ui.canvas.fill_round_rect(cell, 5.0, col.with_alpha(0.16 + 0.84 * lit));
+                ui.canvas.stroke_round_rect(cell, 5.0, 1.0, col.with_alpha(0.6));
+                if cell.w >= 22.0 && cell.h >= 18.0 {
+                    ui.label_center(cell, core.kind.badge(), 10.0, Font::Bold, if lit > 0.55 { t.on_accent } else { t.ink2 });
+                }
+                let mut facts = vec![trf("Core {} · {} core", &[&core.id, &tr(core.kind.label())]), trf("Cluster {}", &[&core.cluster]), trf("{} thread(s)", &[&core.logical_threads])];
+                if let Some(mhz) = core.max_mhz {
+                    facts.push(format!("{:.2} GHz max", mhz as f32 / 1000.0));
+                }
+                if let Some(v) = load {
+                    facts.push(format!("{v:.1}% active"));
+                }
+                parts.push((k, cell, facts.join(" · ")));
+            }
+            ui.label_center(Rect::new(sec.x, sec.bottom() - 14.0, sec.w, 14.0), &format!("CPU · {}", trf("{} cores", &[&cores.len()])), 10.0, Font::Mono, t.muted);
+        }
+        if let Some(g) = &gpu {
+            let sec = section(w_gpu);
+            let body = Rect::new(sec.x, sec.y, sec.w, sec.h - 16.0);
+            ui.canvas.fill_round_rect(body, 6.0, pal.violet.with_alpha(0.07));
+            let lit = g.utilization_pct.map(|u| (u / 100.0).clamp(0.0, 1.0));
+            // One cell for each core while they can be told apart; more than that is one field.
+            if let Some(count) = g.cores.filter(|c| *c >= 1 && *c <= 128) {
+                for (k, cell) in grid(body.inset(3.0), count as usize).into_iter().enumerate() {
+                    let a = match lit {
+                        Some(u) => 0.16 + 0.84 * u * (0.75 + 0.25 * (now * 3.0 + k as f32 * 1.3).sin()),
+                        None => 0.22,
+                    };
+                    ui.canvas.fill_round_rect(cell, 3.0, pal.violet.with_alpha(a.clamp(0.1, 1.0)));
+                }
+            } else {
+                ui.canvas.fill_round_rect(body.inset(4.0), 5.0, pal.violet.with_alpha(0.16 + 0.84 * lit.unwrap_or(0.1)));
+            }
+            let mut facts = vec![g.name.clone()];
+            if let Some(c) = g.cores {
+                facts.push(format!("{c} {}", g.core_unit));
+            }
+            if let Some(u) = g.utilization_pct {
+                facts.push(format!("{} {u:.0}%", tr("GPU load")));
+            }
+            if g.vram_total > 0 {
+                facts.push(match g.vram_used {
+                    Some(v) => format!("{} / {}", util::mem_bytes(v as f64), util::mem_bytes(g.vram_total as f64)),
+                    None => util::mem_bytes(g.vram_total as f64),
+                });
+            }
+            parts.push((1000, body, facts.join(" · ")));
+            let label = match g.cores {
+                Some(c) => format!("GPU · {c}"),
+                None => "GPU".to_string(),
+            };
+            ui.label_center(Rect::new(sec.x, sec.bottom() - 14.0, sec.w, 14.0), &crate::lang::digits(&label), 10.0, Font::Mono, t.muted);
+        }
+        if !accs.is_empty() {
+            let sec = section(w_acc);
+            let each = (sec.h + 6.0) / accs.len() as f32 - 6.0;
+            for (k, a) in accs.iter().enumerate() {
+                let slot = Rect::new(sec.x, sec.y + k as f32 * (each + 6.0), sec.w, each);
+                let body = Rect::new(slot.x, slot.y, slot.w, (slot.h - 16.0).max(8.0));
+                let col = if a.ready { pal.amber } else { pal.slate };
+                ui.canvas.fill_round_rect(body, 6.0, col.with_alpha(0.08));
+                match a.cores.filter(|c| *c >= 1 && *c <= 64) {
+                    Some(count) => {
+                        for cell in grid(body.inset(3.0), count as usize) {
+                            ui.canvas.fill_round_rect(cell, 3.0, col.with_alpha(0.3));
+                        }
+                    }
+                    None => ui.canvas.fill_round_rect(body.inset(4.0), 5.0, col.with_alpha(0.22)),
+                }
+                let mut facts = vec![a.name.clone()];
+                if let Some(c) = a.cores {
+                    facts.push(format!("{c} {}", a.core_unit));
+                }
+                if let Some(p) = a.peak_tops {
+                    facts.push(format!("{p:.0} {}", a.tops_unit));
+                }
+                if !a.precision.is_empty() {
+                    facts.push(a.precision.clone());
+                }
+                parts.push((2000 + k, body, facts.join(" · ")));
+                ui.label_center(Rect::new(slot.x, slot.bottom() - 14.0, slot.w, 14.0), a.kind.short_badge(), 10.0, Font::Mono, t.muted);
+            }
+        }
+
+        // What is pointed at speaks; a click keeps it speaking. The memory lies under the rest,
+        // so the smallest part under the pointer wins.
+        let pointed = parts.iter().filter(|p| ui.hover(p.1)).min_by(|a, b| (a.1.w * a.1.h).total_cmp(&(b.1.w * b.1.h))).map(|p| p.0);
+        if ui.clicked(mem) {
+            self.pick = if self.pick == pointed { None } else { pointed };
+        }
+        let shown = pointed.or(self.pick);
+        let say = match shown.and_then(|id| parts.iter().find(|p| p.0 == id)) {
+            Some((id, r, text)) => {
+                if *id != 3000 {
+                    ui.canvas.stroke_round_rect(Rect::new(r.x - 2.0, r.y - 2.0, r.w + 4.0, r.h + 4.0), 6.0, 1.8, t.ink);
+                }
+                crate::lang::quantity(text)
+            }
+            None => resting.to_string(),
+        };
+        if pointed.is_some() {
+            ui.set_cursor(Cursor::Hand);
+        }
+        crate::components::stagecraft::caption(ui, stage, &say, &say, 8.0);
+    }
+}

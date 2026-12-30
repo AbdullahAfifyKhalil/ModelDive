@@ -19,6 +19,8 @@ use modeldive_ui::{ButtonKind, Font, Key, Ui};
 use super::{ActionSpec, Section, View};
 use crate::catalog::Capability;
 use crate::components::{pill_width, small_pill};
+use super::build_parts;
+use crate::components::stagecraft::{self, Sign};
 use crate::lang::{mark, tr, trf};
 use crate::pipeline::exec::{self, Caller, Opts, Report, Shared, Status, Target};
 use crate::pipeline::{self, templates, BlockKind, Group, Node, Pipeline, PortDef, PortTy};
@@ -762,6 +764,80 @@ impl Canvas {
         }
     }
 
+    /// The ready pipelines drawn small, filling the empty canvas. A press opens one.
+    fn ready_pipelines(&mut self, ui: &mut Ui, graph: Rect) {
+        let t = ui.theme.clone();
+        let time = build_parts::clock(ui);
+        let a = graph.inset(if graph.w < 320.0 { 8.0 } else { 14.0 });
+        let low = graph.h < 420.0;
+        ui.canvas.fill_round_rect(graph, 6.0, t.page.with_alpha(0.55));
+        ui.label(ui.at(a, 0.0, a.w, a.y, 24.0), &tr("Start with a ready pipeline"), 17.0, Font::Bold, t.ink);
+        let say = tr("Each one is a chain of steps you can run, change and save. Or drag blocks in from the list.");
+        let used = if low {
+            ui.tooltip(ui.at(a, 0.0, a.w, a.y, 24.0), say);
+            0.0
+        } else {
+            ui.paragraph(ui.at(a, 0.0, a.w.min(760.0), a.y + 26.0, 18.0), &say, 12.5, Font::Regular, t.ink2)
+        };
+        let room = a.pad(0.0, if low { 30.0 } else { 38.0 } + used, 0.0, 0.0);
+        let n = templates::TEMPLATES.len();
+        let across = if room.w >= 640.0 { 2 } else { 1 };
+        let down = n.div_ceil(across);
+        let gap = 12.0;
+        // A low window scrolls, rather than losing the drawings.
+        let least = down as f32 * 172.0 - gap;
+        let mut picked = None;
+        super::depth_parts::tall(ui, modeldive_ui::id("canvas-ready"), room, least, |ui, room| {
+        let (w, h) = ((room.w - gap * (across - 1) as f32) / across as f32, (room.h - gap * (down - 1) as f32) / down as f32);
+        for (k, (slug, title, what)) in templates::TEMPLATES.iter().enumerate() {
+            let b = ui.at(room, (k % across) as f32 * (w + gap), w, room.y + (k / across) as f32 * (h + gap), h);
+            let (title, what) = (crate::lang::tr_dyn(title), crate::lang::tr_dyn(what));
+            let hot = ui.hover(b);
+            ui.canvas.fill_round_rect(b, 12.0, t.surface);
+            ui.canvas.stroke_round_rect(b, 12.0, if hot { 2.0 } else { 1.0 }, if hot { t.series } else { t.border.with_alpha(0.7) });
+            ui.label(ui.at(b, 14.0, b.w - 28.0, b.y + 9.0, 20.0), &title, 13.5, Font::Bold, t.ink);
+            // What it does stands under the picture where there is room, else on hover.
+            let below = if h >= 210.0 { 44.0 } else { 6.0 };
+            if h >= 210.0 {
+                ui.canvas.push_clip(b.inset(2.0));
+                ui.paragraph(ui.at(b, 14.0, b.w - 28.0, b.bottom() - below, 34.0), &what, 12.0, Font::Regular, t.ink2);
+                ui.canvas.pop_clip();
+            }
+            if h >= 80.0 {
+                if let Some(p) = templates::build(slug) {
+                    let shown: Vec<&Node> = p.nodes.iter().filter(|n| n.kind != BlockKind::Note).collect();
+                    let list: Vec<build_parts::Step> = shown
+                        .iter()
+                        .map(|n| {
+                            let color = match &n.kind {
+                                BlockKind::Cap(c) => t.palette[group_colour(pipeline::cap_group(c))],
+                                _ => t.palette[7],
+                            };
+                            build_parts::Step { at: (n.x, n.y), name: n.display_title(&self.caps), color }
+                        })
+                        .collect();
+                    let of = |id: u32| shown.iter().position(|n| n.id == id);
+                    let links: Vec<(usize, usize)> = p.edges.iter().filter_map(|e| Some((of(e.from)?, of(e.to)?))).collect();
+                    build_parts::steps(ui, b.pad(10.0, 36.0, 10.0, below + 4.0), &list, &links, time, None);
+                }
+            }
+            if hot {
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                ui.tooltip(Rect::new(b.x, b.y, b.w, 34.0), what);
+            }
+            if ui.clicked(b) | ui.a11y_control(modeldive_ui::a11y::Role::Button, b, &title, false) {
+                picked = Some(k);
+            }
+        }
+        });
+        if let Some(k) = picked {
+            self.template = k;
+            if let Some(p) = templates::build(templates::TEMPLATES[k].0).map(templates::localised) {
+                self.set_pipeline(p);
+            }
+        }
+    }
+
     fn palette(&mut self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
         ui.card(r);
@@ -787,8 +863,19 @@ impl Canvas {
                 if here.is_empty() {
                     continue;
                 }
-                ui.label(Rect::new(area.x, y, area.w, 20.0), &crate::lang::tr_dyn(g), 11.0, Font::Bold, t.muted);
-                y += 22.0;
+                // The group's sign and name, and a line in its colour down the side of its blocks.
+                let color = t.palette[group_colour(g)];
+                let head = Rect::new(area.x, y, area.w, 26.0);
+                if head.bottom() >= list.y && head.y <= list.bottom() {
+                    let time = if ui.hover(Rect::new(area.x, y, area.w, 26.0 + here.len() as f32 * 22.0)) { ui.state.animating = true; ui.input.time as f32 } else { 0.6 };
+                    let plate = ui.at(head, 0.0, 26.0, y, 24.0);
+                    ui.canvas.fill_round_rect(plate, 7.0, color.with_alpha(0.14));
+                    stagecraft::sign(ui, plate.inset(3.0), group_sign(g), time, color);
+                    ui.label(ui.at(head, 34.0, head.w - 34.0, y + 2.0, 20.0), &crate::lang::tr_dyn(g), 12.5, Font::Bold, t.ink);
+                }
+                y += 28.0;
+                let side = ui.at(area, 12.0, 2.0, y, here.len() as f32 * 22.0);
+                ui.canvas.fill_rect(side, color.with_alpha(0.35));
                 for (_, name, title) in here {
                     let row = Rect::new(area.x, y, area.w, 22.0);
                     if row.bottom() >= list.y && row.y <= list.bottom() {
@@ -803,13 +890,12 @@ impl Canvas {
                             }
                         }
                         ui.a11y_node(modeldive_ui::a11y::Node::new(modeldive_ui::id(&format!("canvas-palette-{name}")), modeldive_ui::a11y::Role::ListItem, title, row));
-                        let (lead, rest) = ui.lead(row, 14.0);
-                        ui.canvas.fill_circle(lead.x + 6.0, lead.y + 11.0, 3.0, t.palette[group_colour(g)]);
+                        let (_, rest) = ui.lead(row, 22.0);
                         ui.label(rest, title, 12.0, Font::Regular, t.ink);
                     }
                     y += 22.0;
                 }
-                y += 6.0;
+                y += 10.0;
             }
             y - area.y
         });
@@ -1817,6 +1903,23 @@ fn group_colour(g: &str) -> usize {
     pipeline::GROUPS.iter().position(|x| *x == g).unwrap_or(0) % 8
 }
 
+/// The small moving drawing that stands for a group of blocks.
+fn group_sign(g: &str) -> Sign {
+    match g {
+        "Data" => Sign::Table,
+        "Model" => Sign::Tree,
+        "Inspect" => Sign::Orbit,
+        "Run" => Sign::Letters,
+        "Evaluate" => Sign::Reads,
+        "Convert" => Sign::Tube,
+        "Train" => Sign::Curve,
+        "Fine-tune" => Sign::Chain,
+        "Edit" => Sign::Dots,
+        "Export" => Sign::Helix,
+        _ => Sign::States,
+    }
+}
+
 fn status_colour(t: &modeldive_ui::Theme, s: &Status) -> Color {
     rgb(match s {
         Status::Idle => t.border,
@@ -2024,43 +2127,12 @@ impl View for Canvas {
         ui.state.rtl = false;
         self.pointer(ui, ctx, graph);
         self.draw_graph(ui, graph);
-        // Helpful 1-click template onboarding overlay when the canvas is empty.
-        if self.pipe.nodes.is_empty() && graph.w >= 320.0 && graph.h >= 210.0 {
-            let cw = 620.0f32.min(graph.w - 32.0);
-            let n = templates::TEMPLATES.len() as f32;
-            let row_h = ((graph.h - 110.0) / n - 8.0).clamp(30.0, 66.0);
-            let ch = 86.0 + n * (row_h + 8.0);
-            let card = Rect::new(graph.x + (graph.w - cw) * 0.5, graph.y + ((graph.h - ch) * 0.4).max(8.0), cw, ch);
-            ui.card(card);
-            let inner = card.inset(18.0);
-            ui.label(Rect::new(inner.x, inner.y, inner.w, 22.0), &tr("Start with a ready pipeline"), 15.0, Font::Bold, t.ink);
-            ui.label(Rect::new(inner.x, inner.y + 24.0, inner.w, 18.0), &tr("Each one is a chain of steps you can run, change and save. Or drag blocks in from the list."), 12.0, Font::Regular, t.ink2);
-            let mut pick_tpl: Option<usize> = None;
-            for (idx, (_, title, what)) in templates::TEMPLATES.iter().enumerate() {
-                let row = Rect::new(inner.x, inner.y + 52.0 + idx as f32 * (row_h + 8.0), inner.w, row_h);
-                let title = crate::lang::tr_dyn(title);
-                let hot = ui.hover(row);
-                ui.canvas.fill_round_rect(row, 8.0, if hot { t.wash } else { t.inset });
-                ui.label(Rect::new(row.x + 12.0, row.y + 6.0, row.w - 24.0, 18.0), &title, 12.5, Font::Medium, if hot { t.series } else { t.ink });
-                if row_h >= 48.0 {
-                    ui.paragraph(Rect::new(row.x + 12.0, row.y + 25.0, row.w - 24.0, row_h - 28.0), &crate::lang::tr_dyn(what), 11.0, Font::Regular, t.muted);
-                }
-                if hot {
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
-                }
-                if ui.clicked(row) | ui.a11y_control(modeldive_ui::a11y::Role::Button, row, &title, false) {
-                    pick_tpl = Some(idx);
-                }
-            }
-            if let Some(idx) = pick_tpl {
-                self.template = idx;
-                if let Some(p) = templates::build(templates::TEMPLATES[idx].0).map(templates::localised) {
-                    self.set_pipeline(p);
-                }
-            }
+        ui.state.rtl = rtl;
+        // An empty canvas shows the ready pipelines themselves.
+        if self.pipe.nodes.is_empty() && graph.w >= 150.0 && graph.h >= 120.0 {
+            self.ready_pipelines(ui, graph);
         }
         ui.canvas.stroke_round_rect(graph, 6.0, 1.0, t.border);
-        ui.state.rtl = rtl;
         self.handle_keys(ui, ctx);
         self.palette(ui, pal);
         if let Some(insp) = insp {

@@ -12,9 +12,10 @@ use modeldive_ui::canvas::Rect;
 use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{id, ButtonKind, Color, Font, Ui};
 
-use super::interp_tokens::{chips, pieces};
+use super::interp_tokens::pieces;
 use super::{empty, error, header, need_engine, working, View};
 use crate::components::{layer_slider, open_in_menu, open_in_width, pill_width, prompt_box, segmented_fit, small_pill, OpenIn};
+use crate::components::stagecraft;
 use crate::jobs::Job;
 use crate::lang::{mark, tr, trf};
 use crate::util;
@@ -557,7 +558,7 @@ impl View for Circuits {
         }
         let area = rest.pad(0.0, 4.0, 0.0, 0.0);
         match self.tab {
-            0 => self.draw_graph(ui, ctx, area),
+            0 => super::depth_parts::tall(ui, id("circuits-page"), area, 400.0, |ui, area| self.draw_graph(ui, ctx, area)),
             1 => self.draw_attrib(ui, area),
             2 => self.draw_comp(ui, area),
             _ => self.draw_lens(ui, ctx, area),
@@ -579,12 +580,16 @@ impl Circuits {
         };
         let g = &res.graph;
         let answer = crate::components::tokens::shown(&res.answer).to_string();
-        let (top, rest) = area.take_top(30.0);
+        let said = {
+            let note = if g.approximate { tr(" (the attention / MLP split is approximate for this architecture)") } else { String::new() };
+            trf("Next token “{}”: logit {}, sum of the parts {}{}", &[&answer, &format!("{:.3}", g.logit), &format!("{:.3}", g.sum), &note])
+        };
+        let patched = !g.patching.is_empty();
+        let (stage, below) = area.take_top(if patched { (area.h * 0.62).max(240.0) } else { area.h });
+        stagecraft::ground(ui, stage);
+        let mut chip_room = stage;
         if self.advanced {
             let ow = open_in_width(ui);
-            let (open_r, top) = ui.trail(top, ow);
-            let note = if g.approximate { tr(" (the attention / MLP split is approximate for this architecture)") } else { String::new() };
-            ui.label(top, &trf("Next token “{}”: logit {}, sum of the parts {}{}", &[&answer, &format!("{:.3}", g.logit), &format!("{:.3}", g.sum), &note]), 12.5, Font::Bold, t.ink);
             let choices: Vec<OpenIn> = {
                 let mut c: Vec<OpenIn> = Vec::new();
                 if let Some((Part::Head(l, h), _)) = g.nodes.iter().find(|(p, _)| matches!(p, Part::Head(..))) {
@@ -594,86 +599,160 @@ impl Circuits {
                 c.push((mark("Patching"), Target::new().prompt(&self.text)));
                 c
             };
-            open_in_menu(ui, ctx, Rect::new(open_r.x, open_r.y, open_r.w, 24.0), None, id("circuits-open-in"), &choices);
-        } else {
-            let note = if g.approximate { tr(" (the attention / MLP split is approximate for this architecture)") } else { String::new() };
-            ui.label(top, &trf("Next token “{}”: logit {}, sum of the parts {}{}", &[&answer, &format!("{:.3}", g.logit), &format!("{:.3}", g.sum), &note]), 12.5, Font::Bold, t.ink);
+            open_in_menu(ui, ctx, ui.at(stage, stage.w - ow - 12.0, ow, stage.y + 10.0, 24.0), None, id("circuits-open-in"), &choices);
+            chip_room = ui.at(stage, 0.0, stage.w - ow - 16.0, stage.y, stage.h);
         }
-        let patched = !g.patching.is_empty();
-        let (graph_r, below) = rest.take_top(if patched { rest.h * 0.62 } else { rest.h });
-        // Three columns: tokens → components → the answer.
+        stagecraft::chips(ui, chip_room, 12.0, &[(said.clone(), Some(t.series), said.clone())]);
         let n = res.tokens.len();
-        // Only as many tokens as can be read: those with the strongest wires, in reading order.
-        let fit = (((graph_r.h - 20.0) / 16.0) as usize).max(4);
-        let mut shown: Vec<usize> = (0..n).collect();
-        if n > fit {
-            let mut pull = vec![0f32; n];
-            for &(i, _, w) in &g.edges {
-                if let Some(p) = pull.get_mut(i) {
-                    *p += w.abs();
-                }
-            }
-            shown.sort_by(|a, b| pull[*b].total_cmp(&pull[*a]));
-            shown.truncate(fit - 1);
-            shown.sort_unstable();
-        }
-        let slot_of: std::collections::HashMap<usize, usize> = shown.iter().enumerate().map(|(s, i)| (*i, s)).collect();
         let rtl = ui.state.rtl;
-        let col = |k: f32| if rtl { graph_r.right() - graph_r.w * k } else { graph_r.x + graph_r.w * k };
         let keep_part = |p: &Part| match self.part_filter {
             1 => matches!(p, Part::Head(..)),
             2 => !matches!(p, Part::Head(..)),
             _ => true,
         };
         let shown_nodes: Vec<(usize, &(Part, f32))> = g.nodes.iter().enumerate().filter(|(_, (p, _))| keep_part(p)).collect();
-        let node_slot: std::collections::HashMap<usize, usize> = shown_nodes.iter().enumerate().map(|(slot, (orig, _))| (*orig, slot)).collect();
-        let tok_h = ((graph_r.h - 20.0) / (shown.len() + usize::from(shown.len() < n)).max(1) as f32).min(26.0);
-        let node_h = ((graph_r.h - 20.0) / shown_nodes.len().max(1) as f32).min(30.0);
-        let tok_pos = |i: usize| (col(0.12), graph_r.y + 10.0 + (i as f32 + 0.5) * tok_h);
-        let node_pos = |slot: usize| (col(0.55), graph_r.y + 10.0 + (slot as f32 + 0.5) * node_h);
-        let out_pos = (col(0.9), graph_r.y + graph_r.h * 0.5);
+        // What the strongest part does, in one sentence at the foot.
+        let push = |p: &Part, v: f32| trf("{} pushes “{}” by {} (direct effect on the logit). Click to open it in Heads.", &[&p.label(), &answer, &format!("{v:+.3}")]);
+        let mut foot = stage.bottom() - 12.0;
+        if let Some((_, (p, v))) = shown_nodes.iter().max_by(|a, b| a.1 .1.abs().total_cmp(&b.1 .1.abs())) {
+            foot = stagecraft::caption(ui, stage, &stagecraft::one_sentence(&push(p, *v)), "", 12.0).y - 10.0;
+        }
+        // From the ground up, the way the model works: the sentence as it is read, the parts at
+        // the height of their layer, the answer on top.
+        let mut pull = vec![0f32; n];
+        for &(i, _, w) in &g.edges {
+            if let Some(p) = pull.get_mut(i) {
+                *p += w.abs();
+            }
+        }
+        let faces: Vec<String> = res.tokens.iter().map(|k| crate::components::tokens::shown(k).to_string()).collect();
+        let size = 13.0;
+        let wide: Vec<f32> = faces.iter().map(|f| (ui.text_width(f, size, Font::Mono) + 6.0).clamp(12.0, 150.0)).collect();
+        let room = stage.w - 40.0;
+        // A text too long for the line keeps the tokens with the strongest wires, in reading order.
+        let mut shown: Vec<usize> = (0..n).collect();
+        if wide.iter().sum::<f32>() > room {
+            shown.sort_by(|a, b| pull[*b].total_cmp(&pull[*a]));
+            let mut used = 0.0;
+            shown.retain(|i| {
+                used += wide[*i];
+                used <= room
+            });
+            shown.sort_unstable();
+        }
+        let cut = shown.len() < n;
+        let line_y = foot - if cut { 46.0 } else { 30.0 };
+        let total: f32 = shown.iter().map(|i| wide[*i]).sum();
+        let stretch = if shown.is_empty() { 0.0 } else { ((room - total) / shown.len() as f32).clamp(0.0, 44.0) };
+        let mut x = (stage.w - total - stretch * shown.len() as f32) / 2.0;
+        let mut token_at: std::collections::HashMap<usize, Rect> = Default::default();
+        for &i in &shown {
+            // The model's text keeps its own direction, also in a right-to-left interface.
+            token_at.insert(i, Rect::new(stage.x + x, line_y, wide[i] + stretch, 26.0));
+            x += wide[i] + stretch;
+        }
+        // The parts stand in rows, the first layer lowest.
+        let depth = |p: &Part| p.layer().map_or(0, |l| 2 * l as i64 + 1 + i64::from(matches!(p, Part::Mlp(_))));
+        let mut levels: Vec<i64> = shown_nodes.iter().map(|(_, (p, _))| depth(p)).collect();
+        levels.sort_unstable();
+        levels.dedup();
+        let out = Rect::new(stage.x + stage.w / 2.0 - 70.0, stage.y + 44.0, 140.0, 40.0);
+        let (roof, floor) = (out.bottom() + 26.0, line_y - 34.0);
+        let step = (floor - roof) / levels.len().max(1) as f32;
+        let node_h = (step * 0.72).clamp(14.0, 36.0);
+        let mut node_at: std::collections::HashMap<usize, Rect> = Default::default();
+        for (row, level) in levels.iter().enumerate() {
+            let here: Vec<usize> = shown_nodes.iter().filter(|(_, (p, _))| depth(p) == *level).map(|x| x.0).collect();
+            let w = ((stage.w - 60.0) / here.len() as f32 - 10.0).min(150.0);
+            for (k, orig) in here.iter().enumerate() {
+                // One part alone swings from side to side, so the wires do not lie on each other.
+                let u = if here.len() == 1 { 0.5 + 0.27 * (row as f32 * 2.4 + 0.9).sin() } else { (k as f32 + 0.5) / here.len() as f32 };
+                let y = floor - (row as f32 + 0.5) * step;
+                node_at.insert(*orig, ui.at(stage, 30.0 + u * (stage.w - 60.0) - w / 2.0, w, y - node_h / 2.0, node_h));
+            }
+        }
         let max_e = g.edges.iter().map(|e| e.2.abs()).fold(1e-6f32, f32::max);
         let max_n = shown_nodes.iter().map(|(_, n)| n.1.abs()).fold(1e-6f32, f32::max);
         let prune = self.edge_prune;
         let sign = |v: f32, a: f32| if v >= 0.0 { t.diverging(a) } else { t.diverging(-a) };
+        // A wire leaves straight up and arrives straight up.
+        let wire = |a: (f32, f32), b: (f32, f32)| -> Vec<(f32, f32)> {
+            let m = (a.1 + b.1) / 2.0;
+            (0..=20)
+                .map(|k| {
+                    let u = k as f32 / 20.0;
+                    let v = 1.0 - u;
+                    let (p, q, r, s) = (v * v * v, 3.0 * v * v * u, 3.0 * v * u * u, u * u * u);
+                    ((p + q) * a.0 + (r + s) * b.0, p * a.1 + (q + r) * m + s * b.1)
+                })
+                .collect()
+        };
+        let grown = super::depth_parts::grow(ui, id("circuits-grow"), id(&said) ^ (n as u64), 1.2);
+        let lively = super::depth_parts::grow(ui, id("circuits-live"), id(&said) ^ (n as u64), 14.0) < 1.0 || (ui.hover(stage) && ui.input.time > 0.0 && !ui.state.reduced_motion);
+        let mut strong: Vec<(f32, Color, Vec<(f32, f32)>, f32)> = Vec::new();
         for &(i, k, w) in &g.edges {
-            let Some(&slot) = node_slot.get(&k) else { continue };
             let s = w.abs() / max_e;
+            let (Some(a), Some(b)) = (token_at.get(&i), node_at.get(&k)) else { continue };
             if s < prune {
                 continue;
             }
-            let Some(&row) = slot_of.get(&i) else { continue };
-            let (a, b) = (tok_pos(row), node_pos(slot));
-            ui.canvas.line(a.0, a.1, b.0, b.1, 0.5 + 4.0 * s, sign(w, 0.4 + 0.6 * s).with_alpha(0.25 + 0.6 * s));
+            let pts = wire((a.x + a.w / 2.0, a.y), (b.x + b.w / 2.0, b.bottom()));
+            let c = sign(w, 0.4 + 0.6 * s);
+            let seen = ((pts.len() as f32 * (grown * 2.0).min(1.0)) as usize).max(2);
+            ui.canvas.polyline(&pts[..seen], 0.7 + 4.5 * s, c.with_alpha(0.14 + 0.55 * s));
+            strong.push((s, c, pts, 0.0));
         }
-        for (slot, (_, (_, v))) in shown_nodes.iter().enumerate() {
-            let a = node_pos(slot);
+        for (orig, (_, v)) in &shown_nodes {
             let s = v.abs() / max_n;
-            ui.canvas.line(a.0, a.1, out_pos.0, out_pos.1, 0.5 + 5.0 * s, sign(*v, 0.4 + 0.6 * s).with_alpha(0.3 + 0.6 * s));
+            let Some(a) = node_at.get(orig) else { continue };
+            let pts = wire((a.x + a.w / 2.0, a.y), (out.x + out.w / 2.0, out.bottom()));
+            let c = sign(*v, 0.4 + 0.6 * s);
+            let seen = ((pts.len() as f32 * (grown * 2.0 - 1.0).clamp(0.0, 1.0)) as usize).max(2);
+            ui.canvas.polyline(&pts[..seen], 0.7 + 5.5 * s, c.with_alpha(0.14 + 0.55 * s));
+            strong.push((s, c, pts, 0.5));
         }
+        // The signal: up from the words through the first half of a beat, on to the answer in the second.
+        if lively {
+            let beat = (ui.input.time as f32 * 0.42).fract();
+            for (s, c, pts, from) in strong.iter().filter(|x| x.0 >= 0.3) {
+                let u = (beat - from) * 2.0;
+                if (0.0..1.0).contains(&u) {
+                    let at = u * (pts.len() - 1) as f32;
+                    let (i, f) = (at as usize, at.fract());
+                    let (a, b) = (pts[i], pts[(i + 1).min(pts.len() - 1)]);
+                    let p = (a.0 + (b.0 - a.0) * f, a.1 + (b.1 - a.1) * f);
+                    ui.canvas.fill_circle(p.0, p.1, 6.0 + 5.0 * s, c.with_alpha(0.25));
+                    ui.canvas.fill_circle(p.0, p.1, 2.5 + 3.0 * s, t.surface);
+                    ui.canvas.stroke_circle(p.0, p.1, 2.5 + 3.0 * s, 1.8, *c);
+                }
+            }
+            ui.state.animating = true;
+        }
+        // The sentence, every token warmed by how much is read from it.
         let chosen_tok = crate::components::tokens::chosen(ctx, n);
-        if shown.len() < n {
-            let (x, y) = tok_pos(shown.len());
-            ui.label_center(Rect::new(x - 90.0, y - 8.0, 180.0, 16.0), &trf("the {} of {} tokens that matter most", &[&shown.len(), &n]), 10.5, Font::Regular, t.muted);
+        let most = pull.iter().copied().fold(1e-6f32, f32::max);
+        for &i in &shown {
+            let rr = token_at[&i];
+            let k = (pull[i] / most).sqrt();
+            let cell = Rect::new(rr.x + 0.5, rr.y, rr.w - 1.0, rr.h);
+            ui.canvas.fill_round_rect(cell, 4.0, if chosen_tok == Some(i) { t.series.with_alpha(0.35) } else { t.wash.mix(t.warning, 0.5 * k) });
+            crate::components::tokens::label(ui, cell, &res.tokens[i], size, Font::Mono, t.ink, false);
         }
-        for (row, &i) in shown.iter().enumerate() {
-            let tk = &res.tokens[i];
-            let (x, y) = tok_pos(row);
-            let rr = Rect::new(x - 70.0, y - tok_h * 0.45, 140.0, tok_h * 0.9);
-            ui.canvas.fill_round_rect(rr, 4.0, if chosen_tok == Some(i) { t.series.with_alpha(0.3) } else { t.wash });
-            crate::components::tokens::label(ui, rr, tk, 11.5f32.min(tok_h * 0.7), Font::Mono, t.ink, false);
+        if cut {
+            ui.label_center(Rect::new(stage.x + 20.0, line_y + 28.0, stage.w - 40.0, 16.0), &trf("the {} of {} tokens that matter most", &[&shown.len(), &n]), 11.0, Font::Regular, t.muted);
         }
         let mut open_head = None;
-        for (slot, (_, (p, v))) in shown_nodes.iter().enumerate() {
-            let (x, y) = node_pos(slot);
-            let rr = Rect::new(x - 60.0, y - node_h * 0.42, 120.0, node_h * 0.84);
+        for (orig, (p, v)) in &shown_nodes {
+            let rr = node_at[orig];
             let fill = sign(*v, 0.35 + 0.65 * v.abs() / max_n);
-            ui.canvas.fill_round_rect(rr, 5.0, fill);
+            ui.canvas.fill_round_rect(rr, node_h * 0.3, t.surface);
+            ui.canvas.fill_round_rect(rr, node_h * 0.3, fill);
             let lum = 0.2126 * fill.r + 0.7152 * fill.g + 0.0722 * fill.b;
             let ink = if !t.dark && lum > 0.52 { t.ink } else { Color::WHITE };
-            ui.label_center(rr, &format!("{}  {:+.2}", p.label(), v), 11.5f32.min(node_h * 0.5), Font::Mono, ink);
+            ui.label_center(rr, &format!("{}  {:+.2}", p.label(), v), 12.5f32.min(node_h * 0.6), Font::Mono, ink);
             if ui.hover(rr) {
-                ui.tip_here(trf("{} pushes “{}” by {} (direct effect on the logit). Click to open it in Heads.", &[&p.label(), &answer, &format!("{v:+.3}")]));
+                ui.canvas.stroke_round_rect(rr, node_h * 0.3, 1.6, t.ink);
+                ui.tip_here(push(p, *v));
             }
             if ui.clicked(rr) {
                 if let Part::Head(l, h) = p {
@@ -681,9 +760,9 @@ impl Circuits {
                 }
             }
         }
-        let rr = Rect::new(out_pos.0 - 60.0, out_pos.1 - 18.0, 120.0, 36.0);
-        ui.canvas.fill_round_rect(rr, 6.0, t.series);
-        ui.label_center(rr, &answer, 14.0, Font::Bold, Color::WHITE);
+        ui.canvas.fill_round_rect(out, 12.0, t.series);
+        ui.label_center(out, &answer, 18.0, Font::Bold, Color::WHITE);
+        ui.tooltip(out, said);
         if let Some((l, h)) = open_head {
             ctx.ws.layer = Some(l);
             ctx.ws.head = Some(h);
@@ -712,30 +791,75 @@ impl Circuits {
             Some(Ok(v)) => v.clone(),
         };
         let r = &res.r;
-        ui.label(Rect::new(area.x, area.y, area.w, 20.0), &trf("Why “{}” rather than “{}”: logit difference {} (all embeddings zeroed: {})", &[&res.a, &res.b, &format!("{:.3}", r.metric), &format!("{:.3}", r.baseline)]), 13.0, Font::Bold, t.ink);
         let how = if r.exact {
             trf("{} passes in {} s: gradients back-propagated through the model (exact)", &[&r.forwards, &format!("{:.1}", r.seconds)])
         } else {
             trf("{} forward passes in {} s: gradients by central finite differences (two passes per token, two per token and step for integrated gradients)", &[&r.forwards, &format!("{:.1}", r.seconds)])
         };
-        ui.label(Rect::new(area.x, area.y + 20.0, area.w, 18.0), &how, 11.5, Font::Regular, t.muted);
         let methods: [(&str, &Vec<f32>); 3] = [(mark("Occlusion (zero the token's embedding)"), &r.occlusion), (mark("Gradient × input"), &r.grad_input), (mark("Integrated gradients (8 steps from zero)"), &r.integrated)];
         let selected_method = self.attrib_method;
-        let mut y = area.y + 48.0;
-        for (idx, (name, vals)) in methods.iter().enumerate() {
-            if selected_method != 0 && selected_method != idx + 1 {
-                continue;
-            }
-            ui.label(Rect::new(area.x, y, area.w, 18.0), &tr(name), 12.5, Font::Bold, t.ink2);
-            y += 22.0;
+        let picked: Vec<_> = methods.iter().enumerate().filter(|(i, _)| selected_method == 0 || selected_method == i + 1).map(|x| x.1).collect();
+        // Ground above the line pushes toward A, below it toward B: a landscape for each way of
+        // measuring, all standing on the same words.
+        let head = trf("Why “{}” rather than “{}”: logit difference {} (all embeddings zeroed: {})", &[&res.a, &res.b, &format!("{:.3}", r.metric), &format!("{:.3}", r.baseline)]);
+        let stage = Rect::new(area.x, area.y, area.w, area.h.max(300.0));
+        stagecraft::ground(ui, stage);
+        stagecraft::chips(ui, stage, 12.0, &[(head.clone(), Some(t.series), format!("{head}\n{how}"))]);
+        let cap = stagecraft::caption(ui, stage, &trf("red pushes toward “{}”, blue toward “{}” (each row scaled to its largest value)", &[&res.a, &res.b]), "", 12.0);
+        let grown = super::depth_parts::grow(ui, id("circuits-why"), id(&head) ^ selected_method as u64, 1.2);
+        let room = Rect::new(stage.x + 20.0, stage.y + 44.0, stage.w - 40.0, cap.y - stage.y - 82.0);
+        let n = res.tokens.len().max(1);
+        let cw = room.w / n as f32;
+        let each = room.h / picked.len().max(1) as f32;
+        for (k, (name, vals)) in picked.iter().enumerate() {
+            let lane = Rect::new(room.x, room.y + k as f32 * each, room.w, each - 6.0);
+            let mid = lane.y + lane.h * 0.55;
+            let reach = lane.h * 0.4;
             let m = vals.iter().map(|v| v.abs()).fold(1e-9f32, f32::max);
-            let tip = |i: usize| trf("“{}”: {} toward “{}”", &[&crate::components::tokens::plain(&res.tokens[i]), &format!("{:+.3}", vals[i]), &res.a]);
-            let fill = |i: usize| t.diverging(vals[i] / m);
-            let (_, h) = chips(ui, Rect::new(area.x, y, area.w, 200.0), &res.tokens, &fill, None, None, &tip);
-            y += h + 14.0;
+            ui.canvas.line(lane.x, mid, lane.right(), mid, 1.0, t.border);
+            for up in [true, false] {
+                let mut pts = vec![(lane.x, mid)];
+                for i in 0..n {
+                    let v = vals.get(i).copied().unwrap_or(0.0) / m;
+                    let v = if up { v.max(0.0) } else { v.min(0.0) };
+                    let c = Rect::new(lane.x + i as f32 * cw, mid, cw, 0.0);
+                    pts.push((c.x + cw / 2.0, mid - v * reach * grown));
+                }
+                pts.push((lane.right(), mid));
+                pts.sort_by(|a, b| a.0.total_cmp(&b.0));
+                let c = t.diverging(if up { 0.8 } else { -0.8 });
+                ui.canvas.fill_under(&pts, mid, c.with_alpha(0.28));
+                ui.canvas.polyline(&pts, 1.8, c);
+            }
+            // The token that weighs most is named where it stands.
+            if let Some(i) = (0..vals.len()).max_by(|a, b| vals[*a].abs().total_cmp(&vals[*b].abs())) {
+                let c = Rect::new(lane.x + i as f32 * cw, mid, cw, 0.0);
+                let (x, y) = (c.x + cw / 2.0, mid - vals[i] / m * reach * grown);
+                let hue = t.diverging(if vals[i] >= 0.0 { 0.8 } else { -0.8 });
+                ui.canvas.fill_circle(x, y, 5.0, hue);
+                let say = format!("“{}” {:+.3}", crate::components::tokens::plain(&res.tokens[i]), vals[i]);
+                let w = ui.text_width(&say, 12.0, Font::Bold) + 8.0;
+                let lx = if x + w + 12.0 < lane.right() { x + 10.0 } else { x - w - 10.0 };
+                ui.label(Rect::new(lx, y - 9.0, w, 18.0), &say, 12.0, Font::Bold, t.ink);
+            }
+            for i in 0..n {
+                let c = Rect::new(lane.x + i as f32 * cw, lane.y, cw, lane.h);
+                if ui.hover(c) {
+                    ui.canvas.fill_rect(c, t.ink.with_alpha(0.06));
+                    ui.tooltip(c, trf("“{}”: {} toward “{}”", &[&crate::components::tokens::plain(&res.tokens[i]), &format!("{:+.3}", vals.get(i).copied().unwrap_or(0.0)), &res.a]));
+                }
+            }
+            ui.label(ui.at(lane, 0.0, lane.w, lane.y, 16.0), &tr(name), 12.0, Font::Bold, t.ink2);
         }
-        charts::legend_bar(ui, Rect::new(area.x, y, 260.0, 26.0), -1.0, 1.0, true);
-        ui.label(Rect::new(area.x + 270.0, y + 4.0, area.w - 270.0, 18.0), &trf("red pushes toward “{}”, blue toward “{}” (each row scaled to its largest value)", &[&res.a, &res.b]), 11.5, Font::Regular, t.muted);
+        for (i, tok) in res.tokens.iter().enumerate() {
+            let c = Rect::new(room.x + i as f32 * cw, room.bottom() + 4.0, cw, 22.0);
+            let cell = Rect::new(c.x + 0.5, c.y, (c.w - 1.0).max(1.0), c.h);
+            ui.canvas.fill_round_rect(cell, 4.0, t.wash);
+            if cw >= 9.0 {
+                crate::components::tokens::label(ui, cell, tok, 12.0, Font::Mono, t.ink, false);
+            }
+            ui.tooltip(cell, crate::components::tokens::plain(tok).to_string());
+        }
     }
 
     fn draw_comp(&mut self, ui: &mut Ui, area: Rect) {
@@ -757,18 +881,21 @@ impl Circuits {
             })
             .cloned()
             .collect();
-        ui.scroll(id("circuits-comp"), area.pad(0.0, 26.0, 0.0, 0.0), |ui, a| {
+        // The rows share the height of the page; what a part pushes hardest is the largest tile.
+        let list = area.pad(0.0, 26.0, 0.0, 0.0);
+        let rh = ((list.h - 4.0) / rows.len().max(1) as f32).clamp(26.0, 88.0);
+        ui.scroll(id("circuits-comp"), list, |ui, a| {
             for (i, (name, top)) in rows.iter().enumerate() {
-                let y = a.y + i as f32 * 26.0;
-                ui.label(Rect::new(a.x, y + 3.0, 90.0, 18.0), name, 12.0, Font::Mono, t.ink2);
+                let y = a.y + i as f32 * rh;
+                ui.label(Rect::new(a.x, y + (rh - 22.0) / 2.0, 90.0, 18.0), name, 12.0, Font::Mono, t.ink2);
                 let w = (a.w - 96.0) / top.len().max(1) as f32;
                 for (k, (tok, p)) in top.iter().enumerate() {
-                    let c = Rect::new(a.x + 96.0 + k as f32 * w, y + 1.0, w - 4.0, 22.0);
-                    ui.canvas.fill_round_rect(c, 3.0, t.sequential(p.powf(0.5)));
-                    ui.label_center(c, &format!("{tok} {:.0}%", p * 100.0), 11.0, Font::Mono, if *p > 0.4 { Color::WHITE } else { t.ink });
+                    let c = Rect::new(a.x + 96.0 + k as f32 * w, y + 1.0, w - 4.0, rh - 4.0);
+                    ui.canvas.fill_round_rect(c, 6.0, t.sequential(p.powf(0.5)));
+                    ui.label_center(c, &format!("{tok} {:.0}%", p * 100.0), if rh > 40.0 { 12.5 } else { 11.0 }, Font::Mono, if *p > 0.4 { Color::WHITE } else { t.ink });
                 }
             }
-            rows.len() as f32 * 26.0
+            rows.len() as f32 * rh
         });
     }
 
@@ -791,15 +918,16 @@ impl Circuits {
             x += w;
         }
         let rows = res.rows.clone();
+        let rh = ((table.h - 26.0) / rows.len().max(1) as f32).clamp(24.0, 72.0);
         ui.scroll(id("circuits-lens"), table.pad(0.0, 22.0, 0.0, 0.0), |ui, a| {
             let n = rows.len();
             for (vi, (plain, tuned, kp, kt)) in rows.iter().enumerate().rev() {
-                let y = a.y + (n - 1 - vi) as f32 * 24.0;
+                let y = a.y + (n - 1 - vi) as f32 * rh;
                 let name = if vi == 0 { tr("embed") } else { trf("layer {}", &[&(vi - 1)]) };
-                ui.label(Rect::new(a.x, y + 3.0, cw[0], 18.0), &name, 11.5, Font::Regular, t.ink2);
+                ui.label(Rect::new(a.x, y + (rh - 18.0) / 2.0, cw[0], 18.0), &name, 11.5, Font::Regular, t.ink2);
                 let cell = |ui: &mut Ui, x: f32, w: f32, v: &(String, f32), kl: f32| {
-                    let c = Rect::new(x, y + 1.0, w - 4.0, 22.0);
-                    ui.canvas.fill_round_rect(c, 3.0, t.sequential(v.1.powf(0.6)));
+                    let c = Rect::new(x, y + 1.0, w - 4.0, rh - 3.0);
+                    ui.canvas.fill_round_rect(c, 5.0, t.sequential(v.1.powf(0.6)));
                     ui.label_center(c, &format!("{}  {:.0}%  KL {:.2}", v.0, v.1 * 100.0, kl), 11.0, Font::Mono, if v.1 > 0.45 { Color::WHITE } else { t.ink });
                 };
                 cell(ui, a.x + cw[0], cw[1], plain, *kp);
@@ -807,7 +935,7 @@ impl Circuits {
                     cell(ui, a.x + cw[0] + cw[1], cw[2], tv, *k);
                 }
             }
-            n as f32 * 24.0
+            n as f32 * rh
         });
         let plain: Vec<f32> = res.rows.iter().map(|r| r.2).collect();
         let tuned: Vec<f32> = res.rows.iter().map(|r| r.3.unwrap_or(0.0)).collect();
@@ -818,9 +946,9 @@ impl Circuits {
         if has_tuned {
             series.push(Series { name: &tuned_name, values: &tuned, color: t.diverging(-0.75) });
         }
-        charts::line_chart(ui, Rect::new(chart.x, chart.y + 22.0, chart.w, (chart.h - 60.0).min(320.0)), &series, &|i| if i == 0 { tr("embed") } else { format!("{}", i - 1) });
+        charts::line_chart(ui, Rect::new(chart.x, chart.y + 22.0, chart.w, (chart.h - 60.0).max(80.0)), &series, &|i| if i == 0 { tr("embed") } else { format!("{}", i - 1) });
         if !res.note.is_empty() {
-            ui.label(Rect::new(chart.x, chart.y + 22.0 + (chart.h - 60.0).min(320.0) + 6.0, chart.w, 18.0), &res.note, 11.0, Font::Regular, t.muted);
+            ui.label(Rect::new(chart.x, chart.y + 22.0 + (chart.h - 60.0).max(80.0) + 6.0, chart.w, 18.0), &res.note, 11.0, Font::Regular, t.muted);
         }
     }
 }

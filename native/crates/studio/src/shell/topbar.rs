@@ -386,9 +386,10 @@ impl Studio {
             exclude.push(mode_r);
 
             // 4b. This page flat or in space.
-            if !self.showing_welcome && rest_next.w >= 250.0 {
-                let (slot, rest_after) = ui.trail(rest_next, 94.0);
-                let dim_r = Rect::new(if ui.state.rtl { slot.x + 6.0 } else { slot.x }, ctrl_y, 88.0, ctrl_h);
+            let dim_w = crate::dims::switch_width(ui);
+            if !self.showing_welcome && rest_next.w >= 162.0 + dim_w {
+                let (slot, rest_after) = ui.trail(rest_next, dim_w + 6.0);
+                let dim_r = Rect::new(if ui.state.rtl { slot.x + 6.0 } else { slot.x }, ctrl_y, dim_w, ctrl_h);
                 let view = self.current();
                 if let Some(three) = crate::dims::switch(ui, dim_r, self.dims.three(view)) {
                     self.dims.choose(view, three);

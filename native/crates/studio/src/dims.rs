@@ -79,6 +79,12 @@ impl Dims {
     }
 }
 
+/// How wide the switch is: both sides as wide as the longer of the two words.
+pub fn switch_width(ui: &mut Ui) -> f32 {
+    let w = ui.text_width(&tr("2-D"), 12.0, Font::Bold).max(ui.text_width(&tr("3-D"), 12.0, Font::Bold));
+    ((w + 20.0) * 2.0).max(88.0)
+}
+
 /// The switch itself; returns the side pressed.
 pub fn switch(ui: &mut Ui, r: Rect, three: bool) -> Option<bool> {
     let t = ui.theme.clone();

@@ -152,6 +152,18 @@ pub fn strip(ui: &mut Ui, r: Rect, name: &'static str) {
     ui.canvas.pop_clip();
 }
 
+/// The same picture as large as `r` allows, at moment `t` (`None`: the finished frame).
+pub fn large(ui: &mut Ui, r: Rect, name: &str, t: Option<f32>) {
+    let k = (r.w / STRIP_W).min(r.h / STRIP_H).max(0.2);
+    let (w, h) = (STRIP_W, STRIP_H);
+    let at = Rect::new((r.x + (r.w - w * k) / 2.0) / k, (r.y + (r.h - h * k) / 2.0) / k, w, h);
+    let before = ui.canvas.zoom_in(k);
+    ui.canvas.push_clip(at.inset(-6.0));
+    draw(ui, motif(icons::for_view(name)), at, t.map_or(REST, |t| t.rem_euclid(PLAY)));
+    ui.canvas.pop_clip();
+    ui.canvas.zoom_out(before);
+}
+
 /// A steady pseudo-random number in 0..1.
 fn noise(n: usize) -> f32 {
     ((n as f32 * 12.9898 + 4.1).sin() * 43758.547).rem_euclid(1.0)

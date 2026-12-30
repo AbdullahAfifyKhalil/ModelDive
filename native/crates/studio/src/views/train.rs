@@ -106,6 +106,11 @@ pub struct Train {
     saving: Option<PathBuf>,
 }
 
+/// The losses a kept run went through.
+fn losses(rec: &crate::results::Record) -> Vec<f32> {
+    rec.detail.get("loss").and_then(Json::as_array).map(|a| a.iter().filter_map(|p| p.as_array().and_then(|p| p.get(1)).and_then(Json::as_f64)).map(|v| v as f32).collect()).unwrap_or_default()
+}
+
 /// What can be done with a finished run's model.
 const USES: [&str; 5] = ["open", "chat", "try", "export", "again"];
 
@@ -144,17 +149,39 @@ fn draw_result(ui: &mut Ui, r: Rect, l: &Live, language: bool, chosen: &mut Opti
     let card = Rect::new(r.x, r.y, r.w, known);
     ui.canvas.fill_round_rect(card, 10.0, t.surface.mix(green, if t.dark { 0.10 } else { 0.05 }));
     ui.canvas.stroke_round_rect(card, 10.0, 1.0, green.with_alpha(0.5));
-    let inner = card.pad(16.0, 12.0, 16.0, 12.0);
+    let mut inner = card.pad(16.0, 12.0, 16.0, 12.0);
+    // The way the loss came down fills the trailing half; the answers stand before the words.
+    if card.w >= 620.0 {
+        let half = (inner.w * 0.44).min(560.0);
+        let hill = ui.at(inner, inner.w - half, half, inner.y, inner.h.max(100.0));
+        let low = match l.evals.last() {
+            Some(e) => trf("Validation loss {}", &[&format!("{:.3}", e.loss)]),
+            None => format!("{} {:.3}", tr("Loss"), l.steps.last().map_or(0.0, |s| s.loss)),
+        };
+        super::train_draw::descent(ui, hill, &l.loss, &l.val, &low);
+        inner = ui.at(inner, 0.0, inner.w - half - 24.0, inner.y, inner.h);
+        if let (Some(a), false) = (l.evals.last().and_then(|e| e.accuracy), language) {
+            let side = inner.h.clamp(96.0, 128.0);
+            super::train_draw::answers(ui, ui.at(inner, 0.0, side, inner.y, side), a, green);
+            inner = ui.at(inner, side + 18.0, inner.w - side - 18.0, inner.y, inner.h);
+        }
+    }
+    let inner = inner;
     let mut y = inner.y;
     ui.label(ui.at(inner, 0.0, inner.w, y, 20.0), &tr("Your model is ready"), 14.5, Font::Bold, t.ink);
     y += 22.0;
     if let Some(s) = score {
         y += ui.paragraph(Rect::new(inner.x, y, inner.w, 20.0), &s, 12.5, Font::Regular, t.ink2) + 2.0;
     }
-    y += ui.paragraph(Rect::new(inner.x, y, inner.w, 18.0), &trf("Saved in {}", &[&path.display()]), 11.0, Font::Regular, t.muted) + 8.0;
+    // The file's name; where it is stands on hover.
+    let file = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let line = ui.at(inner, 0.0, inner.w, y, 18.0);
+    ui.label(line, &trf("Saved in {}", &[&file]), 11.0, Font::Regular, t.muted);
+    ui.tooltip(line, path.display().to_string());
+    y += 26.0;
     let (hit, h) = button_row(ui, Rect::new(inner.x, y, inner.w, 32.0), &buttons);
     *chosen = hit.or(*chosen);
-    let height = y + h + 12.0 - card.y;
+    let height = (y + h + 12.0 - card.y).max(if card.w >= 620.0 { 140.0 } else { 0.0 });
     ui.state.floats.insert(key, height);
     height + 14.0
 }
@@ -889,6 +916,17 @@ impl Train {
 
         ui.scroll(id("train-blueprint-scroll"), right_box, |ui, a| {
             let mut y = a.y;
+            // What will happen, as a picture that follows the choices beside it.
+            let steps = self.fields[1].trim().parse::<f32>().unwrap_or(0.0);
+            let warm = if steps > 0.0 { 0.12 } else { 0.0 };
+            let data = if has_data { ds_name.clone() } else { tr("The data") };
+            let high = (right_box.h - 290.0).clamp(190.0, 330.0);
+            super::train_draw::recipe(
+                ui,
+                Rect::new(a.x, y, a.w, high),
+                &super::train_draw::Recipe { data: &data, ready: has_data, net: super::train_draw::Net::of(self.source), network: &arch_name, optimiser: opt_name, rate: &lr, schedule: &|u| super::train_draw::rate_at(sched_name, warm, u) },
+            );
+            y += high + 10.0;
             // 3) Readiness Checklist.
             ui.label(ui.at(a, 0.0, a.w, y, 18.0), &tr("Before it starts"), 14.0, Font::Bold, t.ink);
             y += 24.0;
@@ -965,12 +1003,21 @@ impl Train {
                     (tr("Gradient norm"), tr("How hard each step pulls. Sudden spikes come before a run falls apart.")),
                     (tr("Layers"), tr("Which layers are changing, and whether any have gone quiet and stopped learning.")),
                 ];
-                let w = a.w.min(860.0);
-                for (head, text) in &reads {
-                    let row = Rect::new(a.x, y, w, 20.0);
-                    ui.label(ui.at(row, 0.0, 130.0, y, 18.0), head, 13.0, Font::Medium, t.ink);
-                    y += ui.paragraph(ui.at(row, 140.0, w - 140.0, y, 40.0), text, 12.5, Font::Regular, t.ink2).max(18.0) + 12.0;
+                // Each with a small drawing of the shape to look for.
+                let across = if a.w >= 940.0 { 4 } else if a.w >= 460.0 { 2 } else { 1 };
+                let w = (a.w - 12.0 * (across - 1) as f32) / across as f32;
+                let words: Vec<f32> = reads.iter().map(|(_, text)| ui.paragraph_height(w - 28.0, text, 12.0, Font::Regular)).collect();
+                let words = words.iter().copied().fold(0.0f32, f32::max);
+                let down = reads.len().div_ceil(across) as f32;
+                let high = ((r.bottom() - y - 10.0) / down - 12.0).clamp(words + 150.0, words + 260.0);
+                for (k, (head, text)) in reads.iter().enumerate() {
+                    let c = ui.at(a, (k % across) as f32 * (w + 12.0), w, y + (k / across) as f32 * (high + 12.0), high);
+                    crate::components::stagecraft::ground(ui, c);
+                    super::train_draw::sign(ui, c.pad(14.0, 14.0, 14.0, words + 54.0), k);
+                    ui.label(ui.at(c, 14.0, c.w - 28.0, c.bottom() - words - 42.0, 20.0), head, 13.5, Font::Bold, t.ink);
+                    ui.paragraph(ui.at(c, 14.0, c.w - 28.0, c.bottom() - words - 18.0, words), text, 12.0, Font::Regular, t.ink2);
                 }
+                y += down * (high + 12.0);
                 y - a.y
             });
             self.start_choice(ctx, pressed);
@@ -1330,12 +1377,22 @@ impl Train {
                     let n = runs.len();
                     self.picked = vec![n - 2, n - 1];
                 }
+                y += 44.0;
+            }
+            // Until then, the newest runs one behind another.
+            let from = runs.len().saturating_sub(6);
+            let ways: Vec<(String, Vec<f32>)> = runs[from..].iter().map(|x| (format!("{} · {}", x.title, x.when), losses(x))).collect();
+            let room = Rect::new(ep.x, y + 6.0, ep.w, ep.bottom() - y - 10.0);
+            if room.h >= 130.0 {
+                if let Some(i) = super::train_draw::trails(ui, room, &ways) {
+                    self.picked = vec![from + i];
+                }
             }
             return;
         }
         let curves: Vec<Vec<f32>> = picked
             .iter()
-            .map(|rec| rec.detail.get("loss").and_then(Json::as_array).map(|a| a.iter().filter_map(|p| p.as_array().and_then(|p| p.get(1)).and_then(Json::as_f64)).map(|v| v as f32).collect()).unwrap_or_default())
+            .map(|rec| losses(rec))
             .collect();
         let names: Vec<String> = picked.iter().map(|r| r.title.clone()).collect();
         let series: Vec<Series> = curves.iter().zip(&names).enumerate().map(|(i, (c, n))| Series { name: n, values: c, color: t.palette[i] }).collect();

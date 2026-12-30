@@ -559,7 +559,7 @@ impl View for TokSpace {
     }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme;
-        let body = super::header(ui, r, &tr("Tokenization space"), &tr("Type below: the text is split into bytes (floor), joined by the tokenizer's learned merges (the trees, lower rank = learned earlier) into tokens (ids on top) whose embedding rows float above. Yellow = special tokens, green = tokens carrying a space, purple = multi-byte characters. Behind: a sample of the vocabulary by merge depth."));
+        let body = crate::components::waiting::header(ui, r, &tr("Tokenization space"), &tr("Type below: the text is split into bytes (floor), joined by the tokenizer's learned merges (the trees, lower rank = learned earlier) into tokens (ids on top) whose embedding rows float above. Yellow = special tokens, green = tokens carrying a space, purple = multi-byte characters. Behind: a sample of the vocabulary by merge depth."));
         let Some(probe) = need_probe(ui, ctx, body) else { return };
         let other = ctx.other.as_mut().and_then(|o| {
             let name = modeldive_core::source::display_name(&o.path);

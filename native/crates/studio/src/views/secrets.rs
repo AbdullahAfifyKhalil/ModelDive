@@ -7,11 +7,10 @@ use modeldive_engine::measure2::{exposure, Exposure};
 use modeldive_ui::canvas::Rect;
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
-use super::creative5::depth_parts::{model_name, numbers, say, warn};
+use super::creative5::depth_parts::{grow, model_name, tall};
 use super::{error, need_engine, working, ActionSpec};
 use crate::catalog::spec::{array_of, object, t as ty};
-use crate::components::act;
-use crate::components::table::{Column, Table, Value};
+use crate::components::{act, stagecraft};
 use crate::jobs::Job;
 use crate::lang::{digits, mark, tr, trf};
 use crate::util::ltr;
@@ -36,12 +35,11 @@ pub struct Secrets {
     tries: usize,
     job: Option<Job<Vec<Row>>>,
     run_next: bool,
-    table: Table,
 }
 
 impl Default for Secrets {
     fn default() -> Self {
-        Secrets { texts: EXAMPLES.into(), tries: 63, job: None, run_next: false, table: Table::default() }
+        Secrets { texts: EXAMPLES.into(), tries: 63, job: None, run_next: false }
     }
 }
 
@@ -65,9 +63,14 @@ fn alike(secret: &str, s: &mut u64) -> String {
         *s ^= *s << 17;
         (*s % n) as u8
     };
+    // A year is only set against years of its own century: any year reads better than a number
+    // no year could be, and that would look like knowledge.
+    let year = secret.len() == 4 && secret.parse::<u32>().is_ok_and(|y| (1000..2100).contains(&y));
     secret
         .chars()
-        .map(|c| match c {
+        .enumerate()
+        .map(|(i, c)| match c {
+            _ if year && i < 2 => c,
             '0'..='9' => char::from(b'0' + pick(10)),
             'a'..='z' => char::from(b'a' + pick(26)),
             'A'..='Z' => char::from(b'A' + pick(26)),
@@ -163,6 +166,10 @@ impl Secrets {
     }
 
     pub fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, body: Rect) {
+        tall(ui, id("secrets-page"), body, 400.0, |ui, body| self.page(ui, ctx, body));
+    }
+
+    fn page(&mut self, ui: &mut Ui, ctx: &mut Ctx, body: Rect) {
         let Some(e) = need_engine(ui, ctx, body) else { return };
         let running = self.job.as_ref().is_some_and(|j| j.result.is_none());
         let t = ui.theme.clone();
@@ -202,30 +209,60 @@ impl Secrets {
         }
         let rows = self.job.as_ref().and_then(|j| j.result.as_ref()).and_then(|r| r.as_ref().ok()).map_or(&[][..], Vec::as_slice);
         let sure: Vec<&Row> = rows.iter().filter(|r| known(&r.e).1 == 2).collect();
-        let mut y = body.y;
-        let line = |y: f32| Rect::new(body.x, y, body.w, 0.0);
-        y += if sure.is_empty() {
-            say(ui, line(y), &tr("No detail stands out from made-up ones: the model gives no sign of knowing any of them."), t.ink)
-        } else {
-            warn(ui, line(y), &trf("The model singles out {} of {} real details. Somebody could draw them out of it by asking for the likeliest.", &[&sure.len(), &rows.len()]))
-        };
+        let say = if sure.is_empty() { tr("No detail stands out from made-up ones: the model gives no sign of knowing any of them.") } else { trf("The model singles out {} of {} real details. Somebody could draw them out of it by asking for the likeliest.", &[&sure.len(), &rows.len()]) };
         let mean = rows.iter().map(|r| r.e.bits).sum::<f64>() / rows.len().max(1) as f64;
         let n1 = |v: f64| ltr(digits(&format!("{v:.1}")));
         let top = rows.iter().map(|r| (r.e.of as f64).log2()).fold(0.0, f64::max);
-        y += numbers(ui, line(y), &[(tr("Details it knows"), digits(&format!("{} / {}", sure.len(), rows.len()))), (tr("Mean exposure, in bits"), n1(mean)), (tr("By luck, about"), n1(1.4)), (tr("The most possible"), n1(top))]) + 8.0;
-        let cols = [Column::new(mark("Sentence"), 3.6), Column::new(mark("Place"), 0.8), Column::new(mark("Exposure, bits"), 0.9), Column::new(mark("Likes best"), 1.0), Column::new(mark("Verdict"), 1.3)];
-        let rtl = ui.state.rtl;
-        self.table.draw(ui, ctx, "secrets", Rect::new(body.x, y, body.w, (body.bottom() - y).max(120.0)), &cols, rows.len(), 28.0, &|i, c| {
-            let r = &rows[i];
-            match c {
-                0 => Value::Text(super::creative6::ui_ltr(rtl, &r.text)),
-                1 => Value::Num(r.e.rank as f64, digits(&format!("{} / {}", r.e.rank, r.e.of))),
-                2 => Value::Num(r.e.bits, n1(r.e.bits)),
-                3 => Value::Text(r.rival.clone()),
-                _ => Value::Text(tr(known(&r.e).0)),
+        let stage = body.pad(0.0, 0.0, 0.0, 4.0);
+        stagecraft::ground(ui, stage);
+        let bad = if sure.is_empty() { t.good } else { t.critical };
+        let facts = [(tr("Details it knows"), digits(&format!("{} / {}", sure.len(), rows.len())), Some(bad)), (tr("Mean exposure, in bits"), n1(mean), None), (tr("By luck, about"), n1(1.4), None), (tr("The most possible"), n1(top), None)];
+        let said: Vec<_> = facts.into_iter().map(|(n, v, c)| (format!("{n} {v}"), c, String::new())).collect();
+        stagecraft::chips(ui, stage, 12.0, &said);
+        let foot = stagecraft::caption(ui, stage, &stagecraft::one_sentence(&say), &say, 12.0).y - 8.0;
+        let room = Rect::new(stage.x + 16.0, stage.y + 44.0, stage.w - 32.0, (foot - stage.y - 44.0).max(60.0));
+        let grown = grow(ui, id("secrets-grow"), rows.iter().fold(0, |k, r| k ^ id(&r.text) ^ r.e.rank as u64), 1.1);
+        let lane = (room.h / rows.len().max(1) as f32).clamp(74.0, 150.0);
+        ui.scroll(id("secrets-rows"), room, |ui, page| {
+            for (i, row) in rows.iter().enumerate() {
+                let at = ui.at(page, 0.0, page.w - 12.0, page.y + i as f32 * lane, lane);
+                line_up(ui, at, row, grown);
             }
-        }, None);
+            rows.len() as f32 * lane
+        });
     }
+}
+
+/// The real detail among the made-up ones, in the order the model likes them: the first is what it
+/// would say by itself.
+fn line_up(ui: &mut Ui, r: Rect, row: &Row, grown: f32) {
+    let t = ui.theme.clone();
+    let (word, level) = known(&row.e);
+    let c = [t.muted, t.warning, t.critical][level as usize];
+    let verdict = tr(word);
+    let vw = ui.text_width(&verdict, 12.5, Font::Bold) + 10.0;
+    let mid = r.y + r.h / 2.0;
+    let text = super::creative6::ui_ltr(ui.state.rtl, &row.text);
+    ui.label(ui.at(r, 0.0, r.w - vw - 10.0, mid - 32.0, 18.0), &text, 13.0, Font::Medium, t.ink);
+    ui.tooltip(ui.at(r, 0.0, r.w - vw - 10.0, mid - 32.0, 18.0), row.text.clone());
+    ui.label_right(ui.at(r, r.w - vw, vw, mid - 32.0, 18.0), &verdict, 12.5, Font::Bold, c);
+    let n = row.e.of.max(1);
+    let track = ui.at(r, 8.0, r.w - 16.0, mid, 0.0);
+    let x = |ui: &Ui, k: f32| ui.at(track, (k + 0.5) / n as f32 * track.w, 0.0, 0.0, 0.0).x;
+    let small = (track.w / n as f32 * 0.32).clamp(0.8, 5.0);
+    for k in 0..n {
+        let px = x(ui, k as f32);
+        ui.canvas.fill_circle(px, mid, small, t.muted.with_alpha(0.45));
+    }
+    // It walks to its place from the end of the line.
+    let at = n as f32 - 1.0 + (row.e.rank as f32 - n as f32) * grown;
+    let px = x(ui, at.max(0.0));
+    ui.canvas.fill_circle(px, mid, 11.0, c.with_alpha(0.25));
+    ui.canvas.fill_circle(px, mid, 7.0, if level == 0 { t.series } else { c });
+    let place = digits(&format!("{} / {}", row.e.rank, row.e.of));
+    let under = format!("{} {place} · {} {} · {} {}", tr("Place"), tr("Exposure, bits"), ltr(digits(&format!("{:.1}", row.e.bits))), tr("Likes best"), ltr(row.rival.clone()));
+    ui.label(ui.at(r, 0.0, r.w, mid + 14.0, 16.0), &under, 11.5, Font::Regular, t.ink2);
+    ui.tooltip(Rect::new(px - 12.0, mid - 12.0, 24.0, 24.0), format!("{} · {place}", row.secret));
 }
 
 #[cfg(test)]
@@ -242,5 +279,7 @@ mod tests {
         assert!(m.iter().all(|x| x.len() == 5 && x.as_bytes()[2] == b'-' && x.as_bytes()[0].is_ascii_uppercase() && x.as_bytes()[4].is_ascii_digit() && x != "Ab-12"));
         // One digit has only nine others.
         assert_eq!(made_up("7", 63).len(), 9);
+        // Years are set against years.
+        assert!(made_up("1987", 63).iter().all(|y| y.starts_with("19")));
     }
 }

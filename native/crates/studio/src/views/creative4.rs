@@ -4,6 +4,7 @@
 //! anything the view does not; "Ask the assistant" hands the same material to a language model.
 
 use modeldive_core::{obj, Json};
+use crate::components::stagecraft as sc;
 use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
@@ -127,6 +128,10 @@ pub struct Explain {
     asked_at: Option<std::time::Instant>,
     /// Progressive disclosure toggle for Newcomer capability grid.
     show_all_actions: bool,
+    /// The film about the page: which page and level it tells, where it is, and what moves it.
+    film_of: String,
+    step: usize,
+    player: sc::Player,
 }
 
 impl Explain {
@@ -222,33 +227,6 @@ fn explain_group_color(group: &str, fallback: Color, dark: bool) -> Color {
         }
         _ => fallback,
     }
-}
-
-/// UTF-8 safe single-line ellipsis for quick-pick chips and action labels.
-fn explain_ellipsize(ui: &mut Ui, s: &str, max_w: f32, size: f32, font: Font) -> String {
-    if s.is_empty() || max_w <= 8.0 {
-        return String::new();
-    }
-    if ui.text_width(s, size, font) <= max_w {
-        return s.to_string();
-    }
-    let chars: Vec<(usize, char)> = s.char_indices().collect();
-    let (mut lo, mut hi) = (0usize, chars.len());
-    while lo < hi {
-        let mid = (lo + hi).div_ceil(2);
-        let byte_end = if mid < chars.len() { chars[mid].0 } else { s.len() };
-        let cand = format!("{}…", s[..byte_end].trim_end_matches(|c: char| c.is_whitespace() || c == ',' || c == ';'));
-        if ui.text_width(&cand, size, font) <= max_w {
-            lo = mid;
-        } else {
-            hi = mid - 1;
-        }
-    }
-    if lo == 0 {
-        return "…".to_string();
-    }
-    let byte_end = if lo < chars.len() { chars[lo].0 } else { s.len() };
-    format!("{}…", s[..byte_end].trim_end_matches(|c: char| c.is_whitespace() || c == ',' || c == ';'))
 }
 
 /// Strip light inline Markdown emphasis (`**bold**`, `` `code` ``) for crisp card paragraphs.
@@ -605,85 +583,6 @@ impl View for Explain {
             ar
         };
 
-        // 2) Single-line scrollable Quick-Pick Screen Strip with native view icons.
-        let featured: &[&str] = if ctx.model.is_some() {
-            &["Overview", "Live", "Chat", "Attention", "Logit lens", "Architecture map", "Math", "Algorithms", "Tutorial", "Convert"]
-        } else {
-            &["Tutorial", "Algorithms", "Architecture map", "Math", "Datasets", "Bioinformatics", "Convert", "Design", "Train", "Hardware", "Model zoo"]
-        };
-        let mut quick_views: Vec<&'static str> = Vec::new();
-        for &fv in featured {
-            if let Some(&n) = names.iter().find(|&&n| n == fv) {
-                quick_views.push(n);
-            }
-        }
-        if let Some(&cur) = names.iter().find(|&&n| n == shown) {
-            if !quick_views.contains(&cur) {
-                quick_views.insert(0, cur);
-            }
-        }
-        if quick_views.is_empty() {
-            quick_views.extend(names.iter().take(10).copied());
-        }
-        if !quick_views.is_empty() {
-            let chip_meta: Vec<(&'static str, String, Color, f32)> = quick_views
-                .iter()
-                .map(|&vn| {
-                    let lbl = tr_dyn(crate::shell::sidebar::display_name(vn));
-                    let grp = super::meta().iter().find(|m| m.name == vn).map(|m| m.group).unwrap_or("Learn");
-                    let col = explain_group_color(grp, t.series, t.dark);
-                    let f = if vn == shown { Font::Bold } else { Font::Medium };
-                    let w = (ui.text_width(&lbl, 11.5, f) + 44.0).min(215.0);
-                    (vn, lbl, col, w)
-                })
-                .collect();
-            let total_w: f32 = chip_meta.iter().map(|c| c.3).sum::<f32>() + (chip_meta.len().saturating_sub(1)) as f32 * 7.0;
-            let strip_r = Rect::new(r.x, y, r.w, 30.0);
-            crate::components::hstrip(ui, id("explain-quick-views"), strip_r, total_w, t.page, |ui, sr, sx| {
-                let mut ox = 0.0f32;
-                for (vn, lbl, col, w) in &chip_meta {
-                    let cr = ui.at(sr, ox - sx, *w, sr.y + 1.0, 28.0);
-                    let on = *vn == shown;
-                    let hov = ui.hover(cr);
-                    let bg = if on {
-                        col.with_alpha(if t.dark { 0.24 } else { 0.13 })
-                    } else if hov {
-                        t.surface.mix(*col, if t.dark { 0.12 } else { 0.06 })
-                    } else {
-                        t.surface
-                    };
-                    let bd = if on {
-                        col.with_alpha(if t.dark { 0.72 } else { 0.56 })
-                    } else if hov {
-                        col.with_alpha(0.40)
-                    } else {
-                        t.border.with_alpha(if t.dark { 0.52 } else { 0.72 })
-                    };
-                    ui.canvas.fill_round_rect(cr, 8.0, bg);
-                    ui.canvas.stroke_round_rect(cr, 8.0, if on { 1.25 } else { 1.0 }, bd);
-                    let ic_r = ui.at(cr, 8.0, 14.0, cr.y + (cr.h - 14.0) * 0.5, 14.0);
-                    crate::shell::icons::draw_for_view(ui, vn, ic_r, if on || hov { *col } else { t.muted });
-                    let tw = (cr.w - 32.0).max(16.0);
-                    let txt = explain_ellipsize(ui, lbl, tw, 11.5, Font::Medium);
-                    ui.label(
-                        ui.at(cr, 26.0, tw, cr.y + 1.0, cr.h - 2.0),
-                        &txt,
-                        11.5,
-                        if on { Font::Bold } else { Font::Medium },
-                        if on { *col } else if hov { t.ink } else { t.ink2 },
-                    );
-                    if hov {
-                        ui.set_cursor(Cursor::Hand);
-                    }
-                    if ui.clicked(cr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, cr, lbl, false) {
-                        picked_view = Some((*vn).to_string());
-                    }
-                    ox += *w + 7.0;
-                }
-            });
-            y += 40.0;
-        }
-
         if let Some(err) = answer.as_ref().and_then(|a| a.as_ref().err()) {
             if let Some(v) = picked_view {
                 self.pick_target(v);
@@ -746,318 +645,163 @@ impl View for Explain {
         let show_all = self.show_all_actions;
         let has_model = ctx.model.is_some();
 
+        // The page told like a film: what it is, how to begin, and what its words mean.
+        let mut film = vec![Frame { head: shown_display.clone(), say: what.clone(), formula: String::new(), word: None }];
+        for (i, st) in steps.iter().enumerate() {
+            film.push(Frame { head: format!("{} · {}", tr("How to get started"), crate::lang::digits(&(i + 1).to_string())), say: st.clone(), formula: String::new(), word: None });
+        }
+        if let Some(tp) = &tip {
+            film.push(Frame { head: "✦".into(), say: tp.clone(), formula: String::new(), word: None });
+        }
+        for (i, (term, meaning, formula)) in concepts.iter().enumerate() {
+            film.push(Frame { head: term.clone(), say: meaning.clone(), formula: formula.clone(), word: Some(i) });
+        }
+        let key = format!("{shown}:{}", self.audience);
+        if self.film_of != key {
+            self.film_of = key;
+            self.step = 0;
+            self.player.play(ui.input.time);
+        }
         let area = Rect::new(r.x, y, r.w, (r.bottom() - y).max(40.0));
-        let mut toggle_actions = false;
         let mut open_view: Option<String> = None;
-        let mut ask_hero = false;
+        let state = if model_free { tr("Ready without a model") } else if has_model { tr("Connected to open model") } else { tr("Opens with any model") };
+        let state_col = if model_free || has_model { t.good } else { t.warning };
+        let mut toggle_actions = false;
 
         ui.scroll(id("explain-scroll"), area, |ui, a| {
-            let mut cy = a.y;
-
-            // --- HERO CARD: machined icon + eyebrow pills + title + overview + immediate CTAs ---
-            let icon_space = 64.0;
-            let text_w = (a.w - icon_space - 36.0).max(160.0);
-            let desc_h = ui.paragraph_height(text_w, &what, 13.5, Font::Regular);
-            let hero_h = (desc_h + 114.0).max(134.0);
-            let hero = Rect::new(a.x, cy, a.w, hero_h);
-            // Subtle ambient drop shadow.
-            ui.canvas.fill_round_rect(
-                Rect::new(hero.x + 1.0, hero.y + 2.0, hero.w - 2.0, hero.h),
-                12.0,
-                Color::BLACK.with_alpha(if t.dark { 0.28 } else { 0.05 }),
-            );
-            ui.canvas.fill_round_rect(hero, 12.0, t.surface.mix(accent, if t.dark { 0.09 } else { 0.035 }));
-            ui.canvas.stroke_round_rect(hero, 12.0, 1.15, accent.with_alpha(if t.dark { 0.45 } else { 0.34 }));
-            // Leading accent stripe.
-            let stripe = ui.at(hero, 3.0, 4.0, hero.y + 14.0, hero.h - 28.0);
-            ui.canvas.fill_round_rect(stripe, 2.0, accent);
-
-            // 46x46 machined view icon badge.
-            let icon_box = ui.at(hero, 18.0, 46.0, hero.y + 18.0, 46.0);
-            ui.canvas.fill_round_rect(icon_box, 11.0, accent.with_alpha(if t.dark { 0.24 } else { 0.13 }));
-            ui.canvas.stroke_round_rect(icon_box, 11.0, 1.0, accent.with_alpha(if t.dark { 0.46 } else { 0.30 }));
-            crate::shell::icons::draw_big(ui, crate::shell::icons::for_view(&shown), icon_box.inset(12.0), accent);
-
-            // Eyebrow badges row (section + audience level + model availability).
-            let tx = 76.0;
-            let mut px = tx;
-            let py = hero.y + 16.0;
-            let grp_lbl = tr_dyn(group).to_uppercase();
-            let gw = ui.text_width(&grp_lbl, 9.5, Font::Bold) + 16.0;
-            let gr = ui.at(hero, px, gw, py, 19.0);
-            ui.canvas.fill_round_rect(gr, 5.0, accent.with_alpha(if t.dark { 0.24 } else { 0.14 }));
-            ui.label_center(gr, &grp_lbl, 9.5, Font::Bold, accent);
-            px += gw + 7.0;
-
-            let aud_lbl = trf("{} guide", &[&tr(AUDIENCES[audience_idx])]);
-            let aw = ui.text_width(&aud_lbl, 10.0, Font::Medium) + 16.0;
-            if px + aw <= hero.w - 16.0 {
-                let ar = ui.at(hero, px, aw, py, 19.0);
-                ui.canvas.fill_round_rect(ar, 5.0, t.wash);
-                ui.label_center(ar, &aud_lbl, 10.0, Font::Medium, t.ink2);
-                px += aw + 7.0;
+            // What can be done there, as chips under the picture: how much room they need first.
+            let head = tr("What you can do here");
+            let limit = if audience_idx == 0 && !show_all { actions.len().min(6) } else { actions.len() };
+            let toggle = (audience_idx == 0 && actions.len() > 6).then(|| if show_all { tr("Show fewer capabilities ▴") } else { trf("Show all {} capabilities ▾", &[&actions.len()]) });
+            let w = a.w - 8.0;
+            let mut places: Vec<(f32, f32, f32)> = Vec::new();
+            let (mut cx, mut cy) = (0.0f32, 0.0f32);
+            for s in actions[..limit].iter() {
+                let cw = (sc::chip_width(ui, split_action_cap(s).0) + 18.0).min(w);
+                if cx > 0.0 && cx + cw > w {
+                    (cx, cy) = (0.0, cy + 34.0);
+                }
+                places.push((cx, cy, cw));
+                cx += cw + 8.0;
             }
-
-            let avail_col = if model_free || has_model {
-                if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) }
-            } else if t.dark {
-                Color::hex(0xfbbf24)
-            } else {
-                Color::hex(0xb45309)
-            };
-            let avail_lbl = if model_free {
-                tr("Ready without a model")
-            } else if has_model {
-                tr("Connected to open model")
-            } else {
-                tr("Opens with any model")
-            };
-            let avw = ui.text_width(&avail_lbl, 10.0, Font::Medium) + 22.0;
-            if px + avw <= hero.w - 16.0 {
-                let avr = ui.at(hero, px, avw, py, 19.0);
-                ui.canvas.fill_round_rect(avr, 5.0, avail_col.with_alpha(if t.dark { 0.18 } else { 0.10 }));
-                let dot = ui.at(avr, 7.0, 5.0, avr.y + 7.0, 5.0);
-                ui.canvas.fill_circle(dot.x + 2.5, dot.y + 2.5, 2.5, avail_col);
-                ui.label(ui.at(avr, 15.0, avw - 20.0, avr.y + 2.0, 15.0), &avail_lbl, 10.0, Font::Medium, avail_col);
+            let toggle_w = toggle.as_ref().map_or(0.0, |l| ui.button_width(l).min(w));
+            if toggle_w > 0.0 && cx + toggle_w > w {
+                (cx, cy) = (0.0, cy + 34.0);
             }
+            let toggle_at = (cx, cy);
+            let do_h = if actions.is_empty() { 0.0 } else { 26.0 + cy + 34.0 };
+            let next_cols = if w >= 640.0 { related.len().max(1) } else { 1 };
+            let next_h = if related.is_empty() { 0.0 } else { 26.0 + related.len().div_ceil(next_cols) as f32 * 50.0 };
+            let stage_h = (a.h - 48.0 - do_h - next_h - 16.0).max(a.h.clamp(210.0, 280.0));
 
-            // Hero screen title + overview paragraph.
-            ui.label(ui.at(hero, tx, text_w, hero.y + 40.0, 22.0), &shown_display, 17.5, Font::Bold, t.ink);
-            ui.paragraph(ui.at(hero, tx, text_w, hero.y + 66.0, desc_h), &what, 13.5, Font::Regular, t.ink2);
-
-            // Immediate Hero CTAs (Open screen + Ask AI).
-            let cta_y = hero.bottom() - 40.0;
-            let arrow = if ui.state.rtl { "←" } else { "→" };
-            let open_lbl = format!("{} {} {arrow}", tr("Open"), shown_display);
-            let obw = super::button_width(ui, &open_lbl, 132.0).min(text_w * 0.62);
-            if crate::components::act::button(ui, "explain", ui.at(hero, tx, obw, cta_y, 28.0), &open_lbl, ButtonKind::Primary) {
+            // The picture of the page, moving, with the words of the page above it.
+            let stage = Rect::new(a.x, a.y, w, stage_h);
+            sc::ground(ui, stage);
+            self.step = self.step.min(film.len() - 1);
+            let frame = &film[self.step];
+            let open_lbl = format!("{} {} {}", tr("Open"), shown_display, if ui.state.rtl { "←" } else { "→" });
+            let obw = ui.button_width(&open_lbl).min(w * 0.6);
+            if crate::components::act::button(ui, "explain", ui.at(stage, w - obw - 12.0, obw, stage.y + 12.0, 32.0), &open_lbl, ButtonKind::Primary) {
                 open_view = Some(shown.clone());
             }
-            let hero_ask = format!("✦ {}", tr("Ask AI about this screen"));
-            let habw = super::button_width(ui, &hero_ask, 150.0);
-            if tx + obw + 10.0 + habw <= hero.w - 16.0
-                && ui.button(ui.at(hero, tx + obw + 10.0, habw, cta_y, 28.0), &hero_ask, ButtonKind::Normal)
-            {
-                ask_hero = true;
-            }
-
-            cy += hero.h + 16.0;
-
-            // --- RESPONSIVE BODY: balanced 2-column layout on desktop, 1-column on compact ---
-            let two_col = a.w >= 720.0;
-            let col_gap = 16.0;
-            let (left_x, left_w, right_x, right_w) = if two_col {
-                let lw = ((a.w - col_gap) * 0.56).floor();
-                let rw = a.w - col_gap - lw;
-                if ui.state.rtl {
-                    (a.x + rw + col_gap, lw, a.x, rw)
-                } else {
-                    (a.x, lw, a.x + lw + col_gap, rw)
-                }
-            } else {
-                (a.x, a.w, a.x, a.w)
-            };
-
-            // ================= LEFT COLUMN: Quick Start + Capabilities Grid =================
-            let mut ly = cy;
-
-            // A) Quick Start walkthrough card (1-2-3 steps + optional Tip callout).
-            if !steps.is_empty() {
-                ui.label(ui.at(Rect::new(left_x, ly, left_w, 20.0), 0.0, left_w, ly, 20.0), &tr("How to get started"), 13.0, Font::Bold, t.ink);
-                ly += 26.0;
-
-                let step_tw = (left_w - 64.0).max(100.0);
-                let step_hs: Vec<f32> = steps.iter().map(|s| ui.paragraph_height(step_tw, s, 12.5, Font::Regular).max(20.0)).collect();
-                let tip_h = tip.as_deref().map(|tp| ui.paragraph_height((left_w - 48.0).max(100.0), tp, 11.5, Font::Regular) + 24.0).unwrap_or(0.0);
-                let card_h = 26.0 + step_hs.iter().map(|h| h + 12.0).sum::<f32>() + if tip_h > 0.0 { tip_h + 6.0 } else { 0.0 };
-                let sc = Rect::new(left_x, ly, left_w, card_h);
-                ui.card(sc);
-                let mut sy = sc.y + 16.0;
-                for (i, (step_txt, &sh)) in steps.iter().zip(&step_hs).enumerate() {
-                    let badge = ui.at(sc, 16.0, 22.0, sy, 22.0);
-                    ui.canvas.fill_circle(badge.x + 11.0, badge.y + 11.0, 11.0, accent.with_alpha(if t.dark { 0.24 } else { 0.14 }));
-                    ui.canvas.stroke_circle(badge.x + 11.0, badge.y + 11.0, 10.5, 1.0, accent.with_alpha(0.45));
-                    ui.label_center(badge, &(i + 1).to_string(), 11.0, Font::Bold, accent);
-                    ui.paragraph(ui.at(sc, 48.0, step_tw, sy + 1.0, sh), step_txt, 12.5, Font::Regular, t.ink);
-                    sy += sh + 12.0;
-                }
-                if let Some(tp) = tip.as_deref() {
-                    let tr_w = (left_w - 32.0).max(100.0);
-                    let tip_r = Rect::new(sc.x + 16.0, sy + 2.0, tr_w, tip_h - 4.0);
-                    ui.canvas.fill_round_rect(tip_r, 8.0, accent.with_alpha(if t.dark { 0.15 } else { 0.075 }));
-                    let bar = ui.at(tip_r, 0.0, 3.0, tip_r.y + 5.0, (tip_r.h - 10.0).max(8.0));
-                    ui.canvas.fill_round_rect(bar, 1.5, accent);
-                    ui.paragraph(
-                        ui.at(tip_r, 12.0, (tip_r.w - 20.0).max(80.0), tip_r.y + 8.0, tip_h - 16.0),
-                        &format!("✦ {tp}"),
-                        11.5,
-                        Font::Regular,
-                        t.ink2,
-                    );
-                }
-                ly += sc.h + 18.0;
-            }
-
-            // B) Capabilities tile grid ("What you can do here") — crisp 2-col cards, calm newcomer cap.
-            if !actions.is_empty() {
-                let hdr_r = Rect::new(left_x, ly, left_w, 22.0);
-                let title_s = tr("What you can do here");
-                let htw = ui.text_width(&title_s, 13.0, Font::Bold);
-                ui.label(ui.at(hdr_r, 0.0, htw + 6.0, ly, 20.0), &title_s, 13.0, Font::Bold, t.ink);
-                let cnt_s = actions.len().to_string();
-                let cw = (ui.text_width(&cnt_s, 10.0, Font::Bold) + 14.0).max(24.0);
-                let cnt_r = ui.at(hdr_r, htw + 10.0, cw, ly + 1.0, 18.0);
-                ui.canvas.fill_round_rect(cnt_r, 9.0, t.wash);
-                ui.label_center(cnt_r, &cnt_s, 10.0, Font::Bold, t.muted);
-                ly += 28.0;
-
-                let cap_limit = if audience_idx == 0 && !show_all && actions.len() > 6 { 6 } else { actions.len() };
-                let visible = &actions[..cap_limit];
-                let tile_cols = if left_w >= 380.0 { 2usize } else { 1usize };
-                let tile_gap = 8.0;
-                let tile_w = (left_w - tile_gap * (tile_cols - 1) as f32) / tile_cols as f32;
-                let expert_mode = audience_idx == 2;
-                let tile_h = if expert_mode { 52.0 } else { 38.0 };
-
-                for row_chunk in visible.chunks(tile_cols) {
-                    let row_r = Rect::new(left_x, ly, left_w, tile_h);
-                    for (ci, act_str) in row_chunk.iter().enumerate() {
-                        let tx_off = ci as f32 * (tile_w + tile_gap);
-                        let tile = ui.at(row_r, tx_off, tile_w, ly, tile_h);
-                        ui.canvas.fill_round_rect(tile, 8.0, t.surface);
-                        ui.canvas.stroke_round_rect(tile, 8.0, 1.0, t.border.with_alpha(if t.dark { 0.48 } else { 0.68 }));
-                        // Leading check/dot emblem.
-                        let dot_box = ui.at(tile, 10.0, 18.0, tile.y + (tile.h - 18.0) * 0.5, 18.0);
-                        ui.canvas.fill_circle(dot_box.x + 9.0, dot_box.y + 9.0, 8.5, accent.with_alpha(if t.dark { 0.20 } else { 0.11 }));
-                        let dcx = dot_box.x + 9.0;
-                        let dcy = dot_box.y + 9.0;
-                        ui.canvas.polyline(&[(dcx - 3.0, dcy + 0.2), (dcx - 0.8, dcy + 2.4), (dcx + 3.2, dcy - 2.2)], 1.35, accent);
-
-                        let (lbl_part, cap_part) = split_action_cap(act_str);
-                        let inner_w = (tile.w - 44.0).max(24.0);
-                        if let Some(cap) = cap_part {
-                            let ltxt = explain_ellipsize(ui, lbl_part, inner_w, 11.5, Font::Medium);
-                            ui.label(ui.at(tile, 35.0, inner_w, tile.y + 8.0, 16.0), &ltxt, 11.5, Font::Medium, t.ink);
-                            let ctxt = explain_ellipsize(ui, cap, inner_w, 9.5, Font::Mono);
-                            ui.label(ui.at(tile, 35.0, inner_w, tile.y + 27.0, 14.0), &ctxt, 9.5, Font::Mono, t.muted);
-                        } else {
-                            let ltxt = explain_ellipsize(ui, lbl_part, inner_w, 12.0, Font::Medium);
-                            ui.label(ui.at(tile, 35.0, inner_w, tile.y + (tile.h - 16.0) * 0.5, 16.0), &ltxt, 12.0, Font::Medium, t.ink2);
-                        }
-                    }
-                    ly += tile_h + tile_gap;
-                }
-
-                if audience_idx == 0 && actions.len() > 6 {
-                    let toggle_lbl = if show_all {
-                        tr("Show fewer capabilities ▴")
-                    } else {
-                        trf("Show all {} capabilities ▾", &[&actions.len()])
-                    };
-                    let tbw = super::button_width(ui, &toggle_lbl, 150.0).min(left_w);
-                    if ui.button(ui.at(Rect::new(left_x, ly + 2.0, left_w, 28.0), 0.0, tbw, ly + 2.0, 28.0), &toggle_lbl, ButtonKind::Normal) {
-                        toggle_actions = true;
-                    }
-                    ly += 38.0;
-                }
-            }
-
-            // ================= RIGHT COLUMN: Key Concepts + Live Snapshot + Explore Next =================
-            let mut ry = if two_col { cy } else { ly + 12.0 };
-
-            // A) Key concepts / Words on this screen.
-            if !concepts.is_empty() {
-                ui.label(ui.at(Rect::new(right_x, ry, right_w, 20.0), 0.0, right_w, ry, 20.0), &tr("Key concepts"), 13.0, Font::Bold, t.ink);
-                ry += 26.0;
-                let inner_w = (right_w - 28.0).max(100.0);
-                for (term, meaning, formula) in &concepts {
-                    let mh = ui.paragraph_height(inner_w, meaning, 12.0, Font::Regular);
-                    let fh = if formula.is_empty() { 0.0 } else { 26.0 };
-                    let ch = 40.0 + mh + fh;
-                    let cc = Rect::new(right_x, ry, right_w, ch);
-                    ui.card(cc);
-                    // Tinted concept header pill.
-                    let pill_w = (ui.text_width(term, 11.0, Font::Bold) + 16.0).min(inner_w);
-                    let pr = ui.at(cc, 14.0, pill_w, cc.y + 10.0, 20.0);
-                    ui.canvas.fill_round_rect(pr, 6.0, accent.with_alpha(if t.dark { 0.22 } else { 0.11 }));
-                    let ttxt = explain_ellipsize(ui, term, pill_w - 12.0, 11.0, Font::Bold);
-                    ui.label_center(pr, &ttxt, 11.0, Font::Bold, accent);
-                    ui.paragraph(ui.at(cc, 14.0, inner_w, cc.y + 34.0, mh), meaning, 12.0, Font::Regular, t.ink2);
-                    if !formula.is_empty() {
-                        let fr = ui.at(cc, 14.0, inner_w, cc.y + 38.0 + mh, 20.0);
-                        ui.canvas.fill_round_rect(fr, 5.0, t.wash);
-                        let ftxt = explain_ellipsize(ui, formula, inner_w - 14.0, 11.0, Font::Mono);
-                        ui.label(ui.at(fr, 8.0, inner_w - 14.0, fr.y + 2.0, 16.0), &ftxt, 11.0, Font::Mono, t.ink);
-                    }
-                    ry += cc.h + 10.0;
-                }
-                ry += 8.0;
-            }
-
-            // B) Live telemetry snapshot ("On the screen now").
+            let mut chips = vec![(tr_dyn(group), Some(accent), String::new()), (state.clone(), Some(state_col), String::new())];
             if !now.is_empty() {
-                let live_col = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
-                let hdr = Rect::new(right_x, ry, right_w, 20.0);
-                let dot = ui.at(hdr, 0.0, 8.0, ry + 6.0, 8.0);
-                ui.canvas.fill_circle(dot.x + 4.0, dot.y + 4.0, 3.5, live_col);
-                ui.label(ui.at(hdr, 14.0, right_w - 14.0, ry, 20.0), &tr("On the screen now"), 13.0, Font::Bold, t.ink);
-                ry += 26.0;
-                let inner_w = (right_w - 28.0).max(100.0);
-                let nh = ui.paragraph_height(inner_w, &now, 12.0, Font::Regular);
-                let lc = Rect::new(right_x, ry, right_w, nh + 24.0);
-                ui.canvas.fill_round_rect(lc, 10.0, t.surface.mix(live_col, if t.dark { 0.08 } else { 0.04 }));
-                ui.canvas.stroke_round_rect(lc, 10.0, 1.0, live_col.with_alpha(if t.dark { 0.35 } else { 0.28 }));
-                ui.paragraph(ui.at(lc, 14.0, inner_w, lc.y + 12.0, nh), &now, 12.0, Font::Regular, t.ink2);
-                ry += lc.h + 16.0;
+                chips.push((tr("On the screen now"), None, now.clone()));
             }
-
-            // C) "Explore next" related screens stack for effortless discovery.
-            if !related.is_empty() {
-                ui.label(ui.at(Rect::new(right_x, ry, right_w, 20.0), 0.0, right_w, ry, 20.0), &tr("Explore next"), 13.0, Font::Bold, t.ink);
-                ry += 26.0;
-                for &rv in &related {
-                    let rm = super::meta().iter().find(|m| m.name == rv);
-                    let rgrp = rm.map(|m| m.group).unwrap_or("Learn");
-                    let rcol = explain_group_color(rgrp, t.series, t.dark);
-                    let rtitle = tr_dyn(crate::shell::sidebar::display_name(rv));
-                    let rhint = rm.map(|m| tr_dyn(m.hint)).unwrap_or_default();
-                    let rc = Rect::new(right_x, ry, right_w, 54.0);
-                    let hov = ui.hover(rc);
-                    ui.canvas.fill_round_rect(
-                        rc,
-                        9.0,
-                        if hov { t.surface.mix(rcol, if t.dark { 0.12 } else { 0.05 }) } else { t.surface },
-                    );
-                    ui.canvas.stroke_round_rect(
-                        rc,
-                        9.0,
-                        1.0,
-                        if hov { rcol.with_alpha(0.50) } else { t.border.with_alpha(if t.dark { 0.50 } else { 0.70 }) },
-                    );
-                    let ir = ui.at(rc, 11.0, 30.0, rc.y + 12.0, 30.0);
-                    ui.canvas.fill_round_rect(ir, 8.0, rcol.with_alpha(if t.dark { 0.22 } else { 0.11 }));
-                    crate::shell::icons::draw_for_view(ui, rv, ir.inset(7.0), rcol);
-
-                    let rtw = (rc.w - 76.0).max(40.0);
-                    let rt = explain_ellipsize(ui, &rtitle, rtw, 12.0, Font::Bold);
-                    ui.label(ui.at(rc, 49.0, rtw, rc.y + 9.0, 16.0), &rt, 12.0, Font::Bold, t.ink);
-                    let rs = explain_ellipsize(ui, &rhint, rtw, 10.5, Font::Regular);
-                    ui.label(ui.at(rc, 49.0, rtw, rc.y + 27.0, 15.0), &rs, 10.5, Font::Regular, t.muted);
-
-                    let ch_r = ui.at(rc, rc.w - 22.0, 12.0, rc.y + 21.0, 12.0);
-                    draw_explain_chevron(ui.canvas, ch_r, if hov { rcol } else { t.muted.with_alpha(0.55) }, ui.state.rtl);
-
-                    if hov {
-                        ui.set_cursor(Cursor::Hand);
+            sc::chips(ui, Rect::new(if ui.state.rtl { stage.x + obw + 12.0 } else { stage.x }, stage.y + 4.0, w - obw - 12.0, 40.0), 12.0, &chips);
+            // Its words: a press goes to what one means.
+            let (mut wx, mut wy) = (12.0f32, stage.y + 54.0);
+            for (i, (term, meaning, _)) in concepts.iter().enumerate() {
+                let pw = sc::pill_width(ui, term);
+                if wx + pw > w - 12.0 {
+                    (wx, wy) = (12.0, wy + 32.0);
+                    if wy + 28.0 > stage.y + stage_h * 0.4 {
+                        break;
                     }
-                    if ui.clicked(rc) | ui.a11y_control(modeldive_ui::a11y::Role::Button, rc, &rtitle, false) {
+                }
+                let b = ui.at(stage, wx, pw, wy, 28.0);
+                if sc::pill(ui, b, term, frame.word == Some(i)) {
+                    self.step = film.iter().position(|f| f.word == Some(i)).unwrap_or(0);
+                    self.player.stop();
+                }
+                ui.tooltip(b, meaning.clone());
+                wx += pw + 6.0;
+            }
+            let top = if concepts.is_empty() { wy } else { wy + 34.0 };
+            let foot = sc::caption(ui, stage, &frame.say, &frame.say, 14.0);
+            let hw = sc::chip_width(ui, &frame.head).min(w - 40.0);
+            let fw = if frame.formula.is_empty() { 0.0 } else { (ui.text_width(&frame.formula, 11.5, Font::Mono) + 20.0).min(w - hw - 48.0) };
+            let row = Rect::new(stage.x + (w - hw - if fw > 40.0 { fw + 8.0 } else { 0.0 }) / 2.0, foot.y - 32.0, hw + if fw > 40.0 { fw + 8.0 } else { 0.0 }, 24.0);
+            sc::chip(ui, ui.at(row, 0.0, hw, row.y, 24.0), &frame.head, Some(accent));
+            if fw > 40.0 {
+                let f = ui.at(row, hw + 8.0, fw, row.y, 24.0);
+                ui.canvas.fill_round_rect(f, 6.0, t.wash);
+                ui.label(f.pad(10.0, 0.0, 6.0, 0.0), &frame.formula, 11.5, Font::Mono, t.ink);
+                ui.tooltip(f, frame.formula.clone());
+            }
+            let art = Rect::new(stage.x + 24.0, top, w - 48.0, row.y - top - 14.0);
+            if art.h > 40.0 {
+                let moving = !ui.state.reduced_motion && ui.input.time > 0.0 && (self.player.playing || ui.hover(stage));
+                let at = moving.then_some(ui.input.time as f32);
+                crate::components::emblem::large(ui, art, &shown, at);
+                if moving {
+                    ui.state.animating = true;
+                }
+            }
+            let names: Vec<String> = film.iter().map(|f| f.head.clone()).collect();
+            let mut step = self.step;
+            self.player.bar(ui, Rect::new(a.x, stage.bottom() + 6.0, w, 40.0), id("explain-film"), &mut step, film.len(), [10.0, 6.5, 4.0], accent, &|k| names.get(k).cloned().unwrap_or_default());
+            self.step = step;
+            let mut cy = stage.bottom() + 54.0;
+
+            if !actions.is_empty() {
+                ui.label(ui.at(a, 0.0, w, cy, 20.0), &format!("{head} · {}", crate::lang::digits(&actions.len().to_string())), 12.5, Font::Bold, t.ink2);
+                cy += 26.0;
+                for (s, (x, y, cw)) in actions.iter().zip(&places) {
+                    let (label, cap) = split_action_cap(s);
+                    let b = ui.at(a, *x, *cw, cy + y, 28.0);
+                    ui.canvas.fill_round_rect(b, 14.0, t.surface);
+                    ui.canvas.stroke_round_rect(b, 14.0, 1.0, accent.with_alpha(0.35));
+                    let d = ui.at(b, 11.0, 8.0, b.y + 10.0, 8.0);
+                    ui.canvas.fill_circle(d.x + 4.0, d.y + 4.0, 3.5, accent);
+                    ui.label(ui.at(b, 25.0, cw - 32.0, b.y, b.h), label, 12.0, Font::Medium, t.ink);
+                    if let Some(c) = cap {
+                        ui.tooltip(b, crate::util::ltr(c.to_string()));
+                    }
+                }
+                if let Some(l) = &toggle {
+                    toggle_actions |= ui.button(ui.at(a, toggle_at.0, toggle_w, cy + toggle_at.1, 28.0), l, ButtonKind::Ghost);
+                }
+                cy += do_h - 26.0;
+            }
+            if !related.is_empty() {
+                ui.label(ui.at(a, 0.0, w, cy, 20.0), &tr("Explore next"), 12.5, Font::Bold, t.ink2);
+                cy += 26.0;
+                let rw = (w - 10.0 * (next_cols - 1) as f32) / next_cols as f32;
+                for (i, rv) in related.iter().enumerate() {
+                    let meta = super::meta().iter().find(|m| m.name == *rv);
+                    let col = explain_group_color(meta.map_or("Learn", |m| m.group), t.series, t.dark);
+                    let name = tr_dyn(crate::shell::sidebar::display_name(rv));
+                    let b = ui.at(a, (i % next_cols) as f32 * (rw + 10.0), rw, cy + (i / next_cols) as f32 * 50.0, 42.0);
+                    let hot = ui.hover(b);
+                    ui.canvas.fill_round_rect(b, 10.0, if hot { t.surface.mix(col, 0.10) } else { t.surface });
+                    ui.canvas.stroke_round_rect(b, 10.0, 1.0, col.with_alpha(if hot { 0.7 } else { 0.25 }));
+                    let ir = ui.at(b, 8.0, 26.0, b.y + 8.0, 26.0);
+                    ui.canvas.fill_round_rect(ir, 7.0, col.with_alpha(0.14));
+                    crate::shell::icons::draw_for_view(ui, rv, ir.inset(5.0), col);
+                    ui.label(ui.at(b, 44.0, rw - 70.0, b.y, b.h), &name, 13.0, Font::Medium, t.ink);
+                    draw_explain_chevron(ui.canvas, ui.at(b, rw - 22.0, 12.0, b.y + 15.0, 12.0), if hot { col } else { t.muted }, ui.state.rtl);
+                    if hot {
+                        ui.set_cursor(Cursor::Hand);
+                        ui.tooltip(b, meta.map(|m| tr_dyn(m.hint)).unwrap_or_default());
+                    }
+                    if ui.clicked(b) | ui.a11y_control(modeldive_ui::a11y::Role::Button, b, &name, false) {
                         picked_view = Some(rv.to_string());
                     }
-                    ry += rc.h + 8.0;
                 }
+                cy += next_h - 26.0;
             }
-
-            ly.max(ry) + 20.0 - a.y
+            cy + 4.0 - a.y
         });
 
         if toggle_actions {
@@ -1069,13 +813,16 @@ impl View for Explain {
         if let Some(v) = open_view {
             ctx.go = Some(crate::workspace::Target { view: v, ..Default::default() });
         }
-        if ask_hero {
-            ctx.ask_draft = Some((
-                trf("Explain the {} screen to a {} in plain words.", &[&shown_display, &tr(AUDIENCES[self.audience]).to_lowercase()]),
-                Some((tr("Explain this screen"), full_text)),
-            ));
-        }
     }
+}
+
+/// One moment of the film about a page: a short name, what is said, and for a word of the page
+/// its formula and its place among the words.
+struct Frame {
+    head: String,
+    say: String,
+    formula: String,
+    word: Option<usize>,
 }
 
 /// What a step's answer says, in a few sentences.

@@ -21025,3 +21025,227 @@ Word length k	Tamanho da palavra k
 {} takes at most {} letters of A, C, G and T	{} aceita no máximo {} letras A, C, G e T
 Show this page flat	Mostrar esta página plana
 Show this page in space	Mostrar esta página no espaço
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	Redução 1×1, 3×3, expansão 1×1, com um atalho: ResNet-50 e mais profundas.
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	Convolução transposta 2×2 para dobrar o tamanho, concatena o atalho da etapa de descida e depois duas convoluções 3×3.
+3-D Gaussian splats	Splats gaussianos 3D
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	Convolução depthwise 7×7, LayerNorm, um MLP invertido (×4) e escala de camada: uma CNN com hábitos de transformer.
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	Uma convolução 1×1 que dá pontuações de classe para cada pixel (segmentação semântica, máscaras, profundidade com classes = 1).
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	Um grafo dirigido de variáveis com uma tabela de probabilidade condicional por nó; os parâmetros crescem com o número de pais.
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	Uma distribuição sobre funções dada por um kernel; pontos indutores permitem usá-la em grande escala. Prevê uma média e uma variância.
+A learned vector per position added to each token. Fixes the longest context at training time.	Um vetor aprendido por posição, somado a cada token. Fixa o maior contexto já no treinamento.
+A lighter gated recurrent cell (update and reset gates).	Uma célula recorrente com portas mais leve (portas de atualização e de reinício).
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	Um mapa linear alimenta neurônios cujo potencial vaza e que disparam pulsos ao longo dos passos; treinado com um gradiente substituto.
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	Uma recorrência de atenção linear (mistura no tempo) e uma mistura de canais com porta: treina em paralelo como um transformer e roda como uma RNN. A contagem segue o RWKV-4; v5-v7 acrescentam pequenos misturadores LoRA.
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	Uma cabeça de política (logits ou médias das ações) e uma cabeça de valor em MLPs separados, como no Stable-Baselines3.
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	Uma célula recorrente com portas de entrada, esquecimento e saída: guarda a memória em sequências longas.
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	Uma cena feita de muitas gaussianas 3D (posição, escala, rotação, opacidade, cor em harmônicos esféricos), rasterizadas de forma diferenciável. Os parâmetros são a cena.
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	Um segundo codificador treinado ao lado do principal (a torre de texto do CLIP, um modelo de busca de duas torres). Conta como um transformer próprio; o fluxo principal passa sem mudança.
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	Uma pequena LSTM de rótulos e uma rede conjunta que pontua cada par (quadro, rótulo); funciona em streaming naturalmente.
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	Uma rede pequena transforma um código de tarefa z nos pesos de uma camada linear; o que se treina são os parâmetros da hiper-rede.
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	Uma ReLU suave (x vezes a distribuição normal acumulada): o padrão em BERT, GPT-2 e ViT.
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	Uma política gaussiana comprimida e duas redes Q (usa-se a menor), com um bônus de entropia.
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	Um bloco transformer sobre patches latentes cujas normas são moduladas pelo passo de tempo e pela classe (seis vetores de deslocamento, escala e porta).
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	Um transformer de mão dupla entre os tokens do prompt e os da imagem, depois ampliação e um MLP por máscara. A contagem é aproximada.
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	Uma torre de usuário e uma torre de item geram um embedding de cada lado; a pontuação é o produto escalar deles, então os itens podem ser pré-calculados e pesquisados.
+Absolute positions (learned)	Posições absolutas (aprendidas)
+Actor-critic heads (PPO / A2C)	Cabeças ator-crítico (PPO / A2C)
+Average pool 2-D	Pooling médio 2D
+Averages each channel over the whole picture: one number per channel for the classifier.	Tira a média de cada canal sobre a imagem inteira: um número por canal para o classificador.
+Averages each k×k window.	Tira a média de cada janela k×k.
+BatchNorm 2-D	BatchNorm 2D
+Bayesian network (discrete)	Rede bayesiana (discreta)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	Autoatenção bidirecional e depois um MLP (BERT, ViT, codificador do Whisper). As mesmas opções da camada de decodificador, sem a máscara causal e sem o cache.
+CTC head	Cabeça CTC
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	Autoatenção causal e depois um MLP, cada um com uma norma e um residual. kv_heads = cabeças (ou 0) é MHA, 1 é MQA, no meio GQA; window > 0 é atenção de janela deslizante; glu = 1 é SwiGLU; experts > 1 é uma mistura de especialistas com roteamento top_k; diff = 1 é atenção diferencial; flash = 1 não guarda a matriz de atenção para a passagem para trás.
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	Autoatenção causal, atenção à saída de um codificador (mem posições) e depois um MLP: o decodificador do T5, do BART e do Whisper.
+Classical	Clássicos
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	Concatena um nó com a média dos vizinhos (amostrados); funciona em grafos enormes.
+Conv 1-D	Convolução 1D
+Conv 2-D	Convolução 2D
+ConvNeXt block	Bloco ConvNeXt
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	Contagens de sequências de palavras com suavização e recuo. Os parâmetros são os n-gramas guardados (kept).
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	Corta uma série em patches sobrepostos e transforma cada um em um token para um transformer.
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	Corta a imagem em quadrados de patch×patch e projeta cada um em um vetor; acrescenta um token de classe e posições aprendidas.
+DETR decoder (object queries)	Decodificador DETR (consultas de objetos)
+Decision-transformer embedding	Embedding do Decision Transformer
+Decoder layer with cross-attention	Camada de decodificador com atenção cruzada
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	Árvores profundas sobre amostras bootstrap e subconjuntos aleatórios de características, com a média de todas. Contadas na profundidade completa (florestas podadas são menores).
+Dense	Densas
+DiT block (adaLN-Zero)	Bloco DiT (adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	Camada lógica diferenciável (neurossimbólica)
+Diffusion UNet residual block	Bloco residual de UNet de difusão
+Diffusion timestep embedding	Embedding do passo de tempo da difusão
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	Convoluções dilatadas residuais com várias dilatações, somadas: o jeito do vocoder de ouvir padrões curtos e longos.
+Duration predictor (TTS)	Previsor de duração (TTS)
+E(n)-equivariant layer (EGNN)	Camada equivariante E(n) (EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	Cada ponto é uma linha e o traço grosso é a média. O número é a perda: a surpresa em cada pedaço de palavra, 0 quando todos foram previstos.
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	Cada nó tira a média dos vizinhos (normalizada pelo grau) e aplica um mapa linear compartilhado.
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	Cada unidade aprende qual de 16 portas lógicas de duas entradas ela deve ser, sobre um par aleatório de entradas; depois do treinamento, vira lógica pura.
+Energy head (scalar)	Cabeça de energia (escalar)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	Cada aresta leva um spline 1D aprendido em vez de um peso; os nós só somam. grid + order coeficientes por aresta.
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	Expande com 1×1, depthwise k×k, squeeze-excite, projeta de volta com 1×1; há atalho quando a forma se mantém.
+Filters sliding along time (audio, sequences, TCNs).	Filtros que deslizam ao longo do tempo (áudio, sequências, TCNs).
+Flatten	Achatar
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	Para cada célula da grade e cada âncora: uma caixa (x, y, w, h), uma pontuação de objeto e pontuações de classe.
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	Latente gaussiano (reparametrização do VAE)
+Gaussian process (sparse, inducing points)	Processo gaussiano (esparso, pontos indutores)
+Generative	Generativos
+Gradient-boosted trees	Árvores com gradient boosting
+Graph attention (GAT)	Atenção em grafos (GAT)
+Graph convolution (GCN)	Convolução em grafos (GCN)
+Graph isomorphism layer (GIN)	Camada de isomorfismo de grafos (GIN)
+Graph readout (mean/sum)	Leitura do grafo (média/soma)
+GraphSAGE layer	Camada GraphSAGE
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, SiLU, convolução 3×3, mais o embedding do passo de tempo, duas vezes, com um atalho.
+HiFi-GAN multi-receptive-field block	Bloco de múltiplos campos receptivos do HiFi-GAN
+Hidden Markov model	Modelo oculto de Markov
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	Estados ocultos com probabilidades de transição e emissão; ajustado com Baum-Welch (EM), decodificado com Viterbi.
+Hypernetwork-generated linear	Linear gerada por hiper-rede
+KAN layer (learned splines)	Camada KAN (splines aprendidos)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	Mantém só o vetor do último passo (classificação de sequências, previsão a partir de um codificador).
+Keeps the largest value in each k×k window: halves the picture with stride 2.	Mantém o maior valor de cada janela k×k: reduz a imagem pela metade com stride 2.
+Keypoint heat-map head	Cabeça de mapas de calor de pontos-chave
+L2 normalise	Normalização L2
+LSTM	LSTM
+Language-model head	Cabeça de modelo de linguagem
+Last time step	Último passo de tempo
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	Consultas de objetos aprendidas prestam atenção às características da imagem; cada uma prevê uma classe (ou nada) e uma caixa, emparelhadas uma a uma com os alvos.
+Learned upsampling in time (vocoders go from frames to samples).	Ampliação aprendida no tempo (os vocoders vão de quadros a amostras).
+Learned upsampling: each input pixel paints a k×k patch of the output.	Ampliação aprendida: cada pixel de entrada pinta um patch k×k da saída.
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	Permite que cada pixel preste atenção aos outros e aos tokens do codificador de texto (largura ctx), com um MLP GEGLU.
+Linear (dense)	Linear (densa)
+Linear model / SVM	Modelo linear / SVM
+Linear-chain CRF	CRF de cadeia linear
+Liquid time-constant cell	Célula de constante de tempo líquida
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	Busca um vetor aprendido por id de token. Embeddings atados compartilham esta tabela com a cabeça de saída.
+MBConv (EfficientNet / MobileNetV2)	MBConv (EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (espaço de estados seletivo)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	Muitas árvores rasas, cada uma ajustada aos erros das anteriores. Contam-se os valores das folhas mais as características e os limiares de divisão. Treinado por boosting, não por descida do gradiente.
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	Leva um ponto 3D codificado (e a direção da vista) a densidade e cor; a renderização volumétrica ao longo dos raios dá os pixels.
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	Leva as características de outra torre (patches de imagem, quadros de áudio) ao tamanho oculto do modelo de linguagem.
+Matrix factorisation	Fatoração de matrizes
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	LSTM com memória matricial e portas exponenciais, como bloco com projeção para cima antes. A contagem de parâmetros é aproximada (projeções diagonais em blocos).
+Max pool 2-D	Max pooling 2D
+Mean and standard deviation over time: one fixed-size vector per utterance.	Média e desvio padrão no tempo: um vetor de tamanho fixo por fala.
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	As mensagens usam distâncias, e as coordenadas mudam ao longo das posições relativas: girar ou deslocar uma molécula não muda a resposta.
+Modality projector (MLP)	Projetor de modalidade (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	Multiplica a última dimensão por uma matriz aprendida e soma um viés: a cabeça de classificação, regressão ou política.
+NeRF MLP (positional encoding)	MLP do NeRF (codificação posicional)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	Os vizinhos são ponderados por atenção aprendida, com várias cabeças concatenadas ou em média.
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	Neurônios como EDOs cuja constante de tempo depende da entrada; cada sinapse tem peso, centro, largura e potencial de reversão.
+Norm	Normalização
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	Normaliza cada canal sobre o lote; guarda estatísticas móveis para a inferência. Precisa de lotes de tamanho razoável.
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	Normaliza cada vetor para média zero e variância um, depois aplica uma escala e um viés aprendidos. Pre-norm (antes de cada subcamada) treina com mais estabilidade do que post-norm.
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	Normaliza grupos de canais por exemplo: não depende do tamanho do lote (UNets de difusão, detecção).
+Novel	Novidades
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	Um número por entrada: baixo para dados prováveis. Treinado com divergência contrastiva ou amostras de Langevin.
+One vector and bias per user and per item; the rating is their dot product plus biases.	Um vetor e um viés por usuário e por item; a nota é o produto escalar deles mais os vieses.
+One vector for the whole graph (graph classification, molecule properties).	Um vetor para o grafo inteiro (classificação de grafos, propriedades de moléculas).
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	Um vetor para a sequência inteira: o token de classe (mode 0) ou a média (mode 1).
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	Um peso por característica e por classe: regressão logística com perda logarítmica, SVM linear com perda hinge.
+Patch embedding (+ class token, positions)	Embedding de patches (+ token de classe, posições)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	Pontuações por passo sobre o alfabeto mais um branco; a perda CTC soma todos os alinhamentos, então não são necessários rótulos por quadro (ASR, OCR).
+Picture columns to a sequence	Colunas da imagem em sequência
+Pool tokens (mean / class token)	Agrupar tokens (média / token de classe)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	Prevê quantos quadros dura cada fonema; o regulador de comprimento os repete.
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	Projeta cada posição em pontuações sobre o vocabulário. tied = 1 reutiliza a tabela de embeddings (sem pesos novos).
+Promptable mask decoder (SAM-style)	Decodificador de máscaras com prompt (estilo SAM)
+RL	RL
+RMSNorm	RMSNorm
+RNN-T predictor + joint	Preditor + rede conjunta do RNN-T
+RWKV layer (time-mix + channel-mix)	Camada RWKV (mistura no tempo + mistura de canais)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	Lê um mapa de características coluna por coluna: a largura vira tempo (reconhecimento de texto, espectrogramas).
+Regularisation	Regularização
+Repeats each pixel 2×2; usually followed by a conv.	Repete cada pixel 2×2; em geral vem seguida de uma convolução.
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	Troca a atenção por um scan seletivo de espaço de estados: linear no comprimento da sequência, com um estado de tamanho fixo em vez de um cache que cresce.
+ResNet basic block	Bloco básico da ResNet
+ResNet bottleneck block	Bloco de gargalo da ResNet
+Reshape to a picture	Remodelar em imagem
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	O retorno restante, o estado e a ação de cada passo viram três tokens com um embedding do passo de tempo; um transformer causal prevê a próxima ação.
+SAC policy + twin Q	Política SAC + duas Q
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	Escala cada vetor pela sua raiz da média dos quadrados: sem média e sem viés. Mais barato que o LayerNorm e padrão nos modelos do tipo Llama.
+Science	Ciência
+Second tower (text or image encoder)	Segunda torre (codificador de texto ou imagem)
+Segmentation head (per-pixel classes)	Cabeça de segmentação (classes por pixel)
+Sequence	Sequência
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	Uma atenção sequencial escolhe quais características cada passo olha (máscaras esparsas), dando a importância de cada característica por linha. A contagem é aproximada (transformadores de características GLU).
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	Transformada de Fourier de curto prazo, um banco de filtros mel e um logaritmo: amostras → mels × quadros. Sem pesos.
+SiLU / Swish	SiLU / Swish
+Sigmoid	Sigmoide
+Simple RNN (Elman)	RNN simples (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	Características senoidais do nível de ruído passam por um pequeno MLP e são somadas dentro de cada bloco residual. A imagem passa sem mudança.
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	Desliza filtros k×k aprendidos sobre uma imagem. groups = canais é depthwise; dil > 1 é dilatada (atrous).
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	Troca cada vetor latente pelo mais próximo de K códigos aprendidos (gradiente direto, perda de compromisso).
+Spatial transformer (self + cross attention)	Transformer espacial (autoatenção + atenção cruzada)
+Spiking layer (leaky integrate-and-fire)	Camada de pulsos (integra e dispara com vazamento)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	Divide os canais em média e log-variância e amostra z = média + desvio × ruído; o termo KL o mantém perto de uma normal.
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	Comprime para (-1, 1): derivadas suaves para redes informadas pela física e políticas pequenas.
+Squashes to (0, 1): a probability for one yes/no output.	Comprime para (0, 1): uma probabilidade para uma saída de sim ou não.
+Statistics pooling (speaker)	Pooling estatístico (falante)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	Soma os vizinhos com um peso próprio aprendido e depois aplica um MLP: tão expressiva quanto o teste de Weisfeiler-Lehman.
+Swap channels and time	Trocar canais e tempo
+Swin stage (window attention + merge)	Estágio Swin (atenção por janelas + fusão)
+TabNet decision steps	Passos de decisão do TabNet
+Tanh	Tanh
+Temporal conv block (dilated, causal)	Bloco convolucional temporal (dilatado, causal)
+Time-series patching (PatchTST)	Séries temporais em patches (PatchTST)
+Transformer decoder layer	Camada de decodificador transformer
+Transformer encoder layer	Camada de codificador transformer
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	Camadas transformer com atenção dentro de janelas deslocadas e depois fusão de patches (4 tokens → 1, largura ×2). A contagem deixa de fora as pequenas tabelas de posição relativa.
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	Pontuações de transição entre etiquetas; o treinamento maximiza a verossimilhança da sequência inteira, e a decodificação é Viterbi.
+Transposed conv 1-D	Convolução transposta 1D
+Transposed conv 2-D	Convolução transposta 2D
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	Convoluções transpostas ampliam as características até um mapa de calor por articulação; o pico é o ponto-chave.
+Turns a vector into channels × height × width (a GAN generator's first step).	Transforma um vetor em canais × altura × largura (o primeiro passo do gerador de uma GAN).
+Turns any shape into one long vector.	Transforma qualquer forma em um único vetor longo.
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	Duas convoluções 3×3 (BatchNorm, ReLU) e depois um max pooling 2×2; a saída das convoluções é guardada para o atalho até a etapa de subida correspondente.
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	Duas convoluções 3×3 com BatchNorm e uma conexão de atalho (uma projeção 1×1 quando o tamanho muda). Permite treinar redes muito profundas.
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	Duas convoluções causais dilatadas com um atalho; empilhadas com dilatações 1, 2, 4… enxergam bem longe para trás a baixo custo.
+Two-tower retrieval model	Modelo de busca de duas torres
+UNet down step	Etapa de descida da UNet
+UNet up step (with skip)	Etapa de subida da UNet (com atalho)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	Vetores de comprimento um, de modo que um produto escalar é uma similaridade de cosseno (busca, aprendizado contrastivo).
+Upsample ×2 (nearest)	Ampliar ×2 (vizinho mais próximo)
+Vector-quantised codebook	Livro de códigos com quantização vetorial
+YOLO detection head	Cabeça de detecção YOLO
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	Zera uma fração aleatória p dos valores durante o treinamento: menos overfitting com poucos dados. Em geral fica desligado em pré-treinamentos grandes.
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[canais, tempo] ↔ [tempo, canais], entre convoluções e camadas transformer.
+actions	ações
+anchors	âncoras
+classes	classes
+codes	códigos
+count	contagem
+depth	profundidade
+expand	expansão
+grid	grade
+groups	grupos
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): a recorrência mais simples; os gradientes somem em trechos longos.
+hidden	oculto
+items	itens
+joints	articulações
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	k centroides; cada linha pertence ao mais próximo. Ajustado alternando atribuição e média.
+k-means clustering	Agrupamento k-médias
+masks	máscaras
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x). Barata e robusta; as unidades podem morrer (ficar em zero) com uma taxa de aprendizagem alta.
+mode	modo
+n-gram language model	Modelo de linguagem de n-gramas
+order	ordem
+outputs	saídas
+parents	pais
+queries	consultas
+segments	segmentos
+shared	compartilhado
+states	estados
+stride	passo (stride)
+symbols	símbolos
+tied	atados
+units	unidades
+users	usuários
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x vezes sigmoide(x): suave, usada na EfficientNet, nas UNets de difusão e no SwiGLU.
+xLSTM (mLSTM) block	Bloco xLSTM (mLSTM)
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	Elo por enquanto · {} votos. Bradley–Terry precisa de vitórias e derrotas de cada lado.

@@ -430,6 +430,49 @@ impl View for Eval {
                 }
             }
         }
+        // The run as a picture: every example a tile, green where the model was right, in the
+        // order they were asked. They fill in while the run goes; the newest one rings.
+        let seen: Vec<Json> = l.models.get(self.shown).map(|m| m.1.clone()).unwrap_or_default();
+        let mut jump = None;
+        let rest = if task != Task::Perplexity && !seen.is_empty() && rest.h > 380.0 {
+            let (wall, rest) = rest.take_top((rest.h - 230.0).clamp(96.0, 520.0));
+            let wall = wall.pad(0.0, 0.0, 0.0, 10.0);
+            crate::components::stagecraft::ground(ui, wall);
+            let room = wall.inset(12.0);
+            let total = l.total.max(seen.len()).max(1);
+            let mut side = (room.w * room.h / total as f32).sqrt().clamp(5.0, 90.0).floor();
+            while ((room.w / side).floor() * (room.h / side).floor()) < total as f32 && side > 3.0 {
+                side -= 1.0;
+            }
+            let per = ((room.w / side).floor() as usize).max(1);
+            let lines = total.div_ceil(per);
+            let (x0, y0) = ((room.w - per.min(total) as f32 * side) / 2.0, room.y + (room.h - lines as f32 * side).max(0.0) / 2.0);
+            let pulse = (ui.input.time * 2.4).fract() as f32;
+            for k in 0..total {
+                let cell = ui.at(room, x0 + (k % per) as f32 * side, side - 2.0, y0 + (k / per) as f32 * side, side - 2.0);
+                let Some(r) = seen.get(k) else {
+                    ui.canvas.fill_round_rect(cell, (side / 4.0).min(5.0), t.track.with_alpha(0.6));
+                    continue;
+                };
+                let right = r.get("correct").and_then(Json::as_bool) == Some(true);
+                let c = if right { t.good } else { t.critical };
+                ui.canvas.fill_round_rect(cell, (side / 4.0).min(5.0), c.with_alpha(if right { 0.75 } else { 0.9 }));
+                if running && k + 1 == seen.len() {
+                    ui.canvas.stroke_round_rect(Rect::new(cell.x - 2.0 - 4.0 * pulse, cell.y - 2.0 - 4.0 * pulse, cell.w + 4.0 + 8.0 * pulse, cell.h + 4.0 + 8.0 * pulse), 6.0, 1.5, c.with_alpha(0.8 * (1.0 - pulse)));
+                    ui.state.animating = true;
+                }
+                if ui.hover(cell) {
+                    ui.canvas.stroke_round_rect(cell, (side / 4.0).min(5.0), 1.6, t.ink);
+                    ui.tooltip(cell, format!("{} · {}", k + 1, s(r, "prompt").replace('\n', " ").chars().take(120).collect::<String>()));
+                    if ui.clicked(cell) {
+                        jump = Some(k);
+                    }
+                }
+            }
+            rest
+        } else {
+            rest
+        };
         // Hand-offs once a run is done.
         let (acts, rest) = rest.take_top(40.0);
         if let Some(Ok(res)) = &finished {
@@ -486,7 +529,7 @@ impl View for Eval {
             }
         };
         let ev = self.table.draw(ui, ctx, "eval-rows", rest.inset(6.0), &cols, rows.len(), 28.0, &cell, None);
-        if let (Some(i), Some(Ok(res))) = (ev.activated, &finished) {
+        if let (Some(i), Some(Ok(res))) = (ev.activated.or(jump), &finished) {
             let rec = arr(res, "models").get(self.shown).map(|m| s(m, "record").to_string()).unwrap_or_default();
             ctx.open_in("Failures", crate::workspace::Target::new().action("open", obj! { "run" => rec, "row" => i }));
         }

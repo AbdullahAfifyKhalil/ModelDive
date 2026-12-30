@@ -6,14 +6,14 @@ use std::sync::Arc;
 
 use modeldive_core::{obj, Json};
 use modeldive_ui::canvas::Rect;
-use modeldive_ui::charts;
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::media::loading;
 use super::probe::{need_probe, Probe};
 use super::{header, ActionSpec, View};
 use crate::components::table::{Column, Table, Value};
-use crate::components::{act, segmented_strip, stat};
+use crate::components::stagecraft::{caption, chip, chip_width, ground, Player};
+use crate::components::{act, segmented_strip};
 use crate::lang::{mark, tr, trf};
 use crate::{util, Ctx, ModelKind};
 
@@ -143,6 +143,52 @@ pub struct Tokenizer {
     table: Table,
     cost_table: Table,
     sync: crate::workspace::PromptSync,
+    /// The cut, piece by piece: the walk along the pieces, and where a new cut starts to differ.
+    player: Player,
+    step: usize,
+    recut: Option<usize>,
+}
+
+/// How long the walk stays on one piece, at the three speeds.
+const PIECE_SECS: [f64; 3] = [0.5, 0.22, 0.09];
+
+/// A row of values as one shape: an area under a line, a dot on each value, the largest marked
+/// with its figure. `name` labels a place, `tip` is what pointing at it says.
+fn shape(ui: &mut Ui, r: Rect, values: &[f32], name: &dyn Fn(usize) -> String, tip: &dyn Fn(usize) -> String) {
+    let t = ui.theme.clone();
+    let n = values.len();
+    if n < 2 || r.h < 50.0 {
+        return;
+    }
+    let most = values.iter().fold(1e-9f32, |a, v| a.max(*v));
+    let best = (0..n).max_by(|a, b| values[*a].total_cmp(&values[*b])).unwrap_or(0);
+    let plot = r.pad(8.0, 24.0, 8.0, 20.0);
+    let step = plot.w / (n - 1) as f32;
+    let rtl = ui.state.rtl;
+    let x = |i: usize| if rtl { plot.right() - step * i as f32 } else { plot.x + step * i as f32 };
+    let pts: Vec<(f32, f32)> = (0..n).map(|i| (x(i), plot.bottom() - values[i] / most * plot.h)).collect();
+    let mut ordered = pts.clone();
+    ordered.sort_by(|a, b| a.0.total_cmp(&b.0));
+    ui.canvas.fill_under(&ordered, plot.bottom(), t.series.with_alpha(0.16));
+    ui.canvas.polyline(&ordered, 2.0, t.series);
+    ui.canvas.line(plot.x, plot.bottom(), plot.right(), plot.bottom(), 1.0, t.grid);
+    let every = ((34.0 / step).ceil() as usize).max(1);
+    for i in 0..n {
+        ui.canvas.fill_circle(pts[i].0, pts[i].1, if i == best { 5.0 } else { 3.0 }, if i == best { t.series_strong } else { t.series });
+        if i % every == 0 || i == best {
+            ui.label_center(Rect::new(pts[i].0 - 24.0, plot.bottom() + 4.0, 48.0, 15.0), &name(i), 10.5, if i == best { Font::Bold } else { Font::Regular }, if i == best { t.ink } else { t.muted });
+        }
+        let col = Rect::new(pts[i].0 - step / 2.0, r.y, step, r.h);
+        if ui.hover(col) {
+            ui.canvas.fill_rect(Rect::new(pts[i].0 - 0.5, plot.y, 1.0, plot.h), t.axis.with_alpha(0.5));
+            ui.tip_here(tip(i));
+        }
+    }
+    let figure = crate::lang::quantity(&util::thousands(values[best] as u64));
+    let w = ui.text_width(&figure, 11.5, Font::Bold) + 14.0;
+    let tag = Rect::new((pts[best].0 - w / 2.0).clamp(r.x, r.right() - w), (pts[best].1 - 27.0).max(r.y), w, 20.0);
+    ui.canvas.fill_round_rect(tag, 10.0, t.series_strong);
+    ui.label_center(tag, &figure, 11.5, Font::Bold, t.page);
 }
 
 /// The bytes of a token in the model's own table, as "D9 85": the table writes one as `<0xD9>`, or
@@ -162,7 +208,9 @@ impl Tokenizer {
         if self.text == self.last && !self.ids.is_empty() {
             return;
         }
-        self.ids = cut.encode(&self.text);
+        let ids = cut.encode(&self.text);
+        self.recut = Some(ids.iter().zip(&self.ids).take_while(|(a, b)| a == b).count());
+        self.ids = ids;
         self.pieces = self.ids.iter().map(|&i| cut.piece(i)).collect();
         self.back = cut.back(&self.ids);
         self.last = self.text.clone();
@@ -171,60 +219,125 @@ impl Tokenizer {
 
     fn pieces(&mut self, ui: &mut Ui, ctx: &mut Ctx, area: Rect, cut: &Cut) {
         let t = ui.theme.clone();
-        let input = Rect::new(area.x, area.y, area.w, 84.0f32.min(area.h * 0.3));
+        let now = ui.input.time;
+        let input = Rect::new(area.x, area.y, area.w, 56.0f32.min(area.h * 0.25));
         act::text_area(ui, "encode", id("tok-text"), input, &mut self.text, &tr("Text to cut into tokens"));
         self.sync.push(&mut ctx.ws, &self.text);
+        let n = self.ids.len();
+        // A new cut is walked piece by piece, from the first piece that changed.
+        if let Some(from) = self.recut.take() {
+            self.step = from.min(n.saturating_sub(1));
+            if n == 0 || from >= n || !self.player.play(now) {
+                self.step = n.saturating_sub(1);
+                self.player.stop();
+            }
+        }
         let chars = self.text.chars().count();
-        let (row, _) = area.pad(0.0, input.h + 12.0, 0.0, 0.0).take_top(50.0);
-        let (copy, row) = ui.trail(row, 120.0);
-        if act::button(ui, "ids", Rect::new(copy.x + 8.0, copy.y + 8.0, 112.0, 28.0), &tr("Copy ids"), ButtonKind::Normal) {
+        let same = whole(&self.text, &self.back);
+        let (bar, stage) = area.pad(0.0, input.h + 10.0, 0.0, 0.0).take_bottom(46.0);
+        let stage = Rect::new(stage.x, stage.y, stage.w, (stage.h - 6.0).max(60.0));
+        ground(ui, stage);
+        // Three figures on the picture; the fourth is what pointing at them says.
+        let per = trf("{} tokens · {} characters · {} characters per token", &[&n, &chars, &format!("{:.2}", chars as f32 / n.max(1) as f32)]);
+        let copy_w = ui.button_width(&tr("Copy ids")).max(96.0);
+        let figures = [(trf("{} tokens", &[&n]), Some(t.series), per.clone()), (trf("{} characters", &[&chars]), None, per), (format!("{}: {}", tr("Reads back the same"), if same { tr("Yes") } else { tr("No") }), Some(if same { t.good } else { t.warning }), String::new())];
+        let mut x = 12.0;
+        for (text, tint, tip) in &figures {
+            let w = chip_width(ui, text);
+            if x + w > stage.w - copy_w - 24.0 {
+                break;
+            }
+            let c = ui.at(stage, x, w, stage.y + 10.0, 24.0);
+            chip(ui, c, text, *tint);
+            if !tip.is_empty() {
+                ui.tooltip(c, tip.clone());
+            }
+            x += w + 6.0;
+        }
+        if act::button(ui, "ids", ui.at(stage, stage.w - copy_w - 10.0, copy_w, stage.y + 8.0, 28.0), &tr("Copy ids"), ButtonKind::Normal) {
             ui.state.clipboard_out = Some(self.ids.iter().map(|i| i.to_string()).collect::<Vec<_>>().join(", "));
         }
-        let mut cells = row.columns(4, 10.0);
-        if ui.state.rtl {
-            cells.reverse();
+        let chosen = crate::components::tokens::chosen(ctx, n + self.offset).and_then(|k| k.checked_sub(self.offset));
+        // One sentence under the pieces: what was lost, or what the chosen piece is.
+        let say = if !same {
+            Some(trf("Put together again the pieces give a different text, so the model never sees what was lost: “{}”", &[&self.back]))
+        } else {
+            chosen.filter(|i| *i < n).map(|i| trf("Chosen: token number {} in this text, id {} in the vocabulary, written there as “{}”. It appears {} times here.", &[&(i + 1), &self.ids[i], &cut.raw(self.ids[i]), &self.ids.iter().filter(|x| **x == self.ids[i]).count()]))
+        };
+        let mut field = stage.pad(14.0, 46.0, 10.0, 8.0);
+        if let Some(say) = &say {
+            let cap = caption(ui, stage, say, say, 8.0);
+            field.h = (cap.y - 8.0 - field.y).max(34.0);
         }
-        stat(ui, cells[0], &tr("Tokens"), &self.ids.len().to_string());
-        stat(ui, cells[1], &tr("Characters"), &chars.to_string());
-        stat(ui, cells[2], &tr("Characters per token"), &format!("{:.2}", chars as f32 / self.ids.len().max(1) as f32));
-        stat(ui, cells[3], &tr("Reads back the same"), &if whole(&self.text, &self.back) { tr("Yes") } else { tr("No") });
-        let area = area.pad(0.0, input.h + 76.0, 0.0, 0.0);
-        let chosen = crate::components::tokens::chosen(ctx, self.ids.len() + self.offset).and_then(|k| k.checked_sub(self.offset));
+        // Many pieces: smaller, without their numbers underneath.
+        let small = n > 160 || field.h < 100.0;
+        // A short text is drawn large; the pieces stand in the middle of the picture.
+        let large = !small && n <= 48 && field.h >= 260.0 && field.w >= 520.0;
+        let (size, high, pitch) = if small { (13.0, 28.0, 34.0) } else if large { (22.0, 50.0, 86.0) } else { (16.0, 36.0, 62.0) };
+        let widths: Vec<f32> = self.pieces.iter().enumerate().map(|(i, piece)| {
+            let shown = util::visible(piece);
+            let under = if small { 0.0 } else { ui.text_width(&self.ids[i].to_string(), 10.0, Font::Mono) + 6.0 };
+            (ui.text_width(if shown.is_empty() { "∅" } else { &shown }, size, Font::Mono) + if large { 26.0 } else { 18.0 }).max(under).min(field.w - 12.0)
+        }).collect();
+        let mut rows = 1.0;
+        let mut run = 0.0;
+        for w in &widths {
+            if run + w > field.w - 12.0 && run > 0.0 {
+                rows += 1.0;
+                run = 0.0;
+            }
+            run += w + 5.0;
+        }
+        let lift = ((field.h - rows * pitch) * 0.42).max(0.0);
+        let (playing, step) = (self.player.playing, self.step);
+        let within = self.player.within(now, PIECE_SECS);
         let mut picked = None;
-        ui.scroll(id("tok-chips"), area, |ui, a| {
+        ui.scroll(id("tok-chips"), field, |ui, a| {
             let rtl = ui.state.rtl;
-            let (mut x, mut y) = (0.0, a.y);
+            let (mut x, mut y) = (0.0, a.y + 4.0 + lift);
             for (i, piece) in self.pieces.iter().enumerate() {
                 let shown = util::visible(piece);
                 let shown = if shown.is_empty() { "∅".to_string() } else { shown };
-                let w = (ui.text_width(&shown, 13.0, Font::Mono) + 14.0).min(a.w);
+                let w = widths[i].min(a.w);
                 if x + w > a.w {
                     x = 0.0;
-                    y += 34.0;
+                    y += pitch;
                 }
-                let chip = Rect::new(if rtl { a.right() - x - w } else { a.x + x }, y, w, 28.0);
-                ui.canvas.fill_round_rect(chip, 5.0, t.palette[i % 6].with_alpha(0.16));
+                let at = Rect::new(if rtl { a.right() - x - w } else { a.x + x }, y, w, high);
+                x += w + 5.0;
+                // Pieces the walk has not reached yet are only outlined.
+                if playing && i > step {
+                    ui.canvas.stroke_round_rect(at, 7.0, 1.0, t.border.with_alpha(0.5));
+                    continue;
+                }
+                let now_cut = playing && i == step;
+                let drop = if now_cut { (1.0 - within) * 6.0 } else { 0.0 };
+                let chip = Rect::new(at.x, at.y - drop, at.w, at.h);
+                let c = t.palette[i % 6];
+                ui.canvas.fill_round_rect(chip, 7.0, c.with_alpha(if now_cut { 0.38 } else { 0.18 }));
+                if now_cut {
+                    ui.canvas.stroke_round_rect(chip, 7.0, 1.6, c);
+                }
                 if chosen == Some(i) {
-                    ui.canvas.stroke_round_rect(chip, 5.0, 1.5, t.series_strong);
+                    ui.canvas.stroke_round_rect(chip, 7.0, 1.8, t.series_strong);
                 }
-                ui.label_center(chip, &shown, 13.0, Font::Mono, t.ink);
+                ui.label_center(chip, &shown, size, Font::Mono, t.ink);
+                if !small {
+                    ui.label_center(Rect::new(at.x - 2.0, at.bottom() + 3.0, at.w + 4.0, 14.0), &self.ids[i].to_string(), 10.0, Font::Mono, t.muted);
+                }
                 if ui.clicked(chip) {
                     picked = Some(i + self.offset);
                 }
                 ui.tooltip(chip, format!("{}\n“{}”", trf("token {}", &[&self.ids[i]]), piece.escape_debug()));
-                x += w + 4.0;
             }
-            let mut y = y + 44.0;
-            if !whole(&self.text, &self.back) {
-                y += ui.paragraph(Rect::new(a.x, y, a.w.min(860.0), 40.0), &trf("Put together again the pieces give a different text, so the model never sees what was lost: “{}”", &[&self.back]), 12.5, Font::Regular, t.warning) + 8.0;
-            }
-            if let Some(i) = chosen.filter(|i| *i < self.ids.len()) {
-                y += ui.paragraph(Rect::new(a.x, y, a.w.min(860.0), 40.0), &trf("Chosen: token number {} in this text, id {} in the vocabulary, written there as “{}”. It appears {} times here.", &[&(i + 1), &self.ids[i], &cut.raw(self.ids[i]), &self.ids.iter().filter(|x| **x == self.ids[i]).count()]), 12.5, Font::Regular, t.ink2) + 8.0;
-            }
-            y - a.y
+            y + pitch - a.y - lift
         });
         if picked.is_some() {
             ctx.ws.token = picked;
+        }
+        if n > 0 {
+            let pieces = &self.pieces;
+            self.player.bar(ui, Rect::new(bar.x, bar.y + 3.0, bar.w, 40.0), id("tok-walk"), &mut self.step, n, PIECE_SECS, t.series, &|k| pieces.get(k).map(|p| util::visible(p)).unwrap_or_default());
         }
     }
 
@@ -245,10 +358,27 @@ impl Tokenizer {
         let h = ui.paragraph(Rect::new(area.x, area.y, area.w.min(860.0), 40.0), &tr("The same sentence in twelve languages. A language that needs more tokens costs more to use, runs slower and fills the model's memory sooner; one that does not come back whole cannot be read by this model at all."), 12.5, Font::Regular, t.ink2);
         let area = area.pad(0.0, h + 12.0, 0.0, 0.0);
         let base = self.costs[0].tokens.max(1) as f32;
-        let (chart, list) = area.take_top((area.h * 0.42).clamp(120.0, 260.0));
+        // Each language's sentence as its pieces in a row: more pieces, a longer row.
+        let rows = self.costs.len().min(12);
+        let row_h = ((area.h * 0.5 - 50.0) / rows.max(1) as f32).clamp(13.0, 22.0);
+        let (chart, list) = area.take_top(row_h * rows as f32 + 58.0);
         let inner = ui.panel(Rect::new(chart.x, chart.y, chart.w, chart.h - 12.0), &tr("Tokens for the same sentence, times English"));
-        let v: Vec<f32> = self.costs.iter().take(12).map(|c| c.tokens as f32 / base).collect();
-        charts::bar_chart(ui, inner, &v, &|i| self.costs[i].name.clone(), &|i| if self.costs[i].whole { t.series } else { t.critical });
+        let most = self.costs.iter().take(rows).map(|c| c.tokens).max().unwrap_or(1).max(1) as f32;
+        let name_w = 92.0f32.min(inner.w * 0.24);
+        let unit = ((inner.w - name_w - 56.0) / most).clamp(1.5, 16.0);
+        for (i, c) in self.costs.iter().take(rows).enumerate() {
+            let y = inner.y + i as f32 * row_h;
+            let line = Rect::new(inner.x, y, inner.w, row_h);
+            ui.label(ui.at(inner, 0.0, name_w - 6.0, y, row_h), &c.name, 11.5, Font::Regular, t.ink2);
+            let tint = if c.whole { t.palette[i % 6] } else { t.critical };
+            for k in 0..c.tokens {
+                let piece = ui.at(inner, name_w + k as f32 * unit, (unit - 1.5).max(1.0), y + 3.0, row_h - 6.0);
+                ui.canvas.fill_round_rect(piece, (unit / 3.0).min(3.0), tint.with_alpha(if i == 0 { 0.9 } else { 0.6 }));
+            }
+            let times = ui.at(inner, name_w + c.tokens as f32 * unit + 6.0, 48.0, y, row_h);
+            ui.label(times, &crate::lang::quantity(&format!("{:.1}×", c.tokens as f32 / base)), 11.0, Font::Bold, if c.whole { t.ink } else { t.critical });
+            ui.tooltip(line, format!("{}: {}", c.name, trf("{} tokens", &[&c.tokens])));
+        }
         let cols = [Column::new(mark("Text"), 1.4), Column::new(mark("Tokens"), 0.8), Column::new(mark("Times English"), 0.9), Column::new(mark("Characters per token"), 1.2), Column::new(mark("Reads back the same"), 1.2)];
         let mut table = std::mem::take(&mut self.cost_table);
         table.draw(ui, ctx, "tok-costs", list, &cols, self.costs.len(), 26.0, &|r, c| {
@@ -279,8 +409,9 @@ impl Tokenizer {
         }
         let (chart, list) = area.take_top((area.h * 0.36).clamp(110.0, 220.0));
         let inner = ui.panel(Rect::new(chart.x, chart.y, chart.w, chart.h - 12.0), &trf("{} tokens, by how many characters each holds", &[&util::thousands(self.vocab.len() as u64)]));
-        let series = ui.theme.series;
-        charts::bar_chart(ui, inner, &self.lengths, &|i| if i == 15 { "16+".into() } else { (i + 1).to_string() }, &|_| series);
+        let lengths = &self.lengths;
+        let place = |i: usize| if i == 15 { "16+".to_string() } else { (i + 1).to_string() };
+        shape(ui, inner, lengths, &place, &|i| format!("{}: {}", trf("{} characters", &[&place(i)]), trf("{} tokens", &[&util::thousands(lengths[i] as u64)])));
         let (bar, list) = list.take_top(38.0);
         act::text_field(ui, "search", id("tok-find"), Rect::new(bar.x, bar.y, bar.w.min(420.0), 30.0), &mut self.filter, &tr("Find a token by its text or number"));
         let found = self.found.as_ref().map(|f| f.1.as_slice()).unwrap_or(&[]);

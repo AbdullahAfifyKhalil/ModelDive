@@ -803,7 +803,7 @@ CELL STATE	সেল স্টেট
 Choose a picture first	আগে একটি ছবি বেছে নিন
 Clear	মুছুন
 Columns are time steps; purple is the hidden state of each unit. A gate near 1 lets information through, near 0 blocks it: a forget or update gate near 1 means the unit is remembering.	প্রতিটি কলাম একটি টাইম স্টেপ; বেগুনি হলো প্রতিটি ইউনিটের হিডেন স্টেট। ১-এর কাছে থাকা গেট তথ্য যেতে দেয়, ০-এর কাছে আটকে দেয়: ফরগেট বা আপডেট গেট ১-এর কাছে থাকলে ইউনিটটি মনে রাখছে।
-Convolutional network	কনভোলিউশনাল নেটওয়ার্ক
+Convolutional network	কনভলিউশনাল নেটওয়ার্ক
 DRAW	আঁকুন
 ENCODER → CODE → DECODER	এনকোডার → কোড → ডিকোডার
 ERROR MAP	ত্রুটির মানচিত্র
@@ -849,7 +849,7 @@ choose a picture and press Run	একটি ছবি বেছে নিয়�
 class map for {} (CAM)	{}-এর ক্লাস ম্যাপ (CAM)
 click to look closer	কাছ থেকে দেখতে ক্লিক করুন
 code · {}	কোড · {}
-convolution	কনভোলিউশন
+convolution	কনভলিউশন
 forget gate	ফরগেট গেট
 forward	সামনের দিকে
 input	ইনপুট
@@ -967,7 +967,7 @@ Audio becomes a log-mel spectrogram: {} frequency bands, 100 frames a second, in
 Audio is cut into short overlapping frames, each transformed to frequencies, then pooled into mel bands spaced like the ear. Whisper reads 80 or 128 bands every 10 ms.	অডিওকে ছোট, পরস্পর-আচ্ছাদিত ফ্রেমে কাটা হয়, প্রতিটিকে কম্পাঙ্কে রূপান্তর করে কানের মতো ব্যবধানে সাজানো মেল ব্যান্ডে জড়ো করা হয়। Whisper প্রতি 10 ms-এ 80 বা 128টি ব্যান্ড পড়ে।
 BPE starts from single bytes and learns merges such as "t"+"h" → "th" from a corpus. Frequent words become one token; rare words are spelled out from smaller pieces, so no text is ever unknown.	BPE একক বাইট থেকে শুরু করে পাঠ্য-সংগ্রহ থেকে "t"+"h" → "th" জাতীয় মার্জ শেখে। ঘন ঘন আসা শব্দ একটি টোকেন হয়; বিরল শব্দ ছোট টুকরো দিয়ে বানানো হয়, তাই কোনো পাঠ্যই অজানা থাকে না।
 Backpropagation	ব্যাকপ্রোপাগেশন
-Batch normalisation	ব্যাচ নরমালাইজেশন
+Batch normalisation	ব্যাচ নর্মালাইজেশন
 Beam search	বিম সার্চ
 Beam search approximates the most probable whole sequence. It suits translation and speech recognition, where there is one right answer, more than open-ended writing.	বিম সার্চ সবচেয়ে সম্ভাব্য পুরো ক্রমের কাছাকাছি পৌঁছায়। একটিমাত্র সঠিক উত্তর থাকে এমন অনুবাদ ও বক্তৃতা শনাক্তকরণে এটি মুক্ত লেখার চেয়ে বেশি মানানসই।
 Beam search keeps the few most likely partial translations at every step and returns the best whole sentence.	বিম সার্চ প্রতিটি ধাপে সবচেয়ে সম্ভাব্য কয়েকটি আংশিক অনুবাদ রাখে এবং সেরা পূর্ণ বাক্যটি ফেরত দেয়।
@@ -1128,7 +1128,7 @@ Multi-query attention	মাল্টি-কোয়েরি অ্যাট�
 Narrate	কণ্ঠে বর্ণনা
 Neuron	নিউরন
 Next scene	পরের দৃশ্য
-Normalisation keeps the numbers in a stable range from layer to layer. It is computed per position over the hidden dimensions.	নরমালাইজেশন লেয়ার থেকে লেয়ারে সংখ্যাগুলোকে স্থিতিশীল পরিসরে রাখে। এটি প্রতিটি অবস্থানের জন্য হিডেন মাত্রাগুলোর উপর হিসাব হয়।
+Normalisation keeps the numbers in a stable range from layer to layer. It is computed per position over the hidden dimensions.	নর্মালাইজেশন লেয়ার থেকে লেয়ারে সংখ্যাগুলোকে স্থিতিশীল পরিসরে রাখে। এটি প্রতিটি অবস্থানের জন্য হিডেন মাত্রাগুলোর উপর হিসাব হয়।
 Normalising each channel with statistics gathered over a batch during training.	ট্রেনিংয়ের সময় একটি ব্যাচ থেকে সংগৃহীত পরিসংখ্যান দিয়ে প্রতিটি চ্যানেল নরমালাইজ করা।
 Normalising the input of each block rather than its output.	প্রতিটি ব্লকের আউটপুটের বদলে ইনপুট নরমালাইজ করা।
 Often found as the difference between mean activations on two contrasting prompt sets; adding it with a scale shifts style or topic without retraining.	প্রায়ই দুটি বিপরীত প্রম্পট-সেটের গড় অ্যাক্টিভেশনের পার্থক্য হিসেবে পাওয়া যায়; স্কেলসহ যোগ করলে পুনঃট্রেনিং ছাড়াই শৈলী বা বিষয় বদলে যায়।
@@ -1249,7 +1249,7 @@ The picture is cut into patches of {}×{} pixels; each patch is flattened and be
 The program that cuts text into tokens and turns tokens back into text.	যে প্রোগ্রাম পাঠ্যকে টোকেনে কাটে এবং টোকেনকে আবার পাঠ্যে ফেরায়।
 The query is the hidden state times a learned matrix W_Q. Its dot product with each key measures how relevant that position is.	কোয়েরি হলো হিডেন স্টেট গুণ শেখা ম্যাট্রিক্স W_Q। প্রতিটি কী-এর সাথে এর ডট গুণফল মাপে সেই অবস্থান কতটা প্রাসঙ্গিক।
 The region of the input that can influence one unit deep in the network.	ইনপুটের সেই অঞ্চল যা নেটওয়ার্কের গভীরের কোনো একককে প্রভাবিত করতে পারে।
-The residual stream and normalisation	রেসিডুয়াল স্ট্রিম ও নরমালাইজেশন
+The residual stream and normalisation	রেসিডুয়াল স্ট্রিম ও নর্মালাইজেশন
 The router is a linear map from the hidden state to one score per expert, followed by softmax and a top-k selection.	রাউটার হিডেন স্টেট থেকে প্রতিটি এক্সপার্টের একটি স্কোরে যাওয়া একটি রৈখিক ম্যাপ, তারপর softmax ও top-k বাছাই।
 The router's scores go through softmax; they choose the top-k experts and weight how their outputs are mixed.	রাউটারের স্কোর softmax পেরোয়; সেগুলো শীর্ষ k এক্সপার্ট বেছে নেয় এবং তাদের আউটপুট মেশানোর অনুপাত ঠিক করে।
 The rule that a token may only attend to itself and earlier tokens.	যে নিয়মে একটি টোকেন কেবল নিজের ও আগের টোকেনগুলোর দিকে মনোযোগ দিতে পারে।
@@ -1481,20 +1481,20 @@ Predicts the next token; used for chat, completion and code.	পরের টো
 Mixture-of-experts language model	এক্সপার্ট-মিশ্রণ ভাষা মডেল
 A language model whose layers send each token to a few expert networks.	এমন ভাষা মডেল যার লেয়ারগুলো প্রতিটি টোকেন কয়েকটি এক্সপার্ট নেটওয়ার্কে পাঠায়।
 Hybrid attention and state-space model	অ্যাটেনশন ও স্টেট-স্পেসের সংকর মডেল
-Mixes attention layers with state-space or convolution layers (Jamba, Zamba, Falcon-H1).	অ্যাটেনশন লেয়ারকে স্টেট-স্পেস বা কনভোলিউশন লেয়ারের সঙ্গে মেশায় (Jamba, Zamba, Falcon-H1)।
+Mixes attention layers with state-space or convolution layers (Jamba, Zamba, Falcon-H1).	অ্যাটেনশন লেয়ারকে স্টেট-স্পেস বা কনভলিউশন লেয়ারের সঙ্গে মেশায় (Jamba, Zamba, Falcon-H1)।
 State-space language model (Mamba)	স্টেট-স্পেস ভাষা মডেল (Mamba)
 Replaces attention with a selective state-space scan that runs in linear time.	অ্যাটেনশনের বদলে রৈখিক সময়ে চলা বাছাইী স্টেট-স্পেস স্ক্যান ব্যবহার করে।
 RWKV	RWKV
-A recurrent network trained like a transformer; constant memory per token.	ট্রান্সফরমারের মতো ট্রেন করা পুনরাবৃত্ত নেটওয়ার্ক; প্রতি টোকেনে স্থির মেমরি।
+A recurrent network trained like a transformer; constant memory per token.	ট্রান্সফর্মারের মতো ট্রেন করা পুনরাবৃত্ত নেটওয়ার্ক; প্রতি টোকেনে স্থির মেমরি।
 xLSTM	xLSTM
 An extended LSTM with matrix memory, used as a language model.	ম্যাট্রিক্স মেমরিযুক্ত সম্প্রসারিত LSTM, ভাষা মডেল হিসেবে ব্যবহৃত।
-Encoder-only transformer (BERT-style)	শুধু এনকোডারযুক্ত ট্রান্সফরমার (BERT ধাঁচ)
+Encoder-only transformer (BERT-style)	শুধু এনকোডারযুক্ত ট্রান্সফর্মার (BERT ধাঁচ)
 Reads the whole text in both directions; used for classification, tagging and fill-mask.	পুরো লেখা দুই দিকে পড়ে; শ্রেণিবিন্যাস, ট্যাগিং ও শূন্যস্থান পূরণের জন্য।
 Text embedding model	লেখা এমবেডিং মডেল
 Turns sentences into vectors for search, clustering and similarity.	বাক্যকে অনুসন্ধান, গুচ্ছকরণ ও সাদৃশ্যের জন্য ভেক্টরে রূপান্তর করে।
 Reranker (cross-encoder)	পুনঃক্রমকারী (ক্রস-এনকোডার)
 Scores how well a passage answers a query, reading both together.	দুটো একসঙ্গে পড়ে মূল্যায়ন করে অংশটি প্রশ্নের কতটা উত্তর দেয়।
-Encoder-decoder transformer (T5/BART-style)	এনকোডার-ডিকোডার ট্রান্সফরমার (T5/BART ধাঁচ)
+Encoder-decoder transformer (T5/BART-style)	এনকোডার-ডিকোডার ট্রান্সফর্মার (T5/BART ধাঁচ)
 An encoder reads the input and a decoder writes the output; translation, summaries.	এনকোডার ইনপুট পড়ে আর ডিকোডার আউটপুট লেখে; অনুবাদ, সারাংশ।
 Translation model (Marian)	অনুবাদ মডেল (Marian)
 An encoder-decoder trained to translate one language pair.	একটি ভাষা-জোড়া অনুবাদের জন্য ট্রেন করা এনকোডার-ডিকোডার।
@@ -1502,10 +1502,10 @@ Vision-language model	দৃষ্টি-ভাষা মডেল
 Reads pictures together with text and answers in text.	ছবি ও লেখা একসঙ্গে পড়ে এবং লেখায় উত্তর দেয়।
 Contrastive image-text model (CLIP/SigLIP)	বিপরীতমূলক ছবি-লেখা মডেল (CLIP/SigLIP)
 Maps pictures and captions into one space so matching pairs are close.	ছবি ও ক্যাপশনকে এক জায়গায় রাখে যাতে মিলে যাওয়া জোড়া কাছাকাছি থাকে।
-Vision transformer	ভিশন ট্রান্সফরমার
-Cuts a picture into patches and reads them with a transformer; classification and features.	ছবিকে প্যাচে কেটে ট্রান্সফরমার দিয়ে পড়ে; শ্রেণিবিন্যাস ও ফিচার।
-Convolutional image model	কনভোলিউশনাল ছবি মডেল
-Stacks of convolutions that recognise pictures (ResNet, EfficientNet, ConvNeXt).	ছবি চেনার কনভোলিউশন স্তরের স্তূপ (ResNet, EfficientNet, ConvNeXt)।
+Vision transformer	ভিশন ট্রান্সফর্মার
+Cuts a picture into patches and reads them with a transformer; classification and features.	ছবিকে প্যাচে কেটে ট্রান্সফর্মার দিয়ে পড়ে; শ্রেণিবিন্যাস ও ফিচার।
+Convolutional image model	কনভলিউশনাল ছবি মডেল
+Stacks of convolutions that recognise pictures (ResNet, EfficientNet, ConvNeXt).	ছবি চেনার কনভলিউশন স্তরের স্তূপ (ResNet, EfficientNet, ConvNeXt)।
 Finds and boxes objects in a picture (DETR, YOLO, OWL-ViT).	ছবিতে বস্তু খুঁজে বাক্সে ঘেরে (DETR, YOLO, OWL-ViT)।
 Image segmentation	ছবি বিভাজন
 Labels every pixel or cuts out objects (SegFormer, Mask2Former, SAM).	প্রতিটি পিক্সেলে লেবেল দেয় বা বস্তু কেটে আলাদা করে (SegFormer, Mask2Former, SAM)।
@@ -1526,11 +1526,11 @@ A latent diffusion U-Net guided by a CLIP text encoder, with a VAE.	CLIP লে�
 Stable Diffusion XL	Stable Diffusion XL
 A larger latent diffusion U-Net with two text encoders.	দুটি লেখা এনকোডারসহ বড় লেটেন্ট ডিফিউশন U-Net।
 Stable Diffusion 3	Stable Diffusion 3
-A multimodal diffusion transformer (MMDiT) trained with rectified flow.	রেক্টিফায়েড ফ্লো দিয়ে ট্রেন করা বহুমাধ্যম ডিফিউশন ট্রান্সফরমার (MMDiT)।
+A multimodal diffusion transformer (MMDiT) trained with rectified flow.	রেক্টিফায়েড ফ্লো দিয়ে ট্রেন করা বহুমাধ্যম ডিফিউশন ট্রান্সফর্মার (MMDiT)।
 Flux	Flux
-A rectified-flow diffusion transformer with double- and single-stream blocks.	দ্বৈত ও একক ধারার ব্লকযুক্ত রেক্টিফায়েড-ফ্লো ডিফিউশন ট্রান্সফরমার।
-Diffusion transformer (image)	ডিফিউশন ট্রান্সফরমার (ছবি)
-Denoises image latents with a transformer instead of a U-Net (PixArt, Sana, DiT).	U-Net-এর বদলে ট্রান্সফরমার দিয়ে ছবির লেটেন্টের নয়েজ সরায় (PixArt, Sana, DiT)।
+A rectified-flow diffusion transformer with double- and single-stream blocks.	দ্বৈত ও একক ধারার ব্লকযুক্ত রেক্টিফায়েড-ফ্লো ডিফিউশন ট্রান্সফর্মার।
+Diffusion transformer (image)	ডিফিউশন ট্রান্সফর্মার (ছবি)
+Denoises image latents with a transformer instead of a U-Net (PixArt, Sana, DiT).	U-Net-এর বদলে ট্রান্সফর্মার দিয়ে ছবির লেটেন্টের নয়েজ সরায় (PixArt, Sana, DiT)।
 Video diffusion	ভিডিও ডিফিউশন
 Generates video clips by denoising latents over time (SVD, CogVideoX, Wan, LTX).	সময় ধরে লেটেন্টের নয়েজ সরিয়ে ভিডিও ক্লিপ তৈরি করে (SVD, CogVideoX, Wan, LTX)।
 Diffusion pipeline	ডিফিউশন পাইপলাইন
@@ -1542,7 +1542,7 @@ Encodes into a distribution over latents and decodes back; used inside diffusion
 Compresses its input through a bottleneck and rebuilds it.	ইনপুটকে একটি সরু পথে চেপে আবার গড়ে তোলে।
 Recurrent network (LSTM/GRU)	পুনরাবৃত্ত নেটওয়ার্ক (LSTM/GRU)
 Reads a sequence one step at a time, carrying a hidden state.	ক্রম একে একে ধাপে পড়ে, একটি লুকানো অবস্থা বহন করে।
-Layers of weighted sums and activations, with no convolution or attention.	ভারযুক্ত যোগফল ও অ্যাক্টিভেশনের লেয়ার, কনভোলিউশন বা অ্যাটেনশন ছাড়া।
+Layers of weighted sums and activations, with no convolution or attention.	ভারযুক্ত যোগফল ও অ্যাক্টিভেশনের লেয়ার, কনভলিউশন বা অ্যাটেনশন ছাড়া।
 A general neural network graph.	একটি সাধারণ নিউরাল নেটওয়ার্ক গ্রাফ।
 Graph neural network	গ্রাফ নিউরাল নেটওয়ার্ক
 Passes messages between the nodes of a graph (Graphormer, GCN).	গ্রাফের নোডগুলোর মধ্যে বার্তা পাঠায় (Graphormer, GCN)।
@@ -1553,7 +1553,7 @@ Predicts from rows of a table (TabPFN, TabTransformer).	সারণির স�
 Reinforcement-learning policy	রিইনফোর্সমেন্ট লার্নিং নীতি
 Chooses actions from observations (Decision Transformer, Stable-Baselines3).	পর্যবেক্ষণ থেকে কাজ বেছে নেয় (Decision Transformer, Stable-Baselines3)।
 Biology sequence model	জৈব ক্রম মডেল
-A language model over proteins or DNA (ESM, nucleotide transformers).	প্রোটিন বা DNA-র উপর ভাষা মডেল (ESM, নিউক্লিওটাইড ট্রান্সফরমার)।
+A language model over proteins or DNA (ESM, nucleotide transformers).	প্রোটিন বা DNA-র উপর ভাষা মডেল (ESM, নিউক্লিওটাইড ট্রান্সফর্মার)।
 LoRA / PEFT adapter	LoRA / PEFT অ্যাডাপ্টার
 Small add-on weights that change a base model; needs the base model to run.	মূল মডেল বদলায় এমন ছোট বাড়তি ওয়েট; চালাতে মূল মডেল লাগে।
 Classical machine learning	প্রথাগত মেশিন লার্নিং
@@ -2397,7 +2397,7 @@ ViT, DeiT, DINOv2 (with registers, SwiGLU), BEiT, Swin and Swin-v2 (transformers
 ConvNeXt, ConvNeXt-V2 and ResNet (transformers and timm) run natively as image classifiers; EfficientNet, MobileNet and others as ONNX/TFLite/Core ML/... graphs and recognised PyTorch state dicts	ConvNeXt, ConvNeXt-V2, ResNet (transformers, timm): ছবি শ্রেণিবিন্যাসকারী হিসেবে নেটিভভাবে চলে; EfficientNet, MobileNet এবং অন্যান্য ONNX/TFLite/Core ML/... গ্রাফ ও চেনা PyTorch state dict হিসেবে
 1 · SOUND · 16 000 samples a second	1 · শব্দ · সেকেন্ডে 16,000 নমুনা
 1 · read the text	1 · লেখা পড়া
-2 · FRAMES · one vector every 20 ms from the convolution stem	2 · ফ্রেম · কনভোলিউশন কাণ্ড থেকে প্রতি 20 ms একটি ভেক্টর
+2 · FRAMES · one vector every 20 ms from the convolution stem	2 · ফ্রেম · কনভলিউশন কাণ্ড থেকে প্রতি 20 ms একটি ভেক্টর
 2 · how long each sound	2 · প্রতিটি ধ্বনি কতক্ষণ
 3 · LAYERS · every frame through the encoder	3 · লেয়ার · প্রতিটি ফ্রেম এনকোডারের মধ্য দিয়ে
 3 · flow backwards	3 · উল্টো প্রবাহ
@@ -2608,7 +2608,7 @@ Probabilistic forecasts	সম্ভাব্যতাভিত্তিক প�
 Read the forecast	পূর্বাভাস পড়ুন
 Reading the forecaster	পূর্বাভাস মডেল পড়া হচ্ছে
 Replay a forecast live	একটি পূর্বাভাস সরাসরি আবার চালান
-Rolling windows at the end of ETTh1 (electricity transformer, hourly; target OT): MASE, sMAPE, CRPS and 80% coverage.	ETTh1-এর শেষে চলমান জানালা (বৈদ্যুতিক ট্রান্সফরমার, ঘণ্টাভিত্তিক; লক্ষ্য OT): MASE, sMAPE, CRPS ও ৮০% আচ্ছাদন।
+Rolling windows at the end of ETTh1 (electricity transformer, hourly; target OT): MASE, sMAPE, CRPS and 80% coverage.	ETTh1-এর শেষে চলমান জানালা (বৈদ্যুতিক ট্রান্সফর্মার, ঘণ্টাভিত্তিক; লক্ষ্য OT): MASE, sMAPE, CRPS ও ৮০% আচ্ছাদন।
 Scaling first matters: the same model must forecast sales in units and temperatures in degrees, so every series is brought to a common size and scaled back at the end.	আগে মাপ: একই মডেলকে বিক্রি এককে আর তাপমাত্রা ডিগ্রিতে পূর্বাভাস দিতে হয়, তাই প্রতিটি সিরিজকে এক সাধারণ মাপে আনা হয় এবং শেষে আবার আগের মাপে ফেরানো হয়।
 Select a forecast step	একটি পূর্বাভাস ধাপ বেছে নিন
 Step {} · {}	ধাপ {} · {}
@@ -2631,7 +2631,7 @@ context the model read	মডেল যে প্রসঙ্গ পড়েছ
 context {}	প্রসঙ্গ {}
 context: all	প্রসঙ্গ: সব
 context: {} value tokens, scale {}	প্রসঙ্গ: {}টি মান টোকেন, মাপ {}
-each patch's values (scaled) go through one linear layer and become one vector: a token for the transformer	প্রতিটি প্যাচের (মাপে আনা) মান একটি রৈখিক লেয়ার পেরিয়ে একটি ভেক্টর হয়: ট্রান্সফরমারের জন্য একটি টোকেন
+each patch's values (scaled) go through one linear layer and become one vector: a token for the transformer	প্রতিটি প্যাচের (মাপে আনা) মান একটি রৈখিক লেয়ার পেরিয়ে একটি ভেক্টর হয়: ট্রান্সফর্মারের জন্য একটি টোকেন
 each step's vector: the value at the lags, the calendar features, and the series' scale	প্রতিটি ধাপের ভেক্টর: ল্যাগে মান, ক্যালেন্ডার ফিচার ও সিরিজের মাপ
 each value ÷ scale falls in one of {} bins between −15 and 15; the bin number is the token	প্রতিটি মান ÷ মাপ −15 থেকে 15-এর মধ্যে {}টি খোপের একটিতে পড়ে; খোপের নম্বরই টোকেন
 horizon {}	দিগন্ত {}
@@ -3044,7 +3044,7 @@ without it	বর্ণনা ছাড়া
 A 16-channel latent	১৬-চ্যানেল ল্যাটেন্ট
 A joint block: image and text keep their own weights and meet in one attention; colour is the image stream's mean |activation|	যৌথ ব্লক: ছবি ও লেখা নিজেদের ওয়েট রাখে এবং একটি অ্যাটেনশনে মেলে; রং হলো ছবির ধারার গড় |অ্যাক্টিভেশন|
 A single-stream block: text and image as one sequence, attention and MLP in parallel	একক-ধারা ব্লক: লেখা ও ছবি এক ক্রমে, অ্যাটেনশন ও MLP সমান্তরালে
-Even a 4-bit transformer does not fit.	৪-বিট ট্রান্সফরমারও আঁটে না।
+Even a 4-bit transformer does not fit.	৪-বিট ট্রান্সফর্মারও আঁটে না।
 Fits in the memory free right now.	এখনকার ফাঁকা মেমরিতে আঁটে।
 Fits in this computer's memory, but not in what is free now (slow until other apps close).	এই কম্পিউটারের মেমরিতে আঁটে, কিন্তু এখনকার ফাঁকা অংশে নয় (অন্য অ্যাপ বন্ধ না হওয়া পর্যন্ত ধীর)।
 Flux reads no negative prompt	Flux নেতিবাচক প্রম্পট পড়ে না
@@ -3062,14 +3062,14 @@ SD3 runs with and without the prompt and pushes past the difference; Flux dev ta
 Shifts compared	shift-এর তুলনা
 T5 off	T5 বন্ধ
 T5 on	T5 চালু
-THE TRANSFORMER · each block this step	ট্রান্সফরমার · এই ধাপে প্রতিটি ব্লক
+THE TRANSFORMER · each block this step	ট্রান্সফর্মার · এই ধাপে প্রতিটি ব্লক
 Text and image tokens go through the blocks side by side with their own weights and meet in one attention.	লেখা ও ছবির টোকেন নিজেদের ওয়েট নিয়ে পাশাপাশি ব্লক পেরোয় এবং একটি অ্যাটেনশনে মেলে।
 The T5 encoder alone is {}; Generate can leave it out (zero states).	শুধু T5 এনকোডারই {}; Generate এটি বাদ দিতে পারে (শূন্য অবস্থা)।
 Image tokens' attention on each word of "{}", from this run's joint blocks.	"{}"-এর প্রতিটি শব্দে ছবির টোকেনের অ্যাটেনশন, এই রানের যৌথ ব্লক থেকে।
 Fits as stored; a GGUF would only save memory.	যেমন সংরক্ষিত তেমনই আঁটে; GGUF শুধু মেমরি বাঁচাবে।
-The transformer at other precisions	অন্য নির্ভুলতায় ট্রান্সফরমার
-The transformer works on a 16-channel VAE latent, eight times smaller on each side.	ট্রান্সফরমার ১৬-চ্যানেলের VAE ল্যাটেন্টে কাজ করে, প্রতি পাশে আট গুণ ছোট।
-To fit: a {} GGUF transformer ({}), opened beside this folder.	আঁটাতে: {} GGUF ট্রান্সফরমার ({}), এই ফোল্ডারের পাশে খোলা।
+The transformer at other precisions	অন্য নির্ভুলতায় ট্রান্সফর্মার
+The transformer works on a 16-channel VAE latent, eight times smaller on each side.	ট্রান্সফর্মার ১৬-চ্যানেলের VAE ল্যাটেন্টে কাজ করে, প্রতি পাশে আট গুণ ছোট।
+To fit: a {} GGUF transformer ({}), opened beside this folder.	আঁটাতে: {} GGUF ট্রান্সফর্মার ({}), এই ফোল্ডারের পাশে খোলা।
 Each 2×2 patch of latent pixels becomes a token with a position: RoPE over (row, column) in Flux, learned positions in SD3.	ল্যাটেন্ট পিক্সেলের প্রতিটি ২×২ প্যাচ অবস্থানসহ একটি টোকেন হয়: Flux-এ (সারি, কলাম)-এ RoPE, SD3-এ শেখা অবস্থান।
 Won't fit in this computer's memory at this precision.	এই নির্ভুলতায় এই কম্পিউটারের মেমরিতে আঁটবে না।
 Working memory at 1024 px (estimate)	১০২৪ px-এ কাজের মেমরি (আনুমানিক)
@@ -3088,13 +3088,13 @@ step {} · σ {} → {} · x_t = (1−σ)·x₀ + σ·ε · v ≈ ε − x₀ ·
 σ from 1 (noise) to 0 (picture) · orange: this run, {} steps	σ ১ (নয়েজ) থেকে ০ (ছবি) · কমলা: এই রান, {} ধাপ
 text	টেক্সট
 text encoders and VAE	টেক্সট এনকোডার ও VAE
-transformer {} · whole run {}	ট্রান্সফরমার {} · পুরো রান {}
+transformer {} · whole run {}	ট্রান্সফর্মার {} · পুরো রান {}
 {} image tokens × {} · teal: joint blocks · gold: single blocks	{}টি ছবির টোকেন × {} · টিল: যৌথ ব্লক · সোনালি: একক ব্লক
 {} parameters · {}	{} প্যারামিটার · {}
-{} · diffusion transformer	{} · ডিফিউশন ট্রান্সফরমার
-To fit in the memory free now: a {} GGUF transformer ({}) and T5 left out.	এখনকার ফাঁকা মেমরিতে আঁটাতে: {} GGUF ট্রান্সফরমার ({}) এবং T5 বাদ।
-SD3 / SD3.5 run natively (diffusers folders, original-layout or GGUF transformer files); checked on tiny random weights only	SD3 / SD3.5 নেটিভভাবে চলে (diffusers ফোল্ডার, মূল বিন্যাস বা GGUF ট্রান্সফরমার ফাইল); শুধু ক্ষুদ্র এলোমেলো ওয়েটে যাচাই করা
-Flux.1 dev / schnell run natively (diffusers folders, original-layout or GGUF transformer files); checked on tiny random weights only	Flux.1 dev / schnell নেটিভভাবে চলে (diffusers ফোল্ডার, মূল বিন্যাস বা GGUF ট্রান্সফরমার ফাইল); শুধু ক্ষুদ্র এলোমেলো ওয়েটে যাচাই করা
+{} · diffusion transformer	{} · ডিফিউশন ট্রান্সফর্মার
+To fit in the memory free now: a {} GGUF transformer ({}) and T5 left out.	এখনকার ফাঁকা মেমরিতে আঁটাতে: {} GGUF ট্রান্সফর্মার ({}) এবং T5 বাদ।
+SD3 / SD3.5 run natively (diffusers folders, original-layout or GGUF transformer files); checked on tiny random weights only	SD3 / SD3.5 নেটিভভাবে চলে (diffusers ফোল্ডার, মূল বিন্যাস বা GGUF ট্রান্সফর্মার ফাইল); শুধু ক্ষুদ্র এলোমেলো ওয়েটে যাচাই করা
+Flux.1 dev / schnell run natively (diffusers folders, original-layout or GGUF transformer files); checked on tiny random weights only	Flux.1 dev / schnell নেটিভভাবে চলে (diffusers ফোল্ডার, মূল বিন্যাস বা GGUF ট্রান্সফর্মার ফাইল); শুধু ক্ষুদ্র এলোমেলো ওয়েটে যাচাই করা
 Another conversion is running; wait for it or cancel it.	আরেকটি রূপান্তর চলছে; শেষ হওয়া পর্যন্ত অপেক্ষা করুন বা বাতিল করুন।
 Computing an importance matrix	গুরুত্ব ম্যাট্রিক্স গণনা হচ্ছে
 Choose the quantised model to compare first	আগে তুলনার জন্য কোয়ান্টাইজ করা মডেল বেছে নিন
@@ -5269,7 +5269,7 @@ Query latent	কোয়েরি ল্যাটেন্ট
 Compressed key-value latent	সংকুচিত কি-ভ্যালু ল্যাটেন্ট
 Shared rotary key	ভাগ করা রোটারি কি
 Gated input B ⊙ x	গেটেড ইনপুট B ⊙ x
-Causal convolution	কজাল কনভোলিউশন
+Causal convolution	কজাল কনভলিউশন
 Output gate C ⊙ u	আউটপুট গেট C ⊙ u
 Convolved q, k, v	কনভোলভ করা q, k, v
 Decay α per head	প্রতি হেডে ক্ষয় α
@@ -5339,8 +5339,8 @@ Computers round numbers; smaller formats (bf16, 8-bit, 4-bit) round more.	কম
 Quantisation adds an error roughly like noise with variance Δ²/12 per weight; the signal-to-quantisation-noise ratio is about 6 dB per bit. Softmax subtracts the maximum before exp and norms add ε to stay stable.	কোয়ান্টাইজেশন প্রতি ওয়েটে প্রায় Δ²/12 ভেদাঙ্কের নয়েজের মতো ত্রুটি যোগ করে; সিগন্যাল-টু-কোয়ান্টাইজেশন-নয়েজ অনুপাত বিট প্রতি প্রায় 6 dB। Softmax স্থির থাকতে exp-এর আগে সর্বোচ্চ বিয়োগ করে এবং নর্ম ε যোগ করে।
 Error propagates through the layer's condition number; per-group scales bound the error by the group's largest weight; accumulation in f32 keeps dot products accurate.	ত্রুটি লেয়ারের কন্ডিশন সংখ্যা ধরে ছড়ায়; প্রতি-গ্রুপ স্কেল ত্রুটিকে গ্রুপের বৃহত্তম ওয়েটে সীমিত করে; f32-তে জমা ডট গুণফলকে নির্ভুল রাখে।
 Signals are made of waves; filters keep some waves and drop others.	সংকেত তরঙ্গ দিয়ে তৈরি; ফিল্টার কিছু তরঙ্গ রাখে, বাকি বাদ দেয়।
-RoPE rotates pairs at geometric frequencies θ_i = base^{−2i/d}; audio front ends are learned filter banks or STFT + mel; convolution is a sliding weighted sum.	RoPE জোড়াগুলোকে জ্যামিতিক ফ্রিকোয়েন্সি θ_i = base^{−2i/d}-তে ঘোরায়; অডিও ফ্রন্ট-এন্ড হলো শেখা ফিল্টার ব্যাংক বা STFT + mel; কনভোলিউশন একটি সরণশীল ভারযুক্ত যোগ।
-Convolution is multiplication in the Fourier domain; RoPE scores are Fourier series in the offset; the FNO learns per-mode multipliers.	কনভোলিউশন ফুরিয়ার ক্ষেত্রে গুণ; RoPE স্কোর অফসেটে ফুরিয়ার ধারা; FNO প্রতি মোডে গুণক শেখে।
+RoPE rotates pairs at geometric frequencies θ_i = base^{−2i/d}; audio front ends are learned filter banks or STFT + mel; convolution is a sliding weighted sum.	RoPE জোড়াগুলোকে জ্যামিতিক ফ্রিকোয়েন্সি θ_i = base^{−2i/d}-তে ঘোরায়; অডিও ফ্রন্ট-এন্ড হলো শেখা ফিল্টার ব্যাংক বা STFT + mel; কনভলিউশন একটি সরণশীল ভারযুক্ত যোগ।
+Convolution is multiplication in the Fourier domain; RoPE scores are Fourier series in the offset; the FNO learns per-mode multipliers.	কনভলিউশন ফুরিয়ার ক্ষেত্রে গুণ; RoPE স্কোর অফসেটে ফুরিয়ার ধারা; FNO প্রতি মোডে গুণক শেখে।
 Each token is a point in a space with thousands of directions; similar meanings sit close together.	প্রতিটি টোকেন হাজার হাজার দিকের একটি স্থানে একটি বিন্দু; সমার্থক অর্থ কাছাকাছি থাকে।
 Cosine similarity compares directions; norms rescale vectors to the unit sphere (times a gain); features may be stored in superposition, more features than dimensions, nearly orthogonal.	কোসাইন সাদৃশ্য দিক তুলনা করে; নর্ম ভেক্টরকে একক গোলকে আনে (গুণ একটি গেইন); ফিচার সুপারপজিশনে জমা থাকতে পারে, অর্থাৎ মাত্রার চেয়ে বেশি ফিচার, প্রায় লম্ব।
 Representations lie near low-dimensional manifolds; RMSNorm maps to an ellipsoid; linear probes find directions; steering moves along them.	উপস্থাপনা নিম্ন-মাত্রার ম্যানিফোল্ডের কাছে থাকে; RMSNorm একটি উপবৃত্তজে ম্যাপ করে; রৈখিক প্রোব দিক খোঁজে; স্টিয়ারিং সেই দিক ধরে সরায়।
@@ -5360,7 +5360,7 @@ Heat flows from hot to cold and evens out.	তাপ গরম থেকে ঠ�
 The heat equation u_t = α u_xx; softmax is a Boltzmann distribution with temperature T.	তাপ সমীকরণ u_t = α u_xx; softmax হলো তাপমাত্রা T-র বোল্টজম্যান বন্টন।
 Free energy F = −T log Z; the logits' log-sum-exp is a log partition function; diffusion is entropy production.	মুক্ত শক্তি F = −T log Z; লজিটের log-sum-exp একটি লগ বিভাজন ফাংশন; ডিফিউশন এনট্রপি উৎপাদন।
 A symmetry is a change that leaves the answer the same.	প্রতিসাম্য হলো এমন পরিবর্তন যা উত্তর একই রাখে।
-Convolutions are translation-equivariant; equivariant GNNs respect rotations E(3); RoPE makes attention depend only on relative position.	কনভোলিউশন স্থানান্তর-সমভেদী; সমভেদী GNN ঘূর্ণন E(3) মানে; RoPE অ্যাটেনশনকে শুধু আপেক্ষিক অবস্থানের ওপর নির্ভরশীল করে।
+Convolutions are translation-equivariant; equivariant GNNs respect rotations E(3); RoPE makes attention depend only on relative position.	কনভলিউশন স্থানান্তর-সমভেদী; সমভেদী GNN ঘূর্ণন E(3) মানে; RoPE অ্যাটেনশনকে শুধু আপেক্ষিক অবস্থানের ওপর নির্ভরশীল করে।
 Noether's theorem: continuous symmetries ⇔ conserved quantities; equivariance constrains weights to commute with the group action.	নোয়েদারের উপপাদ্য: সন্তত প্রতিসাম্য ⇔ সংরক্ষিত রাশি; সমভেদিতা ওয়েটকে গ্রুপ ক্রিয়ার সঙ্গে বিনিময়যোগ্য হতে বাধ্য করে।
 Each token's vector is rescaled so its size is about 1, then each of its {} numbers is multiplied by a learned gain. This keeps the numbers from growing layer after layer.	প্রতিটি টোকেনের ভেক্টরকে এমনভাবে পুনঃমাপা হয় যাতে তার আকার প্রায় 1 হয়, তারপর তার {}টি সংখ্যার প্রতিটিকে শেখা গেইন দিয়ে গুণ করা হয়। এতে লেয়ারের পর লেয়ারে সংখ্যা বাড়তে থাকে না।
 The {} of the {} values is computed per token; {} keeps the division safe when the vector is near zero. The gain γ (and bias β for LayerNorm) restores a learned scale per channel{}.	{}-এর {}টি মানের গণনা প্রতি টোকেনে হয়; {} ভেক্টর শূন্যের কাছে থাকলে ভাগ নিরাপদ রাখে। গেইন γ (এবং LayerNorm-এর বায়াস β) প্রতি চ্যানেলে শেখা স্কেল ফিরিয়ে আনে{}।
@@ -5371,8 +5371,8 @@ A lookup is a matmul with a one-hot vector: h = Eᵀ e_x. Similar tokens end up 
 The rows span a {}-dimensional space shared by every layer (the residual stream); tied embeddings reuse E as the unembedding, so logits are inner products with these rows.{}	সারিগুলো {}-মাত্রার একটি স্থান গড়ে যা প্রতিটি লেয়ারে ভাগ করা (রেসিডুয়াল স্ট্রিম); বাঁধা এমবেডিং E-কেই আনএমবেডিং হিসেবে ব্যবহার করে, তাই লজিট এই সারিগুলোর সঙ্গে অন্তর্গুণ।{}
  The scale √d keeps the embedding's norm comparable to the layers' writes.	 স্কেল √d এমবেডিংয়ের নর্মকে লেয়ারের লেখার সমান রাখে।
 The token is widened to {} channels and mixed with the previous {} tokens by a short filter.	টোকেনকে {} চ্যানেলে প্রশস্ত করা হয় এবং ছোট ফিল্টার দিয়ে আগের {}টি টোকেনের সঙ্গে মেশানো হয়।
-A depthwise causal convolution of width {} gives each channel a little local context before the scan.	প্রস্থ {}-এর ডেপথওয়াইজ কজাল কনভোলিউশন স্ক্যানের আগে প্রতিটি চ্যানেলকে সামান্য লোকাল প্রসঙ্গ দেয়।
-The convolution is a finite impulse response filter per channel; it supplies the local shift that the diagonal recurrence cannot.	কনভোলিউশন প্রতি চ্যানেলে একটি সসীম ইমপালস-রেসপন্স ফিল্টার; এটি সেই লোকাল শিফট দেয় যা কর্ণ পুনরাবৃত্তি দিতে পারে না।
+A depthwise causal convolution of width {} gives each channel a little local context before the scan.	প্রস্থ {}-এর ডেপথওয়াইজ কজাল কনভলিউশন স্ক্যানের আগে প্রতিটি চ্যানেলকে সামান্য লোকাল প্রসঙ্গ দেয়।
+The convolution is a finite impulse response filter per channel; it supplies the local shift that the diagonal recurrence cannot.	কনভলিউশন প্রতি চ্যানেলে একটি সসীম ইমপালস-রেসপন্স ফিল্টার; এটি সেই লোকাল শিফট দেয় যা কর্ণ পুনরাবৃত্তি দিতে পারে না।
 Each of {} channels keeps {} numbers of memory. Every token decides how much to forget (Δ) and what to write (B), and reads the memory out through C.	{}টি চ্যানেলের প্রতিটি {}টি সংখ্যার মেমরি রাখে। প্রতিটি টোকেন ঠিক করে কতটা ভুলবে (Δ) ও কী লিখবে (B), এবং C দিয়ে মেমরি পড়ে।
 It is a discretised linear ODE ḣ = A h + B u (zero-order hold): e^{ΔA} is the exact decay over a step of length Δ. Because Δ, B, C depend on the input, the model selects what to remember.	এটি বিযুক্ত রৈখিক ODE ḣ = A h + B u (জিরো-অর্ডার হোল্ড): e^{ΔA} দৈর্ঘ্য Δ-র ধাপে যথাযথ ক্ষয়। Δ, B, C ইনপুটের ওপর নির্ভর করায় মডেল বাছে কী মনে রাখবে।
 A is diagonal and negative, so |e^{ΔA}| < 1: the recurrence is stable and its gradient decays geometrically. The scan is associative, which allows a parallel prefix computation during training.	A কর্ণ ও ঋণাত্মক, তাই |e^{ΔA}| < 1: পুনরাবৃত্তি স্থির এবং তার গ্রেডিয়েন্ট গুণোত্তরভাবে কমে। স্ক্যান সহযোগী, যা ট্রেনিংয়ে সমান্তরাল প্রিফিক্স গণনা সম্ভব করে।
@@ -5426,19 +5426,19 @@ Widen to {}, bend, narrow back.	{}-এ প্রশস্ত করুন, ব�
 A per-position MLP.	প্রতি-অবস্থান MLP।
 Sum of f ridge functions.	f সংখ্যক রিজ ফাংশনের যোগফল।
 The {}×{} picture is cut into {} squares of {}×{} pixels; each square becomes a vector of {} numbers.	{}×{} ছবিকে {}×{} পিক্সেলের {}টি বর্গে কাটা হয়; প্রতিটি বর্গ {}টি সংখ্যার ভেক্টর হয়।
-A convolution with kernel = stride = patch size is the same as flattening each patch and multiplying by one matrix.	কার্নেল = স্ট্রাইড = প্যাচ আকারের কনভোলিউশন প্রতিটি প্যাচকে সমতল করে একটি ম্যাট্রিক্স দিয়ে গুণ করার সমান।
+A convolution with kernel = stride = patch size is the same as flattening each patch and multiplying by one matrix.	কার্নেল = স্ট্রাইড = প্যাচ আকারের কনভলিউশন প্রতিটি প্যাচকে সমতল করে একটি ম্যাট্রিক্স দিয়ে গুণ করার সমান।
 E is a linear map ℝ^{} → ℝ^{}; a [CLS] token and learned position embeddings are added, so the encoder sees {} tokens.	E একটি রৈখিক ম্যাপ ℝ^{} → ℝ^{}; একটি [CLS] টোকেন ও শেখা অবস্থান এমবেডিং যোগ হয়, তাই এনকোডার {}টি টোকেন দেখে।
 The raw waveform is filtered by {} learned filters in a row; each output frame summarises {} samples, one frame every {} samples ({} ms at 16 kHz).	কাঁচা তরঙ্গরূপ পরপর {}টি শেখা ফিল্টারে ছাঁকা হয়; প্রতিটি আউটপুট ফ্রেম {}টি স্যাম্পলের সারাংশ দেয়, প্রতি {}টি স্যাম্পলে একটি ফ্রেম (16 kHz-এ {} ms)।
-Strided 1-D convolutions are learned filter banks, like a learned spectrogram.	স্ট্রাইডযুক্ত 1-D কনভোলিউশন হলো শেখা ফিল্টার ব্যাংক, শেখা স্পেকট্রোগ্রামের মতো।
+Strided 1-D convolutions are learned filter banks, like a learned spectrogram.	স্ট্রাইডযুক্ত 1-D কনভলিউশন হলো শেখা ফিল্টার ব্যাংক, শেখা স্পেকট্রোগ্রামের মতো।
 Total stride {}, receptive field {} samples: the product of strides and the sum of (K−1)·hop.	মোট স্ট্রাইড {}, গ্রহণক্ষেত্র {}টি স্যাম্পল: স্ট্রাইডের গুণফল এবং (K−1)·hop-এর যোগফল।
 Sound is cut into short windows; each window's frequencies are measured and grouped into {} bands that match human hearing.	শব্দকে ছোট উইন্ডোতে কাটা হয়; প্রতিটি উইন্ডোর ফ্রিকোয়েন্সি মেপে মানুষের শ্রবণের সঙ্গে মেলে এমন {}টি ব্যান্ডে গোষ্ঠীবদ্ধ করা হয়।
 A short-time Fourier transform, a mel filter bank, then a log.	স্বল্প-সময়ের ফুরিয়ার রূপান্তর, তারপর mel ফিল্টার ব্যাংক, তারপর log।
 The STFT is a windowed DFT; |·|² discards phase; the log compresses dynamic range (Weber–Fechner).	STFT হলো উইন্ডোযুক্ত DFT; |·|² ফেজ বাদ দেয়; log গতিশীল পরিসর সংকুচিত করে (ওয়েবার–ফেখনার)।
 A small stencil slides over the picture and responds where its pattern appears.	একটি ছোট স্টেনসিল ছবির ওপর সরে যায় এবং যেখানে তার প্যাটার্ন দেখা যায় সেখানে সাড়া দেয়।
 Weight sharing across positions makes the layer translation-equivariant.	অবস্থান জুড়ে ওয়েট ভাগ লেয়ারকে স্থানান্তর-সমভেদী করে।
-Convolution is diagonalised by the Fourier transform: a pointwise product of spectra.	কনভোলিউশন ফুরিয়ার রূপান্তরে কর্ণীকৃত হয়: স্পেকট্রার বিন্দুবিন্দু গুণফল।
+Convolution is diagonalised by the Fourier transform: a pointwise product of spectra.	কনভলিউশন ফুরিয়ার রূপান্তরে কর্ণীকৃত হয়: স্পেকট্রার বিন্দুবিন্দু গুণফল।
 Each channel is re-centred with statistics learned in training, then negatives are cut to zero.	প্রতিটি চ্যানেলকে ট্রেনিংয়ে শেখা পরিসংখ্যান দিয়ে পুনঃকেন্দ্রিত করা হয়, তারপর ঋণাত্মক মান শূন্য করা হয়।
-At inference BN is an affine map that folds into the convolution.	অনুমানকালে BN একটি অ্যাফাইন ম্যাপ যা কনভোলিউশনে মিশে যায়।
+At inference BN is an affine map that folds into the convolution.	অনুমানকালে BN একটি অ্যাফাইন ম্যাপ যা কনভলিউশনে মিশে যায়।
 Folding: W' = γW/σ, b' = γ(b−μ)/σ + β.	ভাঁজ: W' = γW/σ, b' = γ(b−μ)/σ + β.
 Average each feature map to one number.	প্রতিটি ফিচার ম্যাপের গড় নিয়ে একটি সংখ্যা করুন।
 Removes spatial position before the classifier.	ক্লাসিফায়ারের আগে স্থানিক অবস্থান সরিয়ে দেয়।
@@ -5450,7 +5450,7 @@ The network is punished wherever it breaks the heat law, the starting curve or t
 Derivatives of the network are exact: ∂_t u = Σ a v (1−s²), ∂_xx u = Σ a w² (−2s(1−s²)).	নেটওয়ার্কের অন্তরকলজ যথাযথ: ∂_t u = Σ a v (1−s²), ∂_xx u = Σ a w² (−2s(1−s²))।
 Minimising the residual norm is a least-squares collocation method; λ weights trade PDE vs boundary fidelity.	রেসিডুয়াল নর্ম কমানো হলো ন্যূনতম-বর্গ কলোকেশন পদ্ধতি; λ ওয়েট PDE বনাম সীমানা বিশ্বস্ততার ভারসাম্য আনে।
 The signal is split into waves, each wave is scaled, and they are added back.	সংকেতকে তরঙ্গে ভাগ করা হয়, প্রতিটি তরঙ্গ স্কেল করা হয়, এবং আবার যোগ করা হয়।
-Convolution in space is multiplication in frequency, so a Fourier layer is a global convolution kernel learned per mode.	স্থানে কনভোলিউশন হলো কম্পাঙ্কে গুণ, তাই ফুরিয়ার লেয়ার হলো প্রতি মোডে শেখা বৈশ্বিক কনভোলিউশন কার্নেল।
+Convolution in space is multiplication in frequency, so a Fourier layer is a global convolution kernel learned per mode.	স্থানে কনভলিউশন হলো কম্পাঙ্কে গুণ, তাই ফুরিয়ার লেয়ার হলো প্রতি মোডে শেখা বৈশ্বিক কনভলিউশন কার্নেল।
 With R_k = e^{−αk²Δt}, W = 0, σ = id, the layer is the exact semigroup of the heat equation: a spectral solver. Mass (mode 0) is conserved since R_0 = 1.	R_k = e^{−αk²Δt}, W = 0, σ = id হলে লেয়ার তাপ সমীকরণের যথাযথ অর্ধগ্রুপ: একটি স্পেকট্রাল সলভার। ভর (মোড 0) সংরক্ষিত থাকে কারণ R_0 = 1।
 The network learns an energy; motion follows the energy's slopes, so energy is kept.	নেটওয়ার্ক একটি শক্তি শেখে; গতি শক্তির ঢাল অনুসরণ করে, তাই শক্তি বজায় থাকে।
 Hamilton's equations make dH/dt = 0 exactly; a symplectic integrator (leapfrog) keeps the energy error bounded, explicit Euler lets it grow.	হ্যামিল্টন সমীকরণ dH/dt = 0 যথাযথভাবে নিশ্চিত করে; সিমপ্লেকটিক ইন্টিগ্রেটর (leapfrog) শক্তি ত্রুটি সীমিত রাখে, স্পষ্ট Euler তা বাড়তে দেয়।
@@ -5518,7 +5518,7 @@ Lower-bounds mutual information; τ is learned (logit_scale).	পারস্প
 Guess the hidden words.	লুকানো শব্দ অনুমান করুন।
 Bidirectional attention, 15% masked.	দ্বিমুখী অ্যাটেনশন, 15% মাস্ক করা।
 Pooled [CLS] or mean embeddings for downstream tasks.	ডাউনস্ট্রিম কাজের জন্য পুল করা [CLS] বা গড় এমবেডিং।
-A convolution block that also knows the noise level.	একটি কনভোলিউশন ব্লক যা নয়েজ স্তরও জানে।
+A convolution block that also knows the noise level.	একটি কনভলিউশন ব্লক যা নয়েজ স্তরও জানে।
 GroupNorm, SiLU, time embedding added between convs.	GroupNorm, SiLU, convs-এর মাঝে সময় এমবেডিং যোগ হয়।
 Skip connections across resolutions.	রেজোলিউশন জুড়ে স্কিপ সংযোগ।
 The condition sets each block's scale and shift.	কন্ডিশন প্রতিটি ব্লকের স্কেল ও শিফট ঠিক করে।
@@ -6591,7 +6591,7 @@ This model: the shared tokens on its own three main directions	এই মডে�
 The comparison model: the same tokens, turned onto this model’s directions by the best rotation	তুলনার মডেল: একই টোকেন, সেরা ঘূর্ণনে এই মডেলের দিকে ঘোরানো
 Trunks in the core: the keys and values a pod of heads shares (grouped-query attention).	কোরে কাণ্ড: যে কী ও ভ্যালুগুলো হেডের একটি দল ভাগ করে ব্যবহার করে (গ্রুপড-কোয়েরি অ্যাটেনশন)।
 Rings on the ground: rotary position bands, a tick every wavelength of tokens back from the token on stage; brightness = the chosen head’s QK energy in that band.	মাটিতে বলয়: রোটারি অবস্থান ব্যান্ড, মঞ্চের টোকেন থেকে পেছনের দিকে টোকেনের প্রতিটি তরঙ্গদৈর্ঘ্যে একটি দাগ; উজ্জ্বলতা = ওই ব্যান্ডে বাছাই করা হেডের QK শক্তি।
-Thin rings in the core: norms — under a block when they come before it, over it when after.	কোরে সরু বলয়: নরমালাইজেশন — ব্লকের আগে হলে তার নিচে, পরে হলে উপরে।
+Thin rings in the core: norms — under a block when they come before it, over it when after.	কোরে সরু বলয়: নর্মালাইজেশন — ব্লকের আগে হলে তার নিচে, পরে হলে উপরে।
 Satellite above a head: its OV circuit copies the token it attends to (gold) or suppresses it (blue) — from the weights.	হেডের উপরে উপগ্রহ: এর OV সার্কিট যে টোকেনে মনোযোগ দেয় তা কপি করে (সোনালি) বা দমন করে (নীল) — ওয়েট থেকে।
 Plate under a head: its QK circuit matches by position (violet) or the same token (green) — from the weights.	হেডের নিচে প্লেট: এর QK সার্কিট অবস্থান (বেগুনি) বা একই টোকেন (সবুজ) অনুযায়ী মেলায় — ওয়েট থেকে।
 A bay per block of the model’s equations; every plate on the walls is one equation (its formula is its label, the tensors it names are in its details); the lit plate is the one the Math view shows. Pedestals in the aisle: a block walked on a real input — the first values of every stage, green when they match the engine’s own, red when they do not.	মডেলের সমীকরণের প্রতিটি ব্লকের জন্য একটি খোপ; দেয়ালের প্রতিটি প্লেট একটি সমীকরণ (তার সূত্রই তার লেবেল, উল্লিখিত টেনসর বিবরণে); আলো জ্বলা প্লেটটিই গণিত ভিউ দেখাচ্ছে। করিডরে বেদি: আসল ইনপুটে চালানো একটি ব্লক — প্রতিটি ধাপের প্রথম মান, ইঞ্জিনের নিজের মানের সঙ্গে মিললে সবুজ, না মিললে লাল।
@@ -6619,11 +6619,11 @@ key/value groups	কী/ভ্যালু গ্রুপ
 rotary	রোটারি
 window	উইন্ডো
 sinks	সিঙ্ক
-norm	নরমালাইজেশন
+norm	নর্মালাইজেশন
 experts	এক্সপার্ট
 per token	প্রতি টোকেন
-norm before the block	ব্লকের আগে নরমালাইজেশন
-norm after the block	ব্লকের পরে নরমালাইজেশন
+norm before the block	ব্লকের আগে নর্মালাইজেশন
+norm after the block	ব্লকের পরে নর্মালাইজেশন
 keys and values of group	এই গ্রুপের কী ও ভ্যালু
 shared by heads	যে হেডগুলো ভাগ করে
 not chosen for this token	এই টোকেনের জন্য বাছাই হয়নি
@@ -6666,7 +6666,7 @@ distance bias (ALiBi)	দূরত্ব বায়াস (ALiBi)
 attention sinks	অ্যাটেনশন সিঙ্ক
 state-space mixer (Mamba)	স্টেট-স্পেস মিক্সার (Mamba)
 recurrent mixer with a state per channel	প্রতি চ্যানেলে একটি স্টেট সহ রিকারেন্ট মিক্সার
-short convolution mixer	ছোট কনভোলিউশন মিক্সার
+short convolution mixer	ছোট কনভলিউশন মিক্সার
 delta-rule mixer	ডেল্টা-নিয়ম মিক্সার
 norms before and after each block	প্রতিটি ব্লকের আগে ও পরে নর্ম
 norm after each block (post-norm)	প্রতিটি ব্লকের পরে নর্ম (post-norm)
@@ -9967,7 +9967,7 @@ votes	ভোট
  · ETA {}	 · বাকি {}
  · domain {}	 · ডোমেন {}
  · pLDDT {}	 · pLDDT {}
-### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### শুরু করুন\n- **মডেল খুলুন…**: আপনার কম্পিউটারের `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` বা `CoreML` ফাইল কয়েক মিলিসেকেন্ডে মেমরি-ম্যাপ করে।\n- **ডেমো মডেল চালিয়ে দেখুন (সঙ্গে সঙ্গে)**: ইন্টারনেট ছাড়াই ০.১ সেকেন্ডে ৪ লেয়ারের একটি আসল ট্রান্সফরমার (<1 MB) তৈরি করে, যাতে প্রতিটি ভিউ তখনই কাজ করে।\n- **আপনি কী করতে চান?**: যেকোনো লক্ষ্য বেছে নিন, একটি গাইড বার আপনাকে ধাপে ধাপে দরকারি ভিউগুলোতে নিয়ে যাবে।\n> যেকোনো সময় `⌘K` চেপে সাধারণ ভাষায় লিখে যেকোনো টুলে যান, অথবা `⌘V` চেপে Hugging Face-এর লিংক পেস্ট করুন।
+### Getting Started\n- **Open a model…**: Memory-maps local `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX`, or `CoreML` files in milliseconds.\n- **Try Demo Model (Instant)**: Generates a real 4-layer Transformer (<1 MB) offline in 0.1 s so every view works right away.\n- **What do you want to do?**: Pick any goal to launch a step-by-step guided strip across the exact views you need.\n> Press `⌘K` anytime to jump to any tool by typing plain English, or `⌘V` to paste a Hugging Face URL.	### শুরু করুন\n- **মডেল খুলুন…**: আপনার কম্পিউটারের `GGUF`, `Safetensors`, `ONNX`, `PyTorch`, `MLX` বা `CoreML` ফাইল কয়েক মিলিসেকেন্ডে মেমরি-ম্যাপ করে।\n- **ডেমো মডেল চালিয়ে দেখুন (সঙ্গে সঙ্গে)**: ইন্টারনেট ছাড়াই ০.১ সেকেন্ডে ৪ লেয়ারের একটি আসল ট্রান্সফর্মার (<1 MB) তৈরি করে, যাতে প্রতিটি ভিউ তখনই কাজ করে।\n- **আপনি কী করতে চান?**: যেকোনো লক্ষ্য বেছে নিন, একটি গাইড বার আপনাকে ধাপে ধাপে দরকারি ভিউগুলোতে নিয়ে যাবে।\n> যেকোনো সময় `⌘K` চেপে সাধারণ ভাষায় লিখে যেকোনো টুলে যান, অথবা `⌘V` চেপে Hugging Face-এর লিংক পেস্ট করুন।
 0 Crates	0 ক্রেট
 1,041 Algos	1,041 অ্যালগরিদম
 25 Langs	25 ভাষা
@@ -10227,7 +10227,7 @@ Start in seconds with the built-in offline Demo AI — watch how words become to
 Start learning ML & AI — step by step	ধাপে ধাপে ML ও AI শেখা শুরু করুন
 Start screen	শুরুর স্ক্রিন
 Start with plain-English animated concept cards — click any ML term to see how it works.	সহজ অ্যানিমেটেড ধারণা কার্ড দিয়ে শুরু করুন — কীভাবে কাজ করে দেখতে যেকোনো ML শব্দে ক্লিক করুন।
-Starter Transformer (Demo)	স্টার্টার ট্রান্সফরমার (ডেমো)
+Starter Transformer (Demo)	স্টার্টার ট্রান্সফর্মার (ডেমো)
 Steady	মাঝামাঝি
 Step through neural network equations at Beginner level with plain explanations.	নতুনদের উপযোগী করে, স্পষ্ট ব্যাখ্যাসহ নিউরাল নেটওয়ার্কের সমীকরণ ধাপে ধাপে দেখুন।
 Stream remote models straight from the Hugging Face Hub	সরাসরি Hugging Face Hub থেকে রিমোট মডেল স্ট্রিম করুন
@@ -10328,7 +10328,7 @@ Open a model file or load the instant offline demo to explore this view right aw
 4. Telemetry	৪. টেলিমেট্রি
 5-bit balances sharp reasoning with ~3× smaller model files.	৫-বিট ~৩× ছোট মডেল ফাইলের সাথে নিখুঁত রিজনিংয়ের ভারসাম্য রাখে।
 5. SwiGLU Feed-Forward	৫. SwiGLU ফিড-ফরওয়ার্ড
-6-Stage Transformer Layer Walk	৬-ধাপের ট্রান্সফরমার লেয়ার ওয়াক
+6-Stage Transformer Layer Walk	৬-ধাপের ট্রান্সফর্মার লেয়ার ওয়াক
 6-bit is ideal for coding & math models when you want extra precision.	বাড়তি নিখুঁততা চাইলে কোডিং ও গণিত মডেলের জন্য ৬-বিট আদর্শ।
 6. Layer Output (y = h₀ + Δ)	৬. লেয়ার আউটপুট (y = h₀ + Δ)
 7-Step Model Design Roadmap	৭-ধাপের মডেল ডিজাইন রোডম্যাপ
@@ -10534,7 +10534,7 @@ Dataset Profile & Results	ডেটাসেট প্রোফাইল ও ফ
 Dataset audit, cleaning & BPE tokeniser	ডেটাসেট অডিট, ক্লিনিং ও BPE টোকেনাইজার
 Dataset file or folder	ডেটাসেট ফাইল বা ফোল্ডার
 Dataset selection changed	ডেটাসেট বাছাই পরিবর্তিত হয়েছে
-Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	প্রাথমিক অনুমানগুলো কীভাবে চূড়ান্ত পূর্বাভাসিত শব্দে পরিণত হয় তা দেখতে প্রতিটি ট্রান্সফরমার ব্লকের পর রেসিডুয়াল স্ট্রিম ডিকোড করুন।
+Decode the residual stream after each transformer block to watch early guesses sharpen into the final predicted word.	প্রাথমিক অনুমানগুলো কীভাবে চূড়ান্ত পূর্বাভাসিত শব্দে পরিণত হয় তা দেখতে প্রতিটি ট্রান্সফর্মার ব্লকের পর রেসিডুয়াল স্ট্রিম ডিকোড করুন।
 Decompose tangled neurons into clean concepts	জটিল নিউরনগুলোকে স্পষ্ট কনসেপ্টে বিভক্ত করুন
 DeepMind AlphaFold	DeepMind AlphaFold
 Deoxyhemoglobin	ডিঅক্সিহিমোগ্লোবিন
@@ -10551,11 +10551,11 @@ Drew–Dickerson dodecamer	Drew–Dickerson ডোডেকামার
 Drop any image or prompt to inspect patch embeddings, cross-attention maps, and step-by-step diffusion denoising.	প্যাচ এমবেডিং, ক্রস-অ্যাটেনশন ম্যাপ ও ধাপে ধাপে ডিফিউশন ডিনয়েজিং দেখতে যেকোনো ছবি বা প্রম্পট ড্রপ করুন।
 ENERGY & COST	শক্তি ও খরচ
 ESM-2 Protein Language Model Studio	ESM-2 প্রোটিন ল্যাঙ্গুয়েজ মডেল স্টুডিও
-ESM-2 Transformer	ESM-2 ট্রান্সফরমার
+ESM-2 Transformer	ESM-2 ট্রান্সফর্মার
 EVIDENCE MODEL CARD	প্রমাণভিত্তিক মডেল কার্ড
 EXL2 measures every block to allocate extra bits where accuracy matters most.	EXL2 প্রতিটি ব্লক পরিমাপ করে যেখানে নির্ভুলতা সবচেয়ে জরুরি সেখানে বাড়তি বিট বরাদ্দ করে।
 Each recorded run keeps its dataset, hyperparameters, and PEFT adapter path.	প্রতিটি রেকর্ড করা রান তার ডেটাসেট, হাইপারপ্যারামিটার ও PEFT অ্যাডাপ্টার পাথ সংরক্ষণ করে।
-Each transformer block	প্রতিটি ট্রান্সফরমার ব্লক
+Each transformer block	প্রতিটি ট্রান্সফর্মার ব্লক
 Edit GGUF chat templates, model metadata keys, or strip/rename tensors without touching raw weight values.	মূল ওয়েট মান স্পর্শ না করেই GGUF চ্যাট টেমপ্লেট, মডেল মেটাডেটা কী এডিট করুন বা টেনসর বাদ দিন/নাম বদলান।
 Edit prompts, weights & sampling to test what-ifs	কী হতে পারে তা পরীক্ষা করতে প্রম্পট, ওয়েট ও স্যাম্পলিং এডিট করুন
 Edits, layout switches, settings changes, and recipe steps are recorded here for Undo / Redo.	এডিট, লেআউট ও সেটিংসের পরিবর্তন এবং রেসিপির ধাপগুলো এখানে রেকর্ড হয়, যাতে সেগুলো ফেরানো বা আবার করা যায়।
@@ -10703,7 +10703,7 @@ Inspect ViT, CLIP, VLM, and diffusion trajectories	ViT, CLIP, VLM ও ডিফ�
 Inspect any generated token in Attention or Logit Lens	অ্যাটেনশন বা লজিট লেন্স-এ যেকোনো জেনারেট হওয়া টোকেন পরীক্ষা করুন
 Inspect document lengths, exact/near duplicates, scripts & token count.	ডকুমেন্টের দৈর্ঘ্য, হুবহু/প্রায় ডুপ্লিকেট, স্ক্রিপ্ট ও টোকেন সংখ্যা পরীক্ষা করুন।
 Inspect each node's causal contribution interactively	ইন্টারেক্টিভভাবে প্রতিটি নোডের কজাল অবদান পরীক্ষা করুন
-Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	ওপেন মডেলের মধ্য দিয়ে প্রবাহিত প্রতিটি ব্লক, রেসিডুয়াল স্কিপ কানেকশন, নরমালাইজেশন ও টেনসর শেপ পরীক্ষা করুন।
+Inspect every block, residual skip connection, normalization, and tensor shape flowing through the open model.	ওপেন মডেলের মধ্য দিয়ে প্রবাহিত প্রতিটি ব্লক, রেসিডুয়াল স্কিপ কানেকশন, নর্মালাইজেশন ও টেনসর শেপ পরীক্ষা করুন।
 Inspect every spec & parameter at a glance	এক নজরে প্রতিটি স্পেক ও প্যারামিটার দেখুন
 Inspect feature co-occurrence and polysemanticity	ফিচার সহ-উপস্থিতি ও পলিসিম্যান্টিসিটি পরীক্ষা করুন
 Inspect image patches, vision attention & denoising	ইমেজ প্যাচ, ভিশন অ্যাটেনশন ও ডিনয়েজিং পরীক্ষা করুন
@@ -10722,8 +10722,8 @@ Instantly see exact improvements in val_loss, accuracy, speed, and step count.	v
 Interactive 3-D molecular viewer, AlphaFold pLDDT, PAE & contacts	ইন্টারেক্টিভ ৩-ডি আণবিক ভিউয়ার, AlphaFold pLDDT, PAE ও কনট্যাক্ট
 Interactive 3-D orbit over semantic concept neighborhoods	সিম্যান্টিক কনসেপ্ট নেইবারহুডের ওপর ইন্টারেক্টিভ ৩-ডি অরবিট
 Interactive 3-D volumetric scan through every layer	প্রতিটি লেয়ারের ভেতর দিয়ে ইন্টারেক্টিভ ৩-ডি ভলিউমেট্রিক স্ক্যান
-Interactive Reference Transformer · Click any block or coloured symbol	ইন্টারেক্টিভ রেফারেন্স ট্রান্সফরমার · যেকোনো ব্লক বা রঙিন চিহ্নে ক্লিক করুন
-Interactive Step-Through Sandbox · 4-Token Transformer Layer	ইন্টারেক্টিভ স্টেপ-থ্রু স্যান্ডবক্স · ৪-টোকেন ট্রান্সফরমার লেয়ার
+Interactive Reference Transformer · Click any block or coloured symbol	ইন্টারেক্টিভ রেফারেন্স ট্রান্সফর্মার · যেকোনো ব্লক বা রঙিন চিহ্নে ক্লিক করুন
+Interactive Step-Through Sandbox · 4-Token Transformer Layer	ইন্টারেক্টিভ স্টেপ-থ্রু স্যান্ডবক্স · ৪-টোকেন ট্রান্সফর্মার লেয়ার
 Interactive block hierarchy from embeddings to output head	এমবেডিং থেকে আউটপুট হেড পর্যন্ত ইন্টারেক্টিভ ব্লক হায়ারার্কি
 Interactive causal attention heatmap with live hover weights	লাইভ হোভার ওয়েটসহ ইন্টারেক্টিভ কজাল অ্যাটেনশন হিটম্যাপ
 Interactive live strength slider with instant output diff	তাৎক্ষণিক আউটপুট পার্থক্যসহ ইন্টারেক্টিভ লাইভ শক্তি স্লাইডার
@@ -15652,7 +15652,7 @@ Then add the bias, and bend the result: below zero becomes zero.	তারপর
 Then choose how you will measure it, and keep some examples aside for that.	তারপর ঠিক করুন কীভাবে মাপবেন, আর তার জন্য কিছু উদাহরণ সরিয়ে রাখুন।
 Then draw it. These four tables have the same mean and the same spread. Only a picture shows how different they are.	তারপর আঁকুন। এই চারটি টেবিলের গড় আর বিস্তার একই। তারা কত আলাদা, তা শুধু ছবিই দেখায়।
 Then every column tells something new.	তখন প্রতিটি কলাম নতুন কিছু বলে।
-Then every patch looks at all the others. An ear here and an eye there make a cat. This is a vision transformer.	তারপর প্রতিটি প্যাচ বাকি সবগুলোকে দেখে। এখানে একটা কান, ওখানে একটা চোখ, মিলে একটা বিড়াল। এটাই ভিশন ট্রান্সফরমার।
+Then every patch looks at all the others. An ear here and an eye there make a cat. This is a vision transformer.	তারপর প্রতিটি প্যাচ বাকি সবগুলোকে দেখে। এখানে একটা কান, ওখানে একটা চোখ, মিলে একটা বিড়াল। এটাই ভিশন ট্রান্সফর্মার।
 Then it would be as big as the model.	তাহলে ফাইলটা মডেলের সমানই বড় হতো।
 Then it would be right more often.	তাহলে সে আরও বেশি বার ঠিক হতো।
 Then it would give a different answer each time.	তাহলে সে প্রতিবার আলাদা উত্তর দিত।
@@ -16848,7 +16848,7 @@ Forecasts the last 30 days of eight exchange rates. Very hard to do better than 
 Forecasts the last 48 hours of series from a well-known forecasting contest.	পূর্বাভাসের একটি পরিচিত প্রতিযোগিতার সিরিজগুলোর শেষ 48 ঘণ্টার পূর্বাভাস দেয়।
 Forecasts the last days of two made-up series with a daily and a yearly rhythm, from several starting points.	দৈনিক ও বার্ষিক ছন্দের দুটি বানানো সিরিজের শেষ দিনগুলোর পূর্বাভাস, কয়েকটি শুরুর বিন্দু থেকে।
 Forecasts the last days of two made-up series with a daily and a yearly rhythm, from several starting points. Works offline.	দৈনিক ও বার্ষিক ছন্দের দুটি বানানো সিরিজের শেষ দিনগুলোর পূর্বাভাস দেয়, কয়েকটি শুরুর বিন্দু থেকে। অফলাইনে চলে।
-Forecasts the oil temperature of a power transformer, from several starting points.	একটি বিদ্যুৎ ট্রান্সফরমারের তেলের তাপমাত্রার পূর্বাভাস দেয়, কয়েকটি শুরুর বিন্দু থেকে।
+Forecasts the oil temperature of a power transformer, from several starting points.	একটি বিদ্যুৎ ট্রান্সফর্মারের তেলের তাপমাত্রার পূর্বাভাস দেয়, কয়েকটি শুরুর বিন্দু থেকে।
 Fork {}: {} tokens, {} bits of surprise per written token	শাখা {}: {}টি টোকেন, প্রতি লেখা টোকেনে {} বিট বিস্ময়
 Found	পাওয়া গেছে
 Found high in the first ten	প্রথম দশের উপরের দিকে পাওয়া গেছে
@@ -21025,3 +21025,227 @@ Word length k	শব্দের দৈর্ঘ্য k
 {} takes at most {} letters of A, C, G and T	{}-এ A, C, G ও T-এর সর্বোচ্চ {}টি অক্ষর দেওয়া যায়
 Show this page flat	এই পাতা সমতলে দেখান
 Show this page in space	এই পাতা ত্রিমাত্রিক দেখান
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	1×1 দিয়ে কমানো, 3×3, তারপর 1×1 দিয়ে বাড়ানো, স্কিপ সংযোগসহ: ResNet-50 ও তার চেয়ে গভীর।
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	আকার দ্বিগুণ করতে 2×2 ট্রান্সপোজড কনভলিউশন, নিচে নামার ধাপের স্কিপ সংযোগ জুড়ে দেওয়া, তারপর দুটি 3×3 কনভলিউশন।
+3-D Gaussian splats	3D গাউসিয়ান স্প্ল্যাট
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	7×7 ডেপথওয়াইজ কনভলিউশন, LayerNorm, একটি উল্টো MLP (×4) ও লেয়ার স্কেল: ট্রান্সফর্মারের অভ্যাসওয়ালা CNN।
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	একটি 1×1 কনভলিউশন যা প্রতিটি পিক্সেলের জন্য ক্লাসের স্কোর দেয় (সিমান্টিক বিভাজন, মাস্ক, আর ক্লাস = 1 হলে গভীরতা)।
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	চলকগুলোর একটি দিকযুক্ত গ্রাফ, যার প্রতিটি নোডে একটি শর্তাধীন সম্ভাবনার টেবিল থাকে; প্যারেন্টের সংখ্যার সঙ্গে প্যারামিটার বাড়ে।
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	ফাংশনের ওপর একটি বিন্যাস যা কার্নেল ঠিক করে; ইনডিউসিং পয়েন্ট একে বড় ডেটার উপযোগী করে। একটি গড় ও একটি ভেদাঙ্ক অনুমান করে।
+A learned vector per position added to each token. Fixes the longest context at training time.	প্রতিটি অবস্থানের জন্য একটি শেখা ভেক্টর, যা প্রতিটি টোকেনে যোগ হয়। সবচেয়ে লম্বা প্রসঙ্গ ট্রেনিংয়ের সময়েই স্থির হয়ে যায়।
+A lighter gated recurrent cell (update and reset gates).	একটি হালকা গেটেড রিকারেন্ট সেল (আপডেট ও রিসেট গেট)।
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	একটি রৈখিক ম্যাপ এমন নিউরনে ইনপুট দেয় যাদের বিভব চুঁইয়ে কমে এবং যারা ধাপে ধাপে স্পাইক ছাড়ে; সারোগেট গ্রেডিয়েন্ট দিয়ে ট্রেন হয়।
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	রৈখিক-অ্যাটেনশন পুনরাবৃত্তি (সময় মিশ্রণ) ও গেটেড চ্যানেল মিশ্রণ: ট্রান্সফর্মারের মতো সমান্তরালে ট্রেন হয়, RNN-এর মতো চলে। গণনা RWKV-4 অনুযায়ী; v5-v7-এ ছোট LoRA মিক্সার যোগ হয়।
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	আলাদা MLP-র ওপর একটি পলিসি হেড (অ্যাকশনের logits বা গড়) ও একটি ভ্যালু হেড, যেমন Stable-Baselines3-এ।
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	ইনপুট, ফরগেট ও আউটপুট গেটওয়ালা রিকারেন্ট সেল: লম্বা সিকোয়েন্সজুড়ে স্মৃতি ধরে রাখে।
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	অনেকগুলো 3D গাউসিয়ান (অবস্থান, মাপ, ঘূর্ণন, অস্বচ্ছতা, স্ফেরিক্যাল-হারমোনিক রং) দিয়ে গড়া দৃশ্য, যা অন্তরকলনযোগ্যভাবে পিক্সেলে রূপ নেয়। প্যারামিটারগুলোই দৃশ্য।
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	মূলটির পাশাপাশি ট্রেন করা দ্বিতীয় একটি এনকোডার (CLIP-এর টেক্সট টাওয়ার, দুই-টাওয়ার রিট্রিভার)। একে আলাদা একটি ট্রান্সফর্মার হিসেবে গোনা হয়; মূল স্ট্রিম অপরিবর্তিত পার হয়ে যায়।
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	লেবেলের জন্য একটি ছোট LSTM ও একটি জয়েন্ট নেটওয়ার্ক, যা প্রতিটি (ফ্রেম, লেবেল) জোড়াকে স্কোর দেয়; স্বভাবতই স্ট্রিমিংয়ের উপযোগী।
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	একটি ছোট নেটওয়ার্ক টাস্ক কোড z-কে একটি রৈখিক লেয়ারের ওয়েটে বদলায়; ট্রেন হয় হাইপারনেটওয়ার্কের প্যারামিটার।
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	একটি মসৃণ ReLU (x গুণ নরমাল CDF): BERT, GPT-2 ও ViT-এ ডিফল্ট।
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	একটি সংকুচিত গাউসিয়ান পলিসি ও দুটি Q নেটওয়ার্ক (ছোট মানটি ব্যবহার হয়), এনট্রপি বোনাসসহ।
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	লেটেন্ট প্যাচের ওপর একটি ট্রান্সফর্মার ব্লক, যার নর্মালাইজেশন সময়-ধাপ/ক্লাস দিয়ে নিয়ন্ত্রিত হয় (শিফট, স্কেল ও গেটের ছয়টি ভেক্টর)।
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	প্রম্পট টোকেন ও ছবির টোকেনের মধ্যে দ্বিমুখী ট্রান্সফর্মার, তারপর আপস্যাম্পলিং ও প্রতি মাস্কে একটি MLP। গণনা আনুমানিক।
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	ব্যবহারকারী টাওয়ার ও আইটেম টাওয়ার যার যার দিকের এমবেডিং বানায়; স্কোর তাদের ডট গুণফল, তাই আইটেমগুলো আগে থেকে হিসাব করে তার মধ্যে খোঁজা যায়।
+Absolute positions (learned)	পরম অবস্থান (শেখা)
+Actor-critic heads (PPO / A2C)	অ্যাক্টর-ক্রিটিক হেড (PPO / A2C)
+Average pool 2-D	2D গড় পুলিং
+Averages each channel over the whole picture: one number per channel for the classifier.	পুরো ছবির ওপর প্রতিটি চ্যানেলের গড় নেয়: শ্রেণিবিভাজকের জন্য প্রতি চ্যানেলে একটি সংখ্যা।
+Averages each k×k window.	প্রতিটি k×k উইন্ডোর গড় নেয়।
+BatchNorm 2-D	2D BatchNorm
+Bayesian network (discrete)	বেইজিয়ান নেটওয়ার্ক (বিচ্ছিন্ন)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	দ্বিমুখী সেলফ-অ্যাটেনশন, তারপর একটি MLP (BERT, ViT, Whisper এনকোডার)। বিকল্পগুলো ডিকোডার লেয়ারের মতোই, শুধু কজাল মাস্ক ও ক্যাশ নেই।
+CTC head	CTC হেড
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	কজাল সেলফ-অ্যাটেনশন, তারপর একটি MLP, প্রতিটির সঙ্গে নর্মালাইজেশন ও রেসিডুয়াল সংযোগ। kv_heads = হেড (বা 0) হলে MHA, 1 হলে MQA, মাঝামাঝি GQA; উইন্ডো > 0 হলে স্লাইডিং-উইন্ডো অ্যাটেনশন; glu = 1 হলে SwiGLU; এক্সপার্ট > 1 হলে top_k রাউটিংসহ এক্সপার্টদের মিশ্রণ; diff = 1 হলে ডিফারেনশিয়াল অ্যাটেনশন; flash = 1 হলে ব্যাকওয়ার্ড পাসের জন্য কোনো অ্যাটেনশন ম্যাট্রিক্স রাখা হয় না।
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	কজাল সেলফ-অ্যাটেনশন, এনকোডারের আউটপুটে (mem অবস্থান) অ্যাটেনশন, তারপর একটি MLP: T5, BART ও Whisper-এর ডিকোডার।
+Classical	ক্লাসিক
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	একটি নোডকে তার (নমুনা নেওয়া) প্রতিবেশীদের গড়ের সঙ্গে জোড়া দেয়; বিশাল গ্রাফেও চলে।
+Conv 1-D	1D কনভলিউশন
+Conv 2-D	2D কনভলিউশন
+ConvNeXt block	ConvNeXt ব্লক
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	শব্দক্রমের গণনা, স্মুদিং ও ছোট ক্রমে ফিরে যাওয়াসহ। প্যারামিটার হলো সংরক্ষিত (রেখে দেওয়া) n-gram।
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	একটি ধারাকে পরস্পরের ওপর চড়া প্যাচে কাটে এবং প্রতিটিকে ট্রান্সফর্মারের জন্য টোকেন হিসেবে এমবেড করে।
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	ছবিকে প্যাচ×প্যাচ বর্গে কাটে এবং প্রতিটিকে একটি ভেক্টরে প্রক্ষেপ করে; একটি ক্লাস টোকেন ও শেখা অবস্থান যোগ করে।
+DETR decoder (object queries)	DETR ডিকোডার (অবজেক্ট কোয়েরি)
+Decision-transformer embedding	ডিসিশন ট্রান্সফর্মার এমবেডিং
+Decoder layer with cross-attention	ক্রস-অ্যাটেনশনসহ ডিকোডার লেয়ার
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	বুটস্ট্র্যাপ নমুনা ও এলোমেলো ফিচার উপসেটের ওপর গভীর ট্রি, যাদের গড় নেওয়া হয়। পূর্ণ গভীরতায় গোনা (ছাঁটা ফরেস্ট আরও ছোট)।
+Dense	ডেন্স
+DiT block (adaLN-Zero)	DiT ব্লক (adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	অন্তরকলনযোগ্য লজিক লেয়ার (নিউরো-সিম্বলিক)
+Diffusion UNet residual block	ডিফিউশন UNet রেসিডুয়াল ব্লক
+Diffusion timestep embedding	ডিফিউশনের সময়-ধাপ এমবেডিং
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	কয়েকটি ডাইলেশনে ডাইলেটেড রেসিডুয়াল কনভলিউশন, যোগ করা: লম্বা ও ছোট প্যাটার্ন শোনার ভোকোডারের উপায়।
+Duration predictor (TTS)	সময়কাল অনুমানকারী (TTS)
+E(n)-equivariant layer (EGNN)	E(n)-ইকুইভেরিয়েন্ট লেয়ার (EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	প্রতিটি বিন্দু একটি সারি, আর মোটা রেখাটি গড়। সংখ্যাটি লস: শব্দের প্রতিটি টুকরোয় বিস্ময়, আর সবগুলো আগে থেকে আঁচ করা গেলে 0।
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	প্রতিটি নোড তার প্রতিবেশীদের গড় নেয় (ডিগ্রি দিয়ে নর্মালাইজ করা) এবং একটি ভাগ করা রৈখিক ম্যাপ প্রয়োগ করে।
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	প্রতিটি ইউনিট এলোমেলো এক জোড়া ইনপুটের ওপর শেখে দুই-ইনপুটের 16টি লজিক গেটের কোনটি হবে; ট্রেনিংয়ের পরে সাধারণ লজিকে পরিণত হয়।
+Energy head (scalar)	এনার্জি হেড (স্কেলার)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	প্রতিটি প্রান্তে ওয়েটের বদলে একটি শেখা 1D স্প্লাইন থাকে; নোড শুধু যোগ করে। প্রতি প্রান্তে গ্রিড + অর্ডার সংখ্যক সহগ।
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	1×1 দিয়ে বাড়ানো, ডেপথওয়াইজ k×k, squeeze-excite, তারপর 1×1 দিয়ে ফিরিয়ে প্রক্ষেপ; আকার একই থাকলে স্কিপ সংযোগ।
+Filters sliding along time (audio, sequences, TCNs).	সময় বরাবর সরে চলা ফিল্টার (অডিও, সিকোয়েন্স, TCN)।
+Flatten	ফ্ল্যাট করা
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	প্রতিটি গ্রিড ঘর ও অ্যাঙ্করের জন্য: একটি বক্স (x, y, w, h), বস্তু থাকার একটি স্কোর ও ক্লাসের স্কোর।
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	গাউসিয়ান লেটেন্ট (VAE রিপ্যারামিটারাইজেশন)
+Gaussian process (sparse, inducing points)	গাউসিয়ান প্রসেস (বিরল, ইনডিউসিং পয়েন্ট)
+Generative	জেনারেটিভ
+Gradient-boosted trees	গ্রেডিয়েন্ট-বুস্টেড ট্রি
+Graph attention (GAT)	গ্রাফ অ্যাটেনশন (GAT)
+Graph convolution (GCN)	গ্রাফ কনভলিউশন (GCN)
+Graph isomorphism layer (GIN)	গ্রাফ আইসোমরফিজম লেয়ার (GIN)
+Graph readout (mean/sum)	গ্রাফ রিডআউট (গড়/যোগফল)
+GraphSAGE layer	GraphSAGE লেয়ার
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, SiLU, 3×3 কনভলিউশন ও সঙ্গে সময়-ধাপ এমবেডিং, দুবার, স্কিপ সংযোগসহ।
+HiFi-GAN multi-receptive-field block	HiFi-GAN-এর একাধিক গ্রহণক্ষেত্রের ব্লক
+Hidden Markov model	হিডেন মার্কভ মডেল
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	রূপান্তর ও নিঃসরণ সম্ভাবনাসহ লুকানো অবস্থা; Baum-Welch (EM) দিয়ে ফিট করা, ভিটারবি দিয়ে ডিকোড করা।
+Hypernetwork-generated linear	হাইপারনেটওয়ার্কে তৈরি রৈখিক লেয়ার
+KAN layer (learned splines)	KAN লেয়ার (শেখা স্প্লাইন)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	শুধু শেষ ধাপের ভেক্টর রাখে (সিকোয়েন্স শ্রেণিবিভাগ, এনকোডার থেকে পূর্বাভাস)।
+Keeps the largest value in each k×k window: halves the picture with stride 2.	প্রতিটি k×k উইন্ডোর সবচেয়ে বড় মান রাখে: স্ট্রাইড 2 হলে ছবি অর্ধেক হয়।
+Keypoint heat-map head	কিপয়েন্ট হিটম্যাপ হেড
+L2 normalise	L2 নর্মালাইজেশন
+LSTM	LSTM
+Language-model head	ভাষা মডেল হেড
+Last time step	শেষ সময়-ধাপ
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	শেখা অবজেক্ট কোয়েরিগুলো ছবির ফিচারে মনোযোগ দেয়; প্রতিটি কোয়েরি একটি ক্লাস (বা কিছুই না) ও একটি বক্স অনুমান করে, যা লক্ষ্যগুলোর সঙ্গে একে একে মেলানো হয়।
+Learned upsampling in time (vocoders go from frames to samples).	সময় বরাবর শেখা আপস্যাম্পলিং (ভোকোডার ফ্রেম থেকে স্যাম্পলে যায়)।
+Learned upsampling: each input pixel paints a k×k patch of the output.	শেখা আপস্যাম্পলিং: ইনপুটের প্রতিটি পিক্সেল আউটপুটের একটি k×k প্যাচ আঁকে।
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	প্রতিটি পিক্সেলকে অন্যগুলোতে ও টেক্সট এনকোডারের টোকেনে (ctx প্রস্থ) মনোযোগ দিতে দেয়, একটি GEGLU MLP-সহ।
+Linear (dense)	রৈখিক (ডেন্স)
+Linear model / SVM	রৈখিক মডেল / SVM
+Linear-chain CRF	রৈখিক-শৃঙ্খল CRF
+Liquid time-constant cell	লিকুইড টাইম-কনস্ট্যান্ট সেল
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	প্রতিটি টোকেন id-র জন্য একটি শেখা ভেক্টর খুঁজে আনে। সংযুক্ত এমবেডিংয়ে এই টেবিল আউটপুট হেডের সঙ্গে ভাগ করা হয়।
+MBConv (EfficientNet / MobileNetV2)	MBConv (EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (সিলেক্টিভ স্টেট স্পেস)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	অনেকগুলো অগভীর ট্রি, প্রতিটি আগের ট্রিগুলোর ভুল শেখে। পাতার মান এবং বিভাজনের ফিচার ও সীমা হিসেবে গোনা। বুস্টিং দিয়ে ট্রেন হয়, গ্রেডিয়েন্ট ডিসেন্ট দিয়ে নয়।
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	এনকোড করা একটি 3D বিন্দু (ও দেখার দিক) থেকে ঘনত্ব ও রং বের করে; রশ্মি বরাবর ভলিউম রেন্ডারিং পিক্সেল দেয়।
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	অন্য টাওয়ারের ফিচার (ছবির প্যাচ, অডিও ফ্রেম) ভাষা মডেলের হিডেন সাইজে ম্যাপ করে।
+Matrix factorisation	ম্যাট্রিক্স ফ্যাক্টরাইজেশন
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	এক্সপোনেনশিয়াল গেটিংসহ ম্যাট্রিক্স-মেমরি LSTM, এমন ব্লক হিসেবে যা আগে প্রস্থ বাড়িয়ে নেয়। প্যারামিটারের সংখ্যা আনুমানিক (ব্লক-ডায়াগোনাল প্রক্ষেপ)।
+Max pool 2-D	2D ম্যাক্স পুলিং
+Mean and standard deviation over time: one fixed-size vector per utterance.	সময় বরাবর গড় ও মানক বিচ্যুতি: প্রতিটি উক্তির জন্য স্থির আকারের একটি ভেক্টর।
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	বার্তা দূরত্ব ব্যবহার করে, আর স্থানাঙ্ক আপেক্ষিক অবস্থান বরাবর বদলায়: অণুকে ঘোরালে বা সরালে উত্তর বদলায় না।
+Modality projector (MLP)	মোডালিটি প্রজেক্টর (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	শেষ মাত্রাকে একটি শেখা ম্যাট্রিক্স দিয়ে গুণ করে একটি বায়াস যোগ করে: শ্রেণিবিভাগ, রিগ্রেশন বা পলিসির হেড।
+NeRF MLP (positional encoding)	NeRF MLP (অবস্থান এনকোডিং)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	প্রতিবেশীদের শেখা অ্যাটেনশন দিয়ে ওজন দেওয়া হয়; কয়েকটি হেড জোড়া দেওয়া হয় বা গড় নেওয়া হয়।
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	ODE হিসেবে নিউরন, যাদের টাইম কনস্ট্যান্ট ইনপুটের ওপর নির্ভর করে; প্রতিটি সিন্যাপসের একটি ওয়েট, কেন্দ্র, প্রস্থ ও বিপরীত বিভব থাকে।
+Norm	নর্মালাইজেশন
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	ব্যাচজুড়ে প্রতিটি চ্যানেল নর্মালাইজ করে; ইনফারেন্সের জন্য চলমান পরিসংখ্যান রাখে। যথেষ্ট বড় ব্যাচ দরকার।
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	প্রতিটি ভেক্টরকে শূন্য গড় ও একক ভেদাঙ্কে নর্মালাইজ করে, তারপর একটি শেখা স্কেল ও বায়াস প্রয়োগ করে। প্রি-নর্ম (প্রতিটি উপ-লেয়ারের আগে) পোস্ট-নর্মের চেয়ে স্থিতিশীলভাবে ট্রেন হয়।
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	প্রতিটি উদাহরণে চ্যানেলের গ্রুপ নর্মালাইজ করে: ব্যাচের আকারের ওপর নির্ভর করে না (ডিফিউশন UNet, ডিটেকশন)।
+Novel	নতুন
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	প্রতি ইনপুটে একটি সংখ্যা: সম্ভাব্য ডেটার জন্য কম। কনট্রাস্টিভ ডাইভারজেন্স / ল্যানজেভিন নমুনা দিয়ে ট্রেন হয়।
+One vector and bias per user and per item; the rating is their dot product plus biases.	প্রতিটি ব্যবহারকারী ও প্রতিটি আইটেমের জন্য একটি ভেক্টর ও একটি বায়াস; রেটিং হলো তাদের ডট গুণফলের সঙ্গে বায়াসের যোগফল।
+One vector for the whole graph (graph classification, molecule properties).	পুরো গ্রাফের জন্য একটি ভেক্টর (গ্রাফ শ্রেণিবিভাগ, অণুর ধর্ম)।
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	পুরো সিকোয়েন্সের জন্য একটি ভেক্টর: ক্লাস টোকেন (মোড 0) বা গড় (মোড 1)।
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	প্রতি ক্লাসে প্রতি ফিচারের একটি ওয়েট: লগ লসসহ লজিস্টিক রিগ্রেশন, হিঞ্জ লসসহ রৈখিক SVM।
+Patch embedding (+ class token, positions)	প্যাচ এমবেডিং (+ ক্লাস টোকেন, অবস্থান)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	প্রতি ধাপে বর্ণমালা ও একটি ফাঁকা চিহ্নের স্কোর; CTC লস সব সারিবদ্ধতার যোগফল নেয়, তাই ফ্রেমের লেবেল লাগে না (ASR, OCR)।
+Picture columns to a sequence	ছবির কলাম থেকে সিকোয়েন্স
+Pool tokens (mean / class token)	টোকেন পুলিং (গড় / ক্লাস টোকেন)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	প্রতিটি ধ্বনিমূল কত ফ্রেম স্থায়ী হবে তা অনুমান করে; দৈর্ঘ্য নিয়ন্ত্রক সেগুলো পুনরাবৃত্তি করে।
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	প্রতিটি অবস্থানকে শব্দভান্ডারের স্কোরে প্রক্ষেপ করে। সংযুক্ত = 1 হলে এমবেডিং টেবিল আবার ব্যবহার হয় (নতুন ওয়েট নেই)।
+Promptable mask decoder (SAM-style)	প্রম্পটযোগ্য মাস্ক ডিকোডার (SAM-ধাঁচের)
+RL	RL
+RMSNorm	RMSNorm
+RNN-T predictor + joint	RNN-T প্রেডিক্টর + জয়েন্ট
+RWKV layer (time-mix + channel-mix)	RWKV লেয়ার (সময়-মিশ্রণ + চ্যানেল-মিশ্রণ)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	একটি ফিচার ম্যাপ কলাম ধরে ধরে পড়ে: প্রস্থ হয়ে যায় সময় (লেখা শনাক্তকরণ, স্পেকট্রোগ্রাম)।
+Regularisation	রেগুলারাইজেশন
+Repeats each pixel 2×2; usually followed by a conv.	প্রতিটি পিক্সেল 2×2 পুনরাবৃত্তি করে; সাধারণত এর পরে একটি কনভলিউশন থাকে।
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	অ্যাটেনশনের বদলে সিলেক্টিভ স্টেট-স্পেস স্ক্যান আনে: সিকোয়েন্সের দৈর্ঘ্যে রৈখিক, বাড়তে থাকা ক্যাশের বদলে স্থির আকারের অবস্থা।
+ResNet basic block	ResNet বেসিক ব্লক
+ResNet bottleneck block	ResNet বটলনেক ব্লক
+Reshape to a picture	ছবির আকারে সাজানো
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	প্রতি ধাপের বাকি রিটার্ন, অবস্থা ও অ্যাকশন সময়-ধাপ এমবেডিংসহ তিনটি টোকেন হয়; একটি কজাল ট্রান্সফর্মার পরের অ্যাকশন অনুমান করে।
+SAC policy + twin Q	SAC পলিসি + যমজ Q
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	প্রতিটি ভেক্টরকে তার রুট-মিন-স্কোয়ার দিয়ে স্কেল করে: গড় নেই, বায়াস নেই। LayerNorm-এর চেয়ে সস্তা এবং Llama-ধাঁচের মডেলে প্রচলিত।
+Science	বিজ্ঞান
+Second tower (text or image encoder)	দ্বিতীয় টাওয়ার (টেক্সট বা ছবির এনকোডার)
+Segmentation head (per-pixel classes)	বিভাজন হেড (প্রতি পিক্সেলে ক্লাস)
+Sequence	সিকোয়েন্স
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	ধাপে ধাপে অ্যাটেনশন বেছে নেয় প্রতিটি ধাপ কোন ফিচার দেখবে (বিরল মাস্ক), ফলে প্রতি সারিতে ফিচারের গুরুত্ব জানা যায়। গণনা আনুমানিক (GLU ফিচার ট্রান্সফর্মার)।
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	শর্ট-টাইম ফুরিয়ে ট্রান্সফর্ম, একটি মেল ফিল্টার ব্যাংক ও একটি লগ: স্যাম্পল → মেল × ফ্রেম। কোনো ওয়েট নেই।
+SiLU / Swish	SiLU / Swish
+Sigmoid	সিগময়েড
+Simple RNN (Elman)	সরল RNN (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	নয়েজ স্তরের সাইনধর্মী ফিচার একটি ছোট MLP পেরিয়ে প্রতিটি রেসিডুয়াল ব্লকের ভেতরে যোগ হয়। ছবিটি যেমন ছিল তেমনই পার হয়ে যায়।
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	শেখা k×k ফিল্টার ছবির ওপর সরায়। গ্রুপ = চ্যানেল হলে ডেপথওয়াইজ; dil > 1 হলে ডাইলেটেড (atrous)।
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	প্রতিটি লেটেন্ট ভেক্টরকে K শেখা কোডের সবচেয়ে কাছেরটিতে বসায় (স্ট্রেইট-থ্রু গ্রেডিয়েন্ট, কমিটমেন্ট লস)।
+Spatial transformer (self + cross attention)	স্থানিক ট্রান্সফর্মার (সেলফ + ক্রস অ্যাটেনশন)
+Spiking layer (leaky integrate-and-fire)	স্পাইকিং লেয়ার (লিকি ইন্টিগ্রেট-অ্যান্ড-ফায়ার)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	চ্যানেলগুলোকে গড় ও লগ-ভেদাঙ্কে ভাগ করে z = গড় + মানক বিচ্যুতি × নয়েজ নমুনা নেয়; KL পদ একে নরমাল বিন্যাসের কাছে রাখে।
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	(-1, 1)-এ চেপে আনে: পদার্থবিদ্যা-ভিত্তিক নেটওয়ার্ক ও ছোট পলিসির জন্য মসৃণ অন্তরজ।
+Squashes to (0, 1): a probability for one yes/no output.	(0, 1)-এ চেপে আনে: একটি হ্যাঁ/না আউটপুটের সম্ভাবনা।
+Statistics pooling (speaker)	পরিসংখ্যান পুলিং (বক্তা)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	শেখা নিজস্ব ওয়েটসহ প্রতিবেশীদের যোগ করে, তারপর একটি MLP: প্রকাশক্ষমতা Weisfeiler-Lehman পরীক্ষার সমান।
+Swap channels and time	চ্যানেল ও সময় অদলবদল
+Swin stage (window attention + merge)	Swin ধাপ (উইন্ডো অ্যাটেনশন + একত্রীকরণ)
+TabNet decision steps	TabNet সিদ্ধান্তের ধাপ
+Tanh	Tanh
+Temporal conv block (dilated, causal)	টেম্পোরাল কনভলিউশন ব্লক (ডাইলেটেড, কজাল)
+Time-series patching (PatchTST)	সময় ধারার প্যাচ (PatchTST)
+Transformer decoder layer	ট্রান্সফর্মার ডিকোডার লেয়ার
+Transformer encoder layer	ট্রান্সফর্মার এনকোডার লেয়ার
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	সরানো উইন্ডোর ভেতরে মনোযোগ দেওয়া ট্রান্সফর্মার লেয়ার, তারপর প্যাচ একত্রীকরণ (4 টোকেন → 1, প্রস্থ ×2)। গণনায় আপেক্ষিক অবস্থানের ছোট টেবিলগুলো ধরা হয়নি।
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	ট্যাগগুলোর মধ্যে রূপান্তরের স্কোর; ট্রেনিং পুরো সিকোয়েন্সের সম্ভাব্যতা সর্বোচ্চ করে, ডিকোডিং হয় ভিটারবি দিয়ে।
+Transposed conv 1-D	1D ট্রান্সপোজড কনভলিউশন
+Transposed conv 2-D	2D ট্রান্সপোজড কনভলিউশন
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	ট্রান্সপোজড কনভলিউশন ফিচার বড় করে প্রতি গাঁটে একটি হিটম্যাপ বানায়; চূড়াটিই কিপয়েন্ট।
+Turns a vector into channels × height × width (a GAN generator's first step).	একটি ভেক্টরকে চ্যানেল × উচ্চতা × প্রস্থে বদলায় (GAN জেনারেটরের প্রথম ধাপ)।
+Turns any shape into one long vector.	যেকোনো আকারকে একটি লম্বা ভেক্টরে বদলায়।
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	দুটি 3×3 কনভলিউশন (BatchNorm, ReLU), তারপর 2×2 ম্যাক্স পুলিং; কনভলিউশনের আউটপুট ওপরে ওঠার মিলে যাওয়া ধাপের স্কিপ সংযোগের জন্য রাখা হয়।
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	BatchNorm ও একটি স্কিপ সংযোগসহ দুটি 3×3 কনভলিউশন (আকার বদলালে 1×1 প্রক্ষেপ)। খুব গভীর নেটওয়ার্ক ট্রেন করা সম্ভব করে।
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	স্কিপ সংযোগসহ দুটি কজাল ডাইলেটেড কনভলিউশন; 1, 2, 4… ডাইলেশনে একটির ওপর একটি বসালে অল্প খরচে অনেক পেছন পর্যন্ত দেখে।
+Two-tower retrieval model	দুই-টাওয়ার রিট্রিভাল মডেল
+UNet down step	UNet নিচে নামার ধাপ
+UNet up step (with skip)	UNet ওপরে ওঠার ধাপ (স্কিপসহ)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	একক দৈর্ঘ্যের ভেক্টর, তাই ডট গুণফলই কোসাইন সাদৃশ্য (রিট্রিভাল, কনট্রাস্টিভ লার্নিং)।
+Upsample ×2 (nearest)	আপস্যাম্পল ×2 (নিকটতম)
+Vector-quantised codebook	ভেক্টর-কোয়ান্টাইজড কোডবুক
+YOLO detection head	YOLO ডিটেকশন হেড
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	ট্রেনিংয়ের সময় মানগুলোর এলোমেলো p অংশ শূন্য করে দেয়: অল্প ডেটায় কম ওভারফিটিং। বড় প্রিট্রেনিংয়ে সাধারণত বন্ধ থাকে।
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[চ্যানেল, সময়] ↔ [সময়, চ্যানেল], কনভলিউশন ও ট্রান্সফর্মার লেয়ারের মাঝখানে।
+actions	অ্যাকশন
+anchors	অ্যাঙ্কর
+classes	ক্লাস
+codes	কোড
+count	সংখ্যা
+depth	গভীরতা
+expand	প্রসারণ
+grid	গ্রিড
+groups	গ্রুপ
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): সবচেয়ে সরল পুনরাবৃত্তি; লম্বা ব্যবধানে গ্রেডিয়েন্ট মিলিয়ে যায়।
+hidden	হিডেন
+items	আইটেম
+joints	গাঁট
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	kটি ভরকেন্দ্র; প্রতিটি সারি সবচেয়ে কাছেরটির। পালা করে বরাদ্দ ও গড় নিয়ে ফিট করা হয়।
+k-means clustering	k-means ক্লাস্টারিং
+masks	মাস্ক
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x)। সস্তা ও মজবুত; লার্নিং রেট বেশি হলে ইউনিট মরে যেতে পারে (শূন্যতে আটকে থাকে)।
+mode	মোড
+n-gram language model	n-gram ভাষা মডেল
+order	অর্ডার
+outputs	আউটপুট
+parents	প্যারেন্ট
+queries	কোয়েরি
+segments	অংশ
+shared	ভাগ করা
+states	অবস্থা
+stride	স্ট্রাইড
+symbols	প্রতীক
+tied	সংযুক্ত
+units	ইউনিট
+users	ব্যবহারকারী
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x গুণ sigmoid(x): মসৃণ, EfficientNet, ডিফিউশন UNet ও SwiGLU-তে ব্যবহৃত হয়।
+xLSTM (mLSTM) block	xLSTM (mLSTM) ব্লক
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	আপাতত Elo · {} ভোট। Bradley–Terry-এর জন্য প্রতিটি পক্ষের জয় ও হার দুটোই দরকার।

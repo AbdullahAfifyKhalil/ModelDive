@@ -15,6 +15,7 @@ use super::creative5::depth_parts::{model_name, pct};
 use super::{empty, header, ActionSpec, View};
 use crate::catalog::owner::Handle;
 use crate::catalog::spec::{array_of, object, t as ty};
+use crate::components::stagecraft as sc;
 use crate::components::{act, pill_width, small_pill};
 use crate::lang::{digits, mark, tr, trf, tr_dyn};
 use crate::util::ltr;
@@ -641,11 +642,13 @@ pub struct Guided {
     start_next: bool,
     error: Option<String>,
     saved: Option<String>,
+    /// How far the balance leans now (it moves to where the evidence puts it).
+    lean: f32,
 }
 
 impl Default for Guided {
     fn default() -> Self {
-        Guided { chosen: 0, guess: None, own_question: String::new(), own_steps: OWN_EXAMPLE.into(), run: None, start_next: false, error: None, saved: None }
+        Guided { chosen: 0, guess: None, own_question: String::new(), own_steps: OWN_EXAMPLE.into(), run: None, start_next: false, error: None, saved: None, lean: 0.0 }
     }
 }
 
@@ -878,7 +881,8 @@ impl View for Guided {
             let mut y = a.y;
             y += self.questions(ui, a, y, kind, running);
             y += self.setting(ui, a, y, kind, running);
-            y += self.findings(ui, ctx, a, y, kind);
+            let room = a.bottom() - y - 4.0;
+            y += self.findings(ui, ctx, a, y, kind, room);
             y - a.y + 12.0
         });
     }
@@ -936,9 +940,11 @@ impl Guided {
             let h = ui.paragraph(Rect::new(a.x, y, a.w.min(860.0), 20.0), &tr("After a step write | and what you expect of its numbers, such as bits_per_character < 3. The names are those the Results button of that page saves."), 11.5, Font::Regular, t.muted);
             y += h + 10.0;
         }
-        ui.label(Rect::new(a.x, y, a.w, 18.0), &tr("What do you think?"), 13.0, Font::Bold, t.ink);
-        y += 24.0;
-        let mut x = 0.0;
+        // One row: the guess and the button (two rows where they do not fit).
+        let head = tr("What do you think?");
+        let hw = (ui.text_width(&head, 13.0, Font::Bold) + 14.0).min(a.w);
+        ui.label(ui.at(a, 0.0, hw, y + 4.0, 18.0), &head, 13.0, Font::Bold, t.ink);
+        let mut x = hw;
         for (i, name) in self.answers().iter().enumerate() {
             let label = tr(name);
             let w = (pill_width(ui, &label) + 8.0).min(a.w);
@@ -952,77 +958,199 @@ impl Guided {
             }
             x += w + 6.0;
         }
-        y += 38.0;
         let label = if running { tr("Stop") } else if self.run.is_some() { tr("Investigate again") } else { tr("Investigate") };
         let bw = ui.button_width(&label).max(120.0);
+        let save = tr("Save the report…");
+        let sw = if self.run.is_some() && !running { ui.button_width(&save) + 8.0 } else { 0.0 };
+        if x + 10.0 + bw + sw > a.w {
+            y += 34.0;
+        }
         let (action, look) = if running { ("stop", ButtonKind::Normal) } else { ("investigate", ButtonKind::Primary) };
-        if act::button(ui, action, ui.at(a, 0.0, bw, y, 32.0), &label, look) {
+        if act::button(ui, action, ui.at(a, a.w - bw, bw, y - 2.0, 30.0), &label, look) {
             match self.run.as_ref().filter(|_| running) {
                 Some(r) => lock(r).stop = true,
                 None => self.start_next = true,
             }
         }
-        if self.run.is_some() && !running {
-            let l = tr("Save the report…");
-            let w = ui.button_width(&l);
-            if act::button(ui, "save", ui.at(a, bw + 8.0, w, y, 32.0), &l, ButtonKind::Normal) {
-                modeldive_ui::request_save("investigation.md");
-            }
-        } else if self.guess.is_none() && !running {
-            let at = ui.at(a, bw + 12.0, a.w - bw - 12.0, y, 32.0);
-            let hint = tr("A guess made before the run keeps you honest. You may leave it out.");
-            if ui.paragraph_height(at.w, &hint, 12.0, Font::Regular) > 20.0 {
-                ui.paragraph(at, &hint, 11.5, Font::Regular, t.muted);
-            } else {
-                ui.label(at, &hint, 12.0, Font::Regular, t.muted);
-            }
+        if sw > 0.0 && act::button(ui, "save", ui.at(a, a.w - bw - sw, sw - 8.0, y - 2.0, 30.0), &save, ButtonKind::Normal) {
+            modeldive_ui::request_save("investigation.md");
         }
-        y += 44.0;
+        y += 40.0;
         if let Some(e) = &self.error {
             y += super::creative5::depth_parts::warn(ui, Rect::new(a.x, y, a.w, 0.0), e);
         }
         y - top
     }
 
-    /// The conclusion, what every answer gathered, and the steps with their findings.
-    fn findings(&mut self, ui: &mut Ui, ctx: &mut Ctx, a: Rect, top: f32, kind: ModelKind) -> f32 {
+    /// The picture of the investigation: its steps as a path, and the evidence on a balance with
+    /// a pan for every answer. Each finding is a weight on the pan of the answer it speaks for.
+    /// What the steps found is written out under it.
+    fn findings(&mut self, ui: &mut Ui, ctx: &mut Ctx, a: Rect, top: f32, kind: ModelKind, room: f32) -> f32 {
         let t = ui.theme.clone();
+        let now = ui.input.time;
         let mut y = top;
         let run = self.run.clone();
         let g = run.as_ref().map(|r| lock(r));
-        if let Some(g) = &g {
-            let c = g.conclusion();
-            if g.finished {
-                let text = if g.stop { tr("Stopped before every step was done.") } else { g.verdict() };
-                let h = ui.paragraph_height(a.w - 32.0, &text, 14.0, Font::Medium);
-                let card = Rect::new(a.x, y, a.w, h + 28.0 + 26.0 * g.answers.len() as f32);
-                ui.card(card);
-                ui.paragraph(ui.at(card, 16.0, a.w - 32.0, y + 12.0, h), &text, 14.0, Font::Medium, t.ink);
-                let most = c.points.iter().copied().max().unwrap_or(0).max(1) as f32;
-                let lw = (a.w * 0.45).min(300.0);
-                for (i, (name, p)) in g.answers.iter().zip(&c.points).enumerate() {
-                    let yy = y + h + 20.0 + 26.0 * i as f32;
-                    let mine = c.answer == Some(i);
-                    ui.label(ui.at(card, 16.0, lw, yy, 22.0), name, 12.5, if mine { Font::Medium } else { Font::Regular }, if mine { t.ink } else { t.ink2 });
-                    super::creative5::depth_parts::bar(ui, ui.at(card, 24.0 + lw, (a.w - lw - 80.0).max(20.0), yy + 8.0, 6.0), *p as f32 / most, if mine { t.series } else { t.muted });
-                    ui.label(ui.at(card, a.w - 44.0, 30.0, yy, 22.0), &digits(&p.to_string()), 12.5, Font::Medium, t.ink2);
-                }
-                y += card.h + 14.0;
-            }
-        }
         // The steps: from the run, or what will be run.
         let steps: Vec<(String, String, String, State)> = match &g {
             Some(g) => g.titles.iter().cloned().zip(g.steps.iter().cloned()).map(|((a, b, c), s)| (a, b, c, s)).collect(),
             None => self.plan(kind).unwrap_or_default().into_iter().map(|p| (p.title, p.why, p.call, State::default())).collect(),
         };
-        let answers = g.as_ref().map(|g| g.answers.clone()).unwrap_or_default();
+        let answers: Vec<String> = match &g {
+            Some(g) => g.answers.clone(),
+            None => self.answers().iter().map(|s| tr(s)).collect(),
+        };
+        let concl = g.as_ref().map(|g| g.conclusion());
+        let verdict = g.as_ref().filter(|g| g.finished).map(|g| if g.stop { tr("Stopped before every step was done.") } else { g.verdict() });
+        let guess = g.as_ref().map_or(self.guess, |g| g.guess);
         drop(g);
+        let stage = Rect::new(a.x, y, a.w, room.clamp(250.0, 640.0));
+        sc::ground(ui, stage);
+        // The path of the steps along the top.
+        let n = steps.len().max(1);
+        let col_w = stage.w / n as f32;
         let open = tr("Open the page");
-        let ow = ui.button_width(&open);
+        let ow = ui.button_width(&open).min(col_w - 8.0);
+        let node_y = stage.y + 30.0;
+        let scale = ui.canvas.scale;
         for (i, (title, why, call, st)) in steps.iter().enumerate() {
+            let col = ui.at(stage, i as f32 * col_w, col_w, stage.y, 112.0);
+            let cx = col.x + col.w / 2.0;
+            let tint = [t.muted, t.series, t.good, t.critical][st.status.min(3) as usize];
+            if i + 1 < steps.len() {
+                // The way to the next step is drawn once this one is done.
+                let to = if ui.state.rtl { cx - col_w } else { cx + col_w };
+                let far = if st.status == 2 { 1.0 } else if st.status == 1 { st.progress.clamp(0.0, 1.0) } else { 0.0 };
+                ui.canvas.line(cx, node_y, to, node_y, 2.0, t.border);
+                if far > 0.0 {
+                    ui.canvas.line(cx, node_y, cx + (to - cx) * far, node_y, 2.5, t.good);
+                }
+            }
+            ui.canvas.fill_circle(cx, node_y, 14.0, t.surface);
+            ui.canvas.fill_circle(cx, node_y, 13.0, tint.with_alpha(if st.status == 0 { 0.2 } else { 0.92 }));
+            if st.status == 1 {
+                // The one at work has a piece of ring going round it.
+                let arc: Vec<(f32, f32)> = (0..=10).map(|k| { let ang = now as f32 * 5.0 + k as f32 * 0.16; (cx + ang.cos() * 18.0, node_y + ang.sin() * 18.0) }).collect();
+                ui.canvas.polyline(&arc, 2.5, tint);
+            }
+            ui.label_center(Rect::new(cx - 13.0, node_y - 9.0, 26.0, 18.0), &digits(&(i + 1).to_string()), 12.0, Font::Bold, if st.status == 0 { t.ink } else { modeldive_ui::Color::WHITE });
+            let lines = ui.text.wrap(title, col_w - 14.0, 12.0, Font::Bold, scale);
+            for (k, line) in lines.iter().take(2).enumerate() {
+                ui.label_center(Rect::new(col.x + 7.0, node_y + 18.0 + 15.0 * k as f32, col_w - 14.0, 15.0), line, 12.0, Font::Bold, t.ink);
+            }
+            let under = node_y + 20.0 + 15.0 * lines.len().clamp(1, 2) as f32;
+            let state = match st.status {
+                1 => tr("Running"),
+                2 => trf("{} s", &[&f1(st.seconds)]),
+                3 => tr("Failed"),
+                _ => String::new(),
+            };
             let text = if st.status == 3 { st.summary.clone() } else { why.clone() };
+            ui.tooltip(Rect::new(col.x + 4.0, stage.y + 8.0, col_w - 8.0, under - stage.y - 8.0), if state.is_empty() { format!("{title}\n{text}") } else { format!("{title} · {state}\n{text}") });
+            if let Some(v) = view_of(call) {
+                if act::button(ui, "choose", Rect::new(cx - ow / 2.0, under, ow, 24.0), &open, ButtonKind::Ghost) {
+                    ctx.go = Some(Target { view: v.into(), ..Default::default() });
+                }
+            }
+        }
+        // The balance. With two answers a beam tips to the heavier; with more, every pan hangs
+        // lower the more it holds.
+        let na = answers.len().max(1);
+        let points: Vec<u32> = concl.as_ref().map_or_else(|| vec![0; na], |c| c.points.clone());
+        let most = points.iter().copied().max().unwrap_or(0).max(1) as f32;
+        let lean = if na == 2 { (points[1] as f32 - points[0] as f32) / (points[0] + points[1]).max(1) as f32 } else { 0.0 };
+        // The beam moves to where the weights put it.
+        if now > 0.0 && (self.lean - lean).abs() > 0.004 {
+            self.lean += (lean - self.lean) * 0.12;
+            ui.state.animating = true;
+        } else {
+            self.lean = lean;
+        }
+        let cap_h = 62.0;
+        let bal = Rect::new(stage.x + 16.0, stage.y + 120.0, stage.w - 32.0, (stage.h - 120.0 - cap_h).max(70.0));
+        let (cx, top_y) = (bal.x + bal.w / 2.0, bal.y + 8.0);
+        let hang = (bal.h * 0.3).clamp(18.0, 60.0);
+        let pan_w = (bal.w / na as f32 - 24.0).clamp(60.0, 190.0);
+        let half = if na == 2 { (bal.w * 0.27).min(250.0) } else { bal.w / 2.0 - pan_w / 2.0 - 6.0 };
+        let dir = if ui.state.rtl { -1.0 } else { 1.0 };
+        let ang = self.lean * 0.2;
+        let ink = t.ink2;
+        let mut pans = Vec::new();
+        if na == 2 {
+            let (dx, dy) = (half * ang.cos(), half * ang.sin());
+            let ends = [(cx - dir * dx, top_y + 14.0 - dy), (cx + dir * dx, top_y + 14.0 + dy)];
+            ui.canvas.line(cx, top_y + 14.0, cx, bal.bottom() - 6.0, 3.0, ink.with_alpha(0.5));
+            ui.canvas.line(cx - 36.0, bal.bottom() - 6.0, cx + 36.0, bal.bottom() - 6.0, 4.0, ink.with_alpha(0.5));
+            ui.canvas.line(ends[0].0, ends[0].1, ends[1].0, ends[1].1, 3.5, ink);
+            ui.canvas.fill_circle(cx, top_y + 14.0, 6.0, ink);
+            pans.extend(ends);
+        } else {
+            ui.canvas.line(cx - half - 10.0, top_y, cx + half + 10.0, top_y, 3.5, ink);
+            for (i, p) in points.iter().enumerate().take(na) {
+                let u = if na > 1 { i as f32 / (na - 1) as f32 - 0.5 } else { 0.0 };
+                pans.push((cx + dir * u * 2.0 * half, top_y + (bal.h * 0.22) * *p as f32 / most));
+            }
+        }
+        let findings: Vec<&Finding> = steps.iter().flat_map(|s| s.3.findings.iter()).collect();
+        for (i, (px, end_y)) in pans.iter().copied().enumerate() {
+            let py = end_y + hang;
+            let won = concl.as_ref().is_some_and(|c| c.answer == Some(i));
+            let tint = if won { t.good } else if guess == Some(i) { t.series } else { ink };
+            ui.canvas.line(px, end_y, px - pan_w / 2.0, py, 1.3, ink.with_alpha(0.6));
+            ui.canvas.line(px, end_y, px + pan_w / 2.0, py, 1.3, ink.with_alpha(0.6));
+            ui.canvas.fill_circle(px, end_y, 3.5, ink);
+            ui.canvas.fill_round_rect(Rect::new(px - pan_w / 2.0 - 4.0, py, pan_w + 8.0, 6.0), 3.0, tint);
+            // The weights on this pan, side by side.
+            let mine: Vec<&&Finding> = findings.iter().filter(|f| f.answer == Some(i)).collect();
+            let radius = |w: u32| 7.0 + 3.0 * w.min(3) as f32;
+            let wide: f32 = mine.iter().map(|f| radius(f.weight) * 2.0 + 4.0).sum();
+            let mut x = px - wide.min(pan_w) / 2.0;
+            let squeeze = (pan_w / wide.max(1.0)).min(1.0);
+            for f in mine {
+                let rad = radius(f.weight) * squeeze.max(0.5);
+                ui.canvas.fill_circle(x + rad, py - rad, rad, if won { t.good } else { t.series });
+                ui.label_center(Rect::new(x, py - rad - 8.0, rad * 2.0, 16.0), &digits(&f.weight.to_string()), 10.5, Font::Bold, t.on_accent);
+                ui.tooltip(Rect::new(x, py - rad * 2.0, rad * 2.0, rad * 2.0), format!("{}\n{}", f.text, trf("Speaks for: {} ({} of 3)", &[&answers[i], &f.weight])));
+                x += (rad * 2.0 + 4.0) * squeeze;
+            }
+            // Under the pan: the answer and what it gathered.
+            let lw = (bal.w / na as f32 - 8.0).min(280.0);
+            let lines = ui.text.wrap(&answers[i], lw, 12.0, Font::Medium, scale);
+            for (k, line) in lines.iter().take(2).enumerate() {
+                ui.label_center(Rect::new(px - lw / 2.0, py + 12.0 + 15.0 * k as f32, lw, 15.0), line, 12.0, if won { Font::Bold } else { Font::Medium }, if won { t.ink } else { t.ink2 });
+            }
+            if concl.is_some() {
+                ui.label_center(Rect::new(px - 30.0, py + 14.0 + 15.0 * lines.len().clamp(1, 2) as f32, 60.0, 18.0), &digits(&points[i].to_string()), 14.0, Font::Bold, tint);
+            }
+        }
+        // What counts for neither lies on the ground.
+        let idle: Vec<&&Finding> = findings.iter().filter(|f| f.answer.is_none()).collect();
+        for (k, f) in idle.iter().enumerate() {
+            let x = cx + 56.0 + k as f32 * 20.0;
+            ui.canvas.fill_circle(x, bal.bottom() - 13.0, 7.0, t.muted.with_alpha(0.55));
+            ui.tooltip(Rect::new(x - 9.0, bal.bottom() - 22.0, 18.0, 18.0), format!("{}\n{}", f.text, tr("Counts for neither")));
+        }
+        // One sentence under the picture: the verdict, the step at work, or why to guess first.
+        let at_work = steps.iter().find(|s| s.3.status == 1).map(|s| (s.0.clone(), format!("{}\n{}", s.0, s.1)));
+        match (verdict, at_work) {
+            (Some(v), _) => {
+                sc::caption(ui, stage, &sc::one_sentence(&v), &v, 8.0);
+            }
+            (None, Some((say, full))) => {
+                sc::caption(ui, stage, &say, &full, 8.0);
+            }
+            _ if guess.is_none() && self.run.is_none() => {
+                sc::caption(ui, stage, &tr("A guess made before the run keeps you honest. You may leave it out."), "", 8.0);
+            }
+            _ => {}
+        }
+        y += stage.h + 12.0;
+        // What every step found, in words.
+        for (i, (title, _, _, st)) in steps.iter().enumerate() {
+            if st.findings.is_empty() && st.status != 3 {
+                continue;
+            }
             let w = a.w - 66.0;
-            let th = ui.paragraph_height(w, &text, 12.0, Font::Regular);
             let mut rows = Vec::new();
             for f in &st.findings {
                 let tail = match f.answer.and_then(|k| answers.get(k)) {
@@ -1032,32 +1160,19 @@ impl Guided {
                 let h = ui.paragraph_height(w, &f.text, 13.0, Font::Medium);
                 rows.push((f, tail, h));
             }
-            let h = 48.0 + th + rows.iter().map(|r| r.2 + 28.0).sum::<f32>() + if st.status == 1 { 14.0 } else { 0.0 };
+            let th = if st.status == 3 { ui.paragraph_height(w, &st.summary, 12.0, Font::Regular) + 6.0 } else { 0.0 };
+            let h = 42.0 + th + rows.iter().map(|r| r.2 + 28.0).sum::<f32>();
             let c = Rect::new(a.x, y, a.w, h);
             ui.card(c);
             let col = [t.muted, t.series, t.good, t.critical][st.status.min(3) as usize];
-            let dot = ui.at(c, 14.0, 24.0, y + 11.0, 24.0);
-            ui.canvas.fill_circle(dot.x + 12.0, dot.y + 12.0, 12.0, col.with_alpha(if st.status == 0 { 0.2 } else { 0.9 }));
-            ui.label_center(dot, &digits(&(i + 1).to_string()), 12.0, Font::Bold, if st.status == 0 { t.ink } else { modeldive_ui::Color::WHITE });
-            let state = match st.status {
-                1 => tr("Running"),
-                2 => trf("{} s", &[&f1(st.seconds)]),
-                3 => tr("Failed"),
-                _ => String::new(),
-            };
-            let sw = ui.text_width(&state, 11.5, Font::Medium) + 6.0;
-            ui.label(ui.at(c, 50.0, (a.w - 72.0 - ow - sw).max(60.0), y + 12.0, 22.0), title, 13.0, Font::Bold, t.ink);
-            ui.label(ui.at(c, a.w - ow - sw - 18.0, sw, y + 12.0, 22.0), &state, 11.5, Font::Medium, col);
-            if let Some(v) = view_of(call) {
-                if act::button(ui, "choose", ui.at(c, a.w - ow - 12.0, ow, y + 10.0, 26.0), &open, ButtonKind::Ghost) {
-                    ctx.go = Some(Target { view: v.into(), ..Default::default() });
-                }
-            }
-            let mut yy = y + 38.0;
-            ui.paragraph(ui.at(c, 50.0, w, yy, th), &text, 12.0, Font::Regular, t.muted);
-            yy += th + 6.0;
-            if st.status == 1 {
-                ui.progress(ui.at(c, 50.0, w, yy + 2.0, 4.0), st.progress.max(0.02));
+            let dot = ui.at(c, 14.0, 24.0, y + 9.0, 24.0);
+            ui.canvas.fill_circle(dot.x + 12.0, dot.y + 12.0, 12.0, col.with_alpha(0.9));
+            ui.label_center(dot, &digits(&(i + 1).to_string()), 12.0, Font::Bold, modeldive_ui::Color::WHITE);
+            ui.label(ui.at(c, 50.0, w, y + 10.0, 22.0), title, 13.0, Font::Bold, t.ink);
+            let mut yy = y + 36.0;
+            if st.status == 3 {
+                ui.paragraph(ui.at(c, 50.0, w, yy, th), &st.summary, 12.0, Font::Regular, t.critical);
+                yy += th;
             }
             for (f, tail, h) in rows {
                 ui.paragraph(ui.at(c, 50.0, w, yy, h), &f.text, 13.0, Font::Medium, t.ink);

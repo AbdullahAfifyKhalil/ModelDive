@@ -446,7 +446,7 @@ impl View for Thought {
     }
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.pump();
-        let body = super::header(ui, r, &tr("Thought timeline"), &tr("Which layer already knows the next token? Every layer's guess is read while the model writes, and a second prompt shows whether harder tokens take more layers."));
+        let body = crate::components::waiting::header(ui, r, &tr("Thought timeline"), &tr("Which layer already knows the next token? Every layer's guess is read while the model writes, and a second prompt shows whether harder tokens take more layers."));
         let Some(engine) = super::need_engine(ui, ctx, body) else { return };
         if std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1") && self.cols.is_empty() && self.stream.is_none() && self.error.is_none() {
             self.start_next = true;
@@ -472,7 +472,7 @@ impl Thought {
         let label = if running { tr("Stop") } else { tr("Write and trace") };
         let bw = ui.button_width(&label).max(130.0);
         let asked = std::mem::take(&mut self.start_next);
-        let (action, look) = if running { ("stop", ButtonKind::Normal) } else { ("run", ButtonKind::Primary) };
+        let (action, look) = if running { ("stop", ButtonKind::Normal) } else { ("run", crate::components::waiting::beside(self.error.is_none() && self.cols.is_empty())) };
         if act::button(ui, action, ui.at(body, 0.0, bw, y, 30.0), &label, look) || (asked && !running) {
             match &self.stream {
                 Some(s) => s.progress.cancel(),
@@ -521,7 +521,7 @@ impl Thought {
         if self.cols.is_empty() {
             let stage = Rect::new(body.x, y, body.w, (body.bottom() - y).max(120.0));
             if !running {
-                super::empty(ui, stage, &tr("Nothing traced yet"), &tr("Two prompts are ready: one asks for a fact, one for a small calculation. Press Write and trace."));
+                self.start_next |= crate::components::waiting::stage(ui, stage, crate::components::waiting::Ghost::Steps, engine.model.layers(), &tr("Two prompts are ready: one asks for a fact, one for a small calculation. Press Write and trace."), "run", &tr("Write and trace"));
             }
             return;
         }

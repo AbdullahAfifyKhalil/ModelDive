@@ -21025,3 +21025,227 @@ Word length k	Sözcük uzunluğu k
 {} takes at most {} letters of A, C, G and T	{} en fazla {} harf alır (A, C, G ve T)
 Show this page flat	Bu sayfayı düz göster
 Show this page in space	Bu sayfayı uzayda göster
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	1×1 ile daraltma, 3×3, 1×1 ile genişletme, bir atlama bağlantısıyla: ResNet-50 ve daha derinleri.
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	Boyutu ikiye katlayan 2×2 devrik evrişim, iniş adımından gelen atlama bağlantısını ekleme, ardından iki 3×3 evrişim.
+3-D Gaussian splats	3D Gauss lekeleri
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	7×7 kanal bazlı evrişim, LayerNorm, ters bir MLP (×4) ve katman ölçeği: transformer alışkanlıkları olan bir CNN.
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	Her piksel için sınıf puanları veren 1×1 evrişim (anlamsal bölütleme, maskeler, sınıflar = 1 ise derinlik).
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	Değişkenlerden oluşan yönlü bir çizge; her düğümün koşullu olasılık tablosu vardır ve parametreler ebeveyn sayısıyla artar.
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	Bir çekirdeğin belirlediği, fonksiyonlar üzerinde bir dağılım; türetici noktalar büyük veriye ölçeklenmesini sağlar. Bir ortalama ve bir varyans tahmin eder.
+A learned vector per position added to each token. Fixes the longest context at training time.	Her konum için öğrenilmiş, her token'a eklenen bir vektör. En uzun bağlamı eğitim sırasında sabitler.
+A lighter gated recurrent cell (update and reset gates).	Daha hafif, kapılı bir yinelemeli hücre (güncelleme ve sıfırlama kapıları).
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	Potansiyeli sızan ve adımlar boyunca vuru ateşleyen nöronları besleyen doğrusal bir dönüşüm; vekil gradyanla eğitilir.
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	Doğrusal dikkatli bir yineleme (zaman karışımı) ve kapılı bir kanal karışımı: transformer gibi paralel eğitilir, RNN gibi çalışır. Sayım RWKV-4'e göredir; v5-v7 küçük LoRA karıştırıcıları ekler.
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	Ayrı MLP'ler üzerinde bir politika kafası (eylem logit'leri veya ortalamaları) ve bir değer kafası; Stable-Baselines3'teki gibi.
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	Giriş, unutma ve çıkış kapıları olan yinelemeli bir hücre: uzun diziler boyunca belleği korur.
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	Çok sayıda 3D Gauss'tan (konum, ölçek, dönüş, opaklık, küresel harmonik renk) oluşan, türevlenebilir biçimde piksellere dökülen bir sahne. Parametreler sahnenin kendisidir.
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	Ana kodlayıcının yanında eğitilen ikinci bir kodlayıcı (CLIP'in metin kulesi, iki kuleli bir getirici). Başlı başına bir transformer olarak sayılır; ana akış değişmeden geçer.
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	Küçük bir etiket LSTM'i ve her (kare, etiket) çiftini puanlayan bir birleşim ağı; akış hâlinde çalışmaya doğal olarak uygundur.
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	Küçük bir ağ, z görev kodunu doğrusal bir katmanın ağırlıklarına dönüştürür; eğitilen, hiper ağın parametreleridir.
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	Yumuşak bir ReLU (x çarpı normal CDF): BERT, GPT-2 ve ViT'te varsayılan.
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	Sıkıştırılmış bir Gauss politikası ve iki Q ağı (küçük olanı kullanılır), entropi ödülüyle.
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	Gizil yamalar üzerinde, normalleştirmeleri zaman adımı/sınıf tarafından ayarlanan bir transformer bloğu (altı kaydırma/ölçek/kapı vektörü).
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	İstem token'ları ile görüntü token'ları arasında iki yönlü bir transformer, ardından yukarı örnekleme ve maske başına MLP'ler. Sayım yaklaşıktır.
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	Kullanıcı kulesi ve öğe kulesi kendi taraflarını gömer; puan bunların nokta çarpımıdır, bu yüzden öğeler önceden hesaplanıp içlerinde arama yapılabilir.
+Absolute positions (learned)	Mutlak konumlar (öğrenilmiş)
+Actor-critic heads (PPO / A2C)	Aktör-eleştirmen kafaları (PPO / A2C)
+Average pool 2-D	2D ortalama havuzlama
+Averages each channel over the whole picture: one number per channel for the classifier.	Her kanalın tüm resim üzerindeki ortalamasını alır: sınıflandırıcı için kanal başına bir sayı.
+Averages each k×k window.	Her k×k pencerenin ortalamasını alır.
+BatchNorm 2-D	2D BatchNorm
+Bayesian network (discrete)	Bayes ağı (ayrık)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	İki yönlü öz dikkat, ardından bir MLP (BERT, ViT, Whisper kodlayıcısı). Nedensel maske ve önbellek dışında kod çözücü katmanıyla aynı seçenekler.
+CTC head	CTC kafası
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	Nedensel öz dikkat, ardından bir MLP; her birinde normalleştirme ve artık bağlantı. kv_heads = kafalar (veya 0) MHA, 1 MQA, arası GQA'dır; pencere > 0 kayan pencereli dikkattir; glu = 1 SwiGLU'dur; uzmanlar > 1, top_k yönlendirmeli uzmanlar karışımıdır; diff = 1 diferansiyel dikkattir; flash = 1 geri yayılım için dikkat matrisi tutmaz.
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	Nedensel öz dikkat, bir kodlayıcının çıkışına dikkat (mem konum), ardından bir MLP: T5, BART ve Whisper'ın kod çözücüsü.
+Classical	Klasik
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	Bir düğümü (örneklenmiş) komşularının ortalamasıyla birleştirir; devasa çizgelere ölçeklenir.
+Conv 1-D	1D evrişim
+Conv 2-D	2D evrişim
+ConvNeXt block	ConvNeXt bloğu
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	Yumuşatma ve daha kısa diziye geri çekilme ile kelime dizilerinin sayımları. Parametreler saklanan (tutulan) n-gram'lardır.
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	Bir seriyi örtüşen yamalara böler ve her birini transformer için bir token olarak gömer.
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	Resmi yama×yama karelere böler ve her birini bir vektöre izdüşürür; bir sınıf token'ı ve öğrenilmiş konumlar ekler.
+DETR decoder (object queries)	DETR kod çözücüsü (nesne sorguları)
+Decision-transformer embedding	Karar transformer'ı gömmesi
+Decoder layer with cross-attention	Çapraz dikkatli kod çözücü katmanı
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	Bootstrap örnekleri ve rastgele özellik alt kümeleri üzerinde derin ağaçlar, ortalaması alınır. Tam derinlikte sayılır (budanmış ormanlar daha küçüktür).
+Dense	Yoğun
+DiT block (adaLN-Zero)	DiT bloğu (adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	Türevlenebilir mantık katmanı (nöro-sembolik)
+Diffusion UNet residual block	Difüzyon UNet artık bloğu
+Diffusion timestep embedding	Difüzyon zaman adımı gömmesi
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	Birkaç genişleme değerinde genişletilmiş artık evrişimler, toplanır: vokoderin uzun ve kısa örüntüleri duyma yolu.
+Duration predictor (TTS)	Süre tahmincisi (TTS)
+E(n)-equivariant layer (EGNN)	E(n)-eşdeğişken katman (EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	Her nokta bir satırdır, kalın çizgi ise ortalamadır. Sayı kayıptır: her kelime parçasındaki şaşkınlık; hepsi önceden tahmin edildiyse 0.
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	Her düğüm komşularının ortalamasını alır (dereceye göre normalleştirilmiş) ve ortak bir doğrusal dönüşüm uygular.
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	Her birim, rastgele bir giriş çifti üzerinde 16 iki girişli mantık kapısından hangisi olacağını öğrenir; eğitimden sonra düz mantığa dönüşür.
+Energy head (scalar)	Enerji kafası (skaler)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	Her kenar, ağırlık yerine öğrenilmiş bir 1D spline taşır; düğümler yalnızca toplar. Kenar başına ızgara + derece kadar katsayı.
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	1×1 ile genişletme, kanal bazlı k×k, squeeze-excite, 1×1 ile geri izdüşüm; şekil korunduğunda atlama bağlantısı.
+Filters sliding along time (audio, sequences, TCNs).	Zaman boyunca kayan filtreler (ses, diziler, TCN'ler).
+Flatten	Düzleştirme
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	Her ızgara hücresi ve çapa için: bir kutu (x, y, w, h), bir nesne varlığı puanı ve sınıf puanları.
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	Gauss gizili (VAE yeniden parametrelendirmesi)
+Gaussian process (sparse, inducing points)	Gauss süreci (seyrek, türetici noktalar)
+Generative	Üretici
+Gradient-boosted trees	Gradyan artırmalı ağaçlar
+Graph attention (GAT)	Çizge dikkati (GAT)
+Graph convolution (GCN)	Çizge evrişimi (GCN)
+Graph isomorphism layer (GIN)	Çizge izomorfizması katmanı (GIN)
+Graph readout (mean/sum)	Çizge okuması (ortalama/toplam)
+GraphSAGE layer	GraphSAGE katmanı
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, SiLU, 3×3 evrişim ve zaman adımı gömmesi, iki kez, bir atlama bağlantısıyla.
+HiFi-GAN multi-receptive-field block	HiFi-GAN çoklu alıcı alan bloğu
+Hidden Markov model	Gizli Markov modeli
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	Geçiş ve yayım olasılıkları olan gizli durumlar; Baum-Welch (EM) ile uydurulur, Viterbi ile çözülür.
+Hypernetwork-generated linear	Hiper ağın ürettiği doğrusal katman
+KAN layer (learned splines)	KAN katmanı (öğrenilmiş spline'lar)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	Yalnızca son adımın vektörünü tutar (dizi sınıflandırma, bir kodlayıcıdan tahmin).
+Keeps the largest value in each k×k window: halves the picture with stride 2.	Her k×k penceredeki en büyük değeri tutar: adım 2 ile resim yarıya iner.
+Keypoint heat-map head	Anahtar nokta ısı haritası kafası
+L2 normalise	L2 normalleştirme
+LSTM	LSTM
+Language-model head	Dil modeli kafası
+Last time step	Son zaman adımı
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	Öğrenilmiş nesne sorguları görüntü özelliklerine dikkat eder; her sorgu bir sınıf (veya hiçbir şey) ve bir kutu tahmin eder, bunlar hedeflerle birebir eşleştirilir.
+Learned upsampling in time (vocoders go from frames to samples).	Zamanda öğrenilmiş yukarı örnekleme (vokoderler karelerden örneklere geçer).
+Learned upsampling: each input pixel paints a k×k patch of the output.	Öğrenilmiş yukarı örnekleme: girişin her pikseli çıkışın k×k'lık bir yamasını boyar.
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	Her pikselin diğerlerine ve metin kodlayıcısının token'larına (ctx genişliği) dikkat etmesini sağlar, bir GEGLU MLP ile.
+Linear (dense)	Doğrusal (yoğun)
+Linear model / SVM	Doğrusal model / SVM
+Linear-chain CRF	Doğrusal zincir CRF
+Liquid time-constant cell	Sıvı zaman sabitli hücre
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	Her token kimliği için öğrenilmiş bir vektör getirir. Bağlı gömmeler bu tabloyu çıkış başlığıyla paylaşır.
+MBConv (EfficientNet / MobileNetV2)	MBConv (EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (seçici durum uzayı)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	Her biri önceki ağaçların hatalarına uydurulan çok sayıda sığ ağaç. Yaprak değerleri ile bölme özellikleri ve eşikleri olarak sayılır. Gradyan inişiyle değil, artırmayla eğitilir.
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	Kodlanmış bir 3D noktayı (ve bakış yönünü) yoğunluk ve renge dönüştürür; ışınlar boyunca hacim işleme pikselleri verir.
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	Başka bir kulenin özelliklerini (görüntü yamaları, ses kareleri) dil modelinin gizli boyutuna dönüştürür.
+Matrix factorisation	Matris çarpanlarına ayırma
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	Üstel kapılı, matris bellekli LSTM; önce genişliği artıran bir blok olarak. Parametre sayısı yaklaşıktır (blok köşegen izdüşümler).
+Max pool 2-D	2D maksimum havuzlama
+Mean and standard deviation over time: one fixed-size vector per utterance.	Zaman boyunca ortalama ve standart sapma: her söyleyiş için sabit boyutlu bir vektör.
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	Mesajlar uzaklıkları kullanır, koordinatlar göreli konumlar boyunca güncellenir: bir molekülü döndürmek veya ötelemek cevabı değiştirmez.
+Modality projector (MLP)	Kip izdüşürücü (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	Son boyutu öğrenilmiş bir matrisle çarpar ve bir sapma ekler: sınıflandırma, regresyon veya politika kafası.
+NeRF MLP (positional encoding)	NeRF MLP'si (konumsal kodlama)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	Komşular öğrenilmiş dikkatle ağırlıklandırılır; birkaç kafa art arda eklenir veya ortalaması alınır.
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	Zaman sabiti girişe bağlı ODE'ler olarak nöronlar; her sinapsın bir ağırlığı, merkezi, genişliği ve ters dönme potansiyeli vardır.
+Norm	Normalleştirme
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	Her kanalı yığın üzerinde normalleştirir; çıkarım için güncel istatistikler tutar. Makul boyutta yığınlar gerektirir.
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	Her vektörü sıfır ortalama ve birim varyansa normalleştirir, ardından öğrenilmiş bir ölçek ve sapma uygular. Ön normalleştirme (her alt katmandan önce), son normalleştirmeden daha kararlı eğitilir.
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	Her örnekte kanal gruplarını normalleştirir: yığın boyutundan bağımsızdır (difüzyon UNet'leri, nesne algılama).
+Novel	Yeni
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	Giriş başına bir sayı: olası veriler için düşük. Karşıtsal ıraksama / Langevin örnekleriyle eğitilir.
+One vector and bias per user and per item; the rating is their dot product plus biases.	Her kullanıcı ve her öğe için bir vektör ve bir sapma; değerlendirme, bunların nokta çarpımı artı sapmalardır.
+One vector for the whole graph (graph classification, molecule properties).	Tüm çizge için bir vektör (çizge sınıflandırma, molekül özellikleri).
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	Tüm dizi için bir vektör: sınıf token'ı (kip 0) veya ortalama (kip 1).
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	Sınıf başına her özellik için bir ağırlık: log kaybıyla lojistik regresyon, menteşe kaybıyla doğrusal SVM.
+Patch embedding (+ class token, positions)	Yama gömmesi (+ sınıf token'ı, konumlar)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	Her adımda alfabe ve bir boşluk işareti üzerinde puanlar; CTC kaybı tüm hizalamaları toplar, bu yüzden kare etiketlerine gerek yoktur (ASR, OCR).
+Picture columns to a sequence	Resim sütunlarından diziye
+Pool tokens (mean / class token)	Token havuzlama (ortalama / sınıf token'ı)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	Her sesbirimin kaç kare sürdüğünü tahmin eder; uzunluk düzenleyici onları yineler.
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	Her konumu sözlük üzerindeki puanlara izdüşürür. bağlı = 1 gömme tablosunu yeniden kullanır (yeni ağırlık yok).
+Promptable mask decoder (SAM-style)	İstemle yönlendirilen maske kod çözücüsü (SAM tarzı)
+RL	RL
+RMSNorm	RMSNorm
+RNN-T predictor + joint	RNN-T tahmincisi + birleşim
+RWKV layer (time-mix + channel-mix)	RWKV katmanı (zaman karışımı + kanal karışımı)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	Bir özellik haritasını sütun sütun okur: genişlik zamana dönüşür (metin tanıma, spektrogramlar).
+Regularisation	Düzenlileştirme
+Repeats each pixel 2×2; usually followed by a conv.	Her pikseli 2×2 yineler; genellikle ardından bir evrişim gelir.
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	Dikkatin yerine seçici bir durum uzayı taraması koyar: dizi uzunluğunda doğrusal, büyüyen bir önbellek yerine sabit boyutlu bir durum.
+ResNet basic block	ResNet temel bloğu
+ResNet bottleneck block	ResNet darboğaz bloğu
+Reshape to a picture	Resme yeniden şekillendir
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	Her adımın kalan getirisi, durumu ve eylemi, zaman adımı gömmesiyle üç token olur; nedensel bir transformer sonraki eylemi tahmin eder.
+SAC policy + twin Q	SAC politikası + ikiz Q
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	Her vektörü karesel ortalamasının kareköküyle ölçekler: ortalama yok, sapma yok. LayerNorm'dan ucuzdur ve Llama tarzı modellerde standarttır.
+Science	Bilim
+Second tower (text or image encoder)	İkinci kule (metin veya görüntü kodlayıcısı)
+Segmentation head (per-pixel classes)	Bölütleme kafası (piksel başına sınıflar)
+Sequence	Dizi
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	Sıralı dikkat, her adımın hangi özelliklere bakacağını seçer (seyrek maskeler) ve satır başına özellik önemini verir. Sayım yaklaşıktır (GLU özellik transformer'ları).
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	Kısa süreli Fourier dönüşümü, mel filtre bankası ve logaritma: örnekler → mel'ler × kareler. Ağırlık yok.
+SiLU / Swish	SiLU / Swish
+Sigmoid	Sigmoid
+Simple RNN (Elman)	Basit RNN (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	Gürültü düzeyinin sinüzoidal özellikleri küçük bir MLP'den geçer ve her artık bloğun içine eklenir. Resim olduğu gibi geçer.
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	Öğrenilmiş k×k filtreleri resmin üzerinde kaydırır. gruplar = kanallar, kanal bazlı evrişimdir; dil > 1 genişletilmiştir (atrous).
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	Her gizil vektörü, öğrenilmiş K koddan en yakınına oturtur (doğrudan geçen gradyan, bağlılık kaybı).
+Spatial transformer (self + cross attention)	Uzamsal transformer (öz + çapraz dikkat)
+Spiking layer (leaky integrate-and-fire)	Vurulu katman (sızıntılı topla-ve-ateşle)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	Kanalları ortalama ve log varyans olarak ikiye ayırır ve z = ortalama + standart sapma × gürültü örnekler; KL terimi onu normale yakın tutar.
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	(-1, 1) aralığına sıkıştırır: fizik bilgili ağlar ve küçük politikalar için yumuşak türevler.
+Squashes to (0, 1): a probability for one yes/no output.	(0, 1) aralığına sıkıştırır: tek bir evet/hayır çıkışı için olasılık.
+Statistics pooling (speaker)	İstatistik havuzlama (konuşmacı)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	Komşuları öğrenilmiş bir öz ağırlıkla toplar, ardından bir MLP: Weisfeiler-Lehman testi kadar ifade gücüne sahiptir.
+Swap channels and time	Kanalları ve zamanı değiştir
+Swin stage (window attention + merge)	Swin aşaması (pencere dikkati + birleştirme)
+TabNet decision steps	TabNet karar adımları
+Tanh	Tanh
+Temporal conv block (dilated, causal)	Zamansal evrişim bloğu (genişletilmiş, nedensel)
+Time-series patching (PatchTST)	Zaman serisini yamalama (PatchTST)
+Transformer decoder layer	Transformer kod çözücü katmanı
+Transformer encoder layer	Transformer kodlayıcı katmanı
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	Kaydırılmış pencereler içinde dikkat eden transformer katmanları, ardından yama birleştirme (4 token → 1, genişlik ×2). Sayım, küçük göreli konum tablolarını içermez.
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	Etiketler arası geçiş puanları; eğitim tüm dizinin olabilirliğini en üst düzeye çıkarır, kod çözme Viterbi'dir.
+Transposed conv 1-D	1D devrik evrişim
+Transposed conv 2-D	2D devrik evrişim
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	Devrik evrişimler özellikleri eklem başına bir ısı haritasına yukarı örnekler; tepe noktası anahtar noktadır.
+Turns a vector into channels × height × width (a GAN generator's first step).	Bir vektörü kanallar × yükseklik × genişlik hâline getirir (bir GAN üreticisinin ilk adımı).
+Turns any shape into one long vector.	Her şekli tek bir uzun vektöre dönüştürür.
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	İki 3×3 evrişim (BatchNorm, ReLU), ardından 2×2 maksimum havuzlama; evrişim çıkışı, karşılık gelen yükseliş adımına giden atlama bağlantısı için saklanır.
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	BatchNorm ve atlama bağlantısı olan iki 3×3 evrişim (boyut değişince 1×1 izdüşüm). Çok derin ağların eğitilmesini sağlar.
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	Atlama bağlantılı iki nedensel genişletilmiş evrişim; 1, 2, 4… genişlemeleriyle üst üste dizilince uzak geçmişi ucuza görür.
+Two-tower retrieval model	İki kuleli getirme modeli
+UNet down step	UNet iniş adımı
+UNet up step (with skip)	UNet yükseliş adımı (atlamalı)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	Birim uzunlukta vektörler; böylece nokta çarpımı kosinüs benzerliği olur (getirme, karşıtsal öğrenme).
+Upsample ×2 (nearest)	Yukarı örnekleme ×2 (en yakın)
+Vector-quantised codebook	Vektör kuantize kod kitabı
+YOLO detection head	YOLO algılama kafası
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	Eğitim sırasında değerlerin rastgele p kadarını sıfırlar: küçük veride daha az aşırı uyum. Büyük ön eğitimlerde genellikle kapalıdır.
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[kanallar, zaman] ↔ [zaman, kanallar], evrişimler ile transformer katmanları arasında.
+actions	eylemler
+anchors	çapalar
+classes	sınıflar
+codes	kodlar
+count	sayı
+depth	derinlik
+expand	genişletme
+grid	ızgara
+groups	gruplar
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): en basit yineleme; gradyanlar uzun aralıklarda kaybolur.
+hidden	gizli
+items	öğeler
+joints	eklemler
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	k merkez; her satır en yakınına aittir. Atama ve ortalama almayı sırayla yineleyerek uydurulur.
+k-means clustering	k-means kümeleme
+masks	maskeler
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x). Ucuz ve sağlam; yüksek öğrenme oranında birimler ölebilir (sıfırda kalır).
+mode	kip
+n-gram language model	n-gram dil modeli
+order	derece
+outputs	çıkışlar
+parents	ebeveynler
+queries	sorgular
+segments	bölümler
+shared	paylaşılan
+states	durumlar
+stride	adım
+symbols	semboller
+tied	bağlı
+units	birimler
+users	kullanıcılar
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x çarpı sigmoid(x): yumuşak; EfficientNet'te, difüzyon UNet'lerinde ve SwiGLU'da kullanılır.
+xLSTM (mLSTM) block	xLSTM (mLSTM) bloğu
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	Şimdilik Elo · {} oy. Bradley–Terry için her tarafın hem kazanmış hem kaybetmiş olması gerekir.

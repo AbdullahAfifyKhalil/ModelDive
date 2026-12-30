@@ -9,7 +9,6 @@ use modeldive_analysis::{probe_fit, probe_more};
 use modeldive_core::{obj, Json};
 use modeldive_engine::measure2::{self, Used};
 use modeldive_ui::canvas::{Color, Rect};
-use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::creative3::{p_value, PERMUTATIONS};
@@ -257,6 +256,97 @@ fn push_of(xs: &[&[f32]], labels: &[bool], fit: &probe_fit::Probe) -> Vec<f32> {
     raw.iter().map(|v| (v / len * gap) as f32).collect()
 }
 
+/// Where the property can be read, as one picture: the accuracy on examples not seen as a line
+/// over the layers with its 95% interval as a band around it, the shuffled-label control and the
+/// words-alone score to hold it against, and the best layer marked. `curves` is accuracy, low,
+/// high and control, in percent, with gaps where a layer is not trained yet. Returns the layer
+/// pointed at.
+fn read_curve(ui: &mut Ui, r: Rect, curves: [&[f32]; 4], words: f32, best: usize, name: &dyn Fn(usize) -> String) -> Option<usize> {
+    let t = ui.theme.clone();
+    let [acc, lo, hi, ctl] = curves;
+    let n = acc.len();
+    let plot = r.pad(36.0, 26.0, 14.0, 22.0);
+    if n < 2 || plot.w < 40.0 || plot.h < 40.0 {
+        return None;
+    }
+    let rtl = ui.state.rtl;
+    let px = |i: usize| { let u = i as f32 / (n - 1) as f32; plot.x + plot.w * if rtl { 1.0 - u } else { u } };
+    let py = |v: f32| plot.bottom() - (v / 100.0).clamp(0.0, 1.0) * plot.h;
+    for v in [0.0, 50.0, 100.0] {
+        ui.canvas.line(plot.x, py(v), plot.right(), py(v), 1.0, if v == 50.0 { t.axis.with_alpha(0.5) } else { t.grid });
+        ui.label_center(Rect::new(plot.x - 36.0, py(v) - 7.0, 32.0, 14.0), &digits(&format!("{v:.0}")), 10.5, Font::Regular, t.muted);
+    }
+    // The interval, as a band between its two edges wherever both are known.
+    for i in 1..n {
+        if [lo[i - 1], lo[i], hi[i - 1], hi[i]].iter().all(|v| v.is_finite()) {
+            let (a, b, c, d) = ((px(i - 1), py(hi[i - 1])), (px(i), py(hi[i])), (px(i), py(lo[i])), (px(i - 1), py(lo[i - 1])));
+            ui.canvas.fill_triangle([a, b, c], t.series.with_alpha(0.16));
+            ui.canvas.fill_triangle([a, c, d], t.series.with_alpha(0.16));
+        }
+    }
+    let line = |ui: &mut Ui, v: &[f32], w: f32, c: Color| {
+        for i in 1..n {
+            if v[i - 1].is_finite() && v[i].is_finite() {
+                ui.canvas.line(px(i - 1), py(v[i - 1]), px(i), py(v[i]), w, c);
+            }
+        }
+    };
+    line(ui, ctl, 1.4, t.muted);
+    if words.is_finite() {
+        let mut x = plot.x;
+        while x < plot.right() {
+            ui.canvas.line(x, py(words), (x + 7.0).min(plot.right()), py(words), 1.5, t.palette[1]);
+            x += 12.0;
+        }
+    }
+    line(ui, acc, 2.4, t.series_strong);
+    for i in (0..n).filter(|i| acc[*i].is_finite() && n <= 64) {
+        ui.canvas.fill_circle(px(i), py(acc[i]), 3.0, t.series_strong);
+    }
+    if best < n && acc[best].is_finite() {
+        let (x, y) = (px(best), py(acc[best]));
+        ui.canvas.line(x, y, x, plot.bottom(), 1.2, t.warning.with_alpha(0.6));
+        ui.canvas.fill_circle(x, y, 5.0, t.warning);
+        ui.canvas.stroke_circle(x, y, 9.0, 1.6, t.warning.with_alpha(0.7));
+    }
+    // What the marks are, in a row over the plot.
+    let mut lx = 0.0;
+    for (kind, c, text) in [(0, t.series_strong, tr("held-out accuracy")), (3, t.series.with_alpha(0.3), tr("95% interval")), (1, t.muted, tr("shuffled labels")), (2, t.palette[1], tr("words alone"))] {
+        let w = ui.text_width(&text, 11.0, Font::Regular) + 34.0;
+        if lx + w > plot.w {
+            break;
+        }
+        let at = ui.at(plot, lx, w, r.y, 16.0);
+        let (x0, x1) = if rtl { (at.right() - 18.0, at.right()) } else { (at.x, at.x + 18.0) };
+        if kind == 3 {
+            ui.canvas.fill_round_rect(Rect::new(x0, at.y + 3.0, 18.0, 10.0), 2.0, c);
+        } else if kind == 2 {
+            ui.canvas.line(x0, at.y + 8.0, x0 + 7.0, at.y + 8.0, 1.5, c);
+            ui.canvas.line(x0 + 11.0, at.y + 8.0, x1, at.y + 8.0, 1.5, c);
+        } else {
+            ui.canvas.line(x0, at.y + 8.0, x1, at.y + 8.0, if kind == 0 { 2.4 } else { 1.4 }, c);
+        }
+        ui.label(ui.at(at, 24.0, w - 24.0, at.y, 16.0), &text, 11.0, Font::Regular, t.ink2);
+        lx += w + 8.0;
+    }
+    // The layers named under the plot: as many as have room.
+    let every = ((n as f32 * 70.0 / plot.w).ceil() as usize).max(1);
+    for i in (0..n).step_by(every) {
+        ui.label_center(Rect::new(px(i) - 40.0, plot.bottom() + 5.0, 80.0, 14.0), &name(i), 10.5, Font::Regular, t.muted);
+    }
+    let (mx, my) = ui.input.mouse;
+    if !plot.contains(mx, my) {
+        return None;
+    }
+    let u = ((mx - plot.x) / plot.w).clamp(0.0, 1.0);
+    let i = ((if rtl { 1.0 - u } else { u }) * (n - 1) as f32).round() as usize;
+    ui.canvas.line(px(i), plot.y, px(i), plot.bottom(), 1.0, t.ink2.with_alpha(0.4));
+    if acc[i].is_finite() {
+        ui.canvas.fill_circle(px(i), py(acc[i]), 4.5, t.series_strong);
+    }
+    Some(i)
+}
+
 fn percent(v: f64) -> String {
     ltr(digits(&format!("{:.0}%", v * 100.0)))
 }
@@ -396,17 +486,16 @@ fn work(e: &Probe, yes: &[String], no: &[String], (name, model): (&str, &str), (
     let full = probe_fit::train(&xs, &labels, hold);
     let push = Arc::new(push_of(&xs, &labels, &full));
     send(ProbeMsg::Best(best.0, probe_more::held_out_scores(&xs, &labels, 5, hold), push));
-    // Is the best layer better than luck? Refit with shuffled labels, and correct for having
-    // chosen the best of all the layers.
-    let mut perm = probe_fit::permutation_test(&xs, &labels, 5, hold, PERMUTATIONS, 0xC0FFEE, &mut |i| {
+    // Is the best layer better than luck? Refit every layer with shuffled labels and keep the
+    // best of each shuffle, which allows for having chosen the best of all the layers.
+    let all: Vec<Vec<&[f32]>> = (0..layers).map(at).collect();
+    let perm = probe_fit::permutation_test_best(&all, &labels, 5, hold, PERMUTATIONS, 0xC0FFEE, &mut |i| {
         p.set(0.8 + 0.2 * i as f32 / PERMUTATIONS as f32, trf("Permutation test: {} of {} shuffles", &[&i, &PERMUTATIONS]));
         send(ProbeMsg::Shuffled(i))
     });
     if perm.null.len() < PERMUTATIONS {
         return Ok(());
     }
-    let raw_perm_p = perm.p;
-    perm.p = (raw_perm_p * layers as f64).min(1.0);
     let baseline = probe_fit::majority_baseline(&labels);
     let raw_binom = probe_fit::binomial_p_with_baseline(best.1.correct, best.1.total, baseline);
     let binom = (raw_binom * layers as f64).min(1.0);
@@ -414,7 +503,7 @@ fn work(e: &Probe, yes: &[String], no: &[String], (name, model): (&str, &str), (
     let mut rec = crate::results::Record::new("probe", model, name, vec![("best layer".into(), best.0 as f64), ("held-out accuracy".into(), best.1.held_out_accuracy), ("interval low".into(), best.1.low), ("interval high".into(), best.1.high), ("control accuracy".into(), best.1.control_accuracy), ("majority baseline".into(), baseline), ("examples".into(), n as f64), ("correct".into(), best.1.correct as f64), ("permutation p".into(), perm.p), ("binomial p".into(), binom)]);
     // The direction in the model's own space, for the 3-D world's features room.
     let dir: Vec<Json> = full.scale.iter().zip(&full.weights).map(|(s, w)| Json::from(((w / s.max(1e-12)) as f32) as f64)).collect();
-    rec.detail = obj! { "property" => name, "folds" => 5, "lambda" => hold, "read_at" => PLACE_KEYS[usize::from(mean)], "layers_tested" => layers as i64, "majority_baseline" => baseline, "permutations" => PERMUTATIONS, "raw_permutation_p" => raw_perm_p, "raw_binomial_p" => raw_binom, "null" => Json::Array(perm.null.iter().map(|&v| Json::from(v)).collect()), "direction" => Json::Array(dir) };
+    rec.detail = obj! { "property" => name, "folds" => 5, "lambda" => hold, "read_at" => PLACE_KEYS[usize::from(mean)], "layers_tested" => layers as i64, "majority_baseline" => baseline, "permutations" => PERMUTATIONS, "raw_binomial_p" => raw_binom, "null" => Json::Array(perm.null.iter().map(|&v| Json::from(v)).collect()), "direction" => Json::Array(dir) };
     crate::results::append(&rec);
     Ok(())
 }
@@ -454,7 +543,7 @@ impl View for Probes {
             s += &format!(" The words alone, without the model: {:.0}%.", w.held_out_accuracy * 100.0);
         }
         if let Some(p) = &self.permutation {
-            s += &format!(" Permutation test at the best layer ({} label shuffles, Bonferroni-adjusted across {} layers): p = {}.", p.null.len(), self.fits.len().max(1), p_value(p.p));
+            s += &format!(" Permutation test of the best layer ({} label shuffles, each scored by its best of {} layers): p = {}.", p.null.len(), self.fits.len().max(1), p_value(p.p));
         }
         if let Some((v, _)) = self.verdict() {
             s += &format!(" {v}");
@@ -488,7 +577,7 @@ impl View for Probes {
         use ActionSpec as A;
         let data = object(&[("best_layer", ty("integer", "0 is the embeddings, 1 the first layer.")), ("best_accuracy", ty("number", "Held out.")), ("words_alone", ty("number", "The same probe given only which words occur.")), ("layers", array_of(ty("object", "layer, held_out_accuracy, interval_95, train_accuracy, control_accuracy"), "Every layer.")), ("examples", array_of(ty("object", "text, has_it, score, right"), "Held-out score of every example at the best layer.")), ("permutation", ty("object", "p, shuffles, observed, null")), ("use", ty("object", "distance, distance_pushed, distance_random_push, gained")), ("verdict", ty("string", "What it means."))]);
         vec![
-            A::new("train", mark("Train probes"), "Read the hidden state at every layer for each example, then fit an L2 logistic-regression probe per layer (standardised features) and score it by 5-fold held-out accuracy with a 95% Wilson interval, a shuffled-label control and a probe that sees only the words. Default: 16 positive vs 16 negative sentences (sentiment). Then a permutation test at the best layer (99 label shuffles, p = (1 + shuffles at least as accurate) / 100) and an exact binomial test against guessing. The best layer goes to the results history (kind probe), with both p-values.")
+            A::new("train", mark("Train probes"), "Read the hidden state at every layer for each example, then fit an L2 logistic-regression probe per layer (standardised features) and score it by 5-fold held-out accuracy with a 95% Wilson interval, a shuffled-label control and a probe that sees only the words. Default: 16 positive vs 16 negative sentences (sentiment). Then a permutation test of the best layer (99 label shuffles, each scored by the best of all the layers, p = (1 + shuffles at least as accurate) / 100) and an exact binomial test against guessing. The best layer goes to the results history (kind probe), with both p-values.")
                 .str("property", "Name of the property (shown and stored).")
                 .str("yes", "Examples with the property, one per line.")
                 .str("no", "Examples without it, one per line.")
@@ -660,13 +749,15 @@ impl Probes {
                 Some(p) => ltr(digits(&p_value(p.p))),
                 None => format!("{} / {}", self.shuffled, PERMUTATIONS),
             };
-            y += numbers(ui, line(y), &[
-                (tr("Best layer"), layer_name(l)),
-                (trf("Held-out accuracy ({} to {})", &[&percent(f.low), &percent(f.high)]), pct(f.held_out_accuracy)),
-                (tr("The words alone"), self.words.as_ref().map(|w| pct(w.held_out_accuracy)).unwrap_or_default()),
-                (tr("Chance of luck (p)"), perm),
-            ]) + 8.0;
-            let h = (area.bottom() - (y - a.y + area.y) - 40.0).clamp(190.0, 340.0);
+            // The four figures sit on the picture as chips.
+            crate::components::stagecraft::chips(ui, Rect::new(a.x, y - 10.0, a.w, 44.0), 0.0, &[
+                (format!("{} {}", tr("Best layer"), layer_name(l)), Some(t.warning), String::new()),
+                (format!("{} {}", trf("Held-out accuracy ({} to {})", &[&percent(f.low), &percent(f.high)]), pct(f.held_out_accuracy)), Some(t.series), String::new()),
+                (format!("{} {}", tr("The words alone"), self.words.as_ref().map(|w| pct(w.held_out_accuracy)).unwrap_or_default()), Some(t.palette[1]), String::new()),
+                (format!("{} {}", tr("Chance of luck (p)"), perm), None, String::new()),
+            ]);
+            y += 34.0;
+            let h = (area.bottom() - (y - a.y + area.y) - 40.0).max(190.0);
             let inner = ui.panel(Rect::new(a.x, y, a.w, h), &tr("Held-out accuracy by layer, in percent"));
             let n = self.layers.max(self.fits.len());
             let col = |g: &dyn Fn(&probe_fit::Fit) -> f64| -> Vec<f32> {
@@ -675,21 +766,8 @@ impl Probes {
                 v
             };
             let (acc, lo, hi, ctl) = (col(&|f| f.held_out_accuracy), col(&|f| f.low), col(&|f| f.high), col(&|f| f.control_accuracy));
-            let words = vec![self.words.as_ref().map_or(f32::NAN, |w| (w.held_out_accuracy * 100.0) as f32); n];
-            // A hidden series keeps the scale at 0 to 100.
-            let mut pin = vec![f32::NAN; n];
-            if n >= 2 {
-                (pin[0], pin[n - 1]) = (0.0, 100.0);
-            }
-            let series = [
-                Series { name: &tr("95% interval, low"), values: &lo, color: t.series.with_alpha(0.35) },
-                Series { name: &tr("95% interval, high"), values: &hi, color: t.series.with_alpha(0.35) },
-                Series { name: &tr("shuffled labels"), values: &ctl, color: t.muted },
-                Series { name: &tr("words alone"), values: &words, color: t.palette[1] },
-                Series { name: &tr("held-out accuracy"), values: &acc, color: t.series_strong },
-                Series { name: "", values: &pin, color: Color::rgba(0, 0, 0, 0.0) },
-            ];
-            hover = charts::line_chart(ui, inner, &series, &|i| layer_name(i));
+            let words = self.words.as_ref().map_or(f32::NAN, |w| (w.held_out_accuracy * 100.0) as f32);
+            hover = read_curve(ui, inner, [&acc, &lo, &hi, &ctl], words, l, &|i| layer_name(i));
             y += h + 8.0;
             let note = match hover.and_then(|h| self.fits.iter().find(|(l, _)| *l == h)) {
                 Some((l, f)) => trf("{}: {} of {} right on examples not seen, {} on those it was trained on, {} with shuffled labels", &[&layer_name(*l), &f.correct, &f.total, &percent(f.train_accuracy), &percent(f.control_accuracy)]),
@@ -763,8 +841,15 @@ impl Probes {
                 let yy = inner.y + i as f32 * 26.0;
                 ui.label(ui.at(inner, 0.0, 130.0, yy, 22.0), &super::creative5::depth_parts::own(ui, w), 13.0, Font::Medium, t.ink);
                 let room = (inner.w - 280.0).max(20.0);
-                super::creative5::depth_parts::bar(ui, ui.at(inner, 140.0, room, yy + 4.0, 5.0), g.1 / top, t.muted);
-                super::creative5::depth_parts::bar(ui, ui.at(inner, 140.0, room, yy + 12.0, 5.0), g.2 / top, t.series);
+                // Where the word stood and where the push carried it: two points and the way between.
+                let track = ui.at(inner, 140.0, room, yy + 10.0, 2.0);
+                ui.canvas.fill_round_rect(track, 1.0, t.grid);
+                let place = |v: f32| if ui.state.rtl { track.right() - (v / top).clamp(0.0, 1.0) * track.w } else { track.x + (v / top).clamp(0.0, 1.0) * track.w };
+                let (was, now) = (place(g.1), place(g.2));
+                ui.canvas.line(was, yy + 11.0, now, yy + 11.0, 3.0, t.series.with_alpha(0.45));
+                ui.canvas.fill_circle(was, yy + 11.0, 4.0, t.surface);
+                ui.canvas.stroke_circle(was, yy + 11.0, 4.0, 1.5, t.muted);
+                ui.canvas.fill_circle(now, yy + 11.0, 5.0, t.series);
                 let (b, c) = (pct(f64::from(g.1)), pct(f64::from(g.2)));
                 ui.label(ui.at(inner, inner.w - 130.0, 130.0, yy, 22.0), &if ui.state.rtl { format!("{c} ← {b}") } else { format!("{b} → {c}") }, 11.5, Font::Regular, t.ink2);
             }

@@ -13,7 +13,7 @@ use modeldive_core::{obj, Json};
 use modeldive_engine::encoder::Encoder;
 use modeldive_engine::inspect::{self, Flow, Sampling, Session};
 use modeldive_engine::model::{softmax_vec, Controls, Record as Rec, Trace};
-use modeldive_ui::canvas::Rect;
+use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
@@ -21,6 +21,7 @@ use super::super::probe::{need_probe, Probe};
 use super::super::{ActionSpec, View};
 use super::depth_parts::{self as parts, pct, short};
 use crate::catalog::spec::{array_of, object, t as ty};
+use crate::components::stagecraft;
 use crate::components::table::{Column, Table, Value};
 use crate::components::{act, open_in_menu, open_in_width, segmented_strip};
 use crate::jobs::Stream;
@@ -837,10 +838,20 @@ impl WhatIf {
             }
             None => vec![(tr("The sentence turned by"), sig(it)), (tr("An ordinary word here"), usual)],
         };
-        let mut y = r.y + parts::numbers(ui, r, &items) + 4.0;
-        if let Some((text, sound)) = self.verdict() {
+        // The numbers as chips, and one sentence of what they say; the rest when pointed at.
+        let verdict = self.verdict();
+        let tint = if verdict.as_ref().is_some_and(|v| !v.1) { t.warning } else { t.series };
+        let said: Vec<(String, Option<Color>, String)> = items.iter().enumerate().map(|(i, (k, v))| (format!("{k} {v}"), (i == 0).then_some(tint), String::new())).collect();
+        parts::facts(ui, r, &said);
+        let mut y = r.y + 34.0;
+        if let Some((text, sound)) = verdict {
+            let first = stagecraft::one_sentence(&text);
             let at = Rect::new(r.x, y, r.w, 20.0);
-            y += if sound { parts::say(ui, at, &text, t.ink) } else { parts::warn(ui, at, &text) } + 4.0;
+            let h = if sound { parts::say(ui, at, &first, t.ink) } else { parts::warn(ui, at, &first) };
+            if first.len() < text.len() {
+                ui.tooltip(Rect::new(r.x, y, r.w, h), text);
+            }
+            y += h + 4.0;
         }
         // Which of the words tried is shown.
         if self.variants.len() > 1 {
@@ -881,42 +892,88 @@ impl WhatIf {
         }
         act::text_field(ui, "watch", id("whatif-watch"), ui.at(r, r.w - fw, fw, y, 28.0), &mut self.watch, &tr("Watch a word…"));
         y += 40.0;
-        let card = Rect::new(r.x, y, r.w, 46.0 + rows.len() as f32 * 28.0);
-        ui.card(card);
-        let inner = card.pad(16.0, 12.0, 16.0, 8.0);
-        crate::components::legend(ui, Rect::new(inner.x, inner.y, inner.w, 18.0), &[(tr("after prompt A"), a), (trf("after the edit, “{}”", &[&word]), b)]);
+        // Two posts, one for each prompt, and every word a line from its chance on the first to its
+        // chance on the second: what rises was made likelier by the edit.
+        let stage = Rect::new(r.x, y, r.w, (r.bottom() - y - 40.0).max(340.0));
+        stagecraft::ground(ui, stage);
+        let label_w = (stage.w * 0.24).clamp(96.0, 220.0);
+        let (x0, x1) = (label_w + 24.0, stage.w - label_w - 40.0);
+        let (top, foot) = (stage.y + 52.0, stage.bottom() - 26.0);
         let most = rows.iter().map(|r| r.1.max(r.2)).fold(1e-6f32, f32::max);
-        let lw = 120.0f32.min(inner.w * 0.28);
-        let nw = 150.0f32.min(inner.w * 0.34);
+        // The root of the chance is the height, so that small chances are told apart as well.
+        let up = |p: f32| foot - (p / most).max(0.0).sqrt() * (foot - top);
+        for (x, name, c) in [(x0, tr("after prompt A"), a), (x1, trf("after the edit, “{}”", &[&word]), b)] {
+            let post = ui.at(stage, x, 0.0, top, 0.0).x;
+            ui.canvas.fill_round_rect(Rect::new(post - 2.0, top - 8.0, 4.0, foot - top + 16.0), 2.0, c.with_alpha(0.5));
+            let w = (ui.text_width(&name, 12.5, Font::Bold) + 8.0).min(stage.w * 0.45);
+            ui.label_center(Rect::new(post - w / 2.0, stage.y + 14.0, w, 18.0), &name, 12.5, Font::Bold, c);
+        }
+        // The names on each side stand as near their height as they can without touching.
+        let gap = ((foot - top + 20.0) / rows.len().max(1) as f32).min(20.0);
+        let spread = |of: &dyn Fn(usize) -> f32| -> Vec<f32> {
+            let mut order: Vec<usize> = (0..rows.len()).collect();
+            order.sort_by(|i, j| of(*i).total_cmp(&of(*j)));
+            let mut at = vec![0f32; rows.len()];
+            let mut from = f32::MIN;
+            for &i in &order {
+                at[i] = of(i).max(from + gap);
+                from = at[i];
+            }
+            let mut to = foot + 12.0 + gap;
+            for &i in order.iter().rev() {
+                at[i] = at[i].min(to - gap);
+                to = at[i];
+            }
+            at
+        };
+        let (left, right) = (spread(&|i| up(rows[i].1)), spread(&|i| up(rows[i].2)));
         let watched = self.watched();
+        let key = rows.iter().fold(id(&word), |k, r| k ^ (r.0 as u64).wrapping_mul(0x9e37_79b9) ^ u64::from(r.2.to_bits()));
+        let grown = parts::grow(ui, id("whatif-grow"), key, 1.2);
         let mut set = None;
+        let over = (0..rows.len()).find(|&i| {
+            let l = ui.at(stage, 10.0, x0 - 20.0, left[i] - gap / 2.0, gap);
+            let rr = ui.at(stage, x1 + 10.0, stage.w - x1 - 20.0, right[i] - gap / 2.0, gap);
+            ui.hover(l) || ui.hover(rr)
+        });
         for (i, (tok, pa, pb)) in rows.iter().enumerate() {
-            let row = Rect::new(inner.x, inner.y + 26.0 + i as f32 * 28.0, inner.w, 26.0);
             let text = self.token(*tok);
-            if ui.hover(row) {
-                ui.canvas.fill_round_rect(row.pad(-6.0, 0.0, -6.0, 0.0), 5.0, t.wash);
-                ui.set_cursor(modeldive_ui::Cursor::Hand);
-                ui.tooltip(row, trf("“{}”: {} after A, {} after the edit. Click to watch it.", &[&text, &pct(f64::from(*pa)), &pct(f64::from(*pb))]));
-            }
-            if ui.clicked(row) {
-                set = Some(text.trim().to_string());
-            }
-            ui.label(ui.at(row, 0.0, lw, row.y, 26.0), &format!("“{}”", parts::own(ui, &text)), 12.0, if watched == Some(*tok) { Font::Bold } else { Font::Mono }, t.ink);
-            let bw = (inner.w - lw - nw - 16.0).max(20.0);
-            // One scale for the whole list, so a small list of small chances is still readable.
-            parts::bar(ui, ui.at(row, lw + 6.0, bw, row.y + 5.0, 7.0), pa / most, a);
-            parts::bar(ui, ui.at(row, lw + 6.0, bw, row.y + 14.0, 7.0), pb / most, b);
             let change = f64::from(pb - pa) * 100.0;
+            let c = if change >= 0.05 { b } else if change <= -0.05 { a } else { t.muted };
+            let bold = watched == Some(*tok) || over == Some(i);
+            let quiet = over.is_some() && over != Some(i);
+            let (p, q) = ((ui.at(stage, x0, 0.0, 0.0, 0.0).x, up(*pa)), (ui.at(stage, x1, 0.0, 0.0, 0.0).x, up(*pb)));
+            let tip = (p.0 + (q.0 - p.0) * grown, p.1 + (q.1 - p.1) * grown);
+            let thick = 1.6 + 5.0 * (pa.max(*pb) / most).sqrt();
+            ui.canvas.line(p.0, p.1, tip.0, tip.1, thick, c.with_alpha(if quiet { 0.15 } else if bold { 0.95 } else { 0.6 }));
+            ui.canvas.fill_circle(p.0, p.1, 4.5, a);
+            ui.canvas.fill_circle(tip.0, tip.1, 5.0, c);
             let shown = util::ltr(crate::lang::digits(&if change.abs() >= 0.05 { format!("{change:+.1}") } else { "0".into() }));
-            ui.label(ui.at(row, inner.w - nw, nw - 48.0, row.y, 26.0), &util::ltr(format!("{} → {}", pct(f64::from(*pa)), pct(f64::from(*pb)))), 11.5, Font::Regular, t.ink2);
-            ui.label_right(ui.at(row, inner.w - 46.0, 46.0, row.y, 26.0), &shown, 11.5, Font::Bold, if change >= 0.05 { b } else if change <= -0.05 { a } else { t.muted });
+            let ink = if quiet { t.muted } else { t.ink };
+            let font = if bold { Font::Bold } else { Font::Medium };
+            let name = format!("“{}”", parts::own(ui, &text));
+            let (lr, rr) = (ui.at(stage, 10.0, x0 - 24.0, left[i] - 9.0, 18.0), ui.at(stage, x1 + 14.0, stage.w - x1 - 24.0, right[i] - 9.0, 18.0));
+            ui.label_right(lr, &format!("{name}  {}", pct(f64::from(*pa))), 12.0, font, ink);
+            ui.label(rr, &format!("{name}  {}", pct(f64::from(*pb))), 12.0, font, ink);
+            ui.label_right(rr, &shown, 12.0, Font::Bold, if quiet { t.muted } else { c });
+            let (ly, ry) = (left[i], right[i]);
+            ui.canvas.line(p.0, p.1, ui.at(stage, x0 - 12.0, 0.0, 0.0, 0.0).x, ly, 1.0, t.muted.with_alpha(0.5));
+            ui.canvas.line(q.0, q.1, ui.at(stage, x1 + 12.0, 0.0, 0.0, 0.0).x, ry, 1.0, t.muted.with_alpha(0.5));
+            for hit in [lr, rr] {
+                if ui.hover(hit) {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    ui.tooltip(hit, trf("“{}”: {} after A, {} after the edit. Click to watch it.", &[&text, &pct(f64::from(*pa)), &pct(f64::from(*pb))]));
+                }
+                if ui.clicked(hit) {
+                    set = Some(text.trim().to_string());
+                }
+            }
         }
         if let Some(w) = set {
             self.watch = w;
         }
-        y = card.bottom() + 8.0;
+        y = stage.bottom() + 8.0;
         let ow = open_in_width(ui);
-        ui.label(ui.at(r, 0.0, r.w - ow - 12.0, y, 22.0), &trf("Bars are drawn against the largest chance here, {}. The last column is the change in points.", &[&pct(f64::from(most))]), 11.5, Font::Regular, t.muted);
         if let Some(text) = self.variant().map(|v| v.text.clone()) {
             open_in_menu(ui, ctx, ui.at(r, r.w - ow, ow, y, 22.0), None, id("whatif-open"), &["Attribution", "Patching", "Logit lens", "Chat"].map(|v| (v, Target::new().prompt(&text))));
         }
@@ -946,7 +1003,7 @@ impl WhatIf {
         let usual: Vec<f32> = self.usual.as_ref().map(|u| u.moved.iter().map(read).collect()).unwrap_or_default();
         let name = |i: usize| if i == 0 { tr("embed") } else { trf("layer {}", &[&(i - 1)]) };
         let word = short(&v.word, 22);
-        let ch = 210.0;
+        let ch = (r.bottom() - y - 60.0).clamp(210.0, 420.0);
         let panel = ui.panel(Rect::new(r.x, y, r.w, ch), &trf("“{}” against ordinary words, layer by layer", &[&word]));
         let mut series = vec![Series { name: &word, values: &its, color: t.palette[1] }];
         let plain = tr("ordinary words, mean");
@@ -1170,7 +1227,7 @@ fn fit(s: &str, w: f32) -> String {
 }
 
 /// A written text as its tokens, each marked by how much less likely the other prompt finds it.
-fn scored(ui: &mut Ui, r: Rect, title: &str, text: &[Scored], plain: &str, color: modeldive_ui::Color) -> f32 {
+fn scored(ui: &mut Ui, r: Rect, title: &str, text: &[Scored], plain: &str, color: Color) -> f32 {
     let t = ui.theme.clone();
     let inner_w = r.w - 28.0;
     let (size, line) = (12.5, 22.0);

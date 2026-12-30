@@ -14,8 +14,10 @@ use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::charts;
 use modeldive_ui::{id, id2, ButtonKind, Cursor, Font, Ui};
 
+use super::data_draw::piles as pic_piles;
 use super::View;
 use crate::jobs::{Job, Progress};
+use crate::components::stagecraft;
 use crate::{util, Ctx, Engine, ModelKind};
 
 /// Sets on Hugging Face that people often start with.
@@ -125,6 +127,10 @@ struct Loaded {
     repeated: usize,
     empty: usize,
     constant: Vec<String>,
+    /// The columns and rows as the picture draws them.
+    shapes: super::data_draw::Shapes,
+    /// Which rows and cells are at fault.
+    flaws: super::data_draw::Flaws,
 }
 
 impl Loaded {
@@ -238,6 +244,10 @@ pub struct Datasets {
     data: Option<Arc<Loaded>>,
     error: Option<String>,
     tab: usize,
+    /// The rows as a plain table in place of the picture.
+    raw: bool,
+    /// Which data the picture was first drawn for, and when: its lines grow in from there.
+    grew: (usize, f64),
     filter: String,
     applied: Option<String>,
     matches: Vec<usize>,
@@ -280,6 +290,8 @@ impl Default for Datasets {
             data: None,
             error: None,
             tab: if tab == 9 { 0 } else { tab },
+            raw: false,
+            grew: (0, 0.0),
             filter: String::new(),
             applied: None,
             matches: Vec::new(),
@@ -625,13 +637,7 @@ impl Datasets {
         if ui.button(ui.at(rest, cx + fmt_w + export_w + 16.0, prep_w, cy, 28.0), &prep_l, ButtonKind::Normal) {
             ctx.open_in(mark("Data prep"), crate::workspace::Target { action: Some(("open".into(), modeldive_core::obj! {"path" => ds.source.clone()})), ..Default::default() });
         }
-        let mut y = if two { cy + 38.0 } else { rest.y + 50.0 };
-        let (text, fine) = data.reading();
-        let w = (rest.w - 12.0).min(860.0);
-        let h = ui.paragraph_height(w, &text, 13.0, Font::Medium);
-        ui.canvas.fill_round_rect(ui.at(rest, 0.0, 3.0, y + 1.0, h), 1.5, if fine { t.good } else { t.warning });
-        ui.paragraph(ui.at(rest, 12.0, w, y, 20.0), &text, 13.0, Font::Medium, t.ink);
-        y += h + 12.0;
+        let y = if two { cy + 38.0 } else { rest.y + 50.0 };
         let rest = rest.pad(0.0, y - rest.y, 0.0, 0.0);
 
         // Tabs, and the split picker for the Hub.
@@ -653,7 +659,17 @@ impl Datasets {
                 }
             }
         }
-        let body = body.pad(0.0, 4.0, 0.0, 0.0);
+        let mut body = body.pad(0.0, 4.0, 0.0, 0.0);
+        // The picture carries this sentence itself. It stands under the tabs, so that they keep
+        // their place whichever is chosen.
+        if self.tab != 0 || self.raw {
+            let (text, fine) = data.reading();
+            let w = (body.w - 12.0).min(860.0);
+            let h = ui.paragraph_height(w, &text, 13.0, Font::Medium);
+            ui.canvas.fill_round_rect(ui.at(body, 0.0, 3.0, body.y + 1.0, h), 1.5, if fine { t.good } else { t.warning });
+            ui.paragraph(ui.at(body, 12.0, w, body.y, 20.0), &text, 13.0, Font::Medium, t.ink);
+            body = body.pad(0.0, h + 14.0, 0.0, 0.0);
+        }
         match self.tab {
             0 => self.draw_rows(ui, ctx, &data, body),
             1 => self.draw_columns(ui, &data, body),
@@ -1215,9 +1231,27 @@ impl Datasets {
     fn draw_rows(&mut self, ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, r: Rect) {
         let t = ui.theme.clone();
         let ds = &data.ds;
-        // The table beside the chosen row, or above it on a narrow page.
+        // The picture, or the rows as they are.
+        let names = [tr("The picture"), tr("Table")];
+        let ws: Vec<f32> = names.iter().map(|n| stagecraft::pill_width(ui, n)).collect();
+        let back = ui.at(r, r.w - ws[0] - ws[1] - 6.0, ws[0] + ws[1] + 6.0, r.y, 32.0);
+        ui.canvas.fill_round_rect(back, 16.0, t.surface);
+        if stagecraft::pill(ui, ui.at(back, 3.0, ws[0], back.y + 2.0, 28.0), &names[0], !self.raw) {
+            self.raw = false;
+        }
+        if stagecraft::pill(ui, ui.at(back, 3.0 + ws[0], ws[1], back.y + 2.0, 28.0), &names[1], self.raw) {
+            self.raw = true;
+        }
+        if !self.raw {
+            self.draw_picture(ui, ctx, data, r, r.w - back.w - 10.0);
+            return;
+        }
+        // The table beside the chosen row, or above it on a narrow page. A row of short values
+        // needs little room beside it.
+        let short = data.chat.kind.is_empty() && data.schema.iter().all(|c| !matches!(c.kind, ColumnType::Text) || c.distinct <= 40);
         let (table_r, viewer_r) = if r.w >= 680.0 {
-            let (a, b) = ui.lead(r, r.w * if data.schema.len() > 4 { 0.62 } else { 0.55 });
+            let (a, b) = ui.lead(r, r.w * if short { 0.76 } else if data.schema.len() > 4 { 0.62 } else { 0.55 });
+            let b = b.pad(0.0, 40.0, 0.0, 0.0);
             (if ui.state.rtl { a.pad(12.0, 0.0, 0.0, 0.0) } else { a.pad(0.0, 0.0, 12.0, 0.0) }, b)
         } else {
             let (a, b) = r.take_top(r.h * 0.56);
@@ -1325,6 +1359,92 @@ impl Datasets {
         self.draw_sample(ui, ctx, data, i, viewer_r);
     }
 
+    /// The dataset as a picture: a table as lines through its columns, texts as a field of
+    /// strips with the chosen one beside it. `room` is how wide the filter's row may be.
+    fn draw_picture(&mut self, ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, r: Rect, room: f32) {
+        use super::data_draw as pic;
+        let t = ui.theme.clone();
+        let count = trf("{} rows", &[&util::thousands(self.matches.len() as u64)]);
+        let count_w = ui.text_width(&count, 12.0, Font::Regular) + 14.0;
+        let placeholder = if data.hub.is_some() { tr("Filter these rows; press Enter to search the whole split") } else { tr("Filter rows by any text in them") };
+        let field_w = (room - count_w).clamp(100.0, 420.0);
+        if ui.text_field(id("ds-filter"), ui.at(r, 0.0, field_w, r.y, 32.0), &mut self.filter, &placeholder) {
+            if let Some(hub) = &data.hub {
+                if self.filter.trim() != hub.query {
+                    self.open_hub(hub.id.clone(), Some(hub.config.clone()), Some(hub.split.clone()), self.filter.trim().to_string());
+                }
+            }
+        }
+        if room - field_w >= count_w {
+            ui.label(ui.at(r, field_w + 12.0, count_w, r.y + 6.0, 20.0), &count, 12.0, Font::Regular, t.ink2);
+        }
+        let area = r.pad(0.0, 42.0, 0.0, 0.0);
+        let is_table = pic::is_table(&data.shapes, &data.chat);
+        // Texts are read beside the field; a table's row is written on its line.
+        let wide = r.w >= 680.0;
+        let (stage, beside) = if is_table {
+            (area, None)
+        } else if wide {
+            (ui.at(area, 0.0, area.w * 0.6 - 6.0, area.y, area.h), Some(ui.at(area, area.w * 0.6 + 6.0, area.w * 0.4 - 6.0, area.y, area.h)))
+        } else {
+            let (a, b) = area.take_top(area.h * 0.5);
+            (a.pad(0.0, 0.0, 0.0, 10.0), Some(b))
+        };
+        stagecraft::ground(ui, stage);
+        let now = ui.input.time;
+        let key = Arc::as_ptr(data) as usize;
+        if self.grew.0 != key {
+            self.grew = (key, now);
+        }
+        let grown = if now <= 0.0 || ui.state.reduced_motion { 1.0 } else { ((now - self.grew.1) / 1.4).clamp(0.0, 1.0) as f32 };
+        if grown < 1.0 {
+            ui.state.animating = true;
+        }
+        let look = pic::Look { matches: &self.matches, selected: self.selected, row: self.selected.and_then(|i| data.ds.rows.get(i)), grown };
+        let (text, _) = data.reading();
+        let scale = ui.canvas.scale;
+        let lines = ui.text.wrap(&text, (stage.w - 40.0).clamp(120.0, 760.0) - 28.0, 13.5, Font::Medium, scale).len().clamp(1, 3);
+        let inner = stage.pad(12.0, 46.0, 12.0, 34.0 + 19.0 * lines as f32 + if is_table { 8.0 } else { 0.0 });
+        let hit = if self.matches.is_empty() {
+            ui.label_center(inner, &tr("No row matches"), 14.0, Font::Regular, t.muted);
+            None
+        } else if is_table {
+            pic::table(ui, inner, &data.shapes, data.labels.first().map(String::as_str), &look)
+        } else {
+            pic::field(ui, inner, &data.shapes, &look)
+        };
+        if hit.is_some() {
+            self.selected = hit;
+        }
+        // Which row is read, where it can go, and what the colours are.
+        let mut chips: Vec<(String, Option<Color>, String)> = Vec::new();
+        if let Some(i) = self.selected {
+            chips.push((trf("Row {}", &[&(i + 1)]), Some(t.ink), tr("Click a row to read it here, with conversations as messages and pictures and sound shown.")));
+        }
+        if is_table {
+            chips.extend(data.shapes.classes.iter().enumerate().map(|(k, c)| (c.clone(), Some(t.palette[k]), String::new())));
+        } else {
+            chips.extend(data.chat.roles.iter().take(3).map(|(role, n)| {
+                let c = match role.as_str() {
+                    "system" => t.muted,
+                    "user" | "human" | "prompter" => t.series,
+                    _ => t.palette[2],
+                };
+                (role.clone(), Some(c), util::thousands(*n as u64))
+            }));
+        }
+        let ow = crate::components::open_in_width(ui);
+        stagecraft::chips(ui, ui.at(stage, 0.0, stage.w - ow - 12.0, stage.y, stage.h), 12.0, &chips);
+        stagecraft::caption(ui, stage, &text, &text, 8.0);
+        let Some(i) = self.selected.filter(|&i| i < data.ds.rows.len()) else { return };
+        ctx.ws.dataset = Some(data.ds.source.clone());
+        ctx.ws.row = Some(i);
+        match beside {
+            Some(b) => self.draw_sample(ui, ctx, data, i, b),
+            None => row_menu(ui, ctx, data, i, ui.at(stage, stage.w - ow - 10.0, ow, stage.y + 11.0, 22.0)),
+        }
+    }
+
     fn draw_sample(&mut self, ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, i: usize, r: Rect) {
         let t = ui.theme.clone();
         ui.card(r);
@@ -1332,14 +1452,8 @@ impl Datasets {
         ctx.ws.dataset = Some(data.ds.source.clone());
         ctx.ws.row = Some(i);
         ui.label(ui.at(inner, 0.0, inner.w - 120.0, inner.y, 20.0), &trf("Row {}", &[&(i + 1)]), 14.0, Font::Bold, t.ink);
-        // The row's prompt can be run in the views that take one.
-        let prompt = row_prompt(&data.ds.rows[i], &data.chat);
-        if !prompt.trim().is_empty() {
-            let target = crate::workspace::Target::new().prompt(&prompt).row(&data.ds.source, i);
-            let choices: Vec<crate::components::OpenIn> = [mark("Chat"), mark("Text to text"), mark("Generate"), mark("Live"), mark("Attribution"), mark("Benchmark")].into_iter().map(|v| (v, target.clone())).collect();
-            let ow = crate::components::open_in_width(ui);
-            crate::components::open_in_menu(ui, ctx, ui.at(inner, inner.w - ow, ow, inner.y - 1.0, 22.0), None, id("ds-open-in"), &choices);
-        }
+        let ow = crate::components::open_in_width(ui);
+        row_menu(ui, ctx, data, i, ui.at(inner, inner.w - ow, ow, inner.y - 1.0, 22.0));
         let area = inner.pad(0.0, 28.0, 0.0, 0.0);
         let row = data.ds.rows[i].clone();
         let fields: Vec<(String, Json)> = match &row {
@@ -1450,7 +1564,26 @@ impl Datasets {
             ui.label(Rect::new(r.x, r.y, r.w, 20.0), &line, 12.5, Font::Regular, t.ink2);
             r = r.pad(0.0, 28.0, 0.0, 0.0);
         }
-        let r = Rect::new(r.x, r.y, r.w, r.h.min(32.0 + data.schema.len() as f32 * 32.0));
+        // Every column's shape, then the same columns as a list.
+        let list_h = 32.0 + data.schema.len() as f32 * 32.0;
+        let per = (((r.w - 4.0) / 222.0).floor() as usize).clamp(1, data.schema.len().max(1));
+        // Where there is room to spare the shapes take it.
+        let down = data.schema.len().div_ceil(per).max(1) as f32;
+        let card = ((r.h - list_h - 14.0) / down).max(132.0);
+        let cards_h = down * card;
+        ui.scroll(id("ds-columns"), r, |ui, a| {
+            let a = ui.at(a, 0.0, a.w - 8.0, a.y, a.h);
+            let cw = (a.w + 8.0) / per as f32 - 8.0;
+            for (i, c) in data.shapes.columns.iter().enumerate() {
+                super::datatk_draw::column_card(ui, ui.at(a, (i % per) as f32 * (cw + 8.0), cw, a.y + (i / per) as f32 * card, card - 8.0), &c.card, i);
+            }
+            self.columns_list(ui, data, Rect::new(a.x, a.y + cards_h + 6.0, a.w, list_h));
+            cards_h + list_h + 12.0
+        });
+    }
+
+    fn columns_list(&self, ui: &mut Ui, data: &Arc<Loaded>, r: Rect) {
+        let t = ui.theme.clone();
         ui.card(r);
         let inner = r.inset(1.0);
         let heads = [mark("Column"), mark("Type"), mark("Stored as"), mark("Empty"), mark("Distinct"), mark("Example")];
@@ -1469,7 +1602,8 @@ impl Datasets {
         }
         let declared: HashMap<&str, &str> = data.ds.declared.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
         let row_h = 32.0;
-        ui.scroll(id("ds-schema"), rows_r, |ui, a| {
+        {
+            let a = rows_r;
             for (n, c) in data.schema.iter().enumerate() {
                 let row = Rect::new(a.x, a.y + n as f32 * row_h, a.w, row_h);
                 let labels = data.labels.first() == Some(&c.name);
@@ -1482,8 +1616,7 @@ impl Datasets {
                 }
                 ui.canvas.fill_rect(Rect::new(row.x, row.bottom() - 1.0, row.w, 1.0), t.grid);
             }
-            data.schema.len() as f32 * row_h
-        });
+        }
     }
 
     /// The statistics of a column as equations on its rows. The row looked at is the one chosen
@@ -1627,7 +1760,11 @@ impl Datasets {
                 y += section(ui, a, y, w, &tr("Rows in each class"));
                 let total: usize = st.balance.iter().map(|b| b.1).sum();
                 let shown: Vec<(String, usize)> = st.balance.iter().take(30).cloned().collect();
-                y += bars(ui, ui.at(a, 0.0, w, y, 0.0), &shown, total, t.palette[2]) + 8.0;
+                y += if shown.len() <= 8 && w >= shown.len() as f32 * 90.0 {
+                    pic_piles(ui, ui.at(a, 0.0, w, y, (area.h - (y - a.y) - 50.0).clamp(200.0, 460.0)), &shown) + 12.0
+                } else {
+                    bars(ui, ui.at(a, 0.0, w, y, 0.0), &shown, total, t.palette[2]) + 8.0
+                };
                 if let (Some(most), Some(least)) = (st.balance.first(), st.balance.last()) {
                     let ratio = most.1 as f32 / least.1.max(1) as f32;
                     let note = if ratio > 3.0 { trf("The largest class has {}× the rows of the smallest: a model may learn to ignore the small ones.", &[&format!("{ratio:.1}")]) } else { tr("The classes are fairly even.") };
@@ -1685,63 +1822,163 @@ impl Datasets {
     fn draw_checks(&mut self, ui: &mut Ui, data: &Arc<Loaded>, r: Rect) {
         let t = ui.theme.clone();
         let ds = &data.ds;
-        let (left, right) = if r.w >= 680.0 {
-            let (a, b) = ui.lead(r, r.w * 0.46);
-            if ui.state.rtl { (a.pad(8.0, 0.0, 0.0, 0.0), b.pad(0.0, 0.0, 8.0, 0.0)) } else { (a.pad(0.0, 0.0, 8.0, 0.0), b.pad(8.0, 0.0, 0.0, 0.0)) }
-        } else {
-            let (a, b) = r.take_top(r.h * 0.55);
-            (a.pad(0.0, 0.0, 0.0, 8.0), b)
-        };
-        // What is wrong with the rows themselves.
+        // What is found, as chips: a colour that is lit in the picture, or green for nothing wrong.
+        let (again, gap) = super::data_draw::flaw_colors(ui);
         let most_empty = data.schema.iter().max_by(|a, b| a.null_percent().total_cmp(&b.null_percent())).filter(|c| c.null_percent() > 0.0);
-        let mut found: Vec<(bool, String)> = vec![
-            (data.repeated == 0, if data.repeated == 0 { tr("No row repeats another.") } else { trf("{} rows repeat an earlier one exactly. A model learns repeated rows too well.", &[&util::thousands(data.repeated as u64)]) }),
-            (data.empty == 0, match most_empty {
-                Some(c) if data.empty > 0 => trf("{} cells are empty. The emptiest column is \"{}\" ({}).", &[&util::thousands(data.empty as u64), &c.name, &format!("{:.1}%", c.null_percent())]),
-                _ if data.empty > 0 => trf("{} cells are empty.", &[&util::thousands(data.empty as u64)]),
-                _ => tr("No cell is empty."),
-            }),
-            (data.constant.is_empty(), if data.constant.is_empty() { tr("Every column has more than one value.") } else { trf("The same value everywhere, so of no use to a model: {}.", &[&data.constant.join(", ")]) }),
+        let good = |s: String| (s.clone(), t.good, s);
+        let mut found: Vec<(String, Color, String)> = vec![
+            if data.repeated == 0 { good(tr("No row repeats another.")) } else {
+                let n = util::thousands(data.repeated as u64);
+                (trf("{} rows that repeat an earlier one", &[&n]), again, trf("{} rows repeat an earlier one exactly. A model learns repeated rows too well.", &[&n]))
+            },
+            if data.empty == 0 { good(tr("No cell is empty.")) } else {
+                let n = util::thousands(data.empty as u64);
+                let more = match most_empty {
+                    Some(c) => trf("{} cells are empty. The emptiest column is \"{}\" ({}).", &[&n, &c.name, &format!("{:.1}%", c.null_percent())]),
+                    None => trf("{} cells are empty.", &[&n]),
+                };
+                (trf("{} empty cells", &[&n]), gap, more)
+            },
+            if data.constant.is_empty() { good(tr("Every column has more than one value.")) } else {
+                (trf("{} columns with the same value everywhere", &[&data.constant.len()]), t.muted, trf("The same value everywhere, so of no use to a model: {}.", &[&data.constant.join(", ")]))
+            },
         ];
-        for l in data.labels.iter().take(1) {
+        // The classes, or who speaks in the conversations, stand beside as piles.
+        let mut piles: Vec<(String, usize)> = Vec::new();
+        let mut piles_say = String::new();
+        if let Some(l) = data.labels.first() {
             let b = stats::class_balance(&ds.rows, l);
             if let (Some(a), Some(z)) = (b.first(), b.last()) {
                 let k = a.1 as f64 / z.1.max(1) as f64;
-                found.push((k <= 3.0, if k <= 3.0 { trf("The classes of \"{}\" have fairly even numbers of rows.", &[l]) } else { trf("In \"{}\", \"{}\" has {} times the rows of \"{}\".", &[l, &a.0, &format!("{k:.1}"), &z.0]) }));
+                piles_say = if k <= 3.0 { trf("The classes of \"{}\" have fairly even numbers of rows.", &[l]) } else { trf("In \"{}\", \"{}\" has {} times the rows of \"{}\".", &[l, &a.0, &format!("{k:.1}"), &z.0]) };
+                if b.len() > 8 {
+                    // Too many for piles: said as the others are.
+                    found.push((piles_say.clone(), if k <= 3.0 { t.good } else { t.warning }, piles_say.clone()));
+                } else {
+                    piles = b;
+                }
             }
         }
-        let tw = left.w - 28.0 - 24.0;
-        let rows_h = 50.0 + found.iter().map(|f| ui.paragraph_height(tw, &f.1, 12.5, Font::Regular) + 8.0).sum::<f32>();
-        let p = ui.panel(Rect::new(left.x, left.y, left.w, rows_h), &tr("The rows"));
-        let mut ry = p.y;
-        for (ok, text) in &found {
-            ui.label(ui.at(p, 0.0, 20.0, ry, 18.0), if *ok { "✓" } else { "●" }, 13.0, Font::Bold, if *ok { t.good } else { t.warning });
-            ry += ui.paragraph(ui.at(p, 24.0, tw, ry, 20.0), text, 12.5, Font::Regular, t.ink) + 8.0;
+
+        // The splits along the foot, with the reader's notes under them.
+        let mut notes: Vec<String> = ds.notes.iter().filter(|n| n.as_str() != "separator: ,").map(|n| tr_dyn(n)).collect();
+        if ds.sampled {
+            notes.push(trf("Only {} rows are kept in memory; they are an even sample of the split, so the counts here are estimates.", &[&util::thousands(ds.rows.len() as u64)]));
         }
-        let left = left.pad(0.0, rows_h + 12.0, 0.0, 0.0);
-        // Splits.
-        let splits_h = (ds.splits.len() as f32 * 30.0 + 54.0).min(left.h);
-        let p = ui.panel(Rect::new(left.x, left.y, left.w, splits_h), &tr("Splits"));
-        let mut open = None;
-        let total: u64 = ds.splits.iter().filter_map(|s| s.rows).sum();
-        for (n, s) in ds.splits.iter().enumerate() {
-            let row = Rect::new(p.x, p.y + n as f32 * 30.0, p.w, 28.0);
-            let on = s.name == ds.split;
-            if on {
-                ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(0.12));
-            } else if ui.hover(row) {
-                ui.canvas.fill_round_rect(row, 6.0, t.wash);
-            }
-            ui.label(ui.at(row, 8.0, row.w * 0.4, row.y + 4.0, 20.0), &s.name, 12.5, if on { Font::Medium } else { Font::Regular }, t.ink);
-            let rows = s.rows.map(|n| trf("{} rows", &[&util::thousands(n)])).unwrap_or_else(|| tr("rows not counted"));
-            let share = match s.rows {
-                Some(n) if total > 0 => format!("  ·  {:.0}%", 100.0 * n as f64 / total as f64),
-                _ => String::new(),
+        if data.hub.is_some() && ds.total_rows.is_some_and(|n| n as usize > ds.rows.len()) {
+            notes.push(trf("These are the first {} rows the Hugging Face datasets-server gives; statistics describe them only.", &[&ds.rows.len()]));
+        }
+        let wide = r.w >= 680.0;
+        let per = ((r.w / 96.0) as usize).max(1);
+        let notes_h: f32 = notes.iter().map(|n| ui.paragraph_height(r.w - 12.0, &format!("• {n}"), 12.0, Font::Regular) + 4.0).sum();
+        let foot_h = 24.0 + ds.splits.len().div_ceil(per) as f32 * 50.0 + notes_h;
+        let hits = match self.contamination.as_ref().map(|j| &j.result) {
+            Some(Some(Ok(c))) => c.found.len().min(12),
+            _ => 0,
+        };
+        let overlap_h = 116.0 + hits as f32 * 44.0;
+        // Beside the field where there is room, else one after another; a low page scrolls.
+        let least = if wide { 270.0f32.max(if piles.is_empty() { 0.0 } else { overlap_h.min(260.0) + 220.0 }) + foot_h } else { 280.0 + if piles.is_empty() { 0.0 } else { 250.0 } + overlap_h + 24.0 + foot_h };
+        let (mut open, mut go) = (None, None);
+        super::depth_parts::tall(ui, id("ds-checks"), r, least, |ui, r| {
+            let main_h = r.h - foot_h - 10.0;
+            let (field, side, overlap) = if !wide {
+                let ph = if piles.is_empty() { 0.0 } else { 250.0 };
+                let fh = main_h - ph - overlap_h - 20.0;
+                (Rect::new(r.x, r.y, r.w, fh), Rect::new(r.x, r.y + fh + 10.0, r.w, (ph - 10.0).max(0.0)), Rect::new(r.x, r.y + main_h - overlap_h, r.w, overlap_h))
+            } else if piles.is_empty() {
+                let sw = (r.w * 0.34).clamp(240.0, 420.0);
+                let oh = if hits == 0 { overlap_h } else { main_h };
+                if hits == 0 {
+                    (Rect::new(r.x, r.y, r.w, main_h - oh - 10.0), Rect::default(), Rect::new(r.x, r.y + main_h - oh, r.w, oh))
+                } else {
+                    (ui.at(r, 0.0, r.w - sw - 10.0, r.y, main_h), Rect::default(), ui.at(r, r.w - sw, sw, r.y, main_h))
+                }
+            } else {
+                let sw = (r.w * 0.4).clamp(280.0, 520.0);
+                let oh = overlap_h.min(main_h * 0.5);
+                (ui.at(r, 0.0, r.w - sw - 10.0, r.y, main_h), ui.at(r, r.w - sw, sw, r.y, main_h - oh - 10.0), ui.at(r, r.w - sw, sw, r.y + main_h - oh, oh))
             };
-            let size = if s.bytes > 0 { format!("  ·  {}", util::bytes(s.bytes as f64)) } else { String::new() };
-            ui.label_right(row.pad(8.0, 4.0, 8.0, 4.0), &format!("{rows}{share}{size}"), 12.0, Font::Regular, t.ink2);
-            if ui.clicked(row) && !on {
-                open = Some(s.clone());
+
+            // Every row, what is wrong lit.
+            stagecraft::ground(ui, field);
+            let (mut x, mut y) = (12.0, field.y + 10.0);
+            for (text, tint, tip) in &found {
+                let w = stagecraft::chip_width(ui, text).min(field.w - 24.0);
+                if x + w > field.w - 12.0 && x > 12.0 {
+                    x = 12.0;
+                    y += 29.0;
+                }
+                let b = ui.at(field, x, w, y, 24.0);
+                stagecraft::chip(ui, b, text, Some(*tint));
+                ui.tooltip(b, tip.clone());
+                x += w + 6.0;
+            }
+            let rows = Rect::new(field.x + 16.0, y + 36.0, field.w - 32.0, field.bottom() - y - 56.0);
+            if let Some(i) = super::data_draw::flaws(ui, rows, data.schema.len(), &data.flaws) {
+                go = Some(i);
+            }
+
+            if !piles.is_empty() {
+                stagecraft::ground(ui, side);
+                let a = side.pad(14.0, 10.0, 14.0, 10.0);
+                ui.label(ui.at(a, 0.0, a.w, a.y, 20.0), &tr("Rows in each class"), 13.0, Font::Bold, t.ink);
+                let say_h = ui.paragraph_height(a.w, &piles_say, 12.0, Font::Regular);
+                ui.paragraph(Rect::new(a.x, a.y + 22.0, a.w, say_h), &piles_say, 12.0, Font::Regular, t.ink2);
+                super::data_draw::piles(ui, a.pad(0.0, 32.0 + say_h, 0.0, 0.0), &piles);
+            }
+            self.draw_overlap(ui, overlap);
+
+            // The splits, each as long as its share of the rows.
+            let foot = Rect::new(r.x, r.y + main_h + 10.0, r.w, foot_h);
+            ui.label(ui.at(foot, 0.0, foot.w, foot.y, 18.0), &tr("Splits"), 12.5, Font::Bold, t.ink);
+            let total: u64 = ds.splits.iter().filter_map(|s| s.rows).sum();
+            let mut y = foot.y + 22.0;
+            for line in ds.splits.chunks(per) {
+                let share = |s: &datasets::Split| if total > 0 { s.rows.unwrap_or(0) as f32 / total as f32 } else { 0.0 };
+                let sum: f32 = line.iter().map(share).sum::<f32>().max(1e-6);
+                let spare = (foot.w - 92.0 * line.len() as f32).max(0.0);
+                let even = if total > 0 { 0.0 } else { 1.0 / line.len() as f32 };
+                let mut x = 0.0;
+                for (k, s) in line.iter().enumerate() {
+                    let w = (92.0 + spare * if total > 0 { share(s) / sum } else { even }).min(foot.w - x);
+                    let b = ui.at(foot, x, w - 3.0, y, 44.0);
+                    x += w;
+                    let on = s.name == ds.split;
+                    let c = t.palette[k % 7];
+                    let over = ui.hover(b) && !on;
+                    ui.canvas.fill_round_rect(b, 8.0, t.surface.mix(c, if on { 0.3 } else if over { 0.22 } else { 0.12 }));
+                    if on {
+                        ui.canvas.stroke_round_rect(b, 8.0, 1.6, c);
+                    }
+                    let rows = s.rows.map(|n| trf("{} rows", &[&util::thousands(n)])).unwrap_or_else(|| tr("rows not counted"));
+                    let part = match s.rows {
+                        Some(n) if total > 0 => format!(" · {}", super::depth_parts::pct(n as f64 / total as f64)),
+                        _ => String::new(),
+                    };
+                    let size = if s.bytes > 0 { format!(" · {}", util::bytes(s.bytes as f64)) } else { String::new() };
+                    ui.label(ui.at(b, 10.0, b.w - 16.0, b.y + 4.0, 18.0), &s.name, 12.5, Font::Bold, t.ink);
+                    ui.label(ui.at(b, 10.0, b.w - 16.0, b.y + 23.0, 16.0), &format!("{rows}{part}{size}"), 11.5, Font::Regular, t.ink2);
+                    ui.tooltip(b, format!("{}\n{rows}{part}{size}", s.name));
+                    if over {
+                        ui.set_cursor(Cursor::Hand);
+                    }
+                    if (ui.clicked(b) | ui.a11y_control(modeldive_ui::a11y::Role::Button, b, &s.name, on)) && !on {
+                        open = Some(s.clone());
+                    }
+                }
+                y += 50.0;
+            }
+            for n in &notes {
+                y += ui.paragraph(ui.at(foot, 0.0, foot.w - 12.0, y, 20.0), &format!("• {n}"), 12.0, Font::Regular, t.ink2) + 4.0;
+            }
+        });
+        if let Some(i) = go {
+            // The row itself, where its values are read.
+            self.tab = 0;
+            self.selected = Some(i);
+            if !self.matches.contains(&i) {
+                self.filter.clear();
             }
         }
         if let Some(s) = open {
@@ -1753,31 +1990,41 @@ impl Datasets {
                 self.open(&f);
             }
         }
-        // Notes from the reader.
-        let mut y = left.y + splits_h + 14.0;
-        let mut notes: Vec<String> = ds.notes.iter().filter(|n| n.as_str() != "separator: ,").map(|n| tr_dyn(n)).collect();
-        if ds.sampled {
-            notes.push(trf("Only {} rows are kept in memory; they are an even sample of the split, so the counts here are estimates.", &[&util::thousands(ds.rows.len() as u64)]));
-        }
-        if data.hub.is_some() && ds.total_rows.is_some_and(|n| n as usize > ds.rows.len()) {
-            notes.push(trf("These are the first {} rows the Hugging Face datasets-server gives; statistics describe them only.", &[&ds.rows.len()]));
-        }
-        for n in notes {
-            y += ui.paragraph(ui.at(left, 0.0, left.w, y, 20.0), &format!("• {n}"), 12.0, Font::Regular, t.ink2) + 6.0;
-        }
+    }
 
-        // Benchmark overlap.
-        let p = ui.panel(right, &tr("Overlap with benchmark questions"));
-        let intro = tr("If a model learned from rows that hold the questions of a test, its score on that test means nothing. The sample questions of Benchmark are looked for here, by any eight words in a row. Dataset link does the same with your own test.");
-        let mut y = p.y + ui.paragraph(Rect::new(p.x, p.y, p.w, 40.0), &intro, 12.0, Font::Regular, t.ink2) + 12.0;
+    /// The questions of the benchmark that were looked for in the rows: a dot for each, lit where
+    /// it was found.
+    fn draw_overlap(&mut self, ui: &mut Ui, r: Rect) {
+        let t = ui.theme.clone();
+        stagecraft::ground(ui, r);
+        let p = r.pad(14.0, 10.0, 14.0, 8.0);
+        let head = ui.at(p, 0.0, p.w, p.y, 20.0);
+        ui.label(head, &tr("Overlap with benchmark questions"), 13.0, Font::Bold, t.ink);
+        ui.tooltip(r, tr("If a model learned from rows that hold the questions of a test, its score on that test means nothing. The sample questions of Benchmark are looked for here, by any eight words in a row. Dataset link does the same with your own test."));
+        let mut y = p.y + 28.0;
         match self.contamination.as_mut().map(|j| j.done()) {
             Some(Some(Ok(c))) => {
+                let time = super::build_parts::clock(ui);
+                let step = (p.w / c.checked.max(1) as f32).min(24.0);
+                for k in 0..c.checked {
+                    let b = ui.at(p, k as f32 * step, step, y, 22.0);
+                    let (x, cy) = (b.x + b.w / 2.0, b.y + 11.0);
+                    let near = (1.0 - ((time * 0.35).fract() * (c.checked as f32 + 2.0) - k as f32).abs()).max(0.0);
+                    let color = if k < c.found.len() { t.warning } else { t.good };
+                    ui.canvas.fill_circle(x, cy, (step * 0.34).min(8.0) + near * 1.5, color.with_alpha(0.85));
+                }
+                y += 28.0;
                 let (msg, color) = if c.found.is_empty() { (trf("None of the {} questions appear in the rows.", &[&c.checked]), t.good) } else { (trf("{} of {} questions appear in the rows.", &[&c.found.len(), &c.checked]), t.warning) };
-                ui.label(ui.at(p, 0.0, p.w, y, 22.0), &msg, 13.5, Font::Bold, color);
-                y += 30.0;
-                for (q, row) in c.found.iter().take(12) {
-                    let line = trf("row {}: {}", &[&(row + 1), &clip(q, 160)]);
-                    y += ui.paragraph(ui.at(p, 0.0, p.w, y, 20.0), &line, 12.0, Font::Regular, t.ink) + 6.0;
+                y += ui.paragraph(ui.at(p, 0.0, p.w, y, 20.0), &msg, 13.0, Font::Bold, color) + 6.0;
+                if !c.found.is_empty() {
+                    ui.scroll(id("ds-overlap"), Rect::new(p.x, y, p.w, (p.bottom() - y).max(20.0)), |ui, a| {
+                        let mut y = a.y;
+                        for (q, row) in c.found.iter().take(12) {
+                            let line = trf("row {}: {}", &[&(row + 1), &clip(q, 160)]);
+                            y += ui.paragraph(ui.at(a, 0.0, a.w - 10.0, y, 20.0), &line, 12.0, Font::Regular, t.ink) + 6.0;
+                        }
+                        y - a.y
+                    });
                 }
             }
             Some(Some(Err(e))) => {
@@ -1794,6 +2041,17 @@ impl Datasets {
 
 // ---------------------------------------------------------------------------------------------
 // Drawing helpers
+
+/// The views a row's prompt can be run in.
+fn row_menu(ui: &mut Ui, ctx: &mut Ctx, data: &Arc<Loaded>, i: usize, r: Rect) {
+    let prompt = row_prompt(&data.ds.rows[i], &data.chat);
+    if prompt.trim().is_empty() {
+        return;
+    }
+    let target = crate::workspace::Target::new().prompt(&prompt).row(&data.ds.source, i);
+    let choices: Vec<crate::components::OpenIn> = [mark("Chat"), mark("Text to text"), mark("Generate"), mark("Live"), mark("Attribution"), mark("Benchmark")].into_iter().map(|v| (v, target.clone())).collect();
+    crate::components::open_in_menu(ui, ctx, r, None, id("ds-open-in"), &choices);
+}
 
 /// A row of small number cards; returns the height used.
 fn stat_row(ui: &mut Ui, a: Rect, y: f32, w: f32, cards: &[(String, String)]) -> f32 {
@@ -1817,7 +2075,8 @@ fn section(ui: &mut Ui, a: Rect, y: f32, w: f32, title: &str) -> f32 {
     24.0
 }
 
-/// Horizontal bars with a name, a count and a share of `total`; returns the height used.
+/// A name, a point as far out as its count, the count and its share of `total`; returns the height
+/// used.
 fn bars(ui: &mut Ui, r: Rect, items: &[(String, usize)], total: usize, color: Color) -> f32 {
     let t = ui.theme.clone();
     let most = items.iter().map(|i| i.1).max().unwrap_or(1).max(1);
@@ -1829,7 +2088,9 @@ fn bars(ui: &mut Ui, r: Rect, items: &[(String, usize)], total: usize, color: Co
         ui.label(ui.at(r, 0.0, name_w - 8.0, y, 20.0), name, 12.0, Font::Regular, t.ink);
         let bar_w = track * *n as f32 / most as f32;
         let bar_x = if ui.state.rtl { r.right() - name_w - bar_w } else { r.x + name_w };
-        ui.canvas.fill_round_rect(Rect::new(bar_x, y + 5.0, bar_w.max(2.0), 11.0), 3.0, color);
+        let (from, to) = if ui.state.rtl { (bar_x + bar_w, bar_x + 5.0) } else { (bar_x, bar_x + bar_w - 5.0) };
+        ui.canvas.line(from, y + 10.5, to, y + 10.5, 1.6, color.with_alpha(0.4));
+        ui.canvas.fill_circle(to, y + 10.5, if k == 0 { 6.0 } else { 4.5 }, if k == 0 { color } else { color.with_alpha(0.75) });
         let share = if total > 0 { format!("{}  {:.0}%", util::thousands(*n as u64), 100.0 * *n as f32 / total as f32) } else { util::thousands(*n as u64) };
         ui.label_right(ui.at(r, r.w - num_w, num_w, y, 20.0), &share, 11.5, Font::Mono, t.ink2);
     }
@@ -1884,10 +2145,15 @@ fn finish(ds: Dataset, hub: Option<Hub>) -> Loaded {
         })
         .collect();
     let mut seen = std::collections::HashSet::new();
-    let repeated = ds.rows.iter().filter(|r| !seen.insert(r.to_compact())).count();
-    let empty = ds.rows.iter().map(|r| schema.iter().filter(|c| r.get(&c.name).is_none_or(|v| v.is_null() || v.as_str().is_some_and(|s| s.trim().is_empty()))).count()).sum();
-    let constant = if ds.rows.len() > 1 { schema.iter().filter(|c| c.distinct == 1 && c.null_percent() == 0.0).map(|c| c.name.clone()).collect() } else { Vec::new() };
-    Loaded { ds, schema, chat, labels, texts, hub, repeated, empty, constant }
+    let twice: Vec<bool> = ds.rows.iter().map(|r| !seen.insert(r.to_compact())).collect();
+    let repeated = twice.iter().filter(|x| **x).count();
+    let gaps: Vec<Vec<u16>> = ds.rows.iter().map(|r| schema.iter().enumerate().filter(|(_, c)| r.get(&c.name).is_none_or(|v| v.is_null() || v.as_str().is_some_and(|s| s.trim().is_empty()))).map(|(k, _)| k.min(65_535) as u16).collect()).collect();
+    let empty = gaps.iter().map(Vec::len).sum();
+    let constant: Vec<String> = if ds.rows.len() > 1 { schema.iter().filter(|c| c.distinct == 1 && c.null_percent() == 0.0).map(|c| c.name.clone()).collect() } else { Vec::new() };
+    let shapes = super::data_draw::shapes(&ds.rows, &schema, &chat, &labels);
+    let flat = schema.iter().enumerate().filter(|(_, c)| constant.contains(&c.name)).map(|(k, _)| k.min(65_535) as u16).collect();
+    let flaws = super::data_draw::Flaws { twice, gaps, flat };
+    Loaded { ds, schema, chat, labels, texts, hub, repeated, empty, constant, shapes, flaws }
 }
 
 fn column_cards(d: &Loaded, col: usize, other: Option<usize>, row: usize, label: bool) -> Vec<super::eqflow::Stage> {

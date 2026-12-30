@@ -322,6 +322,119 @@ pub fn faults(f: &Frame) -> Faults {
     o
 }
 
+/// What is wrong with one cell of the table, for its picture.
+pub const FINE: u8 = 0;
+pub const EMPTY: u8 = 1;
+pub const REPEATED: u8 = 2;
+pub const FAR: u8 = 3;
+pub const WORD: u8 = 4;
+pub const WAYS: u8 = 5;
+
+/// The table as a field of cells: the rows shown (all of them, or an even sample of a large
+/// table) and what is wrong with each of their cells.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Field {
+    /// The rows shown, by their place in the table.
+    pub rows: Vec<usize>,
+    /// How many rows the table has.
+    pub total: usize,
+    pub cols: usize,
+    /// One mark for each cell shown, row after row.
+    pub marks: Vec<u8>,
+    /// What each cell shown holds, as text.
+    pub text: Vec<String>,
+}
+
+impl Field {
+    pub fn mark(&self, row: usize, col: usize) -> u8 {
+        self.marks.get(row * self.cols + col).copied().unwrap_or(FINE)
+    }
+}
+
+/// The cells of at most `most` rows of the table, marked with the same rules `faults` counts by.
+pub fn field(f: &Frame, most: usize) -> Field {
+    let total = f.rows();
+    let most = most.max(1);
+    let rows: Vec<usize> = if total <= most { (0..total).collect() } else { (0..most).map(|k| k * total / most).collect() };
+    let nc = f.cols.len();
+    let mut o = Field { marks: vec![FINE; rows.len() * nc], text: Vec::with_capacity(rows.len() * nc), rows, total, cols: nc };
+    // A row is repeated when the same row stands earlier in the table.
+    let mut seen = HashSet::new();
+    let mut again = vec![false; total];
+    for (i, a) in again.iter_mut().enumerate() {
+        *a = !seen.insert(f.row_hash(i, &[]));
+    }
+    for (k, &i) in o.rows.iter().enumerate() {
+        for (c, col) in f.cols.iter().enumerate() {
+            o.text.push(col.data.cell(i).text());
+            if again[i] {
+                o.marks[k * nc + c] = REPEATED;
+            }
+        }
+    }
+    for (c, col) in f.cols.iter().enumerate() {
+        let mut read: Option<Vec<f64>> = None;
+        let mut words = false;
+        let mut best: std::collections::HashMap<String, String> = Default::default();
+        if let Data::Str(v) = &col.data {
+            let cells: Vec<&str> = v.iter().flatten().map(|x| x.trim()).filter(|x| !x.is_empty()).collect();
+            let nums = cells.iter().filter(|x| x.parse::<f64>().is_ok()).count();
+            if !cells.is_empty() && nums as f64 >= 0.95 * cells.len() as f64 {
+                words = true;
+                read = Some(v.iter().map(|x| x.as_deref().and_then(|x| x.trim().parse::<f64>().ok()).unwrap_or(f64::NAN)).collect());
+            } else {
+                // The commonest way a word is written is the right one; the others are marked.
+                let mut count: std::collections::HashMap<&str, usize> = Default::default();
+                for x in v.iter().flatten() {
+                    *count.entry(x.as_str()).or_default() += 1;
+                }
+                let one: HashSet<String> = count.keys().map(|x| x.trim().to_lowercase()).collect();
+                if one.len() < count.len() && one.len() <= 50 {
+                    let mut by: Vec<(&str, usize)> = count.into_iter().collect();
+                    by.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+                    for (raw, _) in by {
+                        best.entry(raw.trim().to_lowercase()).or_insert_with(|| raw.to_string());
+                    }
+                }
+            }
+        }
+        if let Data::Num(v) = &col.data {
+            read = Some(v.clone());
+        }
+        let mut bounds = None;
+        if let Some(v) = &read {
+            let mut s = stats::finite(v);
+            s.sort_by(f64::total_cmp);
+            if s.len() >= 8 {
+                let (a, b) = (stats::quantile(&s, 0.25), stats::quantile(&s, 0.75));
+                if b > a {
+                    bounds = Some((a - 3.0 * (b - a), b + 3.0 * (b - a)));
+                }
+            }
+        }
+        for (k, &i) in o.rows.iter().enumerate() {
+            let m = &mut o.marks[k * nc + c];
+            if col.data.is_null(i) {
+                *m = EMPTY;
+                continue;
+            }
+            let x = read.as_ref().map_or(f64::NAN, |v| v[i]);
+            if let Data::Str(v) = &col.data {
+                let raw = v[i].as_deref().unwrap_or("");
+                if words && !raw.trim().is_empty() && x.is_nan() {
+                    *m = WORD;
+                } else if best.get(&raw.trim().to_lowercase()).is_some_and(|b| b != raw) {
+                    *m = WAYS;
+                }
+            }
+            if bounds.is_some_and(|(lo, hi)| x < lo || x > hi) {
+                *m = FAR;
+            }
+        }
+    }
+    o
+}
+
 impl Faults {
     pub fn none(&self) -> bool {
         self.empty == 0 && self.repeated == 0 && self.far.is_empty() && self.as_text.is_empty() && self.mixed.is_empty()

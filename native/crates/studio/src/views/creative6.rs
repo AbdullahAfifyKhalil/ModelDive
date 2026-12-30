@@ -12,10 +12,11 @@
 use std::sync::Mutex;
 
 use modeldive_core::{obj, Json};
-use modeldive_ui::canvas::Rect;
+use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::{ActionSpec, View};
+use crate::components::stagecraft::{self, Sign};
 use crate::jobs::Job;
 use crate::lang::{mark, tr, trf};
 use crate::Ctx;
@@ -186,11 +187,14 @@ pub struct Surgery {
     job: Option<Job<(Json, Json)>>,
     error: Option<String>,
     asked: bool,
+    /// Which request the picture shows, and when it began to move.
+    example: usize,
+    example_since: f64,
 }
 
 impl Default for Surgery {
     fn default() -> Self {
-        Surgery { request: "Keep only the first layer of this model, then quantise the copy to Q8_0, and check how much it changed.".into(), steps: Vec::new(), base: String::new(), converted: String::new(), before: None, after: None, parity: None, job: None, error: None, asked: false }
+        Surgery { request: "Keep only the first layer of this model, then quantise the copy to Q8_0, and check how much it changed.".into(), steps: Vec::new(), base: String::new(), converted: String::new(), before: None, after: None, parity: None, job: None, error: None, asked: false, example: 0, example_since: 0.0 }
     }
 }
 
@@ -202,49 +206,143 @@ fn n(j: &Json, k: &str) -> f64 {
     j.get(k).and_then(Json::as_f64).unwrap_or(f64::NAN)
 }
 
-/// Requests to start from, each with the page that does its main step without the assistant.
-const EXAMPLES: &[(&str, &str, &str)] = &[
-    (mark("Make a copy that takes less memory: quantise it to 4 bits, and check how much its answers changed."), mark("The usual reason to operate: a model that is too big for this computer."), "Convert"),
-    (mark("Keep only the first half of the layers, and check how much the answers changed."), mark("A shorter model is faster. How much it loses says how much the late layers did."), "Franken-model"),
-    (mark("Find the layers that matter least and make a copy without them."), mark("Each layer is left out in turn, and the loss is measured."), "What-if lab"),
-    (mark("Merge my LoRA adapter into this model and save one file."), mark("After fine-tuning, the small file of changes is added to the weights for good."), "Convert"),
-    (mark("Set one tensor to zero in a copy, and check what that breaks."), mark("The cleanest way to see what a part is for."), "Edit"),
+/// Requests to start from, each with the page that does its main step without the assistant,
+/// the short name on its card and the sign it carries.
+const EXAMPLES: &[(&str, &str, &str, &str, Sign)] = &[
+    (mark("Make a copy that takes less memory: quantise it to 4 bits, and check how much its answers changed."), mark("The usual reason to operate: a model that is too big for this computer."), "Convert", mark("Quantise"), Sign::Table),
+    (mark("Keep only the first half of the layers, and check how much the answers changed."), mark("A shorter model is faster. How much it loses says how much the late layers did."), "Franken-model", mark("Remove layers"), Sign::Letters),
+    (mark("Find the layers that matter least and make a copy without them."), mark("Each layer is left out in turn, and the loss is measured."), "What-if lab", mark("Ablate"), Sign::States),
+    (mark("Merge my LoRA adapter into this model and save one file."), mark("After fine-tuning, the small file of changes is added to the weights for good."), "Convert", mark("LoRA"), Sign::Reads),
+    (mark("Set one tensor to zero in a copy, and check what that breaks."), mark("The cleanest way to see what a part is for."), "Edit", mark("Zeros"), Sign::Dots),
 ];
 
 impl Surgery {
+    /// The model on the table: its layers as slabs in a row, and the chosen operation done to
+    /// them. `k` (0 to 1) is how far the operation has come.
+    fn table(ui: &mut Ui, r: Rect, which: usize, layers: usize, k: f32, tint: Color) {
+        let t = ui.theme.clone();
+        let n = layers.clamp(2, 24);
+        let gap = (r.w / n as f32 * 0.22).clamp(3.0, 14.0);
+        let w = ((r.w - gap * (n as f32 - 1.0)) / n as f32).min(130.0);
+        let x0 = r.x + (r.w - (w * n as f32 + gap * (n as f32 - 1.0))) / 2.0;
+        let h = (r.h - if r.h < 130.0 { 6.0 } else { 50.0 }).clamp(10.0, 460.0);
+        let base = r.y + (r.h + h) / 2.0;
+        let ease = |u: f32| { let u = u.clamp(0.0, 1.0); u * u * (3.0 - 2.0 * u) };
+        // Each slab takes its turn: the change runs along the model from the first layer.
+        let turn = |i: usize| ease(k * 1.6 - 0.6 * i as f32 / (n - 1) as f32);
+        let weak = (n * 2 / 3).min(n - 1);
+        ui.canvas.line(r.x + 8.0, base + 8.0, r.right() - 8.0, base + 8.0, 1.0, t.border);
+        for i in 0..n {
+            let x = if ui.state.rtl { x0 + (n - 1 - i) as f32 * (w + gap) } else { x0 + i as f32 * (w + gap) };
+            let body = t.series.mix(t.surface, 0.25);
+            let slab = |ui: &mut Ui, hh: f32, c: Color, drop: f32| ui.canvas.fill_round_rect(Rect::new(x, base - hh + drop, w, hh), (w / 4.0).min(8.0), c);
+            match which {
+                0 => {
+                    // Fewer bits for every number: each slab thins to what is kept.
+                    let u = turn(i);
+                    slab(ui, h, t.track.with_alpha(0.55 * u), 0.0);
+                    slab(ui, h * (1.0 - 0.55 * u), body.mix(tint, 0.7 * u), 0.0);
+                }
+                1 => {
+                    // The late half is let go.
+                    let u = if i >= n.div_ceil(2) { ease(k * 1.4 - 0.4 * (i - n.div_ceil(2)) as f32 / n as f32) } else { 0.0 };
+                    slab(ui, h, body.with_alpha(1.0 - 0.85 * u), 26.0 * u);
+                }
+                2 => {
+                    // One layer at a time is left out and looked at; the one that matters least goes.
+                    let at = k * (n as f32 + 1.5);
+                    let looked = (at - i as f32).clamp(0.0, 1.0);
+                    let now = at >= i as f32 && at < i as f32 + 1.0;
+                    let gone = if i == weak { ease((at - n as f32) / 1.5) } else { 0.0 };
+                    slab(ui, h, body.mix(t.surface, if now { 0.6 } else { 0.0 }).with_alpha(1.0 - 0.85 * gone), 0.0);
+                    if now {
+                        ui.canvas.stroke_round_rect(Rect::new(x - 3.0, base - h - 3.0, w + 6.0, h + 6.0), (w / 4.0).min(8.0) + 2.0, 1.8, tint);
+                    }
+                    // What leaving it out cost: a mark above it, low for the one that goes.
+                    let cost = if i == weak { 0.12 } else { 0.35 + 0.6 * (((i * 7 + 3) % 5) as f32 / 5.0) };
+                    ui.canvas.fill_circle(x + w / 2.0, base - h - 10.0 - 22.0 * cost * looked, 3.2, if i == weak { t.warning.with_alpha(looked) } else { t.muted.with_alpha(0.8 * looked) });
+                }
+                3 => {
+                    // The small file of changes comes down and becomes part of each layer.
+                    let u = turn(i);
+                    slab(ui, h, body.mix(tint, 0.35 * u), 0.0);
+                    let hh = h * 0.12;
+                    ui.canvas.fill_round_rect(Rect::new(x + w * 0.15, base - h - 34.0 + (34.0 + hh) * u, w * 0.7, hh), 3.0, tint.with_alpha(1.0 - 0.75 * u));
+                }
+                _ => {
+                    // One part is emptied; the others stay as they were.
+                    if i == weak {
+                        let u = ease(k * 1.6);
+                        slab(ui, h, body.with_alpha(1.0 - u), 0.0);
+                        ui.canvas.stroke_round_rect(Rect::new(x, base - h, w, h), (w / 4.0).min(8.0), 1.8, tint.with_alpha(0.3 + 0.7 * u));
+                        if w >= 14.0 {
+                            ui.label_center(Rect::new(x, base - h / 2.0 - 10.0, w, 20.0), &crate::lang::digits("0"), 14.0, Font::Bold, tint.with_alpha(u));
+                        }
+                    } else {
+                        slab(ui, h, body, 0.0);
+                    }
+                }
+            }
+        }
+    }
+
     fn examples(&mut self, ui: &mut Ui, ctx: &mut Ctx, area: Rect) {
         let t = ui.theme.clone();
+        let now = ui.input.time;
         let (mut request, mut open) = (None, None);
-        ui.scroll(id("surgery-examples"), area, |ui, a| {
-            let mut y = a.y;
-            ui.label(Rect::new(a.x, y, a.w, 20.0), &tr("What can be asked"), 14.0, Font::Bold, t.ink);
-            y += 24.0;
-            y += ui.paragraph(Rect::new(a.x, y, a.w.min(760.0), 40.0), &tr("Choose one to put it in the box above, or do its main step yourself on its page. The model you opened is never changed: every step writes a copy."), 12.5, Font::Regular, t.ink2) + 12.0;
-            for &(ask, why, view) in EXAMPLES {
-                let (ask, why) = (crate::lang::tr_dyn(ask), crate::lang::tr_dyn(why));
-                let label = trf("Open {}", &[&crate::lang::tr_dyn(crate::shell::sidebar::display_name(view))]);
-                let bw = ui.button_width(&label).max(120.0);
-                let tw = (a.w - bw - 44.0).max(120.0);
-                let (h1, h2) = (ui.paragraph_height(tw, &ask, 13.0, Font::Medium), ui.paragraph_height(tw, &why, 12.0, Font::Regular));
-                let row = Rect::new(a.x, y, a.w, h1 + h2 + 24.0);
-                let text = ui.at(row, 0.0, a.w - bw - 28.0, row.y, row.h);
-                let hov = ui.hover(text);
-                ui.canvas.fill_round_rect(row, 10.0, if hov { t.wash } else { t.surface });
-                if hov {
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
-                }
-                ui.paragraph(ui.at(row, 14.0, tw, y + 10.0, h1), &ask, 13.0, Font::Medium, t.ink);
-                ui.paragraph(ui.at(row, 14.0, tw, y + 13.0 + h1, h2), &why, 12.0, Font::Regular, t.muted);
-                if ui.clicked(text) | ui.a11y_control(modeldive_ui::a11y::Role::Button, text, &ask, false) {
-                    request = Some(ask.clone());
-                }
-                if ui.button(ui.at(row, a.w - bw - 14.0, bw, y + (row.h - 30.0) / 2.0, 30.0), &label, ButtonKind::Normal) {
-                    open = Some(view);
-                }
-                y += row.h + 8.0;
+        // One card for each thing that can be asked.
+        let mut x = 0.0;
+        let mut y = area.y;
+        for (i, &(ask, _, _, short, sign)) in EXAMPLES.iter().enumerate() {
+            let label = crate::lang::tr_dyn(short);
+            let w = stagecraft::card_width(ui, &label);
+            if x > 0.0 && x + w > area.w {
+                x = 0.0;
+                y += 42.0;
             }
-            y - a.y
-        });
+            let ask = crate::lang::tr_dyn(ask);
+            if stagecraft::card(ui, ui.at(area, x, w, y, 36.0), &label, sign, t.palette[i % t.palette.len()], self.example == i, &ask) {
+                self.example = i;
+                self.example_since = now;
+                request = Some(ask);
+            }
+            x += w + 8.0;
+        }
+        let stage = Rect::new(area.x, y + 44.0, area.w, (area.bottom() - y - 44.0).max(120.0));
+        stagecraft::ground(ui, stage);
+        let (ask, why, view, _, _) = EXAMPLES[self.example.min(EXAMPLES.len() - 1)];
+        let tint = t.palette[self.example % t.palette.len()];
+        let k = if now > 0.0 { ((now - self.example_since) / 2.6).clamp(0.0, 1.0) as f32 } else { 1.0 };
+        if k < 1.0 {
+            ui.state.animating = true;
+        }
+        let layers = self.before.as_ref().map_or(0.0, |j| n(j, "layers")) as usize;
+        if let Some(j) = self.before.as_ref().filter(|j| n(j, "bytes") > 0.0) {
+            stagecraft::chips(ui, stage, 10.0, &[(format!("{} · {}", crate::util::bytes(n(j, "bytes")), trf("{} layers", &[&(n(j, "layers") as i64)])), Some(tint), tr("Before"))]);
+        }
+        let label = trf("Open {}", &[&crate::lang::tr_dyn(crate::shell::sidebar::display_name(view))]);
+        let bw = ui.button_width(&label).max(120.0).min(stage.w - 20.0);
+        if ui.button(ui.at(stage, stage.w - bw - 10.0, bw, stage.y + 8.0, 28.0), &label, ButtonKind::Normal) {
+            open = Some(view);
+        }
+        // A short stage keeps its picture: less air round it.
+        let short = stage.h < 200.0;
+        let room = if short { stage.pad(20.0, 44.0, 20.0, 10.0) } else if stage.h < 260.0 { stage.pad(20.0, 42.0, 20.0, 60.0) } else { stage.pad(28.0, 52.0, 28.0, 78.0) };
+        if room.h > 18.0 {
+            Self::table(ui, room, self.example, if layers == 0 { 12 } else { layers }, k, tint);
+            // Pressing the picture does it again.
+            if ui.clicked(room) && now > 0.0 {
+                self.example_since = now;
+            }
+        }
+        let ask = crate::lang::tr_dyn(ask);
+        let full = format!("{} {}", crate::lang::tr_dyn(why), tr("Choose one to put it in the box above, or do its main step yourself on its page. The model you opened is never changed: every step writes a copy."));
+        // In a short stage the picture has the room; the sentence is what the card says when pointed at.
+        if short {
+            ui.tooltip(room, format!("{ask}\n{full}"));
+        } else {
+            stagecraft::caption(ui, stage, &ask, &full, 8.0);
+        }
         if let Some(r) = request {
             self.request = r;
         }

@@ -14,8 +14,10 @@ use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
+use super::design_draw::{self, Device, Node};
 use super::{pairs, ActionSpec, Section, View};
 use crate::components::act;
+use crate::components::stagecraft::{self, Sign};
 use crate::design::{self as dz, estimate, probe, Design, Inst, Registry, Report};
 use crate::jobs::{Job, Stream};
 use crate::lang::{mark, tr, tr_dyn, trf};
@@ -877,255 +879,215 @@ impl View for DesignView {
     }
 }
 
+/// A tensor's shape in words.
+fn shape_words(s: &[f64]) -> String {
+    format!("{:?}", s.iter().map(|v| *v as i64).collect::<Vec<_>>())
+}
+
 impl DesignView {
+    /// The network is the page: one row of choices, the picture, the machines under it.
     fn draw_design(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let least = if self.advanced { 700.0 } else if r.w < 760.0 { 590.0 } else { 550.0 };
+        super::depth_parts::tall(ui, id("design-page"), r, least, |ui, a| self.design_page(ui, ctx, a));
+    }
+
+    fn design_page(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let accent = design_tab_color(0, t.dark);
-        let lw = (r.w * 0.51).max(290.0).min((r.w - 260.0).max(260.0)).min(r.w);
-        let left = ui.at(r, 0.0, (lw - 8.0).max(200.0), r.y, r.h);
-        let right = ui.at(r, lw + 8.0, (r.w - lw - 8.0).max(180.0), r.y, r.h);
-        if !self.advanced {
-            let mut y = left.y;
-            // 1) Starter architecture family strip with bespoke pure-vector family icons.
-            ui.label(ui.at(left, 0.0, left.w, y, 18.0), &tr("Architecture starter templates"), 11.5, Font::Bold, t.muted);
-            y += 22.0;
-            // (template_id, title, tag, family_icon_kind)
-            const STARTERS: [(&str, &str, &str, u8); 6] = [
-                ("llama32_1b", "Llama", "LLM", 0),
-                ("gemma2b", "Gemma", "LLM", 0),
-                ("qwen25_05b", "Qwen", "LLM", 0),
-                ("mixtral", "MoE", "Sparse", 1),
-                ("mamba_130m", "Mamba", "SSM", 2),
-                ("vit_b16", "ViT", "Vision", 3),
-            ];
-            let tpl_ws: Vec<f32> = STARTERS
-                .iter()
-                .map(|(_, lbl, tag, _)| ui.text_width(lbl, 11.5, Font::Bold) + ui.text_width(tag, 9.0, Font::Regular) + 46.0)
-                .collect();
-            let tpl_tot: f32 = tpl_ws.iter().sum::<f32>() + (STARTERS.len().saturating_sub(1)) as f32 * 7.0;
-            let mut pick_tpl: Option<&str> = None;
-            crate::components::hstrip(ui, id("design-tpl-strip"), Rect::new(left.x, y, left.w, 32.0), tpl_tot, t.page, |ui, sr, sx| {
-                let mut px = 0.0f32;
-                for (&(tid, lbl, tag, kind), &pw) in STARTERS.iter().zip(&tpl_ws) {
-                    let cr = ui.at(sr, px - sx, pw, sr.y + 1.0, 30.0);
-                    let active = self.design.name == tid;
-                    let hov = ui.hover(cr);
-                    let col = starter_kind_color(kind, t.dark);
-                    ui.canvas.fill_round_rect(
-                        cr,
-                        8.0,
-                        if active {
-                            col.with_alpha(if t.dark { 0.24 } else { 0.13 })
-                        } else if hov {
-                            t.surface.mix(col, if t.dark { 0.10 } else { 0.05 })
-                        } else {
-                            t.surface
-                        },
-                    );
-                    ui.canvas.stroke_round_rect(
-                        cr,
-                        8.0,
-                        if active { 1.3 } else { 1.0 },
-                        if active { col.with_alpha(0.75) } else if hov { col.with_alpha(0.42) } else { t.border.with_alpha(0.70) },
-                    );
-                    let ic = ui.at(cr, 8.0, 15.0, cr.y + 7.5, 15.0);
-                    draw_starter_icon(ui.canvas, ic, kind, if active || hov { col } else { t.muted });
-                    let lw_t = ui.text_width(lbl, 11.5, Font::Bold);
-                    ui.label(ui.at(cr, 27.0, lw_t + 4.0, cr.y + 6.0, 18.0), lbl, 11.5, if active { Font::Bold } else { Font::Medium }, if active { col } else { t.ink });
-                    let tag_w = ui.text_width(tag, 9.0, Font::Regular) + 8.0;
-                    let tr_r = ui.at(cr, cr.w - tag_w - 6.0, tag_w, cr.y + 7.0, 16.0);
-                    ui.canvas.fill_round_rect(tr_r, 4.0, col.with_alpha(if t.dark { 0.18 } else { 0.10 }));
-                    ui.label_center(tr_r, tag, 9.0, Font::Medium, col);
-                    if hov {
-                        ui.set_cursor(Cursor::Hand);
-                    }
-                    if ui.clicked(cr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, cr, lbl, active) {
-                        pick_tpl = Some(tid);
-                    }
-                    px += pw + 7.0;
-                }
-            });
-            if let Some(tid) = pick_tpl {
-                if let Some(tpl) = self.reg.template(tid).cloned() {
-                    self.set_design(tpl.design);
-                    self.recipe = estimate::recipe_defaults(&self.design);
-                }
-            }
-            y += 40.0;
+        let ok_col = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
+        let warn_col = if t.dark { Color::hex(0xfbbf24) } else { Color::hex(0xb45309) };
+        let y = if self.advanced { self.choose_advanced(ui, r) } else { self.choose_start(ui, r) };
 
-            // 2) Target scale selector with ascending scale-bar icons.
-            ui.label(ui.at(left, 0.0, left.w, y, 18.0), &tr("Target size"), 11.5, Font::Bold, t.muted);
-            y += 22.0;
-            let sizes = [
-                (0usize, tr("Tiny (trains here)")),
-                (1, tr("Small (~125M)")),
-                (2, tr("Medium (~1B)")),
-                (3, tr("Large (~7B)")),
-            ];
-            let sz_ws: Vec<f32> = sizes.iter().map(|(_, lbl)| ui.text_width(lbl, 11.5, Font::Bold) + 44.0).collect();
-            let sz_tot: f32 = sz_ws.iter().sum::<f32>() + (sizes.len().saturating_sub(1)) as f32 * 7.0;
-            let mut pick_sz: Option<usize> = None;
-            crate::components::hstrip(ui, id("design-sz-strip"), Rect::new(left.x, y, left.w, 30.0), sz_tot, t.page, |ui, sr, sx| {
-                let mut ox = 0.0f32;
-                for ((sz, lbl), &sw) in sizes.iter().zip(&sz_ws) {
-                    let cr = ui.at(sr, ox - sx, sw, sr.y + 1.0, 28.0);
-                    let active = self.target_size == *sz;
-                    let hov = ui.hover(cr);
-                    ui.canvas.fill_round_rect(
-                        cr,
-                        8.0,
-                        if active { accent.with_alpha(if t.dark { 0.24 } else { 0.13 }) } else if hov { t.surface.mix(accent, 0.06) } else { t.surface },
-                    );
-                    ui.canvas.stroke_round_rect(
-                        cr,
-                        8.0,
-                        if active { 1.25 } else { 1.0 },
-                        if active { accent.with_alpha(0.75) } else { t.border.with_alpha(0.70) },
-                    );
-                    let ic = ui.at(cr, 8.0, 14.0, cr.y + 7.0, 14.0);
-                    draw_scale_bars(ui.canvas, ic, *sz, if active { accent } else { t.muted });
-                    ui.label(ui.at(cr, 26.0, (cr.w - 32.0).max(20.0), cr.y + 5.0, 18.0), lbl, 11.5, if active { Font::Bold } else { Font::Medium }, if active { accent } else { t.ink2 });
-                    if hov {
-                        ui.set_cursor(Cursor::Hand);
-                    }
-                    if ui.clicked(cr) | ui.a11y_control(modeldive_ui::a11y::Role::Button, cr, lbl, active) {
-                        pick_sz = Some(*sz);
-                    }
-                    ox += sw + 7.0;
-                }
-            });
-            if let Some(sz) = pick_sz {
-                self.apply_target_size(sz);
-            }
-            y += 38.0;
-
-            // 3) Interactive Visual Neural-Network Layer Flow Stack + Educational Block Explainer!
-            let explain_h = 74.0;
-            let list_h = (left.bottom() - y - explain_h - 10.0).max(140.0);
-            let p = ui.panel(Rect::new(left.x, y, left.w, list_h), &trf("Architecture Flow · {}", &[&self.design.name]));
-            let sel = self.sel;
-            let total_p = self.report.params.max(1.0);
-            let mut clicked = None;
-            let blocks_info: Vec<(usize, String, String, usize, String, f64, bool)> = self
-                .report
-                .blocks
-                .iter()
-                .map(|b| {
-                    let title = if b.title.is_empty() { b.id.clone() } else { b.title.clone() };
-                    let shape = format!("{:?}", b.shape_out.iter().map(|v| *v as i64).collect::<Vec<_>>());
-                    (b.index, b.id.clone(), title, b.repeat, shape, b.weights * b.repeat as f64, b.error.is_some())
-                })
-                .collect();
-            let n_blocks = blocks_info.len();
-            ui.scroll(0xD5_11, p, |ui, area| {
-                let mut cy = area.y;
-                let bw = (area.w - 10.0).max(120.0);
-                for (i, (idx, bid, title, rep, shape, w_params, bad)) in blocks_info.iter().enumerate() {
-                    let card = Rect::new(area.x, cy, bw, 54.0);
-                    let on = *idx == sel;
-                    let hov = ui.hover(card);
-                    let col = if *bad { t.critical } else { layer_block_color(bid, t.dark) };
-                    ui.canvas.fill_round_rect(
-                        Rect::new(card.x + 0.5, card.y + 1.5, card.w - 1.0, card.h),
-                        9.0,
-                        Color::BLACK.with_alpha(if t.dark { 0.24 } else { 0.04 }),
-                    );
-                    ui.canvas.fill_round_rect(
-                        card,
-                        9.0,
-                        if on { t.surface.mix(col, if t.dark { 0.16 } else { 0.07 }) } else if hov { t.surface.mix(col, if t.dark { 0.08 } else { 0.035 }) } else { t.surface },
-                    );
-                    ui.canvas.stroke_round_rect(
-                        card,
-                        9.0,
-                        if on { 1.35 } else { 1.0 },
-                        if on { col.with_alpha(0.80) } else if hov { col.with_alpha(0.45) } else { t.border.with_alpha(0.68) },
-                    );
-                    if on {
-                        let rail = ui.at(card, 2.5, 3.2, card.y + 9.0, card.h - 18.0);
-                        ui.canvas.fill_round_rect(rail, 1.6, col);
-                    }
-
-                    // Leading machined 30x30 layer icon badge.
-                    let ic = ui.at(card, 11.0, 30.0, card.y + 12.0, 30.0);
-                    draw_layer_block_icon(ui.canvas, ic, bid, col, on, t.dark);
-
-                    // Top row: Title + repeat pill (leading) | shape pill + param count (trailing).
-                    let tx = 49.0;
-                    let shape_w = (ui.text_width(shape, 9.5, Font::Mono) + 12.0).min(bw * 0.28);
-                    let param_txt = human(*w_params);
-                    let param_w = (ui.text_width(&param_txt, 10.5, Font::Mono) + 6.0).max(40.0);
-                    let trail_w = shape_w + param_w + 8.0;
-                    let rep_txt = if *rep > 1 { format!("×{rep}") } else { String::new() };
-                    let rep_w = if rep_txt.is_empty() { 0.0 } else { ui.text_width(&rep_txt, 9.5, Font::Bold) + 12.0 };
-                    let title_max = (bw - tx - trail_w - rep_w - 14.0).max(40.0);
-                    let title_w = ui.text_width(title, 12.0, Font::Bold).min(title_max);
-                    ui.label(ui.at(card, tx, title_max, card.y + 8.0, 16.0), title, 12.0, if on { Font::Bold } else { Font::Medium }, if *bad { t.critical } else { t.ink });
-                    if !rep_txt.is_empty() {
-                        let rr = ui.at(card, tx + title_w + 6.0, rep_w, card.y + 8.0, 16.0);
-                        ui.canvas.fill_round_rect(rr, 4.5, col.with_alpha(if t.dark { 0.28 } else { 0.16 }));
-                        ui.label_center(rr, &rep_txt, 9.5, Font::Bold, col);
-                    }
-
-                    // Trailing shape badge + parameter count.
-                    let pr = ui.at(card, bw - param_w - 10.0, param_w, card.y + 8.0, 16.0);
-                    ui.label_right(pr, &param_txt, 10.5, Font::Mono, if on { col } else { t.ink2 });
-                    let sr = ui.at(card, bw - param_w - shape_w - 16.0, shape_w, card.y + 8.0, 16.0);
-                    ui.canvas.fill_round_rect(sr, 4.5, t.wash);
-                    ui.label_center(sr, shape, 9.5, Font::Mono, t.muted);
-
-                    // Bottom inline parameter share bar inside card.
-                    let share = (*w_params / total_p).clamp(0.0, 1.0) as f32;
-                    let pct = format!("{:.0}%", share * 100.0);
-                    let bar_w = (bw - tx - 46.0).max(40.0);
-                    let bar_r = ui.at(card, tx, bar_w, card.y + 34.0, 6.0);
-                    ui.canvas.fill_round_rect(bar_r, 3.0, t.track);
-                    if share > 0.005 {
-                        ui.canvas.fill_round_rect(ui.at(bar_r, 0.0, (bar_r.w * share).max(4.0), bar_r.y, bar_r.h), 3.0, col.with_alpha(0.75));
-                    }
-                    ui.label_right(ui.at(card, bw - 42.0, 32.0, card.y + 30.0, 14.0), &pct, 9.5, Font::Mono, t.muted);
-
-                    if hov {
-                        ui.set_cursor(Cursor::Hand);
-                    }
-                    if ui.clicked(card) {
-                        clicked = Some(*idx);
-                    }
-                    cy += card.h;
-                    // Downward tensor-flow arrow connector between layers.
-                    if i + 1 < n_blocks {
-                        let ax = card.x + if ui.state.rtl { card.w - 26.0 } else { 26.0 };
-                        let arrow_col = t.border.mix(col, 0.45);
-                        ui.canvas.line(ax, cy + 2.0, ax, cy + 12.0, 1.35, arrow_col);
-                        ui.canvas.polyline(&[(ax - 3.2, cy + 8.8), (ax, cy + 12.2), (ax + 3.2, cy + 8.8)], 1.35, arrow_col);
-                        cy += 14.0;
-                    }
-                }
-                cy + 6.0 - area.y
-            });
-            if let Some(i) = clicked {
-                self.sel = i;
-            }
-
-            // 4) Interactive Block Explainer card at bottom of left column.
-            let exp_r = Rect::new(left.x, y + list_h + 10.0, left.w, explain_h);
-            if let Some(b) = self.design.blocks.get(self.sel) {
-                if let Some(def) = self.reg.block(&b.id) {
-                    let bcol = layer_block_color(&b.id, t.dark);
-                    ui.canvas.fill_round_rect(exp_r, 9.0, t.surface.mix(bcol, if t.dark { 0.08 } else { 0.035 }));
-                    ui.canvas.stroke_round_rect(exp_r, 9.0, 1.0, bcol.with_alpha(0.32));
-                    let heading = if def.paper.is_empty() { def.title.clone() } else { format!("{} · {}", def.title, def.paper) };
-                    ui.label(ui.at(exp_r, 12.0, exp_r.w - 24.0, exp_r.y + 8.0, 16.0), &heading, 11.5, Font::Bold, bcol);
-                    ui.paragraph(ui.at(exp_r, 12.0, exp_r.w - 24.0, exp_r.y + 27.0, 40.0), &def.about, 10.5, Font::Regular, t.ink2);
-                }
-            }
-            self.draw_numbers(ui, ctx, right);
-            return;
+        // What has to be said about the design, when something has to be.
+        let warns = estimate::warnings(&self.design, &self.report, &self.recipe);
+        let mut top = y;
+        if !warns.is_empty() {
+            let wc = if warns.iter().any(|w| w.1 == "error") { t.critical } else { warn_col };
+            let text = warns.iter().map(|w| w.2.clone()).collect::<Vec<_>>().join("  ·  ");
+            let h = (ui.paragraph_height(r.w - 28.0, &text, 12.0, Font::Regular) + 14.0).min(66.0);
+            let b = Rect::new(r.x, top, r.w, h);
+            ui.canvas.fill_round_rect(b, 9.0, t.surface.mix(wc, if t.dark { 0.16 } else { 0.08 }));
+            ui.canvas.stroke_round_rect(b, 9.0, 1.0, wc.with_alpha(0.45));
+            ui.canvas.push_clip(b);
+            ui.paragraph(Rect::new(b.x + 14.0, b.y + 7.0, b.w - 28.0, b.h - 10.0), &text, 12.0, Font::Regular, t.ink);
+            ui.canvas.pop_clip();
+            ui.tooltip(b, warns.iter().map(|w| format!("• {}", w.2)).collect::<Vec<_>>().join("\n"));
+            top += h + 8.0;
         }
-        // Advanced mode: Family, template, input shape, visual block stack, add/remove, and parameter inspector.
+
+        // The machines, and in the advanced page the chosen block's settings beside them.
+        let costs = estimate::costs(&self.design, &self.report, &self.recipe);
+        let devs: Vec<Device> = costs
+            .get("per_device")
+            .and_then(Json::as_array)
+            .unwrap_or(&[])
+            .iter()
+            .map(|d| {
+                let seconds = d.get("seconds").and_then(Json::as_f64).unwrap_or(0.0);
+                Device { name: d.get("name").and_then(Json::as_str).unwrap_or("").to_string(), seconds, words: secs(seconds), fits: d.get("fits_training").and_then(Json::as_bool) == Some(true) }
+            })
+            .collect();
+        let beside = self.advanced && r.w >= 760.0;
+        let mw = if beside { (r.w - 12.0) * 0.52 } else { r.w };
+        let mh = design_draw::machines_height(mw, devs.len());
+        let settings_h = if self.advanced { 172.0 } else { 0.0 };
+        let band = if beside { (mh + 40.0).max(settings_h) } else { mh + 40.0 + if self.advanced { settings_h + 10.0 } else { 0.0 } };
+        let stage = Rect::new(r.x, top, r.w, (r.bottom() - top - band - 10.0).max(270.0));
+        self.draw_stage(ui, stage, &costs, ok_col, warn_col);
+
+        let below = stage.bottom() + 10.0;
+        if self.advanced {
+            let w = if beside { r.w - mw - 12.0 } else { r.w };
+            self.draw_settings(ui, ctx, ui.at(r, 0.0, w, below, settings_h.max(if beside { band } else { 0.0 })));
+        }
+        let my = if self.advanced && !beside { below + settings_h + 10.0 } else { below };
+        let m = ui.at(r, r.w - mw, mw, my, mh + 40.0);
+        let arrow = if ui.state.rtl { "←" } else { "→" };
+        let (rec, train) = (tr("✦ Auto-Recommend"), format!("{} {arrow}", tr("Train this design")));
+        let (rw, tw) = (ui.button_width(&rec).max(120.0), ui.button_width(&train).max(130.0));
+        // In a narrow place the buttons matter more than the title over the machines.
+        let title_w = m.w - rw - tw - 24.0;
+        if title_w > 120.0 {
+            ui.label(ui.at(m, 0.0, title_w, m.y + 6.0, 20.0), &tr("Hardware Fit & Training Time"), 13.0, Font::Bold, t.ink);
+        }
+        let mut go = false;
+        if act::button(ui, "train", ui.at(m, m.w - tw, tw, m.y, 32.0), &train, ButtonKind::Primary) {
+            go = true;
+        }
+        if act::button(ui, "recommend", ui.at(m, (m.w - tw - rw - 8.0).max(0.0), rw, m.y, 32.0), &rec, ButtonKind::Normal) {
+            self.act(ctx, "recommend", &Json::object());
+        }
+        design_draw::machines(ui, Rect::new(m.x, m.y + 40.0, m.w, mh), &devs, ok_col, warn_col);
+        if go {
+            match self.train_here(ctx) {
+                Ok(m) => ctx.notify(modeldive_ui::NoticeKind::Success, m),
+                Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
+            }
+        }
+    }
+
+    /// The blocks of the design as the picture draws them.
+    fn nodes(&self, t: &modeldive_ui::Theme) -> Vec<Node> {
+        self
+            .report
+            .blocks
+            .iter()
+            .map(|b| {
+                let weights = b.weights * b.repeat as f64;
+                let share = if self.report.params > 0.0 { format!(" · {:.0}%", weights / self.report.params * 100.0) } else { String::new() };
+                Node {
+                    index: b.index,
+                    title: if b.title.is_empty() { b.id.clone() } else { crate::lang::tr_dyn(&b.title) },
+                    repeat: b.repeat,
+                    shape: shape_words(&b.shape_out),
+                    weights,
+                    words: crate::lang::digits(&format!("{}{share}", human(weights))),
+                    color: if b.error.is_some() { t.critical } else { layer_block_color(&b.id, t.dark) },
+                    about: b.error.clone().or_else(|| self.reg.block(&b.id).map(|d| tr_dyn(&d.about))).unwrap_or_default(),
+                }
+            })
+            .collect()
+    }
+
+    /// The network on its ground, its numbers as chips and one sentence about the chosen block.
+    fn draw_stage(&mut self, ui: &mut Ui, area: Rect, costs: &Json, ok_col: Color, warn_col: Color) {
+        let t = ui.theme.clone();
+        stagecraft::ground(ui, area);
+        let shape = shape_words;
+        let nodes = self.nodes(&t);
+        let inner = Rect::new(area.x + 8.0, area.y + 42.0, area.w - 16.0, (area.h - 42.0 - 64.0).max(120.0));
+        if let Some(i) = design_draw::network(ui, id("design-network"), inner, &nodes, &shape(&self.design.input), self.sel) {
+            self.sel = i;
+            self.bufs.retain(|k, _| k == "input");
+        }
+
+        let g = |k: &str| costs.get(k).and_then(Json::as_f64).unwrap_or(0.0);
+        let sc = estimate::scaling(&self.design, &self.report, &self.recipe);
+        let local = dz::engine_spec(&self.design, &self.reg, &self.report).is_ok();
+        let loss = (sc.get("applies").and_then(Json::as_bool) == Some(true)).then(|| trf("Chinchilla loss ~{}", &[&format!("{:.2}", sc.get("expected_loss").and_then(Json::as_f64).unwrap_or(0.0))]));
+        let accent = design_tab_color(0, t.dark);
+        let mut chips = vec![
+            (format!("{} {}", tr("Parameters"), human(self.report.params)), Some(accent), trf("Active / tok: {}", &[&human(self.report.active_params)])),
+            (if local { tr("Trains locally") } else { tr("Export PyTorch") }, Some(if local { ok_col } else { warn_col }), loss.unwrap_or_else(|| tr("Ready to export"))),
+            (format!("{} {}", tr("Memory to train"), bytes(g("train_memory_bytes"))), None, trf("Run (bf16): {}", &[&bytes(g("inference_memory_bytes_bf16"))])),
+            (format!("{} {}", tr("Forward FLOPs"), human(self.report.flops)), None, trf("Output: {}", &[&shape(&self.report.output)])),
+        ];
+        if estimate::warnings(&self.design, &self.report, &self.recipe).is_empty() {
+            chips.push((tr("All architecture checks passed"), Some(ok_col), tr("Tensor shapes, residual dims, and memory estimates are valid.")));
+        }
+        stagecraft::chips(ui, area, 12.0, &chips);
+
+        if let Some(def) = self.design.blocks.get(self.sel).and_then(|b| self.reg.block(&b.id)) {
+            let title = tr_dyn(&def.title);
+            let head = if def.paper.is_empty() { title } else { format!("{title} · {}", def.paper) };
+            // The whole text is what the languages hold: its first sentence is taken after.
+            let about = tr_dyn(&def.about);
+            let first = about.split_inclusive(['。', '।']).next().unwrap_or(&about);
+            stagecraft::caption(ui, area, &stagecraft::one_sentence(first), &format!("{head}\n{about}"), 10.0);
+        }
+    }
+
+    /// The known networks to start from and how large the design should be, in one row (two where
+    /// one is too long). Returns where the next thing starts.
+    fn choose_start(&mut self, ui: &mut Ui, r: Rect) -> f32 {
+        let t = ui.theme.clone();
+        const STARTERS: [(&str, &str, &str, Sign, u8); 6] = [
+            ("llama32_1b", "Llama", "LLM", Sign::Table, 0),
+            ("gemma2b", "Gemma", "LLM", Sign::Table, 0),
+            ("qwen25_05b", "Qwen", "LLM", Sign::Table, 0),
+            ("mixtral", "MoE", "Sparse", Sign::Tree, 1),
+            ("mamba_130m", "Mamba", "SSM", Sign::Curve, 2),
+            ("vit_b16", "ViT", "Vision", Sign::Dots, 3),
+        ];
+        let sizes = [tr("Tiny (trains here)"), tr("Small (~125M)"), tr("Medium (~1B)"), tr("Large (~7B)")];
+        let cards: Vec<f32> = STARTERS.iter().map(|s| stagecraft::card_width(ui, s.1)).collect();
+        let pills: Vec<f32> = sizes.iter().map(|s| stagecraft::pill_width(ui, s)).collect();
+        let cards_w = cards.iter().sum::<f32>() + 6.0 * (cards.len() - 1) as f32;
+        let pills_w = pills.iter().sum::<f32>() + 8.0;
+        let one = cards_w + pills_w + 24.0 <= r.w;
+        let mut picked = None;
+        let strip = Rect::new(r.x, r.y, if one { cards_w } else { r.w }, 36.0);
+        let strip = ui.at(r, 0.0, strip.w, strip.y, strip.h);
+        crate::components::hstrip(ui, id("design-tpl-strip"), strip, cards_w, t.page, |ui, sr, sx| {
+            let mut x = -sx;
+            for (&(tid, name, tag, sign, kind), &w) in STARTERS.iter().zip(&cards) {
+                let on = self.design.name == tid;
+                if stagecraft::card(ui, ui.at(sr, x, w, sr.y, 36.0), name, sign, starter_kind_color(kind, t.dark), on, &format!("{} · {tag}", tr("Architecture starter templates"))) {
+                    picked = Some(tid);
+                }
+                x += w + 6.0;
+            }
+        });
+        if let Some(d) = picked.and_then(|tid| self.reg.template(tid)).map(|tpl| tpl.design.clone()) {
+            self.set_design(d);
+            self.recipe = estimate::recipe_defaults(&self.design);
+        }
+        let row = if one { ui.at(r, r.w - pills_w, pills_w, r.y, 36.0) } else { Rect::new(r.x, r.y + 42.0, r.w, 36.0) };
+        let mut size = None;
+        crate::components::hstrip(ui, id("design-sz-strip"), row, pills_w, t.page, |ui, sr, sx| {
+            let back = ui.at(sr, -sx, pills_w, sr.y + 1.0, 34.0);
+            ui.canvas.fill_round_rect(back, 17.0, t.surface);
+            let mut x = 4.0;
+            for (k, (s, &w)) in sizes.iter().zip(&pills).enumerate() {
+                let b = ui.at(back, x, w, back.y + 3.0, 28.0);
+                if stagecraft::pill(ui, b, s, self.target_size == k) {
+                    size = Some(k);
+                }
+                x += w;
+            }
+        });
+        if let Some(k) = size {
+            self.apply_target_size(k);
+        }
+        row.bottom() + 10.0
+    }
+
+    /// The advanced page's row: family, template, the shape that goes in, and the block to add.
+    fn choose_advanced(&mut self, ui: &mut Ui, r: Rect) -> f32 {
+        let t = ui.theme.clone();
+        let across = if r.w >= 720.0 { 3 } else { 2 };
+        let w = (r.w - 10.0 * (across - 1) as f32) / across as f32;
         let fams: Vec<String> = dz::FAMILIES.iter().map(|f| tr(f.1)).collect();
-        let hw = (left.w - 10.0) / 2.0;
-        if let Some(k) = act::dropdown(ui, "family", 0xD5_01, ui.at(left, 0.0, hw, left.y, 30.0), &fams, self.fam) {
+        if let Some(k) = act::dropdown(ui, "family", 0xD5_01, ui.at(r, 0.0, w, r.y, 30.0), &fams, self.fam) {
             if let Some(d) = self.reg.templates_of(dz::FAMILIES[k].0).first().map(|t| t.design.clone()) {
                 self.fam = k;
                 self.set_design(d);
@@ -1135,15 +1097,17 @@ impl DesignView {
         let temps: Vec<(String, Design)> = self.reg.templates_of(dz::FAMILIES[self.fam].0).iter().map(|t| (t.title.clone(), t.design.clone())).collect();
         let names: Vec<String> = temps.iter().map(|t| t.0.clone()).collect();
         let cur = temps.iter().position(|t| t.1.name == self.design.name).unwrap_or(0);
-        if let Some(k) = act::dropdown(ui, "template", 0xD5_02, ui.at(left, hw + 10.0, hw, left.y, 30.0), &names, cur) {
+        if let Some(k) = act::dropdown(ui, "template", 0xD5_02, ui.at(r, w + 10.0, w, r.y, 30.0), &names, cur) {
             self.set_design(temps[k].1.clone());
             self.recipe = estimate::recipe_defaults(&self.design);
         }
-        let y = left.y + 38.0;
-        ui.label(ui.at(left, 0.0, 90.0, y + 6.0, 20.0), &tr("Input shape"), 12.0, Font::Regular, t.muted);
+        let row = if across == 3 { ui.at(r, 2.0 * (w + 10.0), w, r.y, 30.0) } else { Rect::new(r.x, r.y + 36.0, r.w, 30.0) };
+        let label = tr("Input shape");
+        let lw = (ui.text_width(&label, 12.0, Font::Regular) + 10.0).min(row.w * 0.45);
+        ui.label(ui.at(row, 0.0, lw, row.y + 5.0, 20.0), &label, 12.0, Font::Regular, t.muted);
         let key = "input".to_string();
         let mut v = self.bufs.get(&key).cloned().unwrap_or_else(|| self.design.input.iter().map(|x| format!("{x}")).collect::<Vec<_>>().join(" x "));
-        if act::text_field(ui, "input", 0xD5_03, ui.at(left, 96.0, left.w - 96.0, y, 28.0), &mut v, "3 x 224 x 224") {
+        if act::text_field(ui, "input", 0xD5_03, ui.at(row, lw, row.w - lw, row.y, 30.0), &mut v, "3 x 224 x 224") {
             let s = arr_f(&Json::from(v.as_str()));
             if !s.is_empty() && s != self.design.input {
                 self.push_undo();
@@ -1152,275 +1116,67 @@ impl DesignView {
             }
         }
         self.bufs.insert(key, v);
-        let list = Rect::new(left.x, y + 36.0, left.w, (left.h - 36.0 - 38.0) * 0.54);
-        let p = ui.panel(list, &tr("Blocks"));
-        let rows: Vec<(usize, String, String, usize, String, String, bool)> = self
-            .report
-            .blocks
-            .iter()
-            .map(|b| {
-                let title = if b.title.is_empty() { b.id.clone() } else { b.title.clone() };
-                (b.index, b.id.clone(), title, b.repeat, format!("{:?}", b.shape_out.iter().map(|v| *v as i64).collect::<Vec<_>>()), human(b.weights * b.repeat as f64), b.error.is_some())
-            })
-            .collect();
-        let mut clicked = None;
-        let sel = self.sel;
-        ui.scroll(0xD5_10, p, |ui, area| {
-            let mut cy = area.y;
-            let bw = (area.w - 8.0).max(100.0);
-            for (idx, bid, title, rep, shape, w_txt, bad) in &rows {
-                let row = Rect::new(area.x, cy, bw, 36.0);
-                let on = *idx == sel;
-                let col = if *bad { t.critical } else { layer_block_color(bid, t.dark) };
-                ui.canvas.fill_round_rect(
-                    row,
-                    7.0,
-                    if on { t.surface.mix(col, if t.dark { 0.18 } else { 0.09 }) } else if ui.hover(row) { t.wash } else { t.surface },
-                );
-                ui.canvas.stroke_round_rect(row, 7.0, if on { 1.2 } else { 1.0 }, if on { col.with_alpha(0.70) } else { t.border.with_alpha(0.55) });
-                if ui.hover(row) {
-                    ui.set_cursor(Cursor::Hand);
-                }
-                if ui.clicked(row) {
-                    clicked = Some(*idx);
-                }
-                let ic = ui.at(row, 7.0, 22.0, row.y + 7.0, 22.0);
-                draw_layer_block_icon(ui.canvas, ic, bid, col, on, t.dark);
-                let rep_s = if *rep > 1 { format!(" ×{rep}") } else { String::new() };
-                ui.label(ui.at(row, 35.0, (bw * 0.56 - 35.0).max(40.0), row.y + 9.0, 18.0), &format!("{title}{rep_s}"), 11.5, if on { Font::Bold } else { Font::Medium }, if *bad { t.critical } else { t.ink });
-                ui.label_right(ui.at(row, bw * 0.56, bw * 0.44 - 8.0, row.y + 9.0, 18.0), &format!("{shape} · {w_txt}"), 10.5, Font::Mono, t.muted);
-                cy += 41.0;
-            }
-            cy - area.y
-        });
-        if let Some(i) = clicked {
-            self.sel = i;
-            self.bufs.retain(|k, _| k == "input");
-        }
-        // Add / remove.
-        let ay = list.bottom() + 6.0;
+        row.bottom() + 10.0
+    }
+
+    /// The chosen block's settings, and adding or removing a block (advanced).
+    fn draw_settings(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
+        let t = ui.theme.clone();
         let fam = dz::FAMILIES[self.fam].0;
-        let avail: Vec<(String, String)> = self.reg.blocks_of(fam).iter().map(|b| (b.id.clone(), b.title.clone())).collect();
-        let anames: Vec<String> = avail.iter().map(|a| a.1.clone()).collect();
-        let bw = 110.0;
-        if let Some(k) = act::dropdown(ui, "add", 0xD5_04, ui.at(left, 0.0, left.w - 2.0 * bw - 20.0, ay, 30.0), &anames, self.add_pick.min(anames.len().saturating_sub(1))) {
+        let avail: Vec<(String, String)> = self.reg.blocks_of(fam).iter().map(|b| (b.id.clone(), tr_dyn(&b.title))).collect();
+        let names: Vec<String> = avail.iter().map(|a| a.1.clone()).collect();
+        let (add, remove) = (tr("Add block"), tr("Remove"));
+        let (aw, rw) = (ui.button_width(&add), ui.button_width(&remove));
+        if let Some(k) = act::dropdown(ui, "add", 0xD5_04, ui.at(r, 0.0, (r.w - aw - rw - 16.0).max(60.0), r.y, 30.0), &names, self.add_pick.min(names.len().saturating_sub(1))) {
             self.add_pick = k;
         }
-        if act::button(ui, "add", ui.at(left, left.w - 2.0 * bw - 10.0, bw, ay, 30.0), &tr("Add block"), ButtonKind::Ghost) {
+        if act::button(ui, "add", ui.at(r, r.w - aw - rw - 8.0, aw, r.y, 30.0), &add, ButtonKind::Normal) {
             if let Some(a) = avail.get(self.add_pick) {
                 let id = a.0.clone();
                 self.act(ctx, "add", &obj! { "id" => id });
             }
         }
-        if act::button_enabled(ui, "remove", ui.at(left, left.w - bw, bw, ay, 30.0), &tr("Remove"), ButtonKind::Ghost, !self.design.blocks.is_empty()) {
+        if act::button_enabled(ui, "remove", ui.at(r, r.w - rw, rw, r.y, 30.0), &remove, ButtonKind::Ghost, !self.design.blocks.is_empty()) {
             let i = self.sel as i64;
             self.act(ctx, "remove", &obj! { "block" => i });
         }
-        // Selected block's settings.
-        let insp = Rect::new(left.x, ay + 38.0, left.w, (left.bottom() - ay - 38.0).max(90.0));
-        if let Some(b) = self.design.blocks.get(self.sel).cloned() {
-            if let Some(def) = self.reg.block(&b.id).cloned() {
-                let p = ui.panel(insp, &def.title);
-                let mut keys: Vec<(String, f64)> = def.params.iter().map(|(k, d)| (k.clone(), b.get(k).unwrap_or(*d))).collect();
-                keys.insert(0, ("repeat".into(), b.repeat as f64));
-                let cols = 3usize;
-                let cw = p.w / cols as f32;
-                let mut changed: Vec<(String, f64)> = Vec::new();
-                for (i, (k, val)) in keys.iter().enumerate() {
-                    let (cx, cy) = ((i % cols) as f32 * cw, p.y + (i / cols) as f32 * 30.0);
-                    if cy + 26.0 > p.bottom() - 34.0 {
-                        break;
+        let Some(b) = self.design.blocks.get(self.sel).cloned() else { return };
+        let Some(def) = self.reg.block(&b.id).cloned() else { return };
+        let p = ui.panel(Rect::new(r.x, r.y + 38.0, r.w, (r.h - 38.0).max(90.0)), &tr_dyn(&def.title));
+        let mut keys: Vec<(String, f64)> = def.params.iter().map(|(k, d)| (k.clone(), b.get(k).unwrap_or(*d))).collect();
+        keys.insert(0, ("repeat".into(), b.repeat as f64));
+        let mut changed: Vec<(String, f64)> = Vec::new();
+        ui.scroll(id("design-settings"), p, |ui, a| {
+            let cols = if a.w >= 420.0 { 3usize } else { 2 };
+            let cw = (a.w - 8.0) / cols as f32;
+            for (i, (k, val)) in keys.iter().enumerate() {
+                let (cx, cy) = ((i % cols) as f32 * cw, a.y + (i / cols) as f32 * 32.0);
+                let word = ui.at(a, cx, cw * 0.45 - 4.0, cy + 5.0, 16.0);
+                ui.label(word, &setting_word(k), 11.0, Font::Regular, t.muted);
+                ui.tooltip(word, k.clone());
+                let bk = format!("{}:{k}", self.sel);
+                let mut s = self.bufs.get(&bk).cloned().unwrap_or_else(|| format!("{val}"));
+                if act::text_field(ui, "edit", 0xD6_00 + i as u64, ui.at(a, cx + cw * 0.45, cw * 0.55 - 8.0, cy, 26.0), &mut s, "") {
+                    if let Ok(x) = s.trim().parse::<f64>() {
+                        changed.push((k.clone(), x));
                     }
-                    ui.label(ui.at(p, cx, cw * 0.45, cy + 5.0, 16.0), k, 11.0, Font::Regular, t.muted);
-                    let bk = format!("{}:{k}", self.sel);
-                    let mut s = self.bufs.get(&bk).cloned().unwrap_or_else(|| format!("{val}"));
-                    if act::text_field(ui, "edit", 0xD6_00 + i as u64, ui.at(p, cx + cw * 0.45, cw * 0.55 - 8.0, cy, 26.0), &mut s, "") {
-                        if let Ok(x) = s.trim().parse::<f64>() {
-                            changed.push((k.clone(), x));
-                        }
-                    }
-                    self.bufs.insert(bk, s);
                 }
-                if !changed.is_empty() {
-                    self.push_undo();
-                }
-                for (k, x) in changed {
-                    if let Some(bb) = self.design.blocks.get_mut(self.sel) {
-                        if k == "repeat" {
-                            bb.repeat = (x.max(1.0)) as usize;
-                        } else {
-                            bb.set(&k, x);
-                        }
-                    }
-                    self.report = dz::evaluate(&self.design, &self.reg);
-                }
-                let about = if def.paper.is_empty() { def.about.clone() } else { format!("{} ({})", def.about, def.paper) };
-                ui.paragraph(Rect::new(p.x, p.bottom() - 34.0, p.w, 34.0), &about, 10.5, Font::Regular, t.ink2);
+                self.bufs.insert(bk, s);
             }
-        }
-        self.draw_numbers(ui, ctx, right);
-    }
-
-    fn draw_numbers(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
-        let t = ui.theme.clone();
-        let accent = design_tab_color(0, t.dark);
-        let ok_col = if t.dark { Color::hex(0x34d399) } else { Color::hex(0x059669) };
-        let warn_col = if t.dark { Color::hex(0xfbbf24) } else { Color::hex(0xb45309) };
-        let costs = estimate::costs(&self.design, &self.report, &self.recipe);
-        let sc = estimate::scaling(&self.design, &self.report, &self.recipe);
-        let g = |k: &str| costs.get(k).and_then(Json::as_f64).unwrap_or(0.0);
-        let trains_local = dz::engine_spec(&self.design, &self.reg, &self.report).is_ok();
-        let chinchilla = if sc.get("applies").and_then(Json::as_bool) == Some(true) {
-            Some(format!("{:.2}", sc.get("expected_loss").and_then(Json::as_f64).unwrap_or(0.0)))
-        } else {
-            None
-        };
-        let devs: Vec<(String, f64, bool)> = costs
-            .get("per_device")
-            .and_then(Json::as_array)
-            .map(|arr| {
-                arr.iter()
-                    .map(|d| {
-                        (
-                            d.get("name").and_then(Json::as_str).unwrap_or("").to_string(),
-                            d.get("seconds").and_then(Json::as_f64).unwrap_or(0.0),
-                            d.get("fits_training").and_then(Json::as_bool) == Some(true),
-                        )
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-        let warns = estimate::warnings(&self.design, &self.report, &self.recipe);
-        let mut do_recommend = false;
-        let mut do_train = false;
-
-        ui.scroll(id("design-telemetry-scroll"), r, |ui, a| {
-            let mut y = a.y;
-            let aw = (a.w - 8.0).max(180.0);
-
-            // 1) 2x2 Visual KPI Hero Grid (with semantic icons + sub-metrics).
-            let kw = (aw - 10.0) / 2.0;
-            let kh = 68.0;
-            let out_shape = format!("{:?}", self.report.output.iter().map(|v| *v as i64).collect::<Vec<_>>());
-            let kpis = [
-                (
-                    tr("Parameters"),
-                    human(self.report.params),
-                    trf("Active / tok: {}", &[&human(self.report.active_params)]),
-                    accent,
-                    0u8,
-                ),
-                (
-                    tr("Memory to train"),
-                    bytes(g("train_memory_bytes")),
-                    trf("Run (bf16): {}", &[&bytes(g("inference_memory_bytes_bf16"))]),
-                    if t.dark { Color::hex(0x38bdf8) } else { Color::hex(0x0284c7) },
-                    1u8,
-                ),
-                (
-                    tr("Forward FLOPs"),
-                    human(self.report.flops),
-                    trf("Output: {}", &[&out_shape]),
-                    if t.dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) },
-                    2u8,
-                ),
-                (
-                    tr("Execution"),
-                    if trains_local { tr("Trains locally") } else { tr("Export PyTorch") },
-                    chinchilla.as_deref().map(|l| trf("Chinchilla loss ~{}", &[&l])).unwrap_or_else(|| tr("Ready to export")),
-                    if trains_local { ok_col } else { warn_col },
-                    3u8,
-                ),
-            ];
-            for (i, (label, val, sub, col, ik)) in kpis.iter().enumerate() {
-                let row_r = Rect::new(a.x, y + (i / 2) as f32 * (kh + 10.0), aw, kh);
-                let tile = ui.at(row_r, (i % 2) as f32 * (kw + 10.0), kw, row_r.y, kh);
-                ui.card(tile);
-                let ic = ui.at(tile, 12.0, 26.0, tile.y + 12.0, 26.0);
-                ui.canvas.fill_round_rect(ic, 7.0, col.with_alpha(if t.dark { 0.22 } else { 0.11 }));
-                draw_kpi_icon(ui.canvas, ic.inset(5.0), *ik, *col);
-                ui.label(ui.at(tile, 46.0, (tile.w - 56.0).max(40.0), tile.y + 9.0, 14.0), label, 10.5, Font::Medium, t.muted);
-                ui.label(ui.at(tile, 46.0, (tile.w - 56.0).max(40.0), tile.y + 24.0, 20.0), val, 15.5, Font::Bold, if i == 3 { *col } else { t.ink });
-                ui.label(ui.at(tile, 12.0, (tile.w - 24.0).max(40.0), tile.y + 47.0, 14.0), sub, 10.0, Font::Mono, t.muted);
-            }
-            y += 2.0 * kh + 22.0;
-
-            // 2) Hardware Fit & Training Time Visual Bar Chart Card.
-            let dev_h = 46.0 + devs.len() as f32 * 26.0 + 10.0;
-            let dp = ui.panel(Rect::new(a.x, y, aw, dev_h), &tr("Hardware Fit & Training Time"));
-            let max_log = devs.iter().map(|(_, s, _)| (*s + 1.0).ln()).fold(1.0f64, f64::max);
-            for (i, (name, sec, fits)) in devs.iter().enumerate() {
-                let ry = dp.y + i as f32 * 26.0;
-                let row = Rect::new(dp.x, ry, dp.w, 22.0);
-                let hw_col = if *fits { ok_col } else { warn_col };
-                let ic = ui.at(row, 0.0, 16.0, ry + 3.0, 16.0);
-                draw_device_icon(ui.canvas, ic, name, if *fits { t.ink2 } else { warn_col });
-
-                let name_w = (dp.w * 0.44).clamp(110.0, 208.0);
-                ui.label(ui.at(row, 22.0, name_w - 22.0, ry + 2.0, 18.0), name, 11.0, Font::Regular, t.ink2);
-
-                let status_w = 56.0;
-                let time_w = 50.0;
-                let bar_x = name_w + 6.0;
-                let bar_w = (dp.w - bar_x - time_w - status_w - 14.0).max(28.0);
-                let frac = ((*sec + 1.0).ln() / max_log).clamp(0.06, 1.0) as f32;
-                let br = ui.at(row, bar_x, bar_w, ry + 7.0, 8.0);
-                ui.canvas.fill_round_rect(br, 4.0, t.track);
-                ui.canvas.fill_round_rect(ui.at(br, 0.0, (br.w * frac).max(4.0), br.y, br.h), 4.0, hw_col.with_alpha(0.75));
-
-                ui.label_right(ui.at(row, dp.w - status_w - time_w - 6.0, time_w, ry + 2.0, 18.0), &secs(*sec), 11.0, Font::Mono, t.ink);
-                let badge = ui.at(row, dp.w - status_w, status_w, ry + 2.0, 18.0);
-                ui.canvas.fill_round_rect(badge, 5.0, hw_col.with_alpha(if t.dark { 0.20 } else { 0.11 }));
-                let fit_lbl = if *fits { tr("✓ Fits") } else { tr("✕ OOM") };
-                ui.label_center(badge, &fit_lbl, 9.5, Font::Bold, hw_col);
-            }
-            y += dev_h + 12.0;
-
-            // 3) Architecture Health & Checks Card.
-            if warns.is_empty() {
-                let hc = Rect::new(a.x, y, aw, 54.0);
-                ui.canvas.fill_round_rect(hc, 10.0, ok_col.with_alpha(if t.dark { 0.14 } else { 0.08 }));
-                ui.canvas.stroke_round_rect(hc, 10.0, 1.0, ok_col.with_alpha(if t.dark { 0.40 } else { 0.32 }));
-                let ic = ui.at(hc, 14.0, 26.0, hc.y + 14.0, 26.0);
-                ui.canvas.fill_circle(ic.x + 13.0, ic.y + 13.0, 12.5, ok_col.with_alpha(if t.dark { 0.24 } else { 0.14 }));
-                ui.canvas.polyline(&[(ic.x + 8.0, ic.y + 13.2), (ic.x + 11.5, ic.y + 16.8), (ic.x + 18.2, ic.y + 9.4)], 1.7, ok_col);
-                ui.label(ui.at(hc, 48.0, (hc.w - 60.0).max(40.0), hc.y + 9.0, 17.0), &tr("All architecture checks passed"), 12.0, Font::Bold, ok_col);
-                ui.label(ui.at(hc, 48.0, (hc.w - 60.0).max(40.0), hc.y + 28.0, 16.0), &tr("Tensor shapes, residual dims, and memory estimates are valid."), 10.5, Font::Regular, t.ink2);
-                y += hc.h + 12.0;
-            } else {
-                let has_err = warns.iter().any(|w| w.1 == "error");
-                let wc = if has_err { t.critical } else { warn_col };
-                let text = warns.iter().map(|w| format!("• {}", w.2)).collect::<Vec<_>>().join("\n");
-                let wh = ui.paragraph_height(aw - 28.0, &text, 11.5, Font::Regular) + 46.0;
-                let wp = ui.panel(Rect::new(a.x, y, aw, wh), &tr("Checks"));
-                ui.paragraph(wp, &text, 11.5, Font::Regular, wc);
-                y += wh + 12.0;
-            }
-
-            // 4) Quick Action Footer (Recommend + Train here).
-            let arrow = if ui.state.rtl { "←" } else { "→" };
-            let rec_l = tr("✦ Auto-Recommend");
-            let tr_l = format!("{} {arrow}", tr("Train this design"));
-            let rw = ui.button_width(&rec_l).clamp(132.0, 185.0);
-            let tw = ui.button_width(&tr_l).clamp(140.0, 200.0);
-            if act::button(ui, "recommend", ui.at(Rect::new(a.x, y, aw, 32.0), 0.0, rw, y, 32.0), &rec_l, ButtonKind::Normal) {
-                do_recommend = true;
-            }
-            if rw + 10.0 + tw <= aw
-                && act::button(ui, "train", ui.at(Rect::new(a.x, y, aw, 32.0), rw + 10.0, tw, y, 32.0), &tr_l, ButtonKind::Primary)
-            {
-                do_train = true;
-            }
-            y + 42.0 - a.y
+            keys.len().div_ceil(cols) as f32 * 32.0
         });
-        if do_recommend {
-            self.act(ctx, "recommend", &Json::object());
+        if !changed.is_empty() {
+            self.push_undo();
         }
-        if do_train {
-            match self.train_here(ctx) {
-                Ok(m) => ctx.notify(modeldive_ui::NoticeKind::Success, m),
-                Err(e) => ctx.notify(modeldive_ui::NoticeKind::Error, e),
+        for (k, x) in changed {
+            if let Some(bb) = self.design.blocks.get_mut(self.sel) {
+                if k == "repeat" {
+                    bb.repeat = (x.max(1.0)) as usize;
+                } else {
+                    bb.set(&k, x);
+                }
             }
+            self.report = dz::evaluate(&self.design, &self.reg);
         }
     }
 
@@ -1507,6 +1263,7 @@ impl DesignView {
         // Right: Inline Goal Recommender (works directly in Simple & Advanced!) + Rationale cards.
         let rp = ui.panel(right, &tr("Goal-Based Architecture Recommender"));
         let mut do_rec = false;
+        let mut edit = None;
         ui.scroll(id("design-guide-rec"), rp, |ui, a| {
             let mut y = a.y;
             let aw = (a.w - 6.0).max(160.0);
@@ -1567,8 +1324,21 @@ impl DesignView {
                     y += rh + 8.0;
                 }
             }
+            // The design as it is now stands in the room that is left.
+            let left = rp.bottom() - y - 6.0;
+            if left >= 170.0 {
+                let b = Rect::new(a.x, y + 4.0, aw, left);
+                // A press on a block goes to it.
+                edit = design_draw::network(ui, id("guide-network"), b, &self.nodes(&t), &shape_words(&self.design.input), usize::MAX);
+                y += left;
+            }
             y + 10.0 - a.y
         });
+        if let Some(i) = edit {
+            self.sel = i;
+            self.bufs.retain(|k, _| k == "input");
+            self.tab = 0;
+        }
         if do_rec {
             self.act(ctx, "recommend", &Json::object());
         }
@@ -1677,6 +1447,16 @@ impl DesignView {
         if let Some(why) = failed {
             ui.paragraph(p, &why, 13.0, Font::Medium, t.critical);
             return;
+        }
+        if self.data_result.is_none() && p.h >= 200.0 {
+            // What the three buttons do to the text, one after another.
+            let b = p.pad(10.0, 48.0, 10.0, 10.0);
+            let high = b.h.min(300.0);
+            let b = Rect::new(b.x, b.y + (b.h - high) * 0.35, b.w, high);
+            let names = [tr("Dataset"), tr("Quality Audit"), tr("Clean & Deduplicate"), tr("Train BPE Tokeniser"), tr("Train this design")];
+            let list: Vec<super::build_parts::Step> = names.into_iter().enumerate().map(|(k, name)| super::build_parts::Step { at: (k as f32 * 10.0, if k == 1 { 0.0 } else { 10.0 }), name, color: t.palette[[2, 3, 1, 4, 0][k]] }).collect();
+            let time = super::build_parts::clock(ui);
+            super::build_parts::steps(ui, b, &list, &[(0, 1), (0, 2), (2, 3), (3, 4)], time, None);
         }
         if let Some(res) = &self.data_result {
             let word = |k: &str| match k {
@@ -1923,6 +1703,52 @@ impl DesignView {
     }
 }
 
+/// A block's setting in the reader's language where its name is an everyday word. The others are
+/// names from the code (dim, ff, kv_heads) and stay; pointing at any shows the name.
+fn setting_word(key: &str) -> String {
+    match key {
+        "actions" => tr("actions"),
+        "anchors" => tr("anchors"),
+        "bias" => tr("bias"),
+        "classes" => tr("classes"),
+        "codes" => tr("codes"),
+        "count" => tr("count"),
+        "depth" => tr("depth"),
+        "expand" => tr("expand"),
+        "experts" => tr("experts"),
+        "grid" => tr("grid"),
+        "groups" => tr("groups"),
+        "heads" => tr("heads"),
+        "hidden" => tr("hidden"),
+        "items" => tr("items"),
+        "joints" => tr("joints"),
+        "layers" => tr("layers"),
+        "masks" => tr("masks"),
+        "merge" => tr("merge"),
+        "mode" => tr("mode"),
+        "order" => tr("order"),
+        "outputs" => tr("outputs"),
+        "parents" => tr("parents"),
+        "patch" => tr("patch"),
+        "queries" => tr("queries"),
+        "repeat" => tr("repeat"),
+        "segments" => tr("segments"),
+        "shared" => tr("shared"),
+        "state" => tr("state"),
+        "states" => tr("states"),
+        "steps" => tr("steps"),
+        "stride" => tr("stride"),
+        "symbols" => tr("symbols"),
+        "tied" => tr("tied"),
+        "trees" => tr("trees"),
+        "units" => tr("units"),
+        "users" => tr("users"),
+        "width" => tr("width"),
+        "window" => tr("window"),
+        _ => key.to_string(),
+    }
+}
+
 /// The page's one accent: every tab uses it, so colour is left to say something in the results.
 fn design_tab_color(_tab: usize, dark: bool) -> Color {
     if dark {
@@ -2054,60 +1880,6 @@ fn starter_kind_color(kind: u8, dark: bool) -> Color {
     }
 }
 
-fn draw_starter_icon(c: &mut Canvas, r: Rect, kind: u8, col: Color) {
-    let cx = r.x + r.w * 0.5;
-    let cy = r.y + r.h * 0.5;
-    let k = (r.w.min(r.h) / 15.0).max(0.75);
-    match kind {
-        0 => {
-            // Transformer stack bars.
-            for (i, dy) in [-3.4f32, 0.0, 3.4].iter().enumerate() {
-                c.fill_round_rect(Rect::new(cx - 5.0 * k, cy + dy * k - 1.0 * k, 10.0 * k, 2.0 * k), 0.9, col.with_alpha(0.65 + i as f32 * 0.17));
-            }
-        }
-        1 => {
-            // MoE branching router.
-            c.fill_circle(cx - 4.4 * k, cy, 1.8 * k, col);
-            c.line(cx - 2.8 * k, cy, cx + 3.4 * k, cy - 3.6 * k, 1.2, col);
-            c.line(cx - 2.8 * k, cy, cx + 3.4 * k, cy + 3.6 * k, 1.2, col.with_alpha(0.6));
-            c.fill_circle(cx + 4.0 * k, cy - 3.6 * k, 1.7 * k, col);
-            c.fill_circle(cx + 4.0 * k, cy + 3.6 * k, 1.7 * k, col.with_alpha(0.6));
-        }
-        2 => {
-            // SSM continuous state wave.
-            let mut pts = [(0.0f32, 0.0f32); 7];
-            for (i, pt) in pts.iter_mut().enumerate() {
-                let u = i as f32 / 6.0;
-                *pt = (cx - 5.2 * k + u * 10.4 * k, cy - (u * std::f32::consts::TAU).sin() * 3.4 * k);
-            }
-            c.polyline(&pts, 1.4, col);
-        }
-        _ => {
-            // ViT 2x2 image patch grid.
-            let s = 3.8 * k;
-            let g = 1.4 * k;
-            let x0 = cx - s - g * 0.5;
-            let y0 = cy - s - g * 0.5;
-            c.fill_round_rect(Rect::new(x0, y0, s, s), 1.0, col);
-            c.fill_round_rect(Rect::new(x0 + s + g, y0, s, s), 1.0, col.with_alpha(0.6));
-            c.fill_round_rect(Rect::new(x0, y0 + s + g, s, s), 1.0, col.with_alpha(0.75));
-            c.fill_round_rect(Rect::new(x0 + s + g, y0 + s + g, s, s), 1.0, col.with_alpha(0.9));
-        }
-    }
-}
-
-fn draw_scale_bars(c: &mut Canvas, r: Rect, sz: usize, col: Color) {
-    let cx = r.x + r.w * 0.5;
-    let base = r.bottom() - 2.0;
-    let bw = 2.2;
-    let gap = 1.4;
-    let x0 = cx - (bw * 4.0 + gap * 3.0) * 0.5;
-    for (i, &bh) in [3.2f32, 5.4, 7.6, 10.0].iter().enumerate() {
-        let on = i <= sz;
-        c.fill_round_rect(Rect::new(x0 + i as f32 * (bw + gap), base - bh, bw, bh), 0.9, col.with_alpha(if on { 0.95 } else { 0.25 }));
-    }
-}
-
 fn layer_block_color(bid: &str, dark: bool) -> Color {
     if bid.contains("embed") || bid.contains("patch") {
         if dark { Color::hex(0x60a5fa) } else { Color::hex(0x2563eb) }
@@ -2123,106 +1895,6 @@ fn layer_block_color(bid: &str, dark: bool) -> Color {
         if dark { Color::hex(0x818cf8) } else { Color::hex(0x4f46e5) }
     } else {
         if dark { Color::hex(0xa78bfa) } else { Color::hex(0x7c3aed) }
-    }
-}
-
-fn draw_layer_block_icon(c: &mut Canvas, r: Rect, bid: &str, col: Color, selected: bool, dark: bool) {
-    let bg_a = if selected { if dark { 0.28 } else { 0.16 } } else if dark { 0.16 } else { 0.10 };
-    c.fill_round_rect(r, 7.5, col.with_alpha(bg_a));
-    c.stroke_round_rect(r, 7.5, 1.0, col.with_alpha(if selected { 0.50 } else { 0.24 }));
-    let cx = r.x + r.w * 0.5;
-    let cy = r.y + r.h * 0.5;
-    let k = (r.w.min(r.h) / 26.0).max(0.7);
-    if bid.contains("embed") || bid.contains("patch") {
-        // Lookup vector grid.
-        c.fill_round_rect(Rect::new(cx - 5.4 * k, cy - 3.6 * k, 4.6 * k, 2.8 * k), 1.0, col);
-        c.fill_round_rect(Rect::new(cx + 0.8 * k, cy - 3.6 * k, 4.6 * k, 2.8 * k), 1.0, col.with_alpha(0.6));
-        c.fill_round_rect(Rect::new(cx - 5.4 * k, cy + 0.8 * k, 10.8 * k, 2.8 * k), 1.0, col.with_alpha(0.8));
-    } else if bid.contains("norm") {
-        // Bell / centered scaling line.
-        c.line(cx - 5.4 * k, cy + 3.8 * k, cx + 5.4 * k, cy + 3.8 * k, 1.0, col.with_alpha(0.45));
-        c.polyline(&[(cx - 5.0 * k, cy + 3.2 * k), (cx - 2.0 * k, cy + 1.8 * k), (cx, cy - 4.2 * k), (cx + 2.0 * k, cy + 1.8 * k), (cx + 5.0 * k, cy + 3.2 * k)], 1.4, col);
-    } else if bid.contains("head") || bid.contains("classifier") || bid.contains("out") {
-        // Output softmax bars.
-        let bw = 2.4 * k;
-        let gap = 1.5 * k;
-        let x0 = cx - (bw * 3.0 + gap * 2.0) * 0.5;
-        let base = cy + 5.0 * k;
-        for (i, &bh) in [4.2f32, 9.8, 6.2].iter().enumerate() {
-            c.fill_round_rect(Rect::new(x0 + i as f32 * (bw + gap), base - bh * k, bw, bh * k), 1.0, col.with_alpha(0.55 + (i % 2) as f32 * 0.45));
-        }
-    } else if bid.contains("mamba") || bid.contains("rwkv") || bid.contains("lstm") || bid.contains("gru") {
-        // State wave.
-        let mut pts = [(0.0f32, 0.0f32); 7];
-        for (i, pt) in pts.iter_mut().enumerate() {
-            let u = i as f32 / 6.0;
-            *pt = (cx - 5.2 * k + u * 10.4 * k, cy - (u * std::f32::consts::TAU).sin() * 3.6 * k);
-        }
-        c.polyline(&pts, 1.4, col);
-    } else {
-        // Transformer attention arcs + nodes.
-        let yb = cy + 3.6 * k;
-        let xs = [cx - 4.6 * k, cx, cx + 4.6 * k];
-        c.polyline(&[(xs[0], yb), (cx - 2.2 * k, cy - 2.0 * k), (xs[1], yb)], 1.2, col.with_alpha(0.75));
-        c.polyline(&[(xs[0], yb), (cx, cy - 4.6 * k), (xs[2], yb)], 1.35, col);
-        for &nx in &xs {
-            c.fill_circle(nx, yb, 1.8 * k, col);
-        }
-    }
-}
-
-fn draw_kpi_icon(c: &mut Canvas, r: Rect, kind: u8, col: Color) {
-    let cx = r.x + r.w * 0.5;
-    let cy = r.y + r.h * 0.5;
-    let k = (r.w.min(r.h) / 16.0).max(0.7);
-    match kind {
-        0 => {
-            // Parameters: 3x3 weight dots.
-            for dx in [-3.4f32, 0.0, 3.4] {
-                for dy in [-3.4f32, 0.0, 3.4] {
-                    c.fill_circle(cx + dx * k, cy + dy * k, 1.2 * k, col);
-                }
-            }
-        }
-        1 => {
-            // Memory: stacked RAM bars.
-            c.stroke_round_rect(Rect::new(cx - 5.0 * k, cy - 4.4 * k, 10.0 * k, 3.6 * k), 1.2, 1.2, col);
-            c.stroke_round_rect(Rect::new(cx - 5.0 * k, cy + 0.8 * k, 10.0 * k, 3.6 * k), 1.2, 1.2, col.with_alpha(0.75));
-        }
-        2 => {
-            // FLOPs: lightning bolt.
-            c.polyline(&[(cx + 1.0 * k, cy - 5.4 * k), (cx - 3.2 * k, cy + 0.4 * k), (cx + 0.6 * k, cy + 0.4 * k), (cx - 1.2 * k, cy + 5.4 * k)], 1.5, col);
-        }
-        _ => {
-            // Readiness checkmark circle.
-            c.stroke_circle(cx, cy, 5.2 * k, 1.25, col);
-            c.polyline(&[(cx - 2.4 * k, cy + 0.2 * k), (cx - 0.5 * k, cy + 2.2 * k), (cx + 2.8 * k, cy - 2.0 * k)], 1.4, col);
-        }
-    }
-}
-
-fn draw_device_icon(c: &mut Canvas, r: Rect, name: &str, col: Color) {
-    let cx = r.x + r.w * 0.5;
-    let cy = r.y + r.h * 0.5;
-    let low = name.to_lowercase();
-    if low.contains("cpu") {
-        // CPU chip square + pins.
-        c.stroke_round_rect(Rect::new(cx - 3.8, cy - 3.8, 7.6, 7.6), 1.4, 1.15, col);
-        c.fill_round_rect(Rect::new(cx - 1.6, cy - 1.6, 3.2, 3.2), 0.7, col.with_alpha(0.75));
-        c.line(cx - 5.6, cy - 1.6, cx - 3.8, cy - 1.6, 1.0, col);
-        c.line(cx - 5.6, cy + 1.6, cx - 3.8, cy + 1.6, 1.0, col);
-        c.line(cx + 3.8, cy - 1.6, cx + 5.6, cy - 1.6, 1.0, col);
-        c.line(cx + 3.8, cy + 1.6, cx + 5.6, cy + 1.6, 1.0, col);
-    } else if low.contains("apple") || low.contains("m2") || low.contains("m3") {
-        // Apple Silicon unified memory diamond.
-        c.polyline(&[(cx, cy - 5.2), (cx + 5.2, cy), (cx, cy + 5.2), (cx - 5.2, cy), (cx, cy - 5.2)], 1.25, col);
-        c.fill_circle(cx, cy, 1.8, col);
-    } else {
-        // Discrete NVIDIA / datacenter GPU card.
-        c.stroke_round_rect(Rect::new(cx - 5.6, cy - 3.8, 11.2, 7.6), 1.6, 1.2, col);
-        c.stroke_circle(cx - 1.8, cy, 2.0, 1.0, col);
-        c.line(cx + 2.2, cy - 1.8, cx + 3.8, cy - 1.8, 1.1, col);
-        c.line(cx + 2.2, cy + 1.8, cx + 3.8, cy + 1.8, 1.1, col);
     }
 }
 

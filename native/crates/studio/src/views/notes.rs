@@ -490,6 +490,9 @@ impl View for Notes {
         if self.list.is_empty() {
             ui.label(Rect::new(area.x, area.y + 8.0, area.w, 22.0), &tr("No notes yet."), 14.0, Font::Bold, th.ink2);
             ui.paragraph(Rect::new(area.x, area.y + 34.0, area.w.min(480.0), 48.0), &tr("Select a thing in any view, then add a note on it here, or ask the assistant to note it."), 12.5, Font::Regular, th.muted);
+            let pinned = tg.get(self.target).map(|(t, k, a)| notes::target_label(t, k, a, true));
+            let color = if self.kind == 1 { color_of(notes::COLORS[self.color]) } else if self.kind == 2 { th.critical } else { th.series };
+            pinned_note(ui, area.pad(0.0, 92.0, 0.0, 8.0), pinned.as_deref(), &self.text, color);
             return;
         }
         let list = self.list.clone();
@@ -524,6 +527,54 @@ impl View for Notes {
         if let Some(n) = go {
             show(ctx, &n);
         }
+    }
+}
+
+/// Where a note would hang: the model as slabs, and the note being written pinned to one of them.
+fn pinned_note(ui: &mut Ui, r: Rect, target: Option<&str>, text: &str, color: Color) {
+    use super::build_parts::{clock, link, slab};
+    if r.h < 120.0 || r.w < 220.0 {
+        return;
+    }
+    let t = ui.theme.clone();
+    let time = clock(ui);
+    let n = 6;
+    let w = (r.w * 0.36).min(210.0);
+    let step = (r.h / n as f32).min(74.0);
+    let top = r.y + (r.h - step * n as f32) / 2.0;
+    let stack = ui.at(r, 14.0, w, top, step * n as f32);
+    for k in 0..n {
+        let on = k == 2;
+        let b = Rect::new(stack.x, top + k as f32 * step + step * 0.34, w - 26.0, step * 0.46);
+        slab(ui.canvas, b, 20.0, if on { color } else { t.series }, t.surface, if on { 0.85 } else { 0.22 });
+    }
+    // The note sways a little on its pin.
+    let sway = (time * 1.3).sin() * 2.0;
+    let nw = r.w - w - 74.0;
+    let nh = (step * 2.2).clamp(84.0, 150.0);
+    let card = ui.at(r, w + 60.0, nw, top + step * 1.4 + sway, nh);
+    let from = if ui.state.rtl { stack.x - 2.0 } else { stack.right() };
+    let to = if ui.state.rtl { card.right() } else { card.x };
+    link(ui.canvas, super::build_parts::curve((from, top + step * 2.5), (to, card.y + 26.0)), time, color.with_alpha(0.6), color, 1);
+    ui.canvas.fill_round_rect(card, 12.0, t.surface.mix(color, if t.dark { 0.24 } else { 0.10 }));
+    ui.canvas.stroke_round_rect(card, 12.0, 1.6, color);
+    ui.canvas.fill_circle(to, card.y + 26.0, 6.0, color);
+    if let Some(s) = target {
+        ui.label(ui.at(card, 18.0, card.w - 30.0, card.y + 15.0, 22.0), s, 14.0, Font::Bold, t.ink);
+    }
+    let inner = ui.at(card, 18.0, card.w - 30.0, card.y + 44.0, card.h - 52.0);
+    if text.trim().is_empty() {
+        // Nothing written yet: lines where the words will stand.
+        for (k, u) in [0.92f32, 0.74, 0.5].iter().enumerate() {
+            let y = inner.y + 4.0 + k as f32 * 16.0;
+            if y + 6.0 < card.bottom() {
+                ui.canvas.fill_round_rect(ui.at(inner, 0.0, inner.w * u, y, 6.0), 3.0, color.with_alpha(0.28));
+            }
+        }
+    } else {
+        ui.canvas.push_clip(inner);
+        ui.paragraph(inner, text, 13.0, Font::Regular, t.ink);
+        ui.canvas.pop_clip();
     }
 }
 

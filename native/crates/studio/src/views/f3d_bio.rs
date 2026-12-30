@@ -16,7 +16,7 @@ use std::sync::Arc;
 use modeldive_core::{obj, Json};
 use modeldive_engine::model::{softmax_vec, Controls, FeedForward, Model, Record, Trace};
 use modeldive_ui::canvas::Rect;
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::{id, Font, Ui};
 
 use super::f3d::{mix, model_name, rgb, scene_spec, short, Stage};
 use super::{ActionSpec, View};
@@ -536,7 +536,7 @@ impl View for BioView {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.pump();
         let t = ui.theme;
-        let body = super::header(ui, r, &tr("Neuron biographies"), &tr("Pick a layer (and a neuron, or leave it empty for the layer's most active one). The corpus runs through the model; the neuron's exact activation is measured at every token. In 3-D: the layer's neurons as a disc, the chosen one in the middle, its strongest contexts above it, the words it pushes up and down, and its distribution."));
+        let body = crate::components::waiting::header(ui, r, &tr("Neuron biographies"), &tr("Pick a layer (and a neuron, or leave it empty for the layer's most active one). The corpus runs through the model; the neuron's exact activation is measured at every token. In 3-D: the layer's neurons as a disc, the chosen one in the middle, its strongest contexts above it, the words it pushes up and down, and its distribution."));
         let Some(engine) = super::need_engine(ui, ctx, body) else { return };
         if std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1") && self.bio.is_none() && self.stream.is_none() && self.error.is_none() {
             self.start_next = true;
@@ -562,7 +562,7 @@ impl View for BioView {
         crate::components::act::text_area(ui, "write", id("bio-corpus"), ui.at(side, 0.0, side.w, y, ch), &mut self.corpus, &tr("Texts, one per line"));
         y += ch + 8.0;
         let asked = std::mem::take(&mut self.start_next);
-        if (crate::components::act::button_enabled(ui, "write", ui.at(side, 0.0, side.w, y, 30.0), &tr("Write the biography"), ButtonKind::Primary, !running) || asked) && !running {
+        if (crate::components::act::button_enabled(ui, "write", ui.at(side, 0.0, side.w, y, 30.0), &tr("Write the biography"), crate::components::waiting::beside(self.error.is_none() && self.bio.is_none()), !running) || asked) && !running {
             self.start(engine.clone(), model_name(ctx));
         }
         y += 40.0;
@@ -597,8 +597,12 @@ impl View for BioView {
         if let Some(e) = &self.error {
             return super::error(ui, main, e);
         }
-        if self.bio.is_none() && self.peaks_live.is_empty() && !running {
-            return super::empty(ui, main, &tr("No biography yet"), &tr("Press Write the biography."));
+        if self.bio.is_none() && self.peaks_live.is_empty() {
+            if running {
+                return crate::components::waiting::working(ui, main, crate::components::waiting::Ghost::Neuron, 0, &tr("Reading the corpus…"), -1.0);
+            }
+            self.start_next |= crate::components::waiting::stage(ui, main, crate::components::waiting::Ghost::Neuron, 0, &tr(self.hint()), "write", &tr("Write the biography"));
+            return;
         }
         let key = format!("{}:{}:{}:{}", layer, self.texts_done, self.bio.as_ref().map_or(usize::MAX, |b| b.neuron), t.dark);
         if (self.bio.is_some() || !self.peaks_live.is_empty()) && key != self.stage.s3.key {

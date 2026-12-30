@@ -365,7 +365,7 @@ impl View for Mri {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.pump();
         let t = ui.theme;
-        let body = super::header(ui, r, &tr("Model MRI"), &tr("The weights as scan slices: one slice per block, one panel per matrix (shaped like it), showing where the weight is heavy (log of mean |w| per cell against the matrix median). The beads on the left are the blocks, sized by weight norm and redder with more outlier weights. Drag to orbit, F or the button to fly through, click a panel for its numbers."));
+        let body = crate::components::waiting::header(ui, r, &tr("Model MRI"), &tr("The weights as scan slices: one slice per block, one panel per matrix (shaped like it), showing where the weight is heavy (log of mean |w| per cell against the matrix median). The beads on the left are the blocks, sized by weight norm and redder with more outlier weights. Drag to orbit, F or the button to fly through, click a panel for its numbers."));
         let Some(engine) = super::need_engine(ui, ctx, body) else { return };
         let auto = std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1");
         if auto && self.slices.is_empty() && self.stream.is_none() && self.error.is_none() {
@@ -388,7 +388,7 @@ impl View for Mri {
                 !self.slices.is_empty() && !self.stage.flying()
             };
             let br = ui.at(body, x, w, y, 30.0);
-            pressed[i] = crate::components::act::button_enabled(ui, action, br, l, if i == 0 { ButtonKind::Primary } else { ButtonKind::Normal }, enabled);
+            pressed[i] = crate::components::act::button_enabled(ui, action, br, l, if i == 0 { crate::components::waiting::beside(self.error.is_none() && self.slices.is_empty()) } else { ButtonKind::Normal }, enabled);
             if i == 2 && !video_supported && ui.hover(br) {
                 ui.tooltip(br, tr("Video recording requires macOS"));
             }
@@ -433,8 +433,12 @@ impl View for Mri {
             return super::error(ui, ui.at(body, 0.0, body.w, y, 80.0), e);
         }
         let stage = Rect::new(body.x, y, body.w, (body.bottom() - y).max(120.0));
-        if self.slices.is_empty() && !running {
-            return super::empty(ui, stage, &tr("Nothing scanned yet"), &tr("Press Scan the weights."));
+        if self.slices.is_empty() {
+            if running {
+                return crate::components::waiting::working(ui, stage, crate::components::waiting::Ghost::Scan, engine.model.layers(), &tr("Reading the weights"), -1.0);
+            }
+            self.start_next |= crate::components::waiting::stage(ui, stage, crate::components::waiting::Ghost::Scan, engine.model.layers(), &tr(self.hint()), "scan", &tr("Scan the weights"));
+            return;
         }
         let key = format!("{}:{}", self.slices.len(), t.dark);
         if !self.slices.is_empty() && key != self.stage.s3.key {

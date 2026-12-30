@@ -385,11 +385,16 @@ impl CodeLab {
             let head = |ui: &mut Ui, y: &mut f32, s: &str, side: &str| {
                 *y += 8.0;
                 let r = ui.at(a, 10.0, w - 18.0, *y, 20.0);
-                let sw = ui.text_width(side, 11.5, Font::Regular) + 6.0;
+                let sw = side.split_once('/').and_then(|(_, n)| n.parse::<f32>().ok()).unwrap_or(0.0) * 10.0 + 6.0;
                 ui.label(ui.at(r, 0.0, r.w - sw, r.y, 20.0), s, 11.5, Font::Bold, t.muted);
-                if !side.is_empty() {
-                    let c = ui.at(r, r.w - sw, sw, r.y, 20.0);
-                    ui.label_center(c, side, 11.5, Font::Regular, t.muted);
+                // How many are solved: a dot for each.
+                if let Some((k, n)) = side.split_once('/').and_then(|(a, b)| Some((a.parse::<usize>().ok()?, b.parse::<usize>().ok()?))) {
+                    let whole = ui.at(r, r.w - n as f32 * 10.0, n as f32 * 10.0, r.y, 20.0);
+                    for i in 0..n {
+                        let c = ui.at(whole, i as f32 * 10.0, 10.0, r.y, 20.0);
+                        ui.canvas.fill_circle(c.x + 5.0, c.y + 10.0, 3.2, if i < k { t.good } else { t.muted.with_alpha(0.35) });
+                    }
+                    ui.tooltip(whole, side.to_string());
                 }
                 *y += 23.0;
             };
@@ -558,6 +563,66 @@ impl CodeLab {
         }
     }
 
+    /// Before a run: the program's own lines drawn small, read one after another; a line that
+    /// prints sends its words down to the screen under them.
+    fn waiting(&self, ui: &mut Ui, r: Rect) {
+        let t = ui.theme.clone();
+        let time = super::build_parts::clock(ui);
+        let lines: Vec<&str> = self.text.lines().collect();
+        let lines: Vec<&str> = lines.iter().copied().filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#')).take(14).collect();
+        if r.h < 150.0 || r.w < 120.0 || lines.is_empty() {
+            return;
+        }
+        let rtl = std::mem::replace(&mut ui.state.rtl, false);
+        let code = Rect::new(r.x, r.y, r.w, r.h * 0.6);
+        let step = (code.h / lines.len() as f32).min(56.0);
+        let screen_h = r.h - step * lines.len() as f32 - 36.0;
+        let screen = Rect::new(r.x, code.y + step * lines.len() as f32 + 34.0, r.w, screen_h);
+        let longest = lines.iter().map(|l| l.chars().count()).max().unwrap_or(1).max(24) as f32;
+        let each = (r.w - 34.0) / longest;
+        let turn = (time * 1.5) as usize % lines.len();
+        let part = (time * 1.5).fract();
+        ui.canvas.fill_round_rect(screen, 10.0, t.inset);
+        ui.canvas.stroke_round_rect(screen, 10.0, 1.2, t.border);
+        let mut printed = 0;
+        let prints = lines.iter().filter(|l| l.contains("print(")).count().max(1);
+        let out_step = ((screen_h - 20.0) / prints as f32).min(30.0);
+        for (i, l) in lines.iter().enumerate() {
+            let y = code.y + i as f32 * step;
+            let says = l.contains("print(");
+            let c = if says { t.palette[1] } else { t.series };
+            let indent = (l.chars().count() - l.trim_start().chars().count()) as f32;
+            if i == turn {
+                ui.canvas.fill_round_rect(Rect::new(r.x, y + 1.0, r.w, step - 2.0), 6.0, c.with_alpha(0.12));
+                ui.canvas.fill_triangle([(r.x + 6.0, y + step / 2.0 - 5.0), (r.x + 6.0, y + step / 2.0 + 5.0), (r.x + 14.0, y + step / 2.0)], c);
+            }
+            // Every word of the line is a bar as long as it is.
+            let mut x = r.x + 24.0 + indent * each;
+            for (k, w) in l.split_whitespace().enumerate() {
+                let len = w.chars().count() as f32 * each;
+                let thick = (step * 0.36).clamp(4.0, 10.0);
+                ui.canvas.fill_round_rect(Rect::new(x, y + (step - thick) / 2.0, len.max(3.0), thick), thick / 2.0, c.with_alpha(if i == turn { 0.95 } else if k == 0 { 0.5 } else { 0.28 }));
+                x += len + each;
+            }
+            if says {
+                let len = ((l.trim().chars().count() as f32 - 7.0).max(3.0) * each * 0.7).min(screen.w - 30.0);
+                let to = (screen.x + 14.0, screen.y + 14.0 + printed as f32 * out_step);
+                if i <= turn {
+                    let grown = if i == turn { ((part - 0.55) / 0.45).clamp(0.0, 1.0) } else { 1.0 };
+                    let thick = (out_step * 0.45).clamp(3.0, 9.0);
+                    ui.canvas.fill_round_rect(Rect::new(to.0, to.1, len * grown, thick), thick / 2.0, t.palette[1].with_alpha(0.8));
+                }
+                if i == turn && part < 0.55 {
+                    let u = modeldive_ui::motion::ease(modeldive_ui::motion::Ease::InOutQuad, part / 0.55);
+                    let from = (r.x + 24.0 + indent * each, y + step / 2.0);
+                    ui.canvas.fill_circle(from.0 + (to.0 - from.0) * u, from.1 + (to.1 - from.1) * u, 5.0, t.palette[1]);
+                }
+                printed += 1;
+            }
+        }
+        ui.state.rtl = rtl;
+    }
+
     fn results(&mut self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
         ui.canvas.fill_round_rect(r, 12.0, t.surface);
@@ -592,7 +657,8 @@ impl CodeLab {
         }
         let Some(o) = self.out.clone() else {
             let s = tr("Press Run. What the program prints comes here.");
-            ui.paragraph(body, &s, 13.0, Font::Regular, t.muted);
+            let h = ui.paragraph(body, &s, 13.0, Font::Regular, t.muted);
+            self.waiting(ui, body.pad(0.0, h + 14.0, 0.0, 0.0));
             return;
         };
         if self.side == Side::Steps {

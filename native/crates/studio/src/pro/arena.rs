@@ -172,6 +172,22 @@ fn percentile(v: &mut [f64], q: f64) -> f64 {
     v[lo] + (v[hi] - v[lo]) * (x - lo as f64)
 }
 
+/// Whether the votes say how far apart the models are (Ford 1957): from every model there is a
+/// chain of wins (a tie counts both ways) to every other. Without it the likeliest distance is
+/// endless, and resampling the votes cannot show how unsure it is.
+fn settled(wins: &[f64], m: usize) -> bool {
+    let reaches = |beat: &dyn Fn(usize, usize) -> bool| {
+        let (mut seen, mut todo) = (vec![false; m], vec![0]);
+        while let Some(i) = todo.pop() {
+            if !std::mem::replace(&mut seen[i], true) {
+                todo.extend((0..m).filter(|&j| beat(i, j)));
+            }
+        }
+        seen.into_iter().all(|x| x)
+    };
+    m > 0 && reaches(&|i, j| wins[i * m + j] > 0.0) && reaches(&|i, j| wins[j * m + i] > 0.0)
+}
+
 /// The leaderboard: per model Elo and Bradley–Terry with bootstrap 95 % intervals, games, wins,
 /// and the win-rate matrix.
 pub fn ratings(votes: &[Vote], resamples: usize) -> Json {
@@ -212,13 +228,14 @@ pub fn ratings(votes: &[Vote], resamples: usize) -> Json {
         wins[a * m + b] += wa;
         wins[b * m + a] += wb;
     }
+    let settled = settled(&wins, m);
     let mut board: Vec<Json> = (0..m)
         .map(|k| {
             let g: f64 = (0..m).map(|j| games[k * m + j]).sum();
             let w: f64 = (0..m).map(|j| wins[k * m + j]).sum();
             let (lo, hi) = if resamples > 0 { (percentile(&mut boot_bt[k], 0.025), percentile(&mut boot_bt[k], 0.975)) } else { (bt[k], bt[k]) };
             let (elo_lo, elo_hi) = if resamples > 0 { (percentile(&mut boot_elo[k], 0.025), percentile(&mut boot_elo[k], 0.975)) } else { (e[k], e[k]) };
-            obj! { "model" => models[k].clone(), "bt" => bt[k], "bt_lo" => lo, "bt_hi" => hi, "elo" => e[k], "elo_lo" => elo_lo, "elo_hi" => elo_hi, "games" => g, "wins" => w, "win_rate" => if g > 0.0 { w / g } else { 0.0 } }
+            obj! { "model" => models[k].clone(), "bt" => bt[k], "bt_lo" => if settled { Json::from(lo) } else { Json::Null }, "bt_hi" => if settled { Json::from(hi) } else { Json::Null }, "elo" => e[k], "elo_lo" => elo_lo, "elo_hi" => elo_hi, "games" => g, "wins" => w, "win_rate" => if g > 0.0 { w / g } else { 0.0 } }
         })
         .collect();
     board.sort_by(|a, b| b.get("bt").and_then(Json::as_f64).unwrap_or(0.0).total_cmp(&a.get("bt").and_then(Json::as_f64).unwrap_or(0.0)));
@@ -226,7 +243,7 @@ pub fn ratings(votes: &[Vote], resamples: usize) -> Json {
     let idx: Vec<usize> = order.iter().filter_map(|n| models.iter().position(|m| m == n)).collect();
     let matrix: Vec<Json> = idx.iter().map(|&i| Json::Array(idx.iter().map(|&j| if games[i * m + j] > 0.0 { Json::from(wins[i * m + j] / games[i * m + j]) } else { Json::Null }).collect())).collect();
     let ties = votes.iter().filter(|v| v.winner == "tie" || v.winner == "bad").count();
-    obj! { "votes" => votes.len(), "ties" => ties, "resamples" => resamples, "board" => Json::Array(board), "order" => order, "win_rate" => Json::Array(matrix) }
+    obj! { "votes" => votes.len(), "ties" => ties, "resamples" => resamples, "settled" => settled, "board" => Json::Array(board), "order" => order, "win_rate" => Json::Array(matrix) }
 }
 
 /// The pair to show next: the two models with the fewest games between them, sides shuffled.
@@ -323,6 +340,19 @@ mod tests {
             let (lo, x, hi) = (b.get("bt_lo").and_then(Json::as_f64).unwrap(), b.get("bt").and_then(Json::as_f64).unwrap(), b.get("bt_hi").and_then(Json::as_f64).unwrap());
             assert!(lo <= x + 1.0 && x <= hi + 1.0, "{lo} {x} {hi}");
         }
+        assert_eq!(j.get("settled").and_then(Json::as_bool), Some(true));
         assert!(next_pair(&["x".into(), "y".into(), "z".into()], &votes, 3).is_some_and(|(i, j)| i != j));
+    }
+
+    #[test]
+    fn a_model_that_never_lost_has_no_interval() {
+        let one_sided = ratings(&[v("x", "y", "a"), v("x", "y", "a")], 50);
+        assert_eq!(one_sided.get("settled").and_then(Json::as_bool), Some(false));
+        assert!(one_sided.get("board").and_then(Json::as_array).unwrap().iter().all(|b| b.get("bt_lo").is_some_and(Json::is_null)));
+        // A circle of wins, or a tie, is enough.
+        let circle = [v("x", "y", "a"), v("y", "z", "a"), v("z", "x", "a")];
+        assert_eq!(ratings(&circle, 0).get("settled").and_then(Json::as_bool), Some(true));
+        assert_eq!(ratings(&circle[..2], 0).get("settled").and_then(Json::as_bool), Some(false));
+        assert_eq!(ratings(&[v("x", "y", "tie")], 0).get("settled").and_then(Json::as_bool), Some(true));
     }
 }

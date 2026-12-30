@@ -13,7 +13,7 @@ use modeldive_ui::{id, ButtonKind, Font, NoticeKind, Ui};
 use super::super::creative5::depth_parts::{self as parts, short, Trial};
 use super::super::{ActionSpec, Section, View};
 use crate::catalog::spec::{object, t as ty};
-use crate::components::act;
+use crate::components::{act, stagecraft};
 use crate::jobs::{Job, Stream};
 use crate::lang::{mark, tr, tr_dyn, trf};
 use crate::util;
@@ -439,16 +439,18 @@ impl View for Franken {
         ui.scroll(id("franken-page"), body, |ui, page| {
             let page = ui.at(page, 0.0, page.w - 10.0, page.y, page.h);
             let wide = page.w >= 640.0;
-            let tower_w = if wide { 230.0f32.min(page.w * 0.3) } else { page.w };
-            let left_w = if wide { page.w - tower_w - 16.0 } else { page.w };
+            // The recipe on the leading side, the stacking itself over the whole height beside it.
+            let left_w = if wide { (page.w * 0.44).floor() } else { page.w };
             let left = ui.at(page, 0.0, left_w, page.y, page.h);
             let mut y = page.y + self.slices_ui(ui, ctx, left);
             y += self.verdict_ui(ui, left, y);
-            let tower_h = (self.layers() as f32 * 20.0 + 60.0).clamp(160.0, 460.0);
-            let tower = if wide { ui.at(page, page.w - tower_w, tower_w, page.y, tower_h) } else { Rect::new(page.x, y, page.w, tower_h.min(260.0)) };
+            let tower = if wide { ui.at(page, left_w + 16.0, page.w - left_w - 16.0, page.y, (body.h - 12.0).max(320.0)) } else { Rect::new(page.x, y, page.w, 340.0) };
             self.tower(ui, tower);
-            y = if wide { y.max(tower.bottom()) } else { tower.bottom() } + 12.0;
-            y += self.trials_ui(ui, ctx, Rect::new(page.x, y, page.w, 100.0));
+            if !wide {
+                y = tower.bottom() + 12.0;
+            }
+            y += self.trials_ui(ui, ctx, Rect::new(left.x, y, left.w, 100.0));
+            let y = y.max(tower.bottom() - 6.0);
             y + 10.0 - page.y
         });
     }
@@ -542,24 +544,94 @@ impl Franken {
         y - top
     }
 
-    /// The new model's layers, the first at the bottom, coloured by slice and filled as written.
+    /// The stacking: the layers of each source on one side, the new model on the other, and a
+    /// band from every layer taken to where it goes. The first layer is the lowest.
     fn tower(&self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
-        let panel = ui.panel(r, &trf("New model: {} layers", &[&self.layers()]));
+        stagecraft::ground(ui, r);
         let running = self.stream.is_some();
-        let h = (panel.h / self.layers().max(1) as f32).min(22.0);
+        let slices = self.slices();
+        let total = self.layers().max(1);
+        // The sources, each once, in the order they are first used.
+        let mut from: Vec<(PathBuf, usize)> = Vec::new();
+        for row in &self.rows {
+            let path = PathBuf::from(row.path.trim());
+            if row.layers > 0 && !from.iter().any(|f| f.0 == path) {
+                from.push((path, row.layers));
+            }
+        }
+        let (top, foot) = (r.y + 48.0, r.bottom() - 16.0);
+        let thick = (r.w * 0.27).min(230.0);
+        let (lx, rx) = (18.0, r.w - 18.0 - thick);
+        let names: Vec<String> = from.iter().map(|f| modeldive_core::source::display_name(&f.0)).collect();
+        let all: usize = from.iter().map(|f| f.1).sum::<usize>().max(1);
+        let gap = 14.0 * from.len().saturating_sub(1) as f32;
+        // One height for a layer on both sides, so that a deeper model is a higher stack.
+        let h = ((foot - top - gap) / all as f32).min((foot - top) / total as f32).min(110.0);
+        // A low stack stands in the middle of the room.
+        let high = (all as f32 * h + gap).max(total as f32 * h);
+        let foot = foot - (foot - top - high).max(0.0) / 2.0;
+        let slab = |ui: &mut Ui, x: f32, y: f32, c: modeldive_ui::Color| {
+            let b = ui.at(r, x, thick, y + h * 0.06, h * 0.88);
+            ui.canvas.fill_round_rect(b, (h * 0.18).min(6.0), c);
+            b
+        };
+        let over = (foot - high - 34.0).max(r.y + 14.0);
+        let head = |ui: &mut Ui, x: f32, s: &str| {
+            let b = ui.at(r, x - 6.0, thick + 12.0, over, 20.0);
+            ui.label_center(b, s, 13.0, Font::Bold, t.ink);
+            ui.tooltip(b, s.to_string());
+        };
+        head(ui, lx, &names.join(" + "));
+        head(ui, rx, &trf("New model: {} layers", &[&self.layers()]));
+        // Where a source's layer lies.
+        let mut base = Vec::new();
+        let mut y = foot;
+        for (_, n) in &from {
+            base.push(y);
+            y -= *n as f32 * h + 14.0;
+        }
+        let used = |f: usize, l: usize| slices.iter().position(|s| s.model == from[f].0 && (s.start..s.end).contains(&l));
+        for (f, (_, n)) in from.iter().enumerate() {
+            for l in 0..*n {
+                let on = used(f, l);
+                let c = on.map_or(t.track, |s| t.palette[s % 8].mix(t.surface, 0.35));
+                let b = slab(ui, lx, base[f] - (l + 1) as f32 * h, c);
+                if h >= 15.0 {
+                    ui.label_center(b, &trf("layer {}", &[&l]), 11.0f32.min(h * 0.6), Font::Medium, if on.is_some() { t.ink } else { t.muted });
+                }
+                ui.tooltip(b, format!("{} · {}", names[f], trf("layer {}", &[&l])));
+            }
+        }
+        let grown = parts::grow(ui, id("franken-grow"), id(&format!("{:?}", slices.iter().map(|s| (s.start, s.end)).collect::<Vec<_>>())), 0.9);
         let mut k = 0;
-        for (si, s) in self.slices().iter().enumerate() {
+        for (si, s) in slices.iter().enumerate() {
+            let c = t.palette[si % 8];
+            let f = from.iter().position(|f| f.0 == s.model);
             let name = modeldive_core::source::display_name(&s.model);
             for l in s.start..s.end {
-                let c = t.palette[si % 8];
                 let done = self.result.is_some() || self.written.contains(&k) || !running;
-                let b = Rect::new(panel.x, panel.bottom() - (k + 1) as f32 * h + h * 0.06, panel.w, h * 0.88);
-                ui.canvas.fill_round_rect(b, (h * 0.15).min(3.0), if done { c } else { t.track.mix(c, 0.35) });
-                if h >= 15.0 {
-                    ui.label(b.pad(7.0, 0.0, 7.0, 0.0), &trf("{}: layer {} of {}", &[&k, &l, &name]), 10.5, Font::Medium, t.on_accent);
-                } else if ui.hover(b) {
-                    ui.tooltip(b, trf("{}: layer {} of {}", &[&k, &l, &name]));
+                let come = (grown * total as f32 - k as f32).clamp(0.0, 1.0);
+                let to = foot - (k + 1) as f32 * h;
+                if let Some(f) = f {
+                    let a = base[f] - (l + 1) as f32 * h;
+                    let (x0, x1) = (lx + thick + 2.0, rx - 2.0);
+                    let pts: Vec<(f32, f32)> = (0..=(18.0 * come) as usize).map(|q| { let u = q as f32 / 18.0; let v = u * u * (3.0 - 2.0 * u); (ui.at(r, x0 + (x1 - x0) * u, 0.0, 0.0, 0.0).x, a + (to - a) * v + h / 2.0) }).collect();
+                    ui.canvas.polyline(&pts, (h * 0.5).clamp(1.0, 12.0), t.surface.mix(c, if done { 0.32 } else { 0.14 }));
+                    // The layer being written travels along its band.
+                    if running && !done && !ui.state.reduced_motion && pts.len() > 2 {
+                        let p = pts[((ui.input.time as f32 * 0.8 + k as f32 * 0.07).fract() * (pts.len() - 1) as f32) as usize];
+                        ui.canvas.fill_circle(p.0, p.1, (h * 0.25).clamp(2.0, 6.0), c);
+                    }
+                }
+                if come > 0.0 {
+                    let b = slab(ui, rx, to, if done { c.with_alpha(come) } else { t.track.mix(c, 0.35) });
+                    let what = trf("{}: layer {} of {}", &[&k, &l, &name]);
+                    if h >= 15.0 {
+                        let fits = ui.text_width(&what, 11.0, Font::Medium) < thick - 8.0;
+                        ui.label_center(b, &if fits { what.clone() } else { trf("layer {}", &[&l]) }, 11.0f32.min(h * 0.6), Font::Medium, t.on_accent);
+                    }
+                    ui.tooltip(b, what);
                 }
                 k += 1;
             }

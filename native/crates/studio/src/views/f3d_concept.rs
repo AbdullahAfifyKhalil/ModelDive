@@ -16,7 +16,7 @@ use std::sync::Arc;
 use modeldive_core::{obj, Json};
 use modeldive_engine::model::{Controls, Record, Trace};
 use modeldive_ui::canvas::Rect;
-use modeldive_ui::{id, ButtonKind, Font, Ui};
+use modeldive_ui::{id, Font, Ui};
 
 use super::f3d::{mix, model_name, rgb, scene_spec, short, Stage};
 use super::{ActionSpec, View};
@@ -586,7 +586,7 @@ impl View for Concept {
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         self.pump();
         let t = ui.theme;
-        let body = super::header(ui, r, &tr("Concept search"), &tr("Write texts with a concept and texts without it. The model reads both; on every layer the difference of their mean residual streams is the concept's direction. The tower shows each text's position along it, layer by layer; the slider adds the direction (or takes it away) after the clearest layer and the test prompt is written again."));
+        let body = crate::components::waiting::header(ui, r, &tr("Concept search"), &tr("Write texts with a concept and texts without it. The model reads both; on every layer the difference of their mean residual streams is the concept's direction. The tower shows each text's position along it, layer by layer; the slider adds the direction (or takes it away) after the clearest layer and the test prompt is written again."));
         let Some(engine) = super::need_engine(ui, ctx, body) else { return };
         if std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1") && self.floors.is_empty() && self.search.is_none() && self.error.is_none() {
             self.start_next = true;
@@ -606,7 +606,7 @@ impl View for Concept {
         crate::components::act::text_field(ui, "search", id("concept-test"), ui.at(side, 0.0, side.w, y, 30.0), &mut self.test, &tr("Test prompt"));
         y += 38.0;
         let asked = std::mem::take(&mut self.start_next);
-        if (crate::components::act::button_enabled(ui, "search", ui.at(side, 0.0, side.w, y, 30.0), &tr("Search the concept"), ButtonKind::Primary, !searching) || asked) && !searching {
+        if (crate::components::act::button_enabled(ui, "search", ui.at(side, 0.0, side.w, y, 30.0), &tr("Search the concept"), crate::components::waiting::beside(self.error.is_none() && self.floors.is_empty()), !searching) || asked) && !searching {
             self.start(engine.clone(), model_name(ctx));
         }
         y += 40.0;
@@ -660,9 +660,10 @@ impl View for Concept {
         }
         if self.floors.is_empty() {
             if searching {
-                return super::working(ui, main, &trf("Reading text {} of {}", &[&self.texts_done, &(lines(&self.pos).len() + lines(&self.neg).len())]), -1.0);
+                return crate::components::waiting::working(ui, main, crate::components::waiting::Ghost::Apart, engine.model.layers(), &trf("Reading text {} of {}", &[&self.texts_done, &(lines(&self.pos).len() + lines(&self.neg).len())]), -1.0);
             }
-            return super::empty(ui, main, &tr("No concept searched yet"), &tr("Press Search the concept."));
+            self.start_next |= crate::components::waiting::stage(ui, main, crate::components::waiting::Ghost::Apart, engine.model.layers(), &tr(self.hint()), "search", &tr("Search the concept"));
+            return;
         }
         let key = format!("{}:{:?}:{:.2}:{}", self.floors.len(), self.chosen(), self.strength, t.dark);
         if key != self.stage.s3.key {

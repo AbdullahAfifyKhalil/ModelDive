@@ -16,6 +16,7 @@ use super::super::{ActionSpec, View};
 use super::depth_parts::{self as parts, short};
 use crate::catalog::spec::{array_of, object, t as ty};
 use crate::components::act;
+use crate::components::stagecraft;
 use crate::components::table::{Column, Table, Value};
 use crate::lang::{mark, tr, tr_dyn, trf};
 use crate::util::{self, short_path};
@@ -470,12 +471,10 @@ impl View for Watch {
                 super::super::error(ui, Rect::new(page.x, y, page.w, 60.0), e);
                 y += 70.0;
             }
-            if self.watcher.is_none() {
-                super::super::empty(ui, Rect::new(page.x, y, page.w, 110.0), &tr("No runs yet"), &tr("Start watching; the action runs once now and after every change."));
-                return y + 120.0 - page.y;
-            }
-            let state = if now.running { tr("running") } else if now.waiting { tr("waiting for quiet") } else if now.on { tr("watching") } else { tr("stopped") };
-            y += parts::numbers(ui, Rect::new(page.x, y, page.w, 60.0), &[(tr("Status"), state), (tr("Files watched"), now.seen.to_string()), (tr("Checks"), now.checks.to_string()), (tr("Runs"), now.runs.len().to_string())]);
+            let left = body.bottom() - y;
+            let h = if now.runs.is_empty() { (left - 6.0).max(250.0) } else { (left * 0.5).clamp(230.0, 420.0) };
+            self.round(ui, Rect::new(page.x, y, page.w, h), &now);
+            y += h + 14.0;
             if !now.runs.is_empty() {
                 y += self.following(ui, Rect::new(page.x, y, page.w, 60.0), &now.runs);
                 y += self.runs(ui, ctx, Rect::new(page.x, y, page.w, 200.0), &now.runs);
@@ -486,6 +485,125 @@ impl View for Watch {
 }
 
 impl Watch {
+    /// What happens, as it happens: the file, the change that is noticed, the action and its
+    /// result, with every run a bead under them.
+    fn round(&mut self, ui: &mut Ui, stage: Rect, now: &Now) {
+        let t = ui.theme.clone();
+        stagecraft::ground(ui, stage);
+        let started = self.watcher.is_some();
+        let state = if now.running { tr("running") } else if now.waiting { tr("waiting for quiet") } else if now.on { tr("watching") } else if started { tr("stopped") } else { tr("No runs yet") };
+        let mut said = vec![(state, now.on.then_some(t.good), String::new())];
+        if started {
+            said.extend([(tr("Files watched"), now.seen.to_string()), (tr("Checks"), now.checks.to_string()), (tr("Runs"), now.runs.len().to_string())].map(|(n, v)| (format!("{n} {v}"), None, String::new())));
+        }
+        stagecraft::chips(ui, stage, 12.0, &said);
+        let last = now.runs.first();
+        let say = last.map_or_else(|| tr("Start watching; the action runs once now and after every change."), |x| {
+            // Its first line in plain words: some results are written with marks of their own.
+            let line = x.summary.lines().map(|l| l.trim_matches(|c: char| "#*_ ".contains(c))).find(|l| !l.is_empty()).unwrap_or_default();
+            parts::own(ui, line)
+        });
+        let mut foot = stagecraft::caption(ui, stage, &stagecraft::one_sentence(&say), &say, 12.0).y - 12.0;
+        // The beads, the newest at the end.
+        if !now.runs.is_empty() {
+            let shown = now.runs.len().min(((stage.w - 60.0) / 26.0) as usize);
+            let x0 = (stage.w - shown as f32 * 26.0) / 2.0;
+            let y = foot - 12.0;
+            ui.canvas.fill_rect(ui.at(stage, x0, shown as f32 * 26.0, y - 1.0, 2.0), t.track);
+            for k in 0..shown {
+                let i = shown - 1 - k;
+                let x = &now.runs[i];
+                let b = ui.at(stage, x0 + k as f32 * 26.0, 26.0, y - 13.0, 26.0);
+                let c = if x.ok { t.good } else { t.critical };
+                ui.canvas.fill_circle(b.x + 13.0, y, 8.0, c);
+                if i == self.pick {
+                    ui.canvas.stroke_circle(b.x + 13.0, y, 11.0, 2.0, t.ink);
+                }
+                if ui.hover(b) {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                    ui.tooltip(b, format!("{}\n{}", x.when, x.summary));
+                }
+                if ui.clicked(b) {
+                    self.pick = i;
+                }
+            }
+            foot -= 34.0;
+        }
+        let top = stage.y + 46.0;
+        let action = self.catalog_cache.iter().find(|(n, _)| *n == self.view).and_then(|(_, a)| a.iter().find(|a| a.0 == self.action)).map(|a| tr_dyn(a.1)).unwrap_or_default();
+        let names = [util::ltr(std::path::Path::new(self.path.trim()).file_name().map_or_else(|| short_path(self.path.trim()).to_string(), |n| n.to_string_lossy().into_owned())), tr("watching"), action, tr("Result")];
+        let slot = stage.w / 4.0;
+        let rad = ((foot - top - 34.0) / 2.0).min(slot * 0.36).clamp(18.0, 110.0);
+        let cy = top + (foot - top - 30.0) / 2.0;
+        let mid = |ui: &Ui, k: usize| ui.at(stage, slot * (k as f32 + 0.5), 0.0, 0.0, 0.0).x;
+        let clock = ui.input.time as f32;
+        let moving = now.on && !ui.state.reduced_motion;
+        // How far a change has come: to the eye while it waits, through the action while it runs.
+        let reach = if now.running { 3 } else if now.waiting { 2 } else if last.is_some() && now.on { 1 } else { 0 };
+        for k in 0..3 {
+            let (a, b) = (mid(ui, k), mid(ui, k + 1));
+            let way = if b > a { 1.0 } else { -1.0 };
+            let (a, b) = (a + way * (rad + 8.0), b - way * (rad + 8.0));
+            ui.canvas.line(a, cy, b, cy, 3.0, t.track);
+            ui.canvas.fill_triangle([(b, cy), (b - way * 9.0, cy - 6.0), (b - way * 9.0, cy + 6.0)], t.track);
+            if moving && k < reach.max(1) {
+                for q in 0..3 {
+                    let u = (clock * 0.7 + q as f32 / 3.0).fract();
+                    ui.canvas.fill_circle(a + (b - a) * u, cy, 4.0, t.series_strong.with_alpha(1.0 - (2.0 * u - 1.0).abs()));
+                }
+            }
+        }
+        for (k, name) in names.iter().enumerate() {
+            let cx = mid(ui, k);
+            let lit = match k { 0 | 1 => now.on, 2 => now.running, _ => last.is_some() };
+            let c = if !lit { t.muted } else if k == 3 { if last.is_some_and(|x| x.ok) { t.good } else { t.critical } } else { t.series_strong };
+            ui.canvas.fill_circle(cx, cy, rad, t.surface.mix(c, if t.dark { 0.22 } else { 0.12 }));
+            ui.canvas.stroke_circle(cx, cy, rad, 2.0, c.with_alpha(0.55));
+            let q = rad * 0.5;
+            let w = (rad * 0.06).max(2.0);
+            match k {
+                // A sheet with a folded corner.
+                0 => {
+                    let p = [(cx - q * 0.7, cy - q), (cx + q * 0.25, cy - q), (cx + q * 0.7, cy - q * 0.55), (cx + q * 0.7, cy + q), (cx - q * 0.7, cy + q), (cx - q * 0.7, cy - q)];
+                    ui.canvas.polyline(&p, w, c);
+                    for d in [-0.2, 0.15, 0.5] {
+                        ui.canvas.line(cx - q * 0.4, cy + q * d, cx + q * 0.4, cy + q * d, w * 0.8, c);
+                    }
+                }
+                // An eye that looks along.
+                1 => {
+                    for up in [-1.0f32, 1.0] {
+                        let lid: Vec<(f32, f32)> = (0..=16).map(|i| { let u = i as f32 / 16.0; (cx - q * 1.15 + u * q * 2.3, cy + up * (u * std::f32::consts::PI).sin() * q * 0.68) }).collect();
+                        ui.canvas.polyline(&lid, w, c);
+                    }
+                    let look = if moving { (clock * 1.3).sin() * q * 0.35 } else { 0.0 };
+                    ui.canvas.fill_circle(cx + look, cy, q * 0.34, c);
+                }
+                // A wheel that turns while the action runs.
+                2 => {
+                    let turn = if now.running && moving { clock * 2.0 } else { 0.0 };
+                    for i in 0..8 {
+                        let a = turn + i as f32 * std::f32::consts::FRAC_PI_4;
+                        ui.canvas.line(cx + a.cos() * q * 0.6, cy + a.sin() * q * 0.6, cx + a.cos() * q, cy + a.sin() * q, w * 2.4, c);
+                    }
+                    ui.canvas.stroke_circle(cx, cy, q * 0.62, w * 1.6, c);
+                }
+                _ => {
+                    if last.is_some_and(|x| !x.ok) {
+                        ui.canvas.line(cx - q * 0.6, cy - q * 0.6, cx + q * 0.6, cy + q * 0.6, w * 1.6, c);
+                        ui.canvas.line(cx - q * 0.6, cy + q * 0.6, cx + q * 0.6, cy - q * 0.6, w * 1.6, c);
+                    } else {
+                        ui.canvas.line(cx - q * 0.7, cy, cx - q * 0.15, cy + q * 0.55, w * 1.6, c);
+                        ui.canvas.line(cx - q * 0.15, cy + q * 0.55, cx + q * 0.8, cy - q * 0.55, w * 1.6, c);
+                    }
+                }
+            }
+            let words = Rect::new(cx - slot / 2.0 + 6.0, cy + rad + 10.0, slot - 12.0, 18.0);
+            ui.label_center(words, name, 12.5, Font::Medium, if lit { t.ink } else { t.ink2 });
+            ui.tooltip(words, if k == 0 { self.path.clone() } else { name.clone() });
+        }
+    }
+
     fn inputs(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, now: &Now) -> f32 {
         let t = ui.theme.clone();
         let mut y = r.y;

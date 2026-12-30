@@ -21024,3 +21024,227 @@ Word length k	ความยาวคำ k
 {} takes at most {} letters of A, C, G and T	{} รับตัวอักษร A, C, G และ T ได้ไม่เกิน {} ตัว
 Show this page flat	แสดงหน้านี้แบบแบน
 Show this page in space	แสดงหน้านี้แบบสามมิติ
+1×1 reduce, 3×3, 1×1 expand, with a skip: ResNet-50 and deeper.	ลดด้วย 1×1 ตามด้วย 3×3 แล้วขยายด้วย 1×1 พร้อมการเชื่อมข้าม: ใช้ใน ResNet-50 และรุ่นที่ลึกกว่า
+2×2 transposed conv to double the size, concatenate the skip from the down step, then two 3×3 convs.	ทรานสโพสคอนโวลูชัน 2×2 เพื่อเพิ่มขนาดเป็นสองเท่า ต่อรวมกับการเชื่อมข้ามจากขั้นลง แล้วทำคอนโวลูชัน 3×3 สองครั้ง
+3-D Gaussian splats	เกาส์เซียนสแปลต 3D
+7×7 depthwise conv, LayerNorm, an inverted MLP (×4) and layer scale: a CNN with transformer habits.	คอนโวลูชันแบบ depthwise 7×7, LayerNorm, MLP แบบกลับด้าน (×4) และ layer scale: CNN ที่มีนิสัยแบบทรานส์ฟอร์เมอร์
+A 1×1 conv giving class scores for every pixel (semantic segmentation, masks, depth with classes = 1).	คอนโวลูชัน 1×1 ที่ให้คะแนนแต่ละคลาสกับทุกพิกเซล (การแบ่งส่วนเชิงความหมาย มาสก์ หรือความลึกเมื่อจำนวนคลาส = 1)
+A directed graph of variables with a conditional probability table per node; parameters grow with the number of parents.	กราฟมีทิศทางของตัวแปร แต่ละโหนดมีตารางความน่าจะเป็นแบบมีเงื่อนไข จำนวนพารามิเตอร์เพิ่มตามจำนวนโหนดแม่
+A distribution over functions given by a kernel; inducing points make it scale. Predicts a mean and a variance.	การแจกแจงบนฟังก์ชันที่กำหนดด้วยเคอร์เนล จุดเหนี่ยวนำช่วยให้ใช้กับข้อมูลขนาดใหญ่ได้ ทำนายทั้งค่าเฉลี่ยและความแปรปรวน
+A learned vector per position added to each token. Fixes the longest context at training time.	เวกเตอร์ที่เรียนรู้ได้หนึ่งตัวต่อตำแหน่ง บวกเข้ากับแต่ละโทเค็น บริบทที่ยาวที่สุดถูกกำหนดตายตัวตอนฝึก
+A lighter gated recurrent cell (update and reset gates).	เซลล์วนซ้ำแบบมีเกตที่เบากว่า (เกตอัปเดตและเกตรีเซ็ต)
+A linear map feeding neurons whose potential leaks and fires spikes over steps; trained through a surrogate gradient.	การแปลงเชิงเส้นส่งค่าเข้าเซลล์ประสาทที่ศักย์รั่วไหลและยิงสไปก์ไปหลายขั้น ฝึกผ่านเกรเดียนต์ตัวแทน
+A linear-attention recurrence (time mixing) and a gated channel mix: trains in parallel like a transformer, runs like an RNN. Count follows RWKV-4; v5-v7 add small LoRA mixers.	การวนซ้ำแบบแอตเทนชันเชิงเส้น (ผสมตามเวลา) และการผสมช่องแบบมีเกต: ฝึกแบบขนานได้เหมือนทรานส์ฟอร์เมอร์ แต่รันเหมือน RNN จำนวนพารามิเตอร์คิดตาม RWKV-4 ส่วน v5-v7 เพิ่มตัวผสม LoRA ขนาดเล็ก
+A policy head (action logits or means) and a value head on separate MLPs, as in Stable-Baselines3.	เฮดนโยบาย (logits หรือค่าเฉลี่ยของการกระทำ) และเฮดมูลค่าบน MLP แยกกัน เหมือนใน Stable-Baselines3
+A recurrent cell with input, forget and output gates: keeps memory over long sequences.	เซลล์วนซ้ำที่มีเกตอินพุต เกตลืม และเกตเอาต์พุต: เก็บความจำไว้ได้ตลอดลำดับยาวๆ
+A scene as many 3-D Gaussians (position, scale, rotation, opacity, spherical-harmonic colour), rasterised differentiably. The parameters are the scene.	ฉากที่ประกอบด้วยเกาส์เซียน 3D จำนวนมาก (ตำแหน่ง ขนาด การหมุน ความทึบ สีแบบฮาร์มอนิกทรงกลม) แรสเตอร์ไรซ์แบบหาอนุพันธ์ได้ พารามิเตอร์ก็คือตัวฉากนั่นเอง
+A second encoder trained alongside the main one (CLIP's text tower, a two-tower retriever). Counted as a transformer of its own; the main stream passes through unchanged.	ตัวเข้ารหัสตัวที่สองที่ฝึกไปพร้อมกับตัวหลัก (หอข้อความของ CLIP หรือตัวค้นคืนแบบสองหอ) นับเป็นทรานส์ฟอร์เมอร์อีกตัวต่างหาก กระแสหลักผ่านไปโดยไม่เปลี่ยนแปลง
+A small label LSTM and a joint network scoring every (frame, label) pair; streams naturally.	LSTM ขนาดเล็กสำหรับป้ายกำกับและเครือข่ายร่วมที่ให้คะแนนทุกคู่ (เฟรม, ป้ายกำกับ) รองรับการสตรีมได้โดยธรรมชาติ
+A small network turns a task code z into the weights of a linear layer; the hypernetwork's parameters are what is trained.	เครือข่ายขนาดเล็กแปลงรหัสงาน z เป็นน้ำหนักของเลเยอร์เชิงเส้น สิ่งที่ฝึกคือพารามิเตอร์ของไฮเปอร์เน็ตเวิร์ก
+A smooth ReLU (x times the normal CDF): the default in BERT, GPT-2 and ViT.	ReLU แบบเรียบ (x คูณ CDF ของการแจกแจงปกติ): ค่าเริ่มต้นใน BERT, GPT-2 และ ViT
+A squashed-Gaussian policy and two Q networks (the smaller is used), with an entropy bonus.	นโยบายเกาส์เซียนแบบบีบค่าและเครือข่าย Q สองตัว (ใช้ค่าที่น้อยกว่า) พร้อมโบนัสเอนโทรปี
+A transformer block over latent patches whose norms are modulated by the timestep/class (six shift/scale/gate vectors).	บล็อกทรานส์ฟอร์เมอร์บนแพตช์เลเทนต์ ซึ่งการนอร์มัลไลซ์ถูกปรับตามขั้นเวลา/คลาส (เวกเตอร์เลื่อน/ขนาด/เกต หกตัว)
+A two-way transformer between prompt tokens and image tokens, then upsampling and per-mask MLPs. Count is approximate.	ทรานส์ฟอร์เมอร์สองทางระหว่างโทเค็นพรอมต์กับโทเค็นภาพ ตามด้วยการอัปแซมเปิลและ MLP ของแต่ละมาสก์ จำนวนพารามิเตอร์เป็นค่าประมาณ
+A user tower and an item tower embed each side; the score is their dot product, so items can be pre-computed and searched.	หอผู้ใช้และหอรายการสร้างเอ็มเบดดิงของแต่ละฝั่ง คะแนนคือผลคูณจุดของทั้งสอง จึงคำนวณรายการไว้ล่วงหน้าและค้นหาได้
+Absolute positions (learned)	ตำแหน่งสัมบูรณ์ (เรียนรู้ได้)
+Actor-critic heads (PPO / A2C)	เฮด actor-critic (PPO / A2C)
+Average pool 2-D	พูลลิงค่าเฉลี่ย 2D
+Averages each channel over the whole picture: one number per channel for the classifier.	เฉลี่ยแต่ละช่องทั้งภาพ: ได้ตัวเลขหนึ่งตัวต่อช่องสำหรับตัวจำแนก
+Averages each k×k window.	เฉลี่ยแต่ละหน้าต่าง k×k
+BatchNorm 2-D	BatchNorm 2D
+Bayesian network (discrete)	เครือข่ายเบย์ (ไม่ต่อเนื่อง)
+Bidirectional self-attention then an MLP (BERT, ViT, Whisper encoder). Same options as the decoder layer, without the causal mask and the cache.	เซลฟ์แอตเทนชันสองทิศทางแล้วตามด้วย MLP (BERT, ViT, ตัวเข้ารหัสของ Whisper) ตัวเลือกเหมือนเลเยอร์ถอดรหัส แต่ไม่มีมาสก์เชิงเหตุผลและแคช
+CTC head	เฮด CTC
+Causal self-attention then an MLP, each with a norm and a residual. kv_heads = heads (or 0) is MHA, 1 is MQA, in between GQA; window > 0 is sliding-window attention; glu = 1 is SwiGLU; experts > 1 is a mixture of experts with top_k routing; diff = 1 is differential attention; flash = 1 keeps no attention matrix for the backward pass.	เซลฟ์แอตเทนชันเชิงเหตุผลแล้วตามด้วย MLP แต่ละส่วนมีการนอร์มัลไลซ์และการเชื่อมต่อ residual ค่า kv_heads = heads (หรือ 0) คือ MHA, 1 คือ MQA, ระหว่างนั้นคือ GQA; window > 0 คือแอตเทนชันแบบหน้าต่างเลื่อน; glu = 1 คือ SwiGLU; experts > 1 คือ mixture of experts ที่กำหนดเส้นทางด้วย top_k; diff = 1 คือแอตเทนชันแบบผลต่าง; flash = 1 ไม่เก็บเมทริกซ์แอตเทนชันไว้สำหรับการส่งย้อนกลับ
+Causal self-attention, attention to an encoder's output (mem positions), then an MLP: the decoder of T5, BART, Whisper.	เซลฟ์แอตเทนชันเชิงเหตุผล แอตเทนชันไปยังเอาต์พุตของตัวเข้ารหัส (mem ตำแหน่ง) แล้วตามด้วย MLP: ตัวถอดรหัสของ T5, BART, Whisper
+Classical	แบบดั้งเดิม
+Concatenates a node with the mean of its (sampled) neighbours; scales to huge graphs.	ต่อรวมโหนดกับค่าเฉลี่ยของเพื่อนบ้าน (ที่สุ่มมา) ใช้กับกราฟขนาดมหึมาได้
+Conv 1-D	คอนโวลูชัน 1D
+Conv 2-D	คอนโวลูชัน 2D
+ConvNeXt block	บล็อก ConvNeXt
+Counts of word sequences with smoothing/back-off. Parameters are the stored n-grams (kept).	จำนวนครั้งของลำดับคำ พร้อมการทำให้เรียบ/ถอยลำดับ พารามิเตอร์คือ n-gram ที่เก็บไว้ (kept)
+Cuts a series into overlapping patches and embeds each as a token for a transformer.	ตัดอนุกรมเป็นแพตช์ที่ซ้อนเหลื่อมกัน แล้วทำเอ็มเบดดิงแต่ละแพตช์เป็นโทเค็นสำหรับทรานส์ฟอร์เมอร์
+Cuts the picture into patch×patch squares and projects each to a vector; adds a class token and learned positions.	ตัดภาพเป็นสี่เหลี่ยมขนาด patch×patch แล้วฉายแต่ละชิ้นเป็นเวกเตอร์ เพิ่มโทเค็นคลาสและตำแหน่งที่เรียนรู้ได้
+DETR decoder (object queries)	ตัวถอดรหัส DETR (คิวรีวัตถุ)
+Decision-transformer embedding	เอ็มเบดดิงของ Decision Transformer
+Decoder layer with cross-attention	เลเยอร์ถอดรหัสพร้อมครอสแอตเทนชัน
+Deep trees on bootstrap samples and random feature subsets, averaged. Counted at full depth (pruned forests are smaller).	ต้นไม้ลึกบนตัวอย่างบูตสแตรปและชุดย่อยฟีเจอร์แบบสุ่ม แล้วนำมาเฉลี่ย นับที่ความลึกเต็ม (ป่าที่ตัดแต่งแล้วจะเล็กกว่า)
+Dense	เชื่อมต่อเต็ม
+DiT block (adaLN-Zero)	บล็อก DiT (adaLN-Zero)
+Differentiable logic layer (neuro-symbolic)	เลเยอร์ตรรกะที่หาอนุพันธ์ได้ (นิวโรซิมโบลิก)
+Diffusion UNet residual block	บล็อก residual ของ UNet ดิฟฟิวชัน
+Diffusion timestep embedding	เอ็มเบดดิงขั้นเวลาดิฟฟิวชัน
+Dilated residual convs at several dilations, summed: the vocoder's way of hearing long and short patterns.	คอนโวลูชัน residual แบบขยายช่วงหลายระยะแล้วนำมารวมกัน: วิธีที่โวโคเดอร์ได้ยินทั้งรูปแบบยาวและสั้น
+Duration predictor (TTS)	ตัวทำนายระยะเวลา (TTS)
+E(n)-equivariant layer (EGNN)	เลเยอร์สมมูลแปร E(n) (EGNN)
+Each dot is a row and the thick line is the average. The number is the loss: the surprise at each word piece, 0 when every one was foreseen.	แต่ละจุดคือหนึ่งแถว และเส้นหนาคือค่าเฉลี่ย ตัวเลขคือค่าสูญเสีย: ความประหลาดใจที่ชิ้นคำแต่ละชิ้น เป็น 0 เมื่อคาดไว้ได้ทุกชิ้น
+Each node averages its neighbours (normalised by degree) and applies a shared linear map.	แต่ละโหนดเฉลี่ยค่าของเพื่อนบ้าน (นอร์มัลไลซ์ด้วยดีกรี) แล้วใช้การแปลงเชิงเส้นร่วมกัน
+Each unit learns which of 16 two-input logic gates to be, over a random pair of inputs; discretises to plain logic after training.	แต่ละหน่วยเรียนรู้ว่าจะเป็นเกตตรรกะสองอินพุตแบบใดใน 16 แบบ บนคู่อินพุตที่สุ่มมา หลังฝึกเสร็จจะแปลงเป็นตรรกะธรรมดา
+Energy head (scalar)	เฮดพลังงาน (สเกลาร์)
+Every edge carries a learned 1-D spline instead of a weight; nodes just sum. grid + order coefficients per edge.	ทุกเส้นเชื่อมมีสไปลน์ 1D ที่เรียนรู้ได้แทนน้ำหนัก ส่วนโหนดแค่บวก มีสัมประสิทธิ์ grid + order ตัวต่อเส้นเชื่อม
+Expand with 1×1, depthwise k×k, squeeze-excite, project back with 1×1; skip when the shape is kept.	ขยายด้วย 1×1 ทำคอนโวลูชันแบบ depthwise k×k กับ squeeze-excite แล้วฉายกลับด้วย 1×1 เชื่อมข้ามเมื่อรูปร่างคงเดิม
+Filters sliding along time (audio, sequences, TCNs).	ฟิลเตอร์ที่เลื่อนไปตามเวลา (เสียง ลำดับ TCN)
+Flatten	ทำให้แบน
+For every grid cell and anchor: a box (x, y, w, h), an objectness score and class scores.	สำหรับทุกช่องตารางและทุก anchor: กรอบ (x, y, w, h) คะแนนความเป็นวัตถุ และคะแนนของแต่ละคลาส
+GELU	GELU
+GRU	GRU
+Gaussian latent (VAE reparameterisation)	เลเทนต์เกาส์เซียน (การแปลงพารามิเตอร์ใหม่ของ VAE)
+Gaussian process (sparse, inducing points)	กระบวนการเกาส์เซียน (แบบเบาบาง จุดเหนี่ยวนำ)
+Generative	เชิงสร้าง
+Gradient-boosted trees	ต้นไม้เกรเดียนต์บูสติง
+Graph attention (GAT)	แอตเทนชันบนกราฟ (GAT)
+Graph convolution (GCN)	คอนโวลูชันบนกราฟ (GCN)
+Graph isomorphism layer (GIN)	เลเยอร์สมสัณฐานของกราฟ (GIN)
+Graph readout (mean/sum)	การอ่านค่ารวมของกราฟ (ค่าเฉลี่ย/ผลรวม)
+GraphSAGE layer	เลเยอร์ GraphSAGE
+GroupNorm	GroupNorm
+GroupNorm, SiLU, 3×3 conv, plus the timestep embedding, twice, with a skip.	GroupNorm, SiLU, คอนโวลูชัน 3×3 บวกเอ็มเบดดิงขั้นเวลา ทำสองรอบ พร้อมการเชื่อมข้าม
+HiFi-GAN multi-receptive-field block	บล็อกหลายสนามรับรู้ของ HiFi-GAN
+Hidden Markov model	แบบจำลองมาร์คอฟซ่อน
+Hidden states with transition and emission probabilities; fitted with Baum-Welch (EM), decoded with Viterbi.	สถานะซ่อนที่มีความน่าจะเป็นของการเปลี่ยนสถานะและการปล่อยค่า ปรับให้เข้ากับข้อมูลด้วย Baum-Welch (EM) ถอดรหัสด้วย Viterbi
+Hypernetwork-generated linear	เลเยอร์เชิงเส้นที่ไฮเปอร์เน็ตเวิร์กสร้าง
+KAN layer (learned splines)	เลเยอร์ KAN (สไปลน์ที่เรียนรู้ได้)
+Keeps only the final step's vector (sequence classification, forecasting from an encoder).	เก็บเฉพาะเวกเตอร์ของขั้นสุดท้าย (การจำแนกลำดับ การพยากรณ์จากตัวเข้ารหัส)
+Keeps the largest value in each k×k window: halves the picture with stride 2.	เก็บค่ามากที่สุดในแต่ละหน้าต่าง k×k: ก้าว 2 ทำให้ภาพเล็กลงครึ่งหนึ่ง
+Keypoint heat-map head	เฮดฮีตแมปของจุดสำคัญ
+L2 normalise	นอร์มัลไลซ์ L2
+LSTM	LSTM
+Language-model head	เฮดโมเดลภาษา
+Last time step	ขั้นเวลาสุดท้าย
+LayerNorm	LayerNorm
+Learned object queries attend to image features; each query predicts a class (or nothing) and a box, matched to the targets one-to-one.	คิวรีวัตถุที่เรียนรู้ได้ให้ความสนใจกับฟีเจอร์ของภาพ แต่ละคิวรีทำนายคลาส (หรือไม่มีอะไร) และกรอบ แล้วจับคู่กับเป้าหมายแบบหนึ่งต่อหนึ่ง
+Learned upsampling in time (vocoders go from frames to samples).	การอัปแซมเปิลตามเวลาที่เรียนรู้ได้ (โวโคเดอร์เปลี่ยนจากเฟรมเป็นแซมเปิลเสียง)
+Learned upsampling: each input pixel paints a k×k patch of the output.	การอัปแซมเปิลที่เรียนรู้ได้: แต่ละพิกเซลอินพุตวาดแพตช์ k×k ลงบนเอาต์พุต
+Lets every pixel attend to the others and to the text encoder's tokens (ctx width), with a GEGLU MLP.	ให้ทุกพิกเซลสนใจพิกเซลอื่นและโทเค็นของตัวเข้ารหัสข้อความ (ความกว้าง ctx) ได้ พร้อม MLP แบบ GEGLU
+Linear (dense)	เชิงเส้น (เชื่อมต่อเต็ม)
+Linear model / SVM	โมเดลเชิงเส้น / SVM
+Linear-chain CRF	CRF แบบโซ่เชิงเส้น
+Liquid time-constant cell	เซลล์ค่าคงที่เวลาแบบลิควิด
+Looks up one learned vector per token id. Tied embeddings share this table with the output head.	ค้นเวกเตอร์ที่เรียนรู้ได้หนึ่งตัวต่อ id ของโทเค็น เมื่อผูกเอ็มเบดดิงไว้ด้วยกัน ตารางนี้จะใช้ร่วมกับเฮดเอาต์พุต
+MBConv (EfficientNet / MobileNetV2)	MBConv (EfficientNet / MobileNetV2)
+Mamba (selective state space)	Mamba (ปริภูมิสถานะแบบเลือกสรร)
+Many shallow trees, each fitting the previous trees' errors. Counted as leaf values plus split features and thresholds. Trained by boosting, not gradient descent.	ต้นไม้ตื้นจำนวนมาก แต่ละต้นปรับให้เข้ากับความผิดพลาดของต้นก่อนหน้า นับจากค่าที่ใบบวกฟีเจอร์และเกณฑ์ที่ใช้แยกกิ่ง ฝึกด้วยบูสติง ไม่ใช่เกรเดียนต์เดสเซนต์
+Maps an encoded 3-D point (and view direction) to density and colour; volume rendering along rays gives pixels.	แปลงจุด 3D ที่เข้ารหัสแล้ว (และทิศทางการมอง) เป็นความหนาแน่นและสี การเรนเดอร์เชิงปริมาตรตามแนวรังสีจะได้พิกเซล
+Maps another tower's features (image patches, audio frames) into the language model's hidden size.	แปลงฟีเจอร์ของหออื่น (แพตช์ภาพ เฟรมเสียง) ให้เข้ากับขนาดซ่อนของโมเดลภาษา
+Matrix factorisation	การแยกตัวประกอบเมทริกซ์
+Matrix-memory LSTM with exponential gating, as a pre-up-projection block. Parameter count is approximate (block-diagonal projections).	LSTM ที่มีความจำแบบเมทริกซ์และเกตแบบเอ็กซ์โพเนนเชียล ในรูปบล็อกที่ฉายขยายก่อน จำนวนพารามิเตอร์เป็นค่าประมาณ (การฉายแบบทแยงเป็นบล็อก)
+Max pool 2-D	พูลลิงค่ามากสุด 2D
+Mean and standard deviation over time: one fixed-size vector per utterance.	ค่าเฉลี่ยและส่วนเบี่ยงเบนมาตรฐานตามเวลา: เวกเตอร์ขนาดคงที่หนึ่งตัวต่อคำพูดหนึ่งช่วง
+Messages use distances, and coordinates update along relative positions: rotations and translations of a molecule do not change the answer.	ข้อความที่ส่งใช้ระยะห่าง และพิกัดอัปเดตตามตำแหน่งสัมพัทธ์: การหมุนหรือเลื่อนโมเลกุลไม่ทำให้คำตอบเปลี่ยน
+Modality projector (MLP)	ตัวฉายข้ามโมดาลิตี (MLP)
+Multiplies the last dimension by a learned matrix and adds a bias: the classifier, regression or policy head.	คูณมิติสุดท้ายด้วยเมทริกซ์ที่เรียนรู้ได้แล้วบวกไบแอส: เฮดจำแนก เฮดถดถอย หรือเฮดนโยบาย
+NeRF MLP (positional encoding)	MLP ของ NeRF (การเข้ารหัสตำแหน่ง)
+Neighbours are weighted by learned attention, several heads concatenated or averaged.	ถ่วงน้ำหนักเพื่อนบ้านด้วยแอตเทนชันที่เรียนรู้ได้ โดยต่อรวมหรือเฉลี่ยหลายเฮด
+Neurons as ODEs whose time constant depends on the input; each synapse has a weight, centre, width and reversal potential.	เซลล์ประสาทในรูป ODE ที่ค่าคงที่เวลาขึ้นกับอินพุต ไซแนปส์แต่ละจุดมีน้ำหนัก จุดศูนย์กลาง ความกว้าง และศักย์กลับขั้ว
+Norm	นอร์มัลไลซ์
+Normalises each channel over the batch; keeps running statistics for inference. Needs batches of a reasonable size.	นอร์มัลไลซ์แต่ละช่องทั่วทั้งแบตช์ และเก็บสถิติสะสมไว้ใช้ตอนอนุมาน ต้องใช้แบตช์ที่มีขนาดพอสมควร
+Normalises each vector to zero mean and unit variance, then a learned scale and bias. Pre-norm (before each sub-layer) trains more stably than post-norm.	นอร์มัลไลซ์แต่ละเวกเตอร์ให้มีค่าเฉลี่ยศูนย์และความแปรปรวนหนึ่ง แล้วใช้สเกลและไบแอสที่เรียนรู้ได้ แบบ pre-norm (ก่อนเลเยอร์ย่อยแต่ละตัว) ฝึกได้เสถียรกว่า post-norm
+Normalises groups of channels per example: independent of batch size (diffusion UNets, detection).	นอร์มัลไลซ์กลุ่มของช่องในแต่ละตัวอย่าง: ไม่ขึ้นกับขนาดแบตช์ (UNet ดิฟฟิวชัน การตรวจจับวัตถุ)
+Novel	แบบใหม่
+One number per input: low for likely data. Trained with contrastive divergence / Langevin samples.	ตัวเลขหนึ่งตัวต่ออินพุต: ต่ำเมื่อข้อมูลมีความเป็นไปได้สูง ฝึกด้วย contrastive divergence / ตัวอย่างแบบ Langevin
+One vector and bias per user and per item; the rating is their dot product plus biases.	เวกเตอร์และไบแอสหนึ่งชุดต่อผู้ใช้และต่อรายการ คะแนนคือผลคูณจุดของทั้งสองบวกไบแอส
+One vector for the whole graph (graph classification, molecule properties).	เวกเตอร์หนึ่งตัวแทนทั้งกราฟ (การจำแนกกราฟ สมบัติของโมเลกุล)
+One vector for the whole sequence: the class token (mode 0) or the mean (mode 1).	เวกเตอร์หนึ่งตัวแทนทั้งลำดับ: โทเค็นคลาส (mode 0) หรือค่าเฉลี่ย (mode 1)
+One weight per feature per class: logistic regression with log loss, a linear SVM with hinge loss.	น้ำหนักหนึ่งค่าต่อฟีเจอร์ต่อคลาส: เป็นการถดถอยโลจิสติกเมื่อใช้ log loss และเป็น SVM เชิงเส้นเมื่อใช้ hinge loss
+Patch embedding (+ class token, positions)	เอ็มเบดดิงแพตช์ (+ โทเค็นคลาส ตำแหน่ง)
+Per-step scores over the alphabet plus a blank; CTC loss sums over every alignment, so no frame labels are needed (ASR, OCR).	คะแนนในแต่ละขั้นสำหรับชุดตัวอักษรบวกช่องว่างหนึ่งตัว ค่าสูญเสีย CTC รวมทุกวิธีจัดแนว จึงไม่ต้องใช้ป้ายกำกับรายเฟรม (ASR, OCR)
+Picture columns to a sequence	คอลัมน์ภาพเป็นลำดับ
+Pool tokens (mean / class token)	พูลโทเค็น (ค่าเฉลี่ย / โทเค็นคลาส)
+Predicts how many frames each phoneme lasts; the length regulator repeats them.	ทำนายว่าหน่วยเสียงแต่ละหน่วยยาวกี่เฟรม แล้วตัวปรับความยาวจะทำซ้ำตามนั้น
+Projects each position to scores over the vocabulary. tied = 1 reuses the embedding table (no new weights).	ฉายแต่ละตำแหน่งเป็นคะแนนทั่วทั้งคลังคำศัพท์ ค่า tied = 1 ใช้ตารางเอ็มเบดดิงซ้ำ (ไม่มีน้ำหนักใหม่)
+Promptable mask decoder (SAM-style)	ตัวถอดรหัสมาสก์แบบรับพรอมต์ (แบบ SAM)
+RL	การเรียนรู้แบบเสริมกำลัง
+RMSNorm	RMSNorm
+RNN-T predictor + joint	ตัวทำนาย + เครือข่ายร่วมของ RNN-T
+RWKV layer (time-mix + channel-mix)	เลเยอร์ RWKV (ผสมเวลา + ผสมช่อง)
+ReLU	ReLU
+Reads a feature map column by column: width becomes time (text recognition, spectrograms).	อ่านแผนที่คุณลักษณะทีละคอลัมน์: ความกว้างกลายเป็นเวลา (การรู้จำข้อความ สเปกโตรแกรม)
+Regularisation	เรกูลาไรเซชัน
+Repeats each pixel 2×2; usually followed by a conv.	ทำซ้ำแต่ละพิกเซลเป็น 2×2 โดยปกติตามด้วยคอนโวลูชัน
+Replaces attention with a selective state-space scan: linear in the sequence length, a fixed-size state instead of a growing cache.	แทนแอตเทนชันด้วยการสแกนปริภูมิสถานะแบบเลือกสรร: ใช้เวลาเชิงเส้นตามความยาวลำดับ และมีสถานะขนาดคงที่แทนแคชที่โตขึ้นเรื่อยๆ
+ResNet basic block	บล็อกพื้นฐาน ResNet
+ResNet bottleneck block	บล็อกคอขวด ResNet
+Reshape to a picture	ปรับรูปร่างเป็นภาพ
+Return-to-go, state and action of each step become three tokens with a timestep embedding; a causal transformer predicts the next action.	รางวัลที่เหลือรวม สถานะ และการกระทำของแต่ละขั้นกลายเป็นสามโทเค็นพร้อมเอ็มเบดดิงขั้นเวลา ทรานส์ฟอร์เมอร์เชิงเหตุผลทำนายการกระทำถัดไป
+SAC policy + twin Q	นโยบาย SAC + Q คู่
+Scales each vector by its root-mean-square: no mean, no bias. Cheaper than LayerNorm and standard in Llama-style models.	ปรับขนาดแต่ละเวกเตอร์ด้วยค่า root-mean-square ของมัน: ไม่มีค่าเฉลี่ย ไม่มีไบแอส เบากว่า LayerNorm และเป็นมาตรฐานในโมเดลแบบ Llama
+Science	วิทยาศาสตร์
+Second tower (text or image encoder)	หอที่สอง (ตัวเข้ารหัสข้อความหรือภาพ)
+Segmentation head (per-pixel classes)	เฮดแบ่งส่วนภาพ (คลาสรายพิกเซล)
+Sequence	ลำดับ
+Sequential attention picks which features each step looks at (sparse masks), giving per-row feature importance. Count is approximate (GLU feature transformers).	แอตเทนชันแบบลำดับขั้นเลือกว่าแต่ละขั้นจะดูฟีเจอร์ใด (มาสก์แบบเบาบาง) จึงบอกความสำคัญของฟีเจอร์ในแต่ละแถวได้ จำนวนพารามิเตอร์เป็นค่าประมาณ (ตัวแปลงฟีเจอร์แบบ GLU)
+Short-time Fourier transform, a mel filter bank and a log: samples → mels × frames. No weights.	การแปลงฟูเรียร์ช่วงเวลาสั้น ชุดฟิลเตอร์เมล และลอการิทึม: แซมเปิล → เมล × เฟรม ไม่มีน้ำหนัก
+SiLU / Swish	SiLU / Swish
+Sigmoid	Sigmoid
+Simple RNN (Elman)	RNN อย่างง่าย (Elman)
+Sinusoidal features of the noise level through a small MLP, added inside every residual block. The picture passes through.	ฟีเจอร์คลื่นไซน์ของระดับสัญญาณรบกวนผ่าน MLP ขนาดเล็ก แล้วบวกเข้าไปในทุกบล็อก residual ส่วนภาพผ่านไปโดยไม่เปลี่ยน
+Slides learned k×k filters over a picture. groups = channels is depthwise; dil > 1 is dilated (atrous).	เลื่อนฟิลเตอร์ k×k ที่เรียนรู้ได้ไปบนภาพ groups = จำนวนช่อง คือแบบ depthwise; dil > 1 คือแบบขยายช่วง (atrous)
+Snaps every latent vector to its nearest of K learned codes (straight-through gradient, commitment loss).	ปัดเวกเตอร์เลเทนต์ทุกตัวไปยังโค้ดที่ใกล้ที่สุดจากโค้ดที่เรียนรู้ได้ K ตัว (เกรเดียนต์แบบ straight-through, commitment loss)
+Spatial transformer (self + cross attention)	ทรานส์ฟอร์เมอร์เชิงพื้นที่ (เซลฟ์แอตเทนชัน + ครอสแอตเทนชัน)
+Spiking layer (leaky integrate-and-fire)	เลเยอร์สไปกิง (สะสมแบบรั่วแล้วยิง)
+Splits the channels into mean and log-variance and samples z = mean + std × noise; the KL term keeps it near a normal.	แบ่งช่องเป็นค่าเฉลี่ยและลอการิทึมของความแปรปรวน แล้วสุ่ม z = ค่าเฉลี่ย + ส่วนเบี่ยงเบนมาตรฐาน × สัญญาณรบกวน พจน์ KL คุมให้ใกล้การแจกแจงปกติ
+Squashes to (-1, 1): smooth derivatives for physics-informed networks and small policies.	บีบค่าให้อยู่ใน (-1, 1): อนุพันธ์เรียบ เหมาะกับเครือข่ายที่อิงกฎฟิสิกส์และนโยบายขนาดเล็ก
+Squashes to (0, 1): a probability for one yes/no output.	บีบค่าให้อยู่ใน (0, 1): ความน่าจะเป็นของเอาต์พุตใช่/ไม่ใช่หนึ่งค่า
+Statistics pooling (speaker)	พูลลิงเชิงสถิติ (ผู้พูด)
+Sums neighbours with a learned self weight then an MLP: as expressive as the Weisfeiler-Lehman test.	รวมเพื่อนบ้านกับน้ำหนักของตัวเองที่เรียนรู้ได้ แล้วผ่าน MLP: แยกแยะกราฟได้เทียบเท่าการทดสอบ Weisfeiler-Lehman
+Swap channels and time	สลับช่องกับเวลา
+Swin stage (window attention + merge)	สเตจ Swin (แอตเทนชันในหน้าต่าง + การรวม)
+TabNet decision steps	ขั้นตัดสินใจของ TabNet
+Tanh	Tanh
+Temporal conv block (dilated, causal)	บล็อกคอนโวลูชันเชิงเวลา (ขยายช่วง เชิงเหตุผล)
+Time-series patching (PatchTST)	การแบ่งแพตช์อนุกรมเวลา (PatchTST)
+Transformer decoder layer	เลเยอร์ถอดรหัสทรานส์ฟอร์เมอร์
+Transformer encoder layer	เลเยอร์เข้ารหัสทรานส์ฟอร์เมอร์
+Transformer layers attending inside shifted windows, then patch merging (4 tokens → 1, width ×2). Count leaves out the small relative-position tables.	เลเยอร์ทรานส์ฟอร์เมอร์ที่ทำแอตเทนชันภายในหน้าต่างที่เลื่อนตำแหน่ง แล้วรวมแพตช์ (4 โทเค็น → 1, ความกว้าง ×2) จำนวนพารามิเตอร์ไม่รวมตารางตำแหน่งสัมพัทธ์ขนาดเล็ก
+Transition scores between tags; training maximises the whole sequence's likelihood, decoding is Viterbi.	คะแนนการเปลี่ยนระหว่างแท็ก การฝึกทำให้ความควรจะเป็นของทั้งลำดับสูงสุด การถอดรหัสใช้ Viterbi
+Transposed conv 1-D	ทรานสโพสคอนโวลูชัน 1D
+Transposed conv 2-D	ทรานสโพสคอนโวลูชัน 2D
+Transposed convs up-sample features into one heat map per joint; the peak is the keypoint.	ทรานสโพสคอนโวลูชันอัปแซมเปิลฟีเจอร์เป็นฮีตแมปหนึ่งภาพต่อข้อต่อ ยอดสูงสุดคือจุดสำคัญ
+Turns a vector into channels × height × width (a GAN generator's first step).	เปลี่ยนเวกเตอร์เป็น ช่อง × ความสูง × ความกว้าง (ขั้นแรกของตัวสร้างใน GAN)
+Turns any shape into one long vector.	เปลี่ยนรูปร่างใดๆ เป็นเวกเตอร์ยาวตัวเดียว
+Two 3×3 convs (BatchNorm, ReLU) then a 2×2 max pool; the conv output is kept for the skip to the matching up step.	คอนโวลูชัน 3×3 สองครั้ง (BatchNorm, ReLU) แล้วพูลลิงค่ามากสุด 2×2 เอาต์พุตของคอนโวลูชันถูกเก็บไว้เชื่อมข้ามไปยังขั้นขึ้นที่คู่กัน
+Two 3×3 convs with BatchNorm and a skip connection (a 1×1 projection when the size changes). Lets very deep nets train.	คอนโวลูชัน 3×3 สองครั้งพร้อม BatchNorm และการเชื่อมข้าม (ฉายด้วย 1×1 เมื่อขนาดเปลี่ยน) ทำให้ฝึกเครือข่ายที่ลึกมากได้
+Two causal dilated convs with a skip; stacking with dilations 1, 2, 4… sees far back cheaply.	คอนโวลูชันเชิงเหตุผลแบบขยายช่วงสองครั้งพร้อมการเชื่อมข้าม เมื่อซ้อนกันด้วยระยะขยาย 1, 2, 4… จะมองย้อนไปได้ไกลด้วยต้นทุนต่ำ
+Two-tower retrieval model	โมเดลค้นคืนแบบสองหอ
+UNet down step	ขั้นลงของ UNet
+UNet up step (with skip)	ขั้นขึ้นของ UNet (พร้อมการเชื่อมข้าม)
+Unit-length vectors, so a dot product is a cosine similarity (retrieval, contrastive learning).	เวกเตอร์ที่มีความยาวหนึ่งหน่วย ผลคูณจุดจึงเป็นความคล้ายโคไซน์ (การค้นคืน การเรียนรู้แบบเปรียบต่าง)
+Upsample ×2 (nearest)	อัปแซมเปิล ×2 (ค่าใกล้สุด)
+Vector-quantised codebook	โค้ดบุ๊กแบบควอนไทซ์เวกเตอร์
+YOLO detection head	เฮดตรวจจับ YOLO
+Zeroes a random fraction p of values while training: less overfitting on small data. Usually off for large pretraining runs.	ตั้งค่าบางส่วนตามสัดส่วนสุ่ม p เป็นศูนย์ระหว่างฝึก: ลดโอเวอร์ฟิตบนข้อมูลน้อย มักปิดไว้เมื่อพรีเทรนขนาดใหญ่
+[channels, time] ↔ [time, channels], between convolutions and transformer layers.	[ช่อง, เวลา] ↔ [เวลา, ช่อง] ใช้คั่นระหว่างคอนโวลูชันกับเลเยอร์ทรานส์ฟอร์เมอร์
+actions	การกระทำ
+anchors	anchor
+classes	คลาส
+codes	โค้ด
+count	จำนวน
+depth	ความลึก
+expand	อัตราขยาย
+grid	กริด
+groups	จำนวนกลุ่ม
+h = tanh(W x + U h): the simplest recurrence; gradients vanish over long spans.	h = tanh(W x + U h): การวนซ้ำที่ง่ายที่สุด เกรเดียนต์จะหายไปเมื่อช่วงยาว
+hidden	ขนาดซ่อน
+items	รายการ
+joints	ข้อต่อ
+k centroids; each row belongs to the nearest. Fitted by alternating assignment and averaging.	เซนทรอยด์ k จุด แต่ละแถวอยู่กับจุดที่ใกล้ที่สุด ปรับโดยสลับระหว่างการจัดกลุ่มกับการหาค่าเฉลี่ย
+k-means clustering	การจัดกลุ่มแบบ k-means
+masks	มาสก์
+max(0, x). Cheap and robust; units can die (stay at zero) with a high learning rate.	max(0, x) เบาและทนทาน แต่หน่วยอาจตาย (ค้างที่ศูนย์) เมื่ออัตราการเรียนรู้สูง
+mode	โหมด
+n-gram language model	โมเดลภาษา n-gram
+order	อันดับ
+outputs	จำนวนเอาต์พุต
+parents	โหนดแม่
+queries	คิวรี
+segments	จำนวนช่วง
+shared	ใช้ร่วมกัน
+states	จำนวนสถานะ
+stride	ก้าว
+symbols	สัญลักษณ์
+tied	ผูกน้ำหนัก
+units	จำนวนหน่วย
+users	ผู้ใช้
+x times sigmoid(x): smooth, used in EfficientNet, diffusion UNets and SwiGLU.	x คูณ sigmoid(x): เรียบ ใช้ใน EfficientNet, UNet ดิฟฟิวชัน และ SwiGLU
+xLSTM (mLSTM) block	บล็อก xLSTM (mLSTM)
+Elo for now · {} votes. Bradley–Terry needs wins and losses on every side.	ใช้ Elo ไปก่อน · {} คะแนนโหวต Bradley–Terry ต้องให้ทุกฝ่ายมีทั้งแพ้และชนะ

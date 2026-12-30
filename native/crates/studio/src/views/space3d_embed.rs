@@ -728,7 +728,7 @@ impl View for EmbedSpace {
         self.model = model_name(ctx);
         self.pump();
         let t = ui.theme;
-        let body = super::header(ui, r, &tr("Embedding space"), &tr("Every token of the vocabulary placed by the first three principal axes of the embedding table and coloured by cluster. Your prompt's tokens are lit; their trails show the residual stream after every layer, ending at the predicted next token. Search a word for its nearest neighbours; drag to orbit, F to fly inside."));
+        let body = crate::components::waiting::header(ui, r, &tr("Embedding space"), &tr("Every token of the vocabulary placed by the first three principal axes of the embedding table and coloured by cluster. Your prompt's tokens are lit; their trails show the residual stream after every layer, ending at the predicted next token. Search a word for its nearest neighbours; drag to orbit, F to fly inside."));
         let Some(engine) = super::need_engine(ui, ctx, body) else { return };
         if std::env::var("MODELDIVE_AUTOSTART").is_ok_and(|v| v == "1") && self.galaxy.is_none() && self.stream.is_none() && self.error.is_none() {
             self.start_next = true;
@@ -741,7 +741,7 @@ impl View for EmbedSpace {
         let half = ((body.w - bw - fw - 36.0) / 2.0).max(100.0);
         crate::components::act::text_field(ui, "map", id("emb-prompt"), ui.at(body, 0.0, half, y, 30.0), &mut self.prompt, &tr("Prompt"));
         let asked = std::mem::take(&mut self.start_next);
-        if (crate::components::act::button_enabled(ui, "map", ui.at(body, half + 8.0, bw, y, 30.0), &map_label, ButtonKind::Primary, !running) || asked) && !running {
+        if (crate::components::act::button_enabled(ui, "map", ui.at(body, half + 8.0, bw, y, 30.0), &map_label, crate::components::waiting::beside(self.error.is_none() && self.galaxy.is_none()), !running) || asked) && !running {
             self.start(engine.clone());
         }
         crate::components::act::text_field(ui, "find", id("emb-find"), ui.at(body, half + bw + 20.0, half, y, 30.0), &mut self.query, &tr("Word"));
@@ -836,9 +836,10 @@ impl View for EmbedSpace {
         let stage = Rect::new(body.x, y, body.w, (body.bottom() - y).max(120.0));
         if self.galaxy.is_none() {
             if running {
-                return super::working(ui, stage, &tr("Fitting the principal axes on a sample"), -1.0);
+                return crate::components::waiting::working(ui, stage, crate::components::waiting::Ghost::Galaxy, 0, &tr("Fitting the principal axes on a sample"), -1.0);
             }
-            return super::empty(ui, stage, &tr("No galaxy yet"), &tr("Press Map the embedding space."));
+            self.start_next |= crate::components::waiting::stage(ui, stage, crate::components::waiting::Ghost::Galaxy, 0, &tr(self.hint()), "map", &map_label);
+            return;
         }
         // Shift-drag the steering arrow's tip: strength follows the pointer; release re-runs.
         let shift_grab = self.grab.is_some();

@@ -359,6 +359,84 @@ impl Relies {
     }
 }
 
+/// The parts in order of weight as one shape: a dot for each, as far from the line as it
+/// weighs (for it above, against it below), its doubt as a whisker and the pinned run as a dark
+/// mark; the three heaviest carry their names. Returns the part clicked.
+fn ranked(ui: &mut Ui, r: Rect, rows: &[Row]) -> Option<usize> {
+    let t = ui.theme.clone();
+    let n = rows.len();
+    if n == 0 || r.w < 60.0 || r.h < 60.0 {
+        return None;
+    }
+    crate::components::stagecraft::ground(ui, r);
+    let plot = r.pad(18.0, 34.0, 18.0, 18.0);
+    let most = rows.iter().map(|x| (x.value.abs() + x.error.abs()).max(x.pinned.map_or(0.0, f32::abs))).fold(1e-9f32, f32::max);
+    let below = rows.iter().any(|x| x.value < 0.0 || x.pinned.is_some_and(|p| p < 0.0));
+    let zero = if below { plot.y + plot.h * 0.6 } else { plot.bottom() };
+    let reach = if below { plot.h * 0.4 } else { plot.h };
+    let up = (zero - plot.y).min(reach * 1.5);
+    let step = plot.w / n as f32;
+    let rtl = ui.state.rtl;
+    let x = |i: usize| if rtl { plot.right() - step * (i as f32 + 0.5) } else { plot.x + step * (i as f32 + 0.5) };
+    let y = |v: f32| zero - v / most * if v >= 0.0 { up } else { reach };
+    ui.canvas.line(plot.x, zero, plot.right(), zero, 1.0, t.axis);
+    // The outline of the weights, so the fall from the heaviest part is one line.
+    let mut edge: Vec<(f32, f32)> = (0..n).map(|i| (x(i), y(rows[i].value))).collect();
+    edge.sort_by(|a, b| a.0.total_cmp(&b.0));
+    if n > 1 {
+        ui.canvas.fill_under(&edge, zero, t.diverge[1].with_alpha(0.1));
+        ui.canvas.polyline(&edge, 1.2, t.ink2.with_alpha(0.35));
+    }
+    let mut clicked = None;
+    for (i, row) in rows.iter().enumerate() {
+        let c = t.diverge[usize::from(row.value >= 0.0)];
+        let (px, py) = (x(i), y(row.value));
+        let col = Rect::new(px - step / 2.0, r.y, step, r.h);
+        let hover = ui.hover(col);
+        ui.canvas.line(px, zero, px, py, if hover { 2.4 } else { 1.4 }, c.with_alpha(if row.out { 0.3 } else { 0.7 }));
+        if row.error > 0.0 {
+            ui.canvas.line(px, y(row.value - row.error), px, y(row.value + row.error), 1.0, t.ink2.with_alpha(0.6));
+        }
+        let rad = (step * 0.36).clamp(2.5, 7.0) + if hover { 1.5 } else { 0.0 };
+        if row.out {
+            // A part taken out: hollow.
+            ui.canvas.fill_circle(px, py, rad, t.surface);
+            ui.canvas.stroke_circle(px, py, rad, 1.5, c);
+        } else {
+            ui.canvas.fill_circle(px, py, rad, c);
+        }
+        if let Some(p) = row.pinned {
+            ui.canvas.fill_rect(Rect::new(px - rad, y(p) - 1.0, rad * 2.0, 2.0), t.ink);
+        }
+        if hover {
+            ui.set_cursor(modeldive_ui::Cursor::Hand);
+            let mut tip = format!("{}  {}", row.name, row.text);
+            if !row.detail.is_empty() {
+                tip.push_str(&format!("\n{}", row.detail));
+            }
+            if row.error > 0.0 {
+                tip.push_str(&format!("\n± {}", util::num(f64::from(row.error))));
+            }
+            ui.tip_here(tip);
+        }
+        if ui.clicked(col) | ui.a11y_control(modeldive_ui::a11y::Role::Button, col, &row.name, row.out) {
+            clicked = Some(i);
+        }
+    }
+    // The three heaviest carry their names, each on its own line.
+    for (k, row) in rows.iter().enumerate().take(3.min(n)) {
+        let text = format!("{}  {}", row.name, row.text);
+        let w = ui.text_width(&text, 11.5, Font::Bold) + 16.0;
+        let tag = Rect::new((x(k) + if rtl { -w - 10.0 } else { 10.0 }).clamp(r.x + 6.0, r.right() - w - 6.0), r.y + 8.0 + k as f32 * 24.0, w, 20.0);
+        let c = t.diverge[usize::from(row.value >= 0.0)];
+        ui.canvas.line(x(k), y(row.value), if rtl { tag.right() } else { tag.x }, tag.y + 10.0, 1.0, c.with_alpha(0.6));
+        ui.canvas.fill_round_rect(tag, 10.0, t.surface.mix(c, 0.18));
+        ui.canvas.stroke_round_rect(tag, 10.0, 1.0, c.with_alpha(0.6));
+        ui.label_center(tag, &text, 11.5, Font::Bold, t.ink);
+    }
+    clicked
+}
+
 impl View for Relies {
     fn name(&self) -> &'static str {
         mark("What it relies on")
@@ -941,13 +1019,13 @@ impl Relies {
             y += say(ui, Rect::new(a.x, y, a.w, 0.0), &what[self.shown], t.ink2);
 
             let two = (draw::has_view(&r.shown) || r.drawn.is_some()) && a.w >= 720.0;
-            let left = if two { (a.w * 0.47).min(640.0) } else { a.w };
+            let left = if two { (a.w * 0.56).min(760.0) } else { a.w };
             let mut ly = y;
             let gone = self.out.iter().filter(|o| **o).count();
             let without = done(&self.without).filter(|w| gone > 0 && w.out == self.out);
             if draw::has_view(&r.shown) {
                 let shown = without.map_or(&r.shown, |w| &w.shown);
-                let h = draw::height(&r.shown, left.min(460.0));
+                let h = draw::height(&r.shown, left.min(640.0));
                 let at = ui.at(a, 0.0, left, ly, h);
                 clicked = draw::on_input(ui, at, r, shown, values, &self.out, &mut pixels[0]);
                 ly += h + 8.0;
@@ -1023,9 +1101,9 @@ impl Relies {
                     pinned: self.pin.as_ref().filter(|_| self.shown == 0).and_then(|p| Some(p.share[p.names.iter().position(|x| *x == names[i])?])),
                     out: self.out.get(i).copied().unwrap_or(false),
                 }).collect();
-                let at = ui.at(a, rx, rw, ry, rows.len() as f32 * draw::ROW);
+                let at = ui.at(a, rx, rw, ry, if two { (ly - y - 30.0).clamp(240.0, 520.0) } else { 260.0 });
                 modeldive_ui::audit::bind("take_out");
-                if let Some(k) = draw::bars(ui, at, &rows) {
+                if let Some(k) = ranked(ui, at, &rows) {
                     clicked = Some(o[k]);
                 }
                 ry += at.h + 6.0;

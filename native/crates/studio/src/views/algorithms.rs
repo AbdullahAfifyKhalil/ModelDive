@@ -11,7 +11,7 @@
 
 use modeldive_analysis::algo::{self, Entry, Input, Run, Shape, FAMILIES, GENS};
 use modeldive_core::{obj, Json};
-use modeldive_ui::canvas::{Canvas, Color, Rect};
+use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::algo_draw;
@@ -20,6 +20,7 @@ use super::math_tex;
 use super::{Section, View};
 use crate::catalog::spec::t;
 use crate::components::act;
+use crate::components::stagecraft::{self as sc, Sign};
 use crate::lang::{mark, tr, tr_dyn, trf};
 use crate::util::ltr;
 use crate::Ctx;
@@ -124,6 +125,8 @@ pub struct Algorithms {
     synced_exp: Option<crate::settings::Experience>,
     /// Cached filtered algorithm indices & family dropdown labels (avoids cloning 1,041 entries/frame).
     list_cache: Option<AlgoListCache>,
+    /// The page has been shown with a running clock: the first run has played by itself.
+    opened: bool,
 }
 
 impl Default for Algorithms {
@@ -155,6 +158,7 @@ impl Default for Algorithms {
             term: None,
             synced_exp: None,
             list_cache: None,
+            opened: false,
         }
     }
 }
@@ -378,10 +382,12 @@ impl Algorithms {
 
     // ---------- drawing ----------
 
-    fn draw_list(&mut self, ui: &mut Ui, r: Rect) {
+    /// The list as the top of the page: the search box and the family in one row, and what was
+    /// found as a strip of cards with moving signs, a page at a time.
+    fn draw_list(&mut self, ui: &mut Ui, search: Rect, family: Rect, strip: Rect) {
         let th = ui.theme.clone();
         let mut q = self.query.clone();
-        if act::text_field(ui, "search", id("algo-search"), Rect::new(r.x, r.y, r.w, 30.0), &mut q, &tr("Search algorithms")) || q != self.query {
+        if act::text_field(ui, "search", id("algo-search"), search, &mut q, &tr("Search algorithms")) || q != self.query {
             self.query = q;
             self.scroll = 0;
         }
@@ -443,7 +449,7 @@ impl Algorithms {
         }
         let mut family_pick = None;
         if let Some(cache) = self.list_cache.as_ref() {
-            if let Some(k) = act::dropdown(ui, "family", id("algo-family"), Rect::new(r.x, r.y + 38.0, r.w, 30.0), &cache.family_opts, self.family) {
+            if let Some(k) = act::dropdown(ui, "family", id("algo-family"), family, &cache.family_opts, self.family) {
                 family_pick = Some(k);
             }
         }
@@ -451,53 +457,43 @@ impl Algorithms {
             self.family = k;
             self.scroll = 0;
         }
-        let (list_len, ctotal, total) = {
+        let (list_len, ctotal, total, status) = {
             let cache = self.list_cache.as_ref().unwrap();
-            ui.label(Rect::new(r.x, r.y + 74.0, r.w, 16.0), &cache.status, 11.0, Font::Regular, th.muted);
-            (cache.indices.len(), cache.ctotal, cache.indices.len() + cache.ctotal)
+            (cache.indices.len(), cache.ctotal, cache.indices.len() + cache.ctotal, cache.status.clone())
         };
-        ui.canvas.fill_rect(Rect::new(r.x, r.y + 93.0, r.w, 1.0), th.border.with_alpha(if th.dark { 0.45 } else { 0.55 }));
-        let top = r.y + 100.0;
-        let card_h = 72.0;
-        let card_gap = 8.0;
-        let rh = card_h + card_gap;
-        let pager = 34.0;
-        let rows = ((r.bottom() - top - pager) / rh).floor().max(1.0) as usize;
-        let lr = Rect::new(r.x, top, r.w, (r.bottom() - top - pager).max(card_h));
-        if ui.hover(lr) && ui.input.scroll.1 != 0.0 {
-            let d = (-ui.input.scroll.1 / rh).round() as i64;
-            self.scroll = (self.scroll as i64 + if d == 0 { -ui.input.scroll.1.signum() as i64 } else { d }).clamp(0, total.saturating_sub(rows) as i64) as usize;
+        // The cards share the strip's width evenly between the two page arrows.
+        let (arrow, gap) = (26.0, 6.0);
+        let room = (strip.w - 2.0 * (arrow + gap)).max(90.0);
+        let rows = ((room + gap) / (196.0 + gap)).floor().max(1.0) as usize;
+        let cw = (room + gap) / rows as f32 - gap;
+        if ui.hover(strip) && (ui.input.scroll.0 != 0.0 || ui.input.scroll.1 != 0.0) {
+            let (dx, dy) = ui.input.scroll;
+            let d = if dx.abs() > dy.abs() { dx } else { dy };
+            self.scroll = (self.scroll as i64 - d.signum() as i64).clamp(0, total.saturating_sub(rows) as i64) as usize;
         }
         self.scroll = self.scroll.min(total.saturating_sub(rows));
-        // Visible rows: registry entries first (zero Entry clone!), then a page of the bulk catalogue.
-        struct AlgoCardRow {
+        // What the strip shows: registry entries first, then a page of the bulk catalogue.
+        struct AlgoCard {
             id: String,
             name: String,
-            summary: String,
+            tip: String,
             raw_fam: String,
-            fam_lbl: String,
-            time_badge: String,
-            space_badge: Option<String>,
             imp: bool,
-            from_cat: bool,
         }
-        let mut shown: Vec<AlgoCardRow> = Vec::with_capacity(rows);
+        let mut shown: Vec<AlgoCard> = Vec::with_capacity(rows);
         if let Some(cache) = self.list_cache.as_ref() {
             for &idx in cache.indices.iter().skip(self.scroll).take(rows) {
                 let x = &reg.entries[idx];
                 let summary = if !x.about[0].is_empty() { tr_dyn(&x.about[0]) } else { tr_dyn(&x.problem) };
-                let space_badge = if !x.space.is_empty() && x.space != "?" { Some(pretty_big_o(&x.space)) } else { None };
-                shown.push(AlgoCardRow {
-                    id: x.id.clone(),
-                    name: tr_dyn(&x.name),
-                    summary,
-                    raw_fam: x.family.clone(),
-                    fam_lbl: fam_word(&x.family),
-                    time_badge: pretty_big_o(&x.time),
-                    space_badge,
-                    imp: x.implemented(),
-                    from_cat: false,
-                });
+                let name = tr_dyn(&x.name);
+                let mut tip = format!("{name}\n{summary}\n{} · {}", fam_word(&x.family), ltr(pretty_big_o(&x.time)));
+                if !x.space.is_empty() && x.space != "?" {
+                    tip += &format!(" · {}", ltr(pretty_big_o(&x.space)));
+                }
+                if !x.implemented() {
+                    tip += &format!("\n{}", tr("not implemented"));
+                }
+                shown.push(AlgoCard { id: x.id.clone(), name, tip, raw_fam: x.family.clone(), imp: x.implemented() });
             }
         }
         if shown.len() < rows && ctotal > 0 {
@@ -506,283 +502,109 @@ impl Algorithms {
             let (_, page) = cat.search(&cq, off, rows - shown.len());
             for rr in page {
                 let rfam = cat.family(rr).to_string();
-                shown.push(AlgoCardRow {
-                    id: cat.id(rr).to_string(),
-                    name: tr_dyn(cat.name(rr)),
-                    summary: tr_dyn(cat.problem(rr)),
-                    raw_fam: rfam.clone(),
-                    fam_lbl: fam_word(&rfam),
-                    time_badge: tr_dyn(cat.status(rr)),
-                    space_badge: None,
-                    imp: cat.runnable(rr),
-                    from_cat: true,
-                });
+                let name = tr_dyn(cat.name(rr));
+                let tip = format!("{name}\n{}\n{} · {}", tr_dyn(cat.problem(rr)), fam_word(&rfam), tr_dyn(cat.status(rr)));
+                shown.push(AlgoCard { id: cat.id(rr).to_string(), name, tip, raw_fam: rfam, imp: cat.runnable(rr) });
             }
         }
         let mut pick = None;
         for (k, item) in shown.iter().enumerate() {
-            let y = top + k as f32 * rh;
-            let row = Rect::new(r.x, y, r.w, card_h);
-            let on = item.id == self.sel;
-            let hov = ui.hover(row);
-            let pressed = hov && ui.input.down;
-            let fam_col = algo_family_color(&item.raw_fam, th.series, th.dark);
-
-            // Tactile ambient shadow underneath each card for clean visual depth.
-            let sh_dy = if pressed { 0.5 } else if on || hov { 2.0 } else { 1.5 };
-            let sh_a = if on || hov {
-                if th.dark { 0.34 } else { 0.075 }
-            } else if th.dark {
-                0.24
-            } else {
-                0.045
-            };
-            ui.canvas.fill_round_rect(
-                Rect::new(row.x + 0.5, row.y + sh_dy, row.w - 1.0, row.h),
-                10.0,
-                Color::BLACK.with_alpha(sh_a),
-            );
-
-            // Structured pro card surface with crisp border + leading accent rail.
-            let mut card_bg = if on {
-                th.surface.mix(fam_col, if th.dark { 0.16 } else { 0.065 })
-            } else if hov {
-                th.surface.mix(fam_col, if th.dark { 0.08 } else { 0.035 })
-            } else {
-                th.surface
-            };
-            if pressed {
-                card_bg = card_bg.mix(th.ink, if th.dark { 0.06 } else { 0.03 });
-            }
-            let card_bd = if on {
-                fam_col.with_alpha(if th.dark { 0.85 } else { 0.68 })
-            } else if hov {
-                fam_col.with_alpha(if th.dark { 0.52 } else { 0.44 })
-            } else {
-                th.border.with_alpha(if th.dark { 0.50 } else { 0.72 })
-            };
-            ui.canvas.fill_round_rect(row, 10.0, card_bg);
-            ui.canvas.stroke_round_rect(row, 10.0, if on { 1.4 } else if hov { 1.15 } else { 1.0 }, card_bd);
-            if on {
-                let bar = ui.at(row, 3.0, 3.5, row.y + 10.0, row.h - 20.0);
-                ui.canvas.fill_round_rect(bar, 1.75, fam_col);
-            } else if hov {
-                let bar = ui.at(row, 3.0, 2.5, row.y + 14.0, row.h - 28.0);
-                ui.canvas.fill_round_rect(bar, 1.25, fam_col.with_alpha(0.45));
-            }
-
-            // Invisible button hit/focus/a11y binding (ButtonKind::Link with empty text draws nothing).
-            if act::button(ui, "select", row, "", ButtonKind::Link) {
+            let b = ui.at(strip, arrow + gap + k as f32 * (cw + gap), cw, strip.y, 36.0);
+            let tint = if item.imp { algo_family_color(&item.raw_fam, th.series, th.dark) } else { th.muted };
+            let label = ellipsize_to_width(ui, &item.name, (cw - 52.0).max(20.0), 12.5, Font::Medium);
+            if sc::card(ui, b, &label, fam_sign(&item.raw_fam), tint, item.id == self.sel, &item.tip) {
                 pick = Some(item.id.clone());
             }
-
-            // Row 1 & 2 (Header zone): 32x32 machined family icon tile + title + 1-line summary + affordance.
-            let icon_r = ui.at(row, 11.0, 32.0, row.y + 9.0, 32.0);
-            draw_algo_family_icon(ui.canvas, icon_r, &item.raw_fam, fam_col, on, th.dark);
-
-            let aff_r = ui.at(row, row.w - 23.0, 14.0, row.y + 10.0, 14.0);
-            draw_card_affordance(ui.canvas, aff_r, fam_col, th.muted, on, hov, ui.state.rtl, th.dark);
-
-            let tx = 51.0;
-            let title_w = (row.w - tx - 27.0).max(32.0);
-            let title_font = if on { Font::Bold } else { Font::Medium };
-            let raw_title = if item.imp || item.from_cat {
-                item.name.clone()
-            } else {
-                format!("{} · {}", item.name, tr("not implemented"))
-            };
-            let title_txt = ellipsize_to_width(ui, &raw_title, title_w, 12.5, title_font);
-            ui.label(
-                ui.at(row, tx, title_w, row.y + 8.0, 16.0),
-                &title_txt,
-                12.5,
-                title_font,
-                if item.imp { th.ink } else { th.muted },
-            );
-
-            let desc_w = (row.w - tx - 11.0).max(32.0);
-            let desc_txt = ellipsize_to_width(ui, &item.summary, desc_w, 10.5, Font::Regular);
-            ui.label(
-                ui.at(row, tx, desc_w, row.y + 25.0, 15.0),
-                &desc_txt,
-                10.5,
-                Font::Regular,
-                th.ink2.with_alpha(if th.dark { 0.84 } else { 0.78 }),
-            );
-
-            // Delicate hairline separator between header block and telemetry pill footer.
-            ui.canvas.fill_rect(
-                Rect::new(row.x + 11.0, row.y + 45.0, (row.w - 22.0).max(16.0), 1.0),
-                if on {
-                    fam_col.with_alpha(if th.dark { 0.28 } else { 0.20 })
-                } else {
-                    th.border.with_alpha(if th.dark { 0.32 } else { 0.42 })
-                },
-            );
-
-            // Row 3 (Telemetry pill footer): leading tinted family chip + trailing Time & Space pills.
-            let fx = 11.0;
-            let fw = (row.w - 22.0).max(40.0);
-            let fy = row.y + 49.5;
-            let fh = 17.5;
-            let pill_gap = 5.0;
-
-            let time_icon = !item.from_cat && !item.time_badge.is_empty();
-            let time_pad = if time_icon { 20.0 } else { 11.0 };
-            let time_w = if item.time_badge.is_empty() {
-                0.0
-            } else {
-                (ui.text_width(&item.time_badge, 9.5, Font::Mono) + time_pad).min(fw * 0.48)
-            };
-
-            let space_w = item
-                .space_badge
-                .as_deref()
-                .map(|sb| (ui.text_width(sb, 9.5, Font::Mono) + 20.0).min(fw * 0.34))
-                .unwrap_or(0.0);
-
-            let fam_natural = ui.text_width(&item.fam_lbl, 9.5, Font::Medium) + 20.0;
-            let show_space = space_w > 0.0 && fam_natural.min(fw * 0.40) + 6.0 + time_w + pill_gap + space_w <= fw;
-            let trailing_w = time_w + if show_space { pill_gap + space_w } else { 0.0 };
-            let fam_max = if trailing_w > 0.0 {
-                (fw - trailing_w - 6.0).max(38.0)
-            } else {
-                fw
-            };
-            let fam_w = fam_natural.min(fam_max);
-
-            // 1) Leading Family pill with semantic dot.
-            let fam_r = ui.at(row, fx, fam_w, fy, fh);
-            ui.canvas.fill_round_rect(
-                fam_r,
-                5.0,
-                fam_col.with_alpha(if on { if th.dark { 0.24 } else { 0.14 } } else if th.dark { 0.16 } else { 0.095 }),
-            );
-            ui.canvas.stroke_round_rect(
-                fam_r,
-                5.0,
-                0.9,
-                fam_col.with_alpha(if on { 0.42 } else { 0.22 }),
-            );
-            let dot_r = ui.at(fam_r, 5.5, 4.5, fam_r.y + (fam_r.h - 4.5) * 0.5, 4.5);
-            ui.canvas.fill_circle(dot_r.x + 2.25, dot_r.y + 2.25, 2.25, fam_col);
-            let fam_txt_w = (fam_w - 19.0).max(12.0);
-            let fam_txt = ellipsize_to_width(ui, &item.fam_lbl, fam_txt_w, 9.5, Font::Medium);
-            ui.label(ui.at(fam_r, 13.5, fam_txt_w, fam_r.y + 2.5, 13.0), &fam_txt, 9.5, Font::Medium, fam_col);
-
-            // 2) Trailing Space complexity pill (outermost trailing edge when room permits).
-            let mut trail_cursor = fx + fw;
-            if show_space {
-                if let Some(sb) = item.space_badge.as_deref() {
-                    trail_cursor -= space_w;
-                    let sr = ui.at(row, trail_cursor, space_w, fy, fh);
-                    let sp_col = if on { fam_col.with_alpha(0.88) } else { th.muted };
-                    ui.canvas.fill_round_rect(sr, 5.0, if th.dark { th.wash.with_alpha(0.55) } else { th.page.with_alpha(0.85) });
-                    ui.canvas.stroke_round_rect(sr, 5.0, 0.9, th.border.with_alpha(if th.dark { 0.45 } else { 0.65 }));
-                    let ic = ui.at(sr, 4.5, 9.0, sr.y + (sr.h - 9.0) * 0.5, 9.0);
-                    draw_mini_space(ui.canvas, ic.x + 4.5, ic.y + 4.5, sp_col);
-                    let stw = (space_w - 19.0).max(12.0);
-                    let stxt = ellipsize_to_width(ui, sb, stw, 9.5, Font::Mono);
-                    ui.label(ui.at(sr, 15.5, stw, sr.y + 2.5, 13.0), &stxt, 9.5, Font::Mono, sp_col);
-                    trail_cursor -= pill_gap;
-                }
-            }
-
-            // 3) Time complexity / status pill.
-            if time_w > 0.0 {
-                trail_cursor -= time_w;
-                let tr_rect = ui.at(row, trail_cursor, time_w, fy, fh);
-                let tm_col = if on { fam_col } else { th.ink2 };
-                ui.canvas.fill_round_rect(
-                    tr_rect,
-                    5.0,
-                    if on {
-                        fam_col.with_alpha(if th.dark { 0.24 } else { 0.13 })
-                    } else {
-                        th.wash
-                    },
-                );
-                ui.canvas.stroke_round_rect(
-                    tr_rect,
-                    5.0,
-                    0.9,
-                    if on {
-                        fam_col.with_alpha(0.38)
-                    } else {
-                        th.border.with_alpha(if th.dark { 0.40 } else { 0.52 })
-                    },
-                );
-                if time_icon {
-                    let ic = ui.at(tr_rect, 4.5, 9.0, tr_rect.y + (tr_rect.h - 9.0) * 0.5, 9.0);
-                    draw_mini_clock(ui.canvas, ic.x + 4.5, ic.y + 4.5, tm_col);
-                    let ttw = (time_w - 19.0).max(12.0);
-                    let ttxt = ellipsize_to_width(ui, &item.time_badge, ttw, 9.5, Font::Mono);
-                    ui.label(ui.at(tr_rect, 15.5, ttw, tr_rect.y + 2.5, 13.0), &ttxt, 9.5, Font::Mono, tm_col);
-                } else {
-                    let ttw = (time_w - 10.0).max(12.0);
-                    let ttxt = ellipsize_to_width(ui, &item.time_badge, ttw, 9.5, Font::Mono);
-                    ui.label_center(tr_rect, &ttxt, 9.5, Font::Mono, tm_col);
-                }
-            }
         }
-        // Pager: previous, centered "Page k of n", next.
+        // The page arrows at the two ends; pointing at one says where the list stands.
         let pages = total.div_ceil(rows).max(1);
         let page = (self.scroll / rows).min(pages - 1);
-        let py = r.bottom() - pager + 6.0;
-        let pr = Rect::new(r.x, py, r.w, 26.0);
-        if act::button(ui, "page", ui.at(pr, 0.0, 34.0, py, 26.0), if ui.state.rtl { "›" } else { "‹" }, ButtonKind::Normal) && self.scroll > 0 {
+        let place = format!("{}\n{status}", trf("Page {} of {}", &[&(page + 1), &pages]));
+        let back = ui.at(strip, 0.0, arrow, strip.y, 36.0);
+        if act::button(ui, "page", back, if ui.state.rtl { "›" } else { "‹" }, ButtonKind::Normal) && self.scroll > 0 {
             self.scroll = self.scroll.saturating_sub(rows);
         }
-        ui.label_center(Rect::new(r.x + 38.0, py, (r.w - 76.0).max(20.0), 26.0), &trf("Page {} of {}", &[&(page + 1), &pages]), 11.5, Font::Medium, th.muted);
-        if act::button(ui, "page", ui.at(pr, pr.w - 34.0, 34.0, py, 26.0), if ui.state.rtl { "‹" } else { "›" }, ButtonKind::Normal) && self.scroll + rows < total {
+        ui.tooltip(back, place.clone());
+        let next = ui.at(strip, strip.w - arrow, arrow, strip.y, 36.0);
+        if act::button(ui, "page", next, if ui.state.rtl { "‹" } else { "›" }, ButtonKind::Normal) && self.scroll + rows < total {
             self.scroll = (self.scroll + rows).min(total.saturating_sub(rows));
         }
+        ui.tooltip(next, place);
         if let Some(p) = pick {
-            let _ = self.select(&p);
+            // A choice plays by itself from its first step.
+            if self.select(&p).is_ok() && ui.input.time > 0.0 {
+                self.cursor = 0.0;
+                self.playing = true;
+            }
         }
     }
 
-    fn draw_counters(&self, ui: &mut Ui, r: Rect) {
-        let th = ui.theme.clone();
-        let Some(run) = self.run.as_ref() else { return };
-        let c = run.steps.get(self.step_index()).map(|s| s.at).unwrap_or(run.counters);
+    /// Where the run stands, as chips on the picture: the step, the counters that count and the
+    /// first figure of the result; the rest of each is said on pointing at it.
+    fn run_chips(&self, x: &Entry, tint: Color) -> Vec<(String, Option<Color>, String)> {
+        let Some(run) = self.run.as_ref() else { return Vec::new() };
+        let (k, total) = (self.step_index(), run.steps.len());
+        let c = run.steps.get(k).map(|s| s.at).unwrap_or(run.counters);
         let items = [(tr("comparisons"), c.cmp), (tr("swaps"), c.swap), (tr("reads"), c.read), (tr("writes"), c.write), (tr("other operations"), c.ops)];
-        let gap = 6.0;
-        let avail = (r.w - gap * (items.len().saturating_sub(1) as f32)).max(60.0);
-        let mins: Vec<f32> = items.iter().map(|(name, _)| (ui.text_width(name, 10.5, Font::Regular) + 18.0).max(64.0)).collect();
-        let sum_min: f32 = mins.iter().sum();
-        let mut x = 0.0;
-        for ((name, v), mw) in items.iter().zip(mins.iter()) {
-            let cw = if sum_min <= avail { mw + (avail - sum_min) / items.len() as f32 } else { avail * (mw / sum_min) };
-            let cell = ui.at(r, x, cw, r.y, r.h);
-            ui.canvas.fill_round_rect(cell, 6.0, th.wash);
-            ui.label(ui.at(cell, 8.0, (cell.w - 12.0).max(12.0), cell.y + 4.0, 14.0), name, 10.5, Font::Regular, th.muted);
-            ui.label(ui.at(cell, 8.0, (cell.w - 12.0).max(12.0), cell.y + 19.0, 18.0), &v.to_string(), 15.0, Font::Medium, th.ink);
-            x += cw + gap;
+        let all: Vec<String> = items.iter().map(|(n, v)| format!("{n} {}", crate::lang::digits(&v.to_string()))).collect();
+        let all = all.join("\n");
+        let dropped = if run.dropped > 0 { format!(" (+{})", run.dropped) } else { String::new() };
+        let about = if x.about[0].is_empty() { tr_dyn(&x.problem) } else { tr_dyn(&x.about[0]) };
+        let mut chips = vec![(format!("{}{dropped}", trf("Step {} of {}", &[&(k + 1).min(total), &total])), Some(tint), about)];
+        // The counters this run makes over its whole length are the ones worth a chip.
+        let whole = [run.counters.cmp, run.counters.swap, run.counters.read, run.counters.write, run.counters.ops];
+        let mut order: Vec<usize> = (0..items.len()).filter(|&i| whole[i] > 0).collect();
+        order.sort_by_key(|&i| std::cmp::Reverse(whole[i]));
+        order.truncate(3);
+        order.sort();
+        for i in order {
+            chips.push((format!("{} {}", items[i].0, crate::lang::digits(&items[i].1.to_string())), None, all.clone()));
         }
+        if let Ok(j) = run.out.as_ref() {
+            let rows = crate::components::readout::rows(j, true);
+            let whole: Vec<String> = rows.iter().map(|x| format!("{}{} {}", "  ".repeat(x.depth), x.key, x.text).trim_end().to_string()).collect();
+            let whole = format!("{}\n{}", tr("Result"), whole.join("\n"));
+            match rows.iter().find(|x| x.depth == 0 && !x.key.is_empty() && !x.text.is_empty() && x.key.chars().count() + x.text.chars().count() <= 24) {
+                Some(x) => chips.push((format!("{} {}", x.key, x.text), None, whole)),
+                None => chips.push((tr("Result"), None, whole)),
+            }
+        }
+        chips
     }
 
-    fn draw_run(&mut self, ui: &mut Ui, ctx: &mut Ctx, x: &Entry, r: Rect) {
+    fn draw_run(&mut self, ui: &mut Ui, ctx: &mut Ctx, x: &Entry, r: Rect, switch_here: bool) {
         let th = ui.theme.clone();
-        // Input row: generator, size, typed input, run, record.
+        // Input row: generator, size, typed input, run, record (and the picture | equations switch).
         let gens: Vec<String> = GEN_WORDS.iter().map(|g| tr_dyn(g)).collect();
-        let row = Rect::new(r.x, r.y, r.w, 30.0);
-        let tight = row.w < 720.0;
-        let (gw, slw) = if tight { (124.0, 78.0) } else { (150.0, 130.0) };
+        let sww = if switch_here { super::eqflow::pane::Pane::switch_width(ui) + 10.0 } else { 0.0 };
+        let row = if ui.state.rtl { Rect::new(r.x + sww, r.y, r.w - sww, 30.0) } else { Rect::new(r.x, r.y, r.w - sww, 30.0) };
+        if switch_here {
+            ctx.eq.switch(ui, Rect::new(r.x, r.y, r.w, 30.0), &mut ctx.settings);
+        }
+        // In a narrow row the slider stands without its word, so the buttons stay in sight.
+        let (tight, narrow) = (row.w < 720.0, row.w < 540.0);
+        let (gw, slw) = if narrow { (104.0, 56.0) } else if tight { (124.0, 78.0) } else { (150.0, 130.0) };
         if let Some(k) = act::dropdown(ui, "input", id("algo-gen"), ui.at(row, 0.0, gw, row.y, 30.0), &gens, self.gen) {
             self.gen = k;
             let _ = self.set_input(x, &obj! {});
         }
-        ui.label(ui.at(row, gw + 10.0, 40.0, row.y + 7.0, 16.0), &tr("Size"), 11.5, Font::Regular, th.ink2);
+        let word = if narrow { 8.0 } else { 46.0 };
+        if !narrow {
+            ui.label(ui.at(row, gw + 10.0, 40.0, row.y + 7.0, 16.0), &tr("Size"), 11.5, Font::Regular, th.ink2);
+        }
         let mut sz = self.size;
-        if act::slider(ui, "input", id("algo-size"), ui.at(row, gw + 46.0, slw, row.y + 5.0, 20.0), &mut sz, 1.0, 256.0) {
+        let slider = ui.at(row, gw + word, slw, row.y + 5.0, 20.0);
+        if act::slider(ui, "input", id("algo-size"), slider, &mut sz, 1.0, 256.0) {
             self.size = sz.round();
             let _ = self.set_input(x, &obj! {});
         }
-        ui.label(ui.at(row, gw + slw + 54.0, 30.0, row.y + 7.0, 16.0), &(self.size as usize).to_string(), 11.5, Font::Mono, th.ink);
-        let foff = gw + slw + 88.0;
+        if narrow {
+            ui.tooltip(slider, tr("Size"));
+        }
+        ui.label(ui.at(row, gw + word + slw + 8.0, 30.0, row.y + 7.0, 16.0), &(self.size as usize).to_string(), 11.5, Font::Mono, th.ink);
+        let foff = gw + word + slw + 42.0;
         let (run_w, rec_w) = (ui.button_width(&tr("Run")).max(64.0), ui.button_width(&tr("Record")).max(72.0));
-        let fw = (row.w - foff - run_w - rec_w - 16.0).max(80.0);
+        let fw = (row.w - foff - run_w - rec_w - 16.0).max(40.0);
         let mut typed = self.typed.clone();
         let hint = match x.shape {
             Shape::Nums | Shape::Params => tr("Numbers, e.g. 5 3 8 1"),
@@ -817,11 +639,23 @@ impl Algorithms {
             let m = self.record(x);
             ctx.notify(modeldive_ui::NoticeKind::Success, m);
         }
+        let bar_h = 36.0;
+        let area = Rect::new(r.x, r.y + 38.0, r.w, (r.h - 38.0 - bar_h - 4.0).max(90.0));
+        sc::ground(ui, area);
         if !x.implemented() {
-            ui.paragraph(Rect::new(r.x, r.y + 50.0, r.w, 60.0), &not_runnable_msg(x), 13.0, Font::Regular, th.ink2);
+            sc::caption(ui, area, &not_runnable_msg(x), "", 12.0);
             return;
         }
         self.ensure_run(x);
+        // The first one shown plays by itself, once, where a clock runs.
+        if !self.opened && ui.input.time > 0.0 {
+            self.opened = true;
+            if self.cursor == 0.0 {
+                self.playing = true;
+            }
+        }
+        let tint = algo_family_color(&x.family, th.series, th.dark);
+        let chips = self.run_chips(x, tint);
         let run = self.run.as_ref().unwrap();
         let total = run.steps.len();
         // Playback (real dt + frame wake so Play runs smoothly at any refresh rate).
@@ -835,44 +669,75 @@ impl Algorithms {
                 self.playing = false;
             }
         }
-        let body = Rect::new(r.x, r.y + 40.0, r.w, r.h - 40.0);
-        let (pic, side) = if ui.state.rtl {
-            let (s, p) = body.take_left((body.w * 0.36).min(body.w - 300.0).max(200.0));
-            (Rect::new(p.x + 12.0, p.y, p.w - 12.0, p.h), Rect::new(s.x, s.y, s.w - 4.0, s.h))
-        } else {
-            let (p, s) = body.take_left((body.w * 0.64).max(300.0));
-            (Rect::new(p.x, p.y, p.w - 12.0, p.h), Rect::new(s.x + 4.0, s.y, s.w - 4.0, s.h))
-        };
         let k = self.step_index();
         let note = run.steps.get(k).map(|s| s.note.clone()).unwrap_or_default();
         let err = run.out.as_ref().err().cloned();
-        ui.canvas.fill_round_rect(pic, 8.0, th.surface);
-        ui.canvas.stroke_round_rect(pic, 8.0, 1.0, th.border);
-        ui.label(Rect::new(pic.x + 12.0, pic.y + 8.0, pic.w - 24.0, 16.0), &note, 12.0, Font::Medium, th.ink);
-        let area = Rect::new(pic.x + 12.0, pic.y + 30.0, pic.w - 24.0, pic.h - 30.0 - 92.0);
+        // How the work grows with the input, as a small picture in the corner when there is room.
+        self.ensure_scaling(x);
+        let run = self.run.as_ref().unwrap();
+        let low = area.h < 190.0;
+        let inset = area.w >= 760.0 && area.h >= 300.0 && !ctx.settings.equations;
+        let iw = if inset { 236.0 } else { 0.0 };
+        let growth = trf("Time {}, space {}", &[&ltr(pretty_big_o(&x.time)), &ltr(pretty_big_o(&x.space))]);
+        let mut says = String::new();
+        if let Some((_, pts)) = &self.scaling {
+            let f = |n: f64| algo::curve(&x.time, n);
+            let fit = algo::fit(pts, f);
+            let c = fit.map(|f| f.0).unwrap_or(0.0);
+            let fitted = move |n: f64| algo::curve(&x.time, n).map(|y| y * c);
+            if let Some((_, r2)) = fit {
+                says = if r2 > 0.98 { tr("Measured counts follow the theory.") } else if r2 > 0.8 { tr("Measured counts follow the theory roughly.") } else { tr("On these inputs the counts leave the theory's curve.") };
+            }
+            if inset {
+                let card = ui.at(area, area.w - iw - 6.0, iw - 6.0, area.y + 44.0, (area.h - 130.0).min(190.0));
+                ui.label(Rect::new(card.x + 8.0, card.y, card.w - 16.0, 16.0), &growth, 11.5, Font::Medium, th.ink);
+                algo_draw::complexity_chart(ui, Rect::new(card.x, card.y + 20.0, card.w, card.h - 20.0), pts, &fitted, &th, (&tr("Measured operations"), &trf("Theory: {}", &[&ltr(pretty_big_o(&x.time))])));
+                if !says.is_empty() {
+                    ui.tooltip(card, says.clone());
+                }
+            }
+        }
+        // A very low stage keeps the picture and says the sentence on pointing at it.
+        let bare = area.h < 150.0;
+        let pic = ui.at(area, 18.0, area.w - 36.0 - iw, area.y + 44.0, (area.h - 44.0 - if bare { 8.0 } else if low { 50.0 } else { 70.0 }).max(30.0));
         if ctx.settings.equations {
             use super::eqflow::{algos, Opts};
             let input = self.input.as_ref().map(|i| i.1.clone()).unwrap_or_default();
             // While the run plays, the cards follow it.
             let o = Opts { view: "Algorithms", knobs: Vec::new(), status: trf("Step {} of {}", &[&(k + 1).min(total), &total]), live: self.playing, action: "equations" };
             let key = format!("{}:{k}:{:p}:{}", x.id, run.steps.as_ptr(), run.counters.total());
-            ctx.eq.show(ui, area, "algorithm", key, &o, || {
+            ctx.eq.show(ui, area.pad(12.0, 44.0, 12.0, 10.0), "algorithm", key, &o, || {
                 let now = algos::Now::of(x, &input, run, k, size_of(x, &input));
                 Box::new(move || Ok(algos::stages(&now)))
             });
-        } else if let Some(s) = run.steps.get(k) {
-            let input = self.input.as_ref().map(|i| i.1.clone()).unwrap_or_default();
-            algo_draw::draw_frame(ui, area, &s.frame, &input, &th);
+        } else {
+            if let Some(s) = run.steps.get(k) {
+                let input = self.input.as_ref().map(|i| i.1.clone()).unwrap_or_default();
+                algo_draw::draw_frame(ui, pic, &s.frame, &input, &th);
+            }
+            // One sentence of what the step does; all of it on pointing at it.
+            match &err {
+                Some(e) if bare => ui.tooltip(pic, format!("⚠ {}", trf("Stopped: {}", &[e]))),
+                None if bare => ui.tooltip(pic, capital(&note)),
+                Some(e) => {
+                    sc::caption(ui, area, &format!("⚠ {}", trf("Stopped: {}", &[e])), "", if low { 6.0 } else { 12.0 });
+                }
+                None => {
+                    sc::caption(ui, area, &capital(&sc::one_sentence(&note)), &note, if low { 6.0 } else { 12.0 });
+                }
+            }
         }
-        if let Some(e) = &err {
-            ui.label(Rect::new(pic.x + 12.0, area.bottom() + 2.0, pic.w - 24.0, 16.0), &trf("Stopped: {}", &[e]), 11.5, Font::Regular, th.critical);
+        let mut chips = chips;
+        if !inset {
+            chips.push((ltr(pretty_big_o(&x.time)), None, format!("{growth}\n{says}").trim_end().to_string()));
         }
-        self.draw_counters(ui, Rect::new(pic.x + 12.0, pic.bottom() - 88.0, pic.w - 24.0, 40.0));
+        sc::chips(ui, area, 10.0, &chips);
         use crate::components::playback::{transport, Event, Transport};
         let speeds: Vec<String> = ["¼×", "1×", "4×", "16×"].iter().map(|s| s.to_string()).collect();
         let dropped = if run.dropped > 0 { format!(" (+{})", run.dropped) } else { String::new() };
-        let bar = Transport { playing: self.playing, position: self.cursor, len: total.max(1), speeds: &speeds, speed: self.speed, start: true, ticks: None, segments: None, tip: None, count: format!("{} / {}{dropped}", (k + 1).min(total), total), extra_w: 0.0, ink: th.ink, accent: th.series };
-        let (events, _) = transport(ui, Rect::new(pic.x + 12.0, pic.bottom() - 42.0, pic.w - 24.0, 34.0), id("algo-transport"), &bar);
+        let tip = |i: usize| run.steps.get(i).map(|s| sc::one_sentence(&s.note)).unwrap_or_default();
+        let bar = Transport { playing: self.playing, position: self.cursor, len: total.max(1), speeds: &speeds, speed: self.speed, start: true, ticks: None, segments: None, tip: Some(&tip), count: format!("{} / {}{dropped}", (k + 1).min(total), total), extra_w: 0.0, ink: th.ink, accent: tint };
+        let (events, _) = transport(ui, Rect::new(r.x, area.bottom() + 4.0, r.w, bar_h), id("algo-transport"), &bar);
         for e in events {
             match e {
                 Event::Start => {
@@ -899,31 +764,6 @@ impl Algorithms {
                     self.playing = false;
                 }
             }
-        }
-        // Side: result and complexity.
-        let sp = ui.panel(Rect::new(side.x, side.y, side.w, 150.0), &tr("Result"));
-        match run.out.as_ref() {
-            Ok(j) => {
-                let rows = crate::components::readout::rows(j, true);
-                ui.scroll(id("algo-result"), sp, |ui, a| crate::components::readout::draw(ui, a, &rows));
-            }
-            Err(e) => {
-                ui.paragraph(sp, e, 12.0, Font::Regular, th.critical);
-            }
-        }
-        let cp = ui.panel(Rect::new(side.x, side.y + 160.0, side.w, side.h - 160.0), &tr("Complexity"));
-        self.ensure_scaling(x);
-        if let Some((_, pts)) = &self.scaling {
-            let f = |n: f64| algo::curve(&x.time, n);
-            let fit = algo::fit(pts, f);
-            let c = fit.map(|f| f.0).unwrap_or(0.0);
-            let fitted = move |n: f64| algo::curve(&x.time, n).map(|y| y * c);
-            ui.label(Rect::new(cp.x, cp.y, cp.w, 16.0), &trf("Time {}, space {}", &[&ltr(pretty_big_o(&x.time)), &ltr(pretty_big_o(&x.space))]), 12.0, Font::Medium, th.ink);
-            if let Some((_, r2)) = fit {
-                let says = if r2 > 0.98 { tr("Measured counts follow the theory.") } else if r2 > 0.8 { tr("Measured counts follow the theory roughly.") } else { tr("On these inputs the counts leave the theory's curve.") };
-                ui.label(Rect::new(cp.x, cp.y + 18.0, cp.w, 14.0), &says, 11.0, Font::Regular, th.ink2);
-            }
-            algo_draw::complexity_chart(ui, Rect::new(cp.x, cp.y + 38.0, cp.w, (cp.h - 40.0).max(80.0)), pts, &fitted, &th, (&tr("Measured operations"), &trf("Theory: {}", &[&ltr(pretty_big_o(&x.time))])));
         }
     }
 
@@ -954,7 +794,8 @@ impl Algorithms {
             }
         }
         let frac = (self.cursor / longest as f32).min(1.0);
-        let maxops = runs.iter().map(|r| r.counters.total()).max().unwrap_or(1).max(1) as f32;
+        // The lanes are as long as the slowest runner shown.
+        let maxops = runs.iter().take(16).map(|r| r.counters.total()).max().unwrap_or(1).max(1) as f32;
         let show = runs.len().min(8);
         let cols = if show > 4 { 4 } else { show.max(1) };
         let grid_rows = show.div_ceil(cols);
@@ -980,9 +821,19 @@ impl Algorithms {
             let y = by + k as f32 * 18.0;
             let name = crate::algos::registry().get(&run.id).map(|e| tr_dyn(&e.name)).unwrap_or_default();
             ui.label(ui.at(area, 0.0, 220.0, y, 16.0), &name, 10.5, Font::Regular, th.ink2);
-            let w = (area.w - 330.0).max(40.0) * run.counters.total() as f32 / maxops;
-            ui.canvas.fill_round_rect(ui.at(area, 226.0, w.max(1.0), y + 3.0, 11.0), 3.0, if run.id == x.id { th.series_strong } else { th.series });
-            ui.label(ui.at(area, 232.0 + w, 100.0, y, 16.0), &run.counters.total().to_string(), 10.5, Font::Mono, th.muted);
+            // A runner on its lane: it stops where its own work is done, so the shortest lane wins.
+            let lane = (area.w - 330.0).max(40.0);
+            let done = (self.cursor / run.steps.len().max(1) as f32).min(1.0);
+            let w = lane * run.counters.total() as f32 / maxops * done;
+            let mine = run.id == x.id;
+            let c = if mine { th.series_strong } else { th.series };
+            let track = ui.at(area, 226.0, lane, y + 8.0, 1.0);
+            ui.canvas.fill_rect(track, th.grid);
+            let went = ui.at(area, 226.0, w.max(1.0), y + 7.0, 3.0);
+            ui.canvas.fill_round_rect(went, 1.5, c.with_alpha(0.7));
+            let head = if ui.state.rtl { went.x } else { went.right() };
+            ui.canvas.fill_circle(head, y + 8.5, if mine { 5.5 } else { 4.0 }, c);
+            ui.label(ui.at(area, 236.0 + w, 100.0, y, 16.0), &((run.counters.total() as f32 * done) as u64).to_string(), 10.5, Font::Mono, th.muted);
         }
     }
 
@@ -1157,7 +1008,37 @@ impl Algorithms {
         }
         let level = self.level;
         let mut go_rel: Option<String> = None;
-        ui.scroll(id("algo-about"), r.pad(0.0, 36.0, 0.0, 0.0), |ui, r| {
+        // The words, and under them (beside them on a low, wide page) the algorithm at work.
+        let all = r.pad(0.0, 36.0, 0.0, 0.0);
+        let (words, stage) = if all.h >= 460.0 {
+            let said = ui.state.floats.get(&id("algo-about-height")).copied().unwrap_or(190.0).min(all.h * 0.5);
+            let (a, b) = all.take_top(said);
+            (a, Some(b.pad(0.0, 12.0, 0.0, 0.0)))
+        } else if all.w >= 760.0 {
+            let (a, b) = ui.lead(all, all.w * 0.55);
+            (a, Some(if ui.state.rtl { b.pad(0.0, 0.0, 14.0, 0.0) } else { b.pad(14.0, 0.0, 0.0, 0.0) }))
+        } else {
+            (all, None)
+        };
+        let stage = stage.filter(|b| b.h >= 90.0);
+        if stage.is_some() && x.implemented() {
+            self.ensure_run(x);
+        }
+        if let (Some(b), Some(run)) = (stage, self.run.as_ref()) {
+            sc::ground(ui, b);
+            let n = run.steps.len();
+            // The whole run in about twelve seconds, whatever its length; the last picture rests.
+            let time = super::build_parts::clock(ui);
+            let k = if n < 2 { 0 } else { (((time / 12.0).fract() * 1.12).min(1.0) * (n - 1) as f32) as usize };
+            if let Some(s) = run.steps.get(k) {
+                let input = self.input.as_ref().map(|i| i.1.clone()).unwrap_or_default();
+                algo_draw::draw_frame(ui, b.pad(18.0, 18.0, 18.0, if b.h >= 200.0 { 62.0 } else { 14.0 }), &s.frame, &input, &th);
+                if b.h >= 200.0 {
+                    sc::caption(ui, b, &capital(&sc::one_sentence(&s.note)), &s.note, 10.0);
+                }
+            }
+        }
+        ui.scroll(id("algo-about"), words, |ui, r| {
             let mut y = r.y;
             let text = match level {
                 0 => tr_dyn(&x.about[0]),
@@ -1175,14 +1056,24 @@ impl Algorithms {
                 (tr("Source"), x.source.clone()),
                 (tr("Aliases"), x.aliases.join(", ")),
             ];
-            for (k, v) in facts.iter() {
-                if v.is_empty() {
-                    continue;
+            // The facts as chips that wrap; a long one keeps to the width and says the rest on pointing.
+            let mut off = 0.0;
+            for (i, (k, v)) in facts.iter().filter(|f| !f.1.is_empty()).enumerate() {
+                let whole = format!("{k} {v}");
+                let text = ellipsize_to_width(ui, &whole, (r.w - 24.0).max(60.0), 11.5, Font::Bold);
+                let w = sc::chip_width(ui, &text).min(r.w);
+                if off + w > r.w && off > 0.0 {
+                    off = 0.0;
+                    y += 30.0;
                 }
-                ui.label(ui.at(r, 0.0, 150.0, y, 16.0), k, 12.0, Font::Medium, th.ink2);
-                ui.label(ui.at(r, 156.0, (r.w - 160.0).max(40.0), y, 16.0), v, 12.0, Font::Regular, th.ink);
-                y += 22.0;
+                let b = ui.at(r, off, w, y, 24.0);
+                sc::chip(ui, b, &text, (i == 0).then(|| algo_family_color(&x.family, th.series, th.dark)));
+                if text != whole {
+                    ui.tooltip(b, whole);
+                }
+                off += w + 6.0;
             }
+            y += 36.0;
             if !x.params.is_empty() {
                 y += 6.0;
                 ui.label(Rect::new(r.x, y, r.w, 16.0), &tr("Parameters"), 12.0, Font::Medium, th.ink2);
@@ -1219,11 +1110,21 @@ impl Algorithms {
                 }
                 y += 32.0;
             }
+            ui.state.floats.insert(id("algo-about-height"), y - r.y + 8.0);
             y - r.y + 8.0
         });
         if let Some(g) = go_rel {
             let _ = self.select(&g);
         }
+    }
+}
+
+/// A step's note starts with a capital where it stands as a sentence.
+fn capital(s: &str) -> String {
+    let mut c = s.chars();
+    match c.next() {
+        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+        None => String::new(),
     }
 }
 
@@ -1524,29 +1425,31 @@ impl View for Algorithms {
         let title = x.as_ref().map(|x| tr_dyn(&x.name)).unwrap_or_else(|| tr("Algorithms"));
         let sub = x.as_ref().map(|x| trf("a {} algorithm, {} steps for n items", &[&fam_word(&x.family), &ltr(pretty_big_o(&x.time))])).unwrap_or_default();
         let r = crate::components::header::header(ui, r, &tr("Algorithms"), &if sub.is_empty() { title.clone() } else { format!("{title}: {sub}") });
-        let lw = (r.w * 0.285).clamp(236.0f32.min(r.w * 0.42), 360.0);
-        let (lr, rr) = if ui.state.rtl {
-            let (l, rest) = r.take_right(lw);
-            (Rect::new(l.x + 14.0, l.y, l.w - 14.0, l.h), rest)
-        } else {
-            let (l, rest) = r.take_left(lw);
-            (Rect::new(l.x, l.y, l.w - 14.0, l.h), rest)
-        };
-        // Quick beginner ML & AI filter chip in Simple mode so learners jump straight to ML algorithms.
-        let lr = if !advanced {
-            let (chip_bar, rest_lr) = lr.take_top(30.0);
+        // Simple mode shows the 3 essential tabs (Run · Math · About); Advanced shows all 5.
+        let simple_idx: [usize; 3] = [0, 2, 4];
+        let show_simple = !advanced && simple_idx.contains(&self.tab);
+        let tabs_w = r.w.min(if show_simple { 290.0 } else { 460.0 });
+        // One row: the search box, the family, the quick filters and, where they fit, the tabs.
+        let all_lbl = tr("All");
+        let ml_lbl = tr("ML & AI");
+        let (aw, mw) = if advanced { (0.0, 0.0) } else { (crate::components::pill_width(ui, &all_lbl), crate::components::pill_width(ui, &ml_lbl)) };
+        let quick = if advanced { 0.0 } else { aw + mw + 20.0 };
+        let tabs_beside = r.w >= 150.0 + 140.0 + quick + tabs_w + 24.0;
+        let free = r.w - quick - if tabs_beside { tabs_w + 16.0 } else { 0.0 };
+        let sw = ((free - 8.0) * 0.55).clamp(110.0, 260.0);
+        let fw = (free - 8.0 - sw).clamp(100.0, 230.0);
+        let top = Rect::new(r.x, r.y, r.w, 30.0);
+        if !advanced {
+            // Quick beginner ML & AI filter so learners jump straight to the ML algorithms.
             let ml_fam_idx = FAMILIES.iter().position(|f| *f == "machine learning").map(|i| i + 1);
             let is_ml = ml_fam_idx.is_some_and(|idx| self.family == idx);
-            let all_lbl = tr("All");
-            let ml_lbl = tr("ML & AI");
-            let aw = crate::components::pill_width(ui, &all_lbl).min(chip_bar.w * 0.42);
-            let mw = crate::components::pill_width(ui, &ml_lbl).min((chip_bar.w - aw - 6.0).max(52.0));
-            if crate::components::small_pill(ui, ui.at(chip_bar, 0.0, aw, chip_bar.y, 24.0), &all_lbl, self.family == 0, None) {
+            let off = sw + fw + 20.0;
+            if crate::components::small_pill(ui, ui.at(top, off, aw, top.y + 3.0, 24.0), &all_lbl, self.family == 0, None) {
                 self.family = 0;
                 self.scroll = 0;
             }
             if let Some(idx) = ml_fam_idx {
-                if crate::components::small_pill(ui, ui.at(chip_bar, aw + 6.0, mw, chip_bar.y, 24.0), &ml_lbl, is_ml, Some(&tr("Show machine learning & AI algorithms"))) {
+                if crate::components::small_pill(ui, ui.at(top, off + aw + 6.0, mw, top.y + 3.0, 24.0), &ml_lbl, is_ml, Some(&tr("Show machine learning & AI algorithms"))) {
                     self.family = idx;
                     self.scroll = 0;
                     if let Some(first_ml) = crate::algos::registry().entries.iter().find(|e| e.family == "machine learning" && e.implemented()) {
@@ -1554,15 +1457,10 @@ impl View for Algorithms {
                     }
                 }
             }
-            rest_lr
-        } else {
-            lr
-        };
-        self.draw_list(ui, lr);
+        }
+        let strip = Rect::new(r.x, r.y + 38.0, r.w, 36.0);
+        self.draw_list(ui, ui.at(top, 0.0, sw, top.y, 30.0), ui.at(top, sw + 8.0, fw, top.y, 30.0), strip);
         let Some(x) = x else { return };
-        // Simple mode shows the 3 essential tabs (Run · Math · About); Advanced shows all 5.
-        let simple_idx: [usize; 3] = [0, 2, 4];
-        let show_simple = !advanced && simple_idx.contains(&self.tab);
         let tabs: Vec<String> = if show_simple {
             simple_idx.iter().map(|&i| tr_dyn(TABS[i])).collect()
         } else {
@@ -1574,28 +1472,56 @@ impl View for Algorithms {
         } else {
             self.tab
         };
-        if let Some(k) = act::tabs(ui, "tab", ui.at(rr, 0.0, rr.w.min(if show_simple { 290.0 } else { 460.0 }), rr.y, 30.0), &tr_, active) {
+        // The tabs end the first row, or take a row of their own in a narrow window.
+        let mut y = strip.bottom() + 8.0;
+        let tabs_at = if tabs_beside {
+            ui.at(top, r.w - tabs_w, tabs_w, top.y, 30.0)
+        } else {
+            y += 38.0;
+            ui.at(r, 0.0, tabs_w, y - 38.0, 30.0)
+        };
+        if let Some(k) = act::tabs(ui, "tab", tabs_at, &tr_, active) {
             self.tab = if show_simple { simple_idx[k] } else { k };
         }
+        // Picture | equations: in the row of the run's controls when it is wide, else beside the
+        // tabs, else in a row of its own.
+        let mut switch_here = false;
         if self.tab == 0 {
-            let used = rr.w.min(if show_simple { 290.0 } else { 460.0 }) + 10.0;
             let w = super::eqflow::pane::Pane::switch_width(ui);
-            // Beside the tabs when it fits, else in the row of the step's note.
-            if rr.w - used >= w {
-                ctx.eq.switch(ui, ui.at(rr, used, rr.w - used, rr.y, 30.0), &mut ctx.settings);
+            if r.w >= 640.0 + w {
+                switch_here = true;
+            } else if !tabs_beside && r.w - tabs_w - 10.0 >= w {
+                ctx.eq.switch(ui, ui.at(r, tabs_w + 10.0, r.w - tabs_w - 10.0, y - 38.0, 30.0), &mut ctx.settings);
             } else {
-                ctx.eq.switch(ui, ui.at(rr, 0.0, rr.w, rr.y + 36.0, 30.0), &mut ctx.settings);
+                ctx.eq.switch(ui, Rect::new(r.x, y, r.w, 30.0), &mut ctx.settings);
+                y += 36.0;
             }
         }
-        let gap = if self.tab == 0 && rr.w - rr.w.min(if show_simple { 290.0 } else { 460.0 }) - 10.0 < super::eqflow::pane::Pane::switch_width(ui) { 76.0 } else { 42.0 };
-        let body = Rect::new(rr.x, rr.y + gap, rr.w, rr.h - gap);
+        let body = Rect::new(r.x, y, r.w, (r.bottom() - y).max(60.0));
         match self.tab {
-            0 => self.draw_run(ui, ctx, &x, body),
+            0 => self.draw_run(ui, ctx, &x, body, switch_here),
             1 => self.draw_race(ui, &x, body),
             2 => self.draw_math(ui, &x, body),
             3 => self.draw_3d(ui, ctx, &x, body),
             _ => self.draw_about(ui, &x, body),
         }
+    }
+}
+
+/// The small moving sign of a family: the nearest picture of what its algorithms work on.
+fn fam_sign(family: &str) -> Sign {
+    match family {
+        "sorting" | "selection" | "scheduling" | "online algorithms" | "operating systems" => Sign::Reads,
+        "searching" | "strings" | "compression" | "coding theory" | "computational linguistics" | "automata and parsing" => Sign::Letters,
+        "graphs" | "planning" | "networking" | "distributed" | "concurrency" | "game search" => Sign::States,
+        "dynamic programming" | "databases" | "image processing" | "constraint solving" | "satisfiability" => Sign::Table,
+        "divide and conquer" | "data structures" | "greedy" => Sign::Tree,
+        "geometry" | "computer graphics" | "robotics" | "quantum" | "control" => Sign::Orbit,
+        "numerical" | "optimisation" | "machine learning" | "approximation" | "computational finance" | "signal processing" => Sign::Curve,
+        "bioinformatics" => Sign::Helix,
+        "simulation" => Sign::Tube,
+        "probability and statistics" | "streaming and sketching" | "number theory" | "cryptography" => Sign::Dots,
+        _ => Sign::Chain,
     }
 }
 
@@ -1690,235 +1616,4 @@ fn ellipsize_to_width(ui: &mut Ui, s: &str, max_w: f32, size: f32, font: Font) -
     }
     let byte_end = if lo < chars.len() { chars[lo].0 } else { s.len() };
     format!("{}…", s[..byte_end].trim_end_matches(|c: char| c.is_whitespace() || c == ',' || c == ';'))
-}
-
-/// Crisp 9px vector clock glyph for time complexity badges.
-fn draw_mini_clock(c: &mut Canvas, cx: f32, cy: f32, col: Color) {
-    c.stroke_circle(cx, cy, 3.5, 0.95, col);
-    c.line(cx, cy, cx, cy - 2.0, 0.95, col);
-    c.line(cx, cy, cx + 1.5, cy + 0.9, 0.95, col);
-}
-
-/// Crisp 9px vector stacked-memory glyph for space complexity badges.
-fn draw_mini_space(c: &mut Canvas, cx: f32, cy: f32, col: Color) {
-    c.stroke_round_rect(Rect::new(cx - 3.4, cy - 3.1, 6.8, 2.5), 0.9, 0.9, col);
-    c.stroke_round_rect(Rect::new(cx - 3.4, cy + 0.6, 6.8, 2.5), 0.9, 0.9, col);
-}
-
-/// Trailing interactive affordance: active live play badge when selected, crisp directional chevron otherwise.
-fn draw_card_affordance(c: &mut Canvas, r: Rect, col: Color, muted: Color, selected: bool, hovered: bool, rtl: bool, dark: bool) {
-    let cx = r.x + r.w * 0.5;
-    let cy = r.y + r.h * 0.5;
-    if selected {
-        c.fill_circle(cx, cy, 6.6, col);
-        let fg = if dark { Color::hex(0x0b1220) } else { Color::WHITE };
-        let dir = if rtl { -1.0 } else { 1.0 };
-        // Compact crisp play chevron/triangle pointing toward the live stage.
-        c.polyline(
-            &[
-                (cx - 1.5 * dir, cy - 2.7),
-                (cx + 2.4 * dir, cy),
-                (cx - 1.5 * dir, cy + 2.7),
-                (cx - 1.5 * dir, cy - 2.7),
-            ],
-            1.35,
-            fg,
-        );
-        c.line(cx - 0.7 * dir, cy - 1.5, cx - 0.7 * dir, cy + 1.5, 1.5, fg);
-        c.line(cx + 0.5 * dir, cy - 0.8, cx + 0.5 * dir, cy + 0.8, 1.3, fg);
-    } else {
-        let dir = if rtl { -1.0 } else { 1.0 };
-        let cc = if hovered { col } else { muted.with_alpha(if dark { 0.52 } else { 0.45 }) };
-        c.polyline(
-            &[
-                (cx - 1.6 * dir, cy - 3.2),
-                (cx + 1.8 * dir, cy),
-                (cx - 1.6 * dir, cy + 3.2),
-            ],
-            if hovered { 1.45 } else { 1.25 },
-            cc,
-        );
-    }
-}
-
-/// Pure-vector family emblem inside a machined rounded icon tile for every algorithm row.
-fn draw_algo_family_icon(c: &mut Canvas, r: Rect, family: &str, col: Color, selected: bool, dark: bool) {
-    let bg_a = if selected {
-        if dark { 0.28 } else { 0.16 }
-    } else if dark {
-        0.16
-    } else {
-        0.095
-    };
-    let bd_a = if selected {
-        if dark { 0.55 } else { 0.42 }
-    } else if dark {
-        0.30
-    } else {
-        0.22
-    };
-    c.fill_round_rect(r, 8.5, col.with_alpha(bg_a));
-    c.stroke_round_rect(r, 8.5, 1.0, col.with_alpha(bd_a));
-
-    let cx = r.x + r.w * 0.5;
-    let cy = r.y + r.h * 0.5;
-    let s = r.w.min(r.h);
-    let k = (s / 26.0).max(0.8);
-    let sw = 1.45;
-
-    match family {
-        "sorting" | "selection" => {
-            // Three ascending bars representing sorted order.
-            let bw = 2.8 * k;
-            let gap = 2.1 * k;
-            let x0 = cx - (bw * 3.0 + gap * 2.0) * 0.5;
-            let base = cy + 5.6 * k;
-            for (i, &bh) in [4.4f32, 7.8, 11.4].iter().enumerate() {
-                let h = bh * k;
-                c.fill_round_rect(
-                    Rect::new(x0 + i as f32 * (bw + gap), base - h, bw, h),
-                    1.2,
-                    col.with_alpha(0.68 + i as f32 * 0.16),
-                );
-            }
-        }
-        "searching" | "game search" => {
-            // Magnifying glass.
-            c.stroke_circle(cx - 1.3 * k, cy - 1.3 * k, 4.1 * k, sw, col);
-            c.line(cx + 1.8 * k, cy + 1.8 * k, cx + 5.4 * k, cy + 5.4 * k, 1.8, col);
-        }
-        "graphs" | "networking" | "distributed" => {
-            // Three connected graph nodes.
-            let n0 = (cx - 4.4 * k, cy + 3.6 * k);
-            let n1 = (cx, cy - 4.4 * k);
-            let n2 = (cx + 4.4 * k, cy + 3.6 * k);
-            c.line(n0.0, n0.1, n1.0, n1.1, 1.25, col.with_alpha(0.72));
-            c.line(n1.0, n1.1, n2.0, n2.1, 1.25, col.with_alpha(0.72));
-            c.line(n0.0, n0.1, n2.0, n2.1, 1.2, col.with_alpha(0.45));
-            for (nx, ny) in [n0, n1, n2] {
-                c.fill_circle(nx, ny, 2.0 * k, col);
-            }
-        }
-        "data structures" | "databases" => {
-            // Binary tree root -> two children.
-            let top = (cx, cy - 4.5 * k);
-            let l = (cx - 4.2 * k, cy + 3.8 * k);
-            let rt = (cx + 4.2 * k, cy + 3.8 * k);
-            c.line(top.0, top.1, l.0, l.1, 1.2, col.with_alpha(0.75));
-            c.line(top.0, top.1, rt.0, rt.1, 1.2, col.with_alpha(0.75));
-            c.fill_round_rect(Rect::new(top.0 - 2.3 * k, top.1 - 2.0 * k, 4.6 * k, 4.0 * k), 1.3, col);
-            c.fill_round_rect(Rect::new(l.0 - 2.1 * k, l.1 - 1.8 * k, 4.2 * k, 3.6 * k), 1.2, col.with_alpha(0.85));
-            c.fill_round_rect(Rect::new(rt.0 - 2.1 * k, rt.1 - 1.8 * k, 4.2 * k, 3.6 * k), 1.2, col.with_alpha(0.85));
-        }
-        "strings" | "computational linguistics" | "automata and parsing" => {
-            // Pattern brackets < / > .
-            c.polyline(&[(cx - 2.2 * k, cy - 3.8 * k), (cx - 5.6 * k, cy), (cx - 2.2 * k, cy + 3.8 * k)], sw, col);
-            c.polyline(&[(cx + 2.2 * k, cy - 3.8 * k), (cx + 5.6 * k, cy), (cx + 2.2 * k, cy + 3.8 * k)], sw, col);
-            c.line(cx - 1.0 * k, cy + 3.5 * k, cx + 1.0 * k, cy - 3.5 * k, 1.25, col.with_alpha(0.72));
-        }
-        "dynamic programming" | "optimisation" | "greedy" | "divide and conquer" | "approximation" => {
-            // 2x2 DP memoization table with highlighted solution cell.
-            let cell = 4.4 * k;
-            let gap = 1.6 * k;
-            let x0 = cx - cell - gap * 0.5;
-            let y0 = cy - cell - gap * 0.5;
-            c.stroke_round_rect(Rect::new(x0, y0, cell, cell), 1.2, 1.1, col.with_alpha(0.72));
-            c.stroke_round_rect(Rect::new(x0 + cell + gap, y0, cell, cell), 1.2, 1.1, col.with_alpha(0.72));
-            c.stroke_round_rect(Rect::new(x0, y0 + cell + gap, cell, cell), 1.2, 1.1, col.with_alpha(0.72));
-            c.fill_round_rect(Rect::new(x0 + cell + gap, y0 + cell + gap, cell, cell), 1.2, col);
-        }
-        "geometry" | "computer graphics" | "image processing" => {
-            // Convex polygon triangle with vertex nodes.
-            let p0 = (cx, cy - 5.0 * k);
-            let p1 = (cx + 5.0 * k, cy + 4.2 * k);
-            let p2 = (cx - 5.0 * k, cy + 4.2 * k);
-            c.polyline(&[p0, p1, p2, p0], 1.3, col.with_alpha(0.82));
-            for (px, py) in [p0, p1, p2] {
-                c.fill_circle(px, py, 1.55 * k, col);
-            }
-        }
-        "number theory" | "numerical" | "probability and statistics" | "computational finance" => {
-            // Sigma summation symbol.
-            c.polyline(
-                &[
-                    (cx + 4.0 * k, cy - 4.8 * k),
-                    (cx - 4.0 * k, cy - 4.8 * k),
-                    (cx + 0.6 * k, cy),
-                    (cx - 4.0 * k, cy + 4.8 * k),
-                    (cx + 4.0 * k, cy + 4.8 * k),
-                ],
-                sw,
-                col,
-            );
-        }
-        "signal processing" => {
-            // Smooth sine waveform.
-            let mut pts = [(0.0f32, 0.0f32); 9];
-            for (i, pt) in pts.iter_mut().enumerate() {
-                let u = i as f32 / 8.0;
-                *pt = (cx - 5.8 * k + u * 11.6 * k, cy - (u * std::f32::consts::TAU).sin() * 4.2 * k);
-            }
-            c.polyline(&pts, sw, col);
-        }
-        "cryptography" | "coding theory" => {
-            // Padlock body + shackle.
-            c.stroke_circle(cx, cy - 2.6 * k, 2.7 * k, 1.35, col);
-            c.fill_round_rect(Rect::new(cx - 4.4 * k, cy - 1.0 * k, 8.8 * k, 6.4 * k), 1.8, col);
-            c.fill_circle(cx, cy + 2.2 * k, 1.15 * k, if dark { Color::hex(0x0f172a) } else { Color::WHITE });
-        }
-        "compression" => {
-            // Inward compression chevrons > | <.
-            c.polyline(&[(cx - 5.5 * k, cy - 3.2 * k), (cx - 2.2 * k, cy), (cx - 5.5 * k, cy + 3.2 * k)], sw, col);
-            c.polyline(&[(cx + 5.5 * k, cy - 3.2 * k), (cx + 2.2 * k, cy), (cx + 5.5 * k, cy + 3.2 * k)], sw, col);
-            c.line(cx, cy - 4.5 * k, cx, cy + 4.5 * k, 1.25, col.with_alpha(0.68));
-        }
-        "machine learning" | "planning" | "robotics" | "control" => {
-            // Two-layer neural network nodes + synapses.
-            let left = [(cx - 4.4 * k, cy - 3.2 * k), (cx - 4.4 * k, cy + 3.2 * k)];
-            let right = [(cx + 4.4 * k, cy - 3.2 * k), (cx + 4.4 * k, cy + 3.2 * k)];
-            for &a in &left {
-                for &b in &right {
-                    c.line(a.0, a.1, b.0, b.1, 1.05, col.with_alpha(0.55));
-                }
-            }
-            for (nx, ny) in [left[0], left[1], right[0], right[1]] {
-                c.fill_circle(nx, ny, 1.95 * k, col);
-            }
-        }
-        "bioinformatics" => {
-            // Compact double helix.
-            let mut p1 = [(0.0f32, 0.0f32); 7];
-            let mut p2 = [(0.0f32, 0.0f32); 7];
-            for i in 0..7 {
-                let u = i as f32 / 6.0;
-                let px = cx - 5.2 * k + u * 10.4 * k;
-                let ang = u * std::f32::consts::TAU * 0.75;
-                p1[i] = (px, cy - ang.sin() * 3.4 * k);
-                p2[i] = (px, cy + ang.sin() * 3.4 * k);
-            }
-            for &idx in &[1usize, 3, 5] {
-                c.line(p1[idx].0, p1[idx].1, p2[idx].0, p2[idx].1, 1.05, col.with_alpha(0.55));
-            }
-            c.polyline(&p1, 1.35, col);
-            c.polyline(&p2, 1.35, col.with_alpha(0.75));
-        }
-        "quantum" => {
-            // Bloch orbital + qubit state dot.
-            c.stroke_circle(cx, cy, 4.8 * k, 1.3, col.with_alpha(0.82));
-            c.line(cx - 5.2 * k, cy, cx + 5.2 * k, cy, 1.0, col.with_alpha(0.45));
-            c.fill_circle(cx + 2.4 * k, cy - 3.2 * k, 1.8 * k, col);
-            c.fill_circle(cx, cy, 1.45 * k, col);
-        }
-        "satisfiability" | "constraint solving" => {
-            // Checkmark inside diamond.
-            c.polyline(&[(cx, cy - 5.2 * k), (cx + 5.2 * k, cy), (cx, cy + 5.2 * k), (cx - 5.2 * k, cy), (cx, cy - 5.2 * k)], 1.25, col.with_alpha(0.75));
-            c.polyline(&[(cx - 2.2 * k, cy + 0.1 * k), (cx - 0.4 * k, cy + 2.0 * k), (cx + 2.6 * k, cy - 1.8 * k)], sw, col);
-        }
-        _ => {
-            // Clean CPU / execution-step pulse.
-            let hs = s * 0.24;
-            c.stroke_round_rect(Rect::new(cx - hs, cy - hs, hs * 2.0, hs * 2.0), 2.2, 1.3, col);
-            c.polyline(&[(cx - 3.6 * k, cy), (cx - 1.2 * k, cy), (cx, cy - 2.8 * k), (cx + 1.4 * k, cy + 2.6 * k), (cx + 3.6 * k, cy)], 1.25, col);
-        }
-    }
 }

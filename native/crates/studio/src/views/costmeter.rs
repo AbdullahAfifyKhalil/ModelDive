@@ -8,13 +8,13 @@ use std::sync::Arc;
 use modeldive_analysis::cost::{self, Day, DayCost};
 use modeldive_core::{obj, Json};
 use modeldive_engine::model::{Controls, Record as Rec, Trace};
-use modeldive_ui::canvas::Rect;
-use modeldive_ui::charts::{self, Series};
+use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::super::creative5::depth_parts as parts;
 use super::super::{ActionSpec, View};
 use crate::catalog::spec::{array_of, object, t as ty};
+use crate::components::stagecraft;
 use crate::components::table::{Column, Table, Value};
 use crate::components::{act, segmented_strip};
 use crate::jobs::Job;
@@ -428,32 +428,51 @@ impl View for CostMeter {
             let e = cost::estimate(&i);
             let mut y = page.y;
             let speed = if writes { if e.measured { tr("Tokens per second, measured") } else { tr("Tokens per second, estimated") } } else { tr("Passes per second, estimated") };
-            y += parts::numbers(ui, page, &[(speed, small(e.tokens_per_s)), (if writes { tr("Energy per token") } else { tr("Energy per pass") }, energy(e.joules_per_token)), (if writes { tr("A million tokens") } else { tr("A million passes") }, energy(e.joules_per_token * 1e6)), (tr("Their cost and CO₂"), format!("{} · {}", money(e.cost_per_million), mass(e.grams_per_million)))]);
-            let at = Rect::new(page.x, y, page.w, 20.0);
-            y += if !writes {
-                parts::warn(ui, at, &tr("This model does not write token by token. The numbers are for one reading of all its weights, the least a run can cost."))
+            let facts = [(speed, small(e.tokens_per_s)), (if writes { tr("Energy per token") } else { tr("Energy per pass") }, energy(e.joules_per_token)), (if writes { tr("A million tokens") } else { tr("A million passes") }, energy(e.joules_per_token * 1e6)), (tr("Their cost and CO₂"), format!("{} · {}", money(e.cost_per_million), mass(e.grams_per_million)))];
+            let guess = !writes || !e.measured;
+            let said: Vec<(String, Option<Color>, String)> = facts.iter().enumerate().map(|(k, (n, v))| (format!("{n} {v}"), (k == 0).then_some(if guess { t.warning } else { t.good }), String::new())).collect();
+            parts::facts(ui, Rect::new(page.x, y, page.w, 24.0), &said);
+            y += 34.0;
+            // Where the speed comes from, beside the button that measures it.
+            let (note, doubt) = if !writes {
+                (tr("This model does not write token by token. The numbers are for one reading of all its weights, the least a run can cost."), true)
             } else if let Some(m) = self.measured {
-                parts::say(ui, at, &trf("Measured just now: it reads a prompt at {} tokens per second and writes at {}.", &[&small(m.read), &small(m.write)]), t.ink2)
+                (trf("Measured just now: it reads a prompt at {} tokens per second and writes at {}.", &[&small(m.read), &small(m.write)]), false)
             } else if e.measured {
-                parts::say(ui, at, &trf("The speed comes from {} finished generations of this model.", &[&self.runs.len()]), t.ink2)
+                (trf("The speed comes from {} finished generations of this model.", &[&self.runs.len()]), false)
             } else {
-                parts::warn(ui, at, &trf("The speed is a guess from this computer's memory bandwidth ({} GB/s, 60% of it used). For a small model it is far too high: measure it.", &[&format!("{:.0}", i.bandwidth_gbs.unwrap_or(100.0))]))
+                (trf("The speed is a guess from this computer's memory bandwidth ({} GB/s, 60% of it used). For a small model it is far too high: measure it.", &[&format!("{:.0}", i.bandwidth_gbs.unwrap_or(100.0))]), true)
             };
+            let mut from = 0.0;
             if writes {
                 let label = tr("Measure the speed here");
                 let w = ui.button_width(&label);
                 if act::button_enabled(ui, "measure", ui.at(page, 0.0, w, y, 30.0), &label, ButtonKind::Primary, self.measuring.is_none()) {
                     self.want = true;
                 }
-                if let Some(j) = &self.measuring {
-                    let (k, what) = j.progress.get();
-                    parts::working(ui, ui.at(page, w + 14.0, page.w - w - 14.0, y + 5.0, 24.0), k, &what);
-                } else if !self.runs.is_empty() {
-                    let (tok, joules, m, grams) = cost::session(&self.runs, &i);
-                    ui.label(ui.at(page, w + 14.0, page.w - w - 14.0, y, 30.0), &trf("Written so far: {} tokens for {}, {} and {} of CO₂.", &[&util::count(tok), &energy(joules), &money(m), &mass(grams)]), 12.0, Font::Regular, t.muted);
-                }
-                y += 42.0;
+                from = w + 14.0;
             }
+            if page.w - from < 240.0 {
+                from = 0.0;
+                y += 36.0;
+            }
+            let beside = ui.at(page, from, page.w - from, y + 5.0, 20.0);
+            let mut full = note.clone();
+            if !self.runs.is_empty() {
+                let (tok, joules, m, grams) = cost::session(&self.runs, &i);
+                full += "\n";
+                full += &trf("Written so far: {} tokens for {}, {} and {} of CO₂.", &[&util::count(tok), &energy(joules), &money(m), &mass(grams)]);
+            }
+            let used = if let Some(j) = &self.measuring {
+                let (k, what) = j.progress.get();
+                parts::working(ui, beside, k, &what)
+            } else {
+                let short = stagecraft::one_sentence(&note);
+                let h = if doubt { parts::warn(ui, beside, &short) } else { parts::say(ui, beside, &short, t.ink2) };
+                ui.tooltip(Rect::new(beside.x, beside.y, beside.w, h), full);
+                h
+            };
+            y += used.max(30.0) + 10.0;
             if let Some(e) = &self.error {
                 y += parts::say(ui, Rect::new(page.x, y, page.w, 20.0), e, t.critical);
             }
@@ -475,31 +494,34 @@ impl View for CostMeter {
     }
 }
 
-/// A name, a slider and its value across `r`.
-fn line(ui: &mut Ui, r: Rect, name: &str, shown: &str, wid: u64, v: &mut f32, lo: f32, hi: f32) {
+/// A name and its value over a slider, 44 points high.
+fn knob(ui: &mut Ui, r: Rect, name: &str, shown: &str, wid: u64, v: &mut f32, lo: f32, hi: f32) {
     let t = ui.theme.clone();
-    let (nw, vw) = ((r.w * 0.4).min(240.0), 80.0);
-    ui.label(ui.at(r, 0.0, nw - 8.0, r.y, 26.0), name, 12.0, Font::Regular, t.ink2);
-    act::slider(ui, "estimate", wid, ui.at(r, nw, (r.w - nw - vw - 10.0).max(60.0), r.y, 26.0), v, lo, hi);
-    ui.label_right(ui.at(r, r.w - vw, vw, r.y, 26.0), shown, 12.0, Font::Medium, t.ink);
+    let vw = ui.text_width(shown, 12.0, Font::Bold) + 6.0;
+    ui.label(ui.at(r, 0.0, (r.w - vw - 6.0).max(20.0), r.y, 16.0), name, 11.5, Font::Regular, t.muted);
+    ui.label_right(ui.at(r, r.w - vw, vw, r.y, 16.0), shown, 12.0, Font::Bold, t.ink);
+    act::slider(ui, "estimate", wid, Rect::new(r.x, r.y + 17.0, r.w, 24.0), v, lo, hi);
 }
 
 impl CostMeter {
     /// What everything here rests on: power, price and grid.
     fn rates(&mut self, ui: &mut Ui, r: Rect) -> f32 {
+        let across = if r.w >= 560.0 { 3 } else { 1 };
+        let w = (r.w - 24.0 * (across - 1) as f32) / across as f32;
+        let at = |ui: &Ui, k: usize| ui.at(r, (k % across) as f32 * (w + 24.0), w, r.y + (k / across) as f32 * 46.0, 42.0);
         let watts = util::ltr(format!("{:.0} W", self.watts));
-        line(ui, Rect::new(r.x, r.y, r.w, 26.0), &tr("Power while it works"), &watts, id("cost-w"), &mut self.watts, 1.0, 700.0);
+        knob(ui, at(ui, 0), &tr("Power while it works"), &watts, id("cost-w"), &mut self.watts, 1.0, 700.0);
         let price = money(f64::from(self.price));
-        line(ui, Rect::new(r.x, r.y + 30.0, r.w, 26.0), &tr("Electricity price per kWh"), &price, id("cost-p"), &mut self.price, 0.0, 1.0);
+        knob(ui, at(ui, 1), &tr("Electricity price per kWh"), &price, id("cost-p"), &mut self.price, 0.0, 1.0);
         let grams = util::ltr(format!("{:.0} g", self.grams));
-        line(ui, Rect::new(r.x, r.y + 60.0, r.w, 26.0), &tr("Grid carbon, g CO₂ per kWh"), &grams, id("cost-g"), &mut self.grams, 0.0, 1000.0);
-        100.0
+        knob(ui, at(ui, 2), &tr("Grid carbon, g CO₂ per kWh"), &grams, id("cost-g"), &mut self.grams, 0.0, 1000.0);
+        3usize.div_ceil(across) as f32 * 46.0 + 8.0
     }
 
     fn day_tab(&mut self, ui: &mut Ui, r: Rect, i: &cost::Inputs, e: &cost::Estimate) -> f32 {
         let t = ui.theme.clone();
         let mut y = r.y;
-        let across = if r.w >= 620.0 { 3 } else { 2 };
+        let across = if r.w >= 860.0 { 6 } else if r.w >= 480.0 { 3 } else { 2 };
         let w = (r.w - 12.0 * (across - 1) as f32) / across as f32;
         let fields: [(String, u64, &mut String); 6] = [
             (tr("Requests a day"), id("cost-req"), &mut self.requests),
@@ -518,26 +540,34 @@ impl CostMeter {
         }
         y += n.div_ceil(across) as f32 * 58.0 + 6.0;
         let d = cost::day(&self.use_per_day(), i, e.tokens_per_s, self.measured.map(|m| m.read));
-        let (s, sound) = self.verdict(&d);
-        let at = Rect::new(r.x, y, r.w, 20.0);
-        y += if sound { parts::say(ui, at, &s, t.ink) } else { parts::warn(ui, at, &s) } + 4.0;
+        let (say, sound) = self.verdict(&d);
         let year = 365.25;
-        y += parts::numbers(ui, Rect::new(r.x, y, r.w, 60.0), &[(tr("Energy a day"), energy(d.kwh * 3.6e6)), (tr("Electricity a year"), money(d.cost * year)), (tr("Hosted, a year"), money(self.hosted() * year)), (tr("CO₂ a year"), mass(d.grams * year))]);
+        // The day as a clock, and the money it adds up to beside what a host would take.
+        let stage = Rect::new(r.x, y, r.w, (r.bottom() - y).max(330.0));
+        stagecraft::ground(ui, stage);
+        let facts = [(tr("Energy a day"), energy(d.kwh * 3.6e6)), (tr("Electricity a year"), money(d.cost * year)), (tr("Hosted, a year"), money(self.hosted() * year)), (tr("CO₂ a year"), mass(d.grams * year))];
+        let said: Vec<(String, Option<Color>, String)> = facts.iter().map(|(n, v)| (format!("{n} {v}"), None, String::new())).collect();
+        stagecraft::chips(ui, stage, 12.0, &said);
+        let mut full = say.clone();
         if self.measured.is_none() {
-            y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &tr("Reading the prompts is left out until the speed is measured."), t.muted);
+            full += "\n";
+            full += &tr("Reading the prompts is left out until the speed is measured.");
         }
+        full += "\n";
+        full += &tr("Prices are in any one currency. The hosted ones are examples: type those of the service you compare with.");
+        let foot = stagecraft::caption(ui, stage, &stagecraft::one_sentence(&say), &full, 12.0).y - 12.0;
+        let room = Rect::new(stage.x, stage.y + 46.0, stage.w, foot - stage.y - 46.0);
+        let grown = parts::grow(ui, id("cost-day"), d.hours.to_bits() ^ d.cost.to_bits().rotate_left(9) ^ self.hosted().to_bits().rotate_left(21), 0.9);
+        let dial = if d.hours <= 24.0 { ui.at(room, 0.0, (room.w * 0.36).min(room.h + 40.0), room.y, room.h) } else { room };
+        clock(ui, dial, d.hours, grown, sound);
         if d.hours <= 24.0 {
             let month = 30.44;
             let bought = number(&self.bought).unwrap_or(0.0);
-            let own: Vec<f32> = (0..=MONTHS).map(|m| (bought + d.cost * month * m as f64) as f32).collect();
-            let host: Vec<f32> = (0..=MONTHS).map(|m| (self.hosted() * month * m as f64) as f32).collect();
-            let panel = ui.panel(Rect::new(r.x, y, r.w, 210.0), &tr("Money spent, month by month"));
-            let (a, b) = (tr("your machine and its electricity"), tr("hosted"));
-            charts::line_chart(ui, panel, &[Series { name: &a, values: &own, color: t.palette[0] }, Series { name: &b, values: &host, color: t.palette[1] }], &|m| trf("month {}", &[&m]));
-            y += 220.0;
+            let own: Vec<f64> = (0..=MONTHS).map(|m| bought + d.cost * month * m as f64).collect();
+            let host: Vec<f64> = (0..=MONTHS).map(|m| self.hosted() * month * m as f64).collect();
+            spent(ui, ui.at(room, dial.w + 16.0, room.w - dial.w - 34.0, room.y, room.h), &own, &host, grown);
         }
-        y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &tr("Prices are in any one currency. The hosted ones are examples: type those of the service you compare with."), t.muted);
-        y - r.y
+        stage.bottom() - r.y
     }
 
     fn precision_menu(&mut self, ui: &mut Ui, r: Rect) {
@@ -566,6 +596,9 @@ impl CostMeter {
             None => tr("No machine here can hold the model and finish the day's requests. Try a smaller precision, or more answers at once."),
         };
         y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &text, t.ink);
+        let stage = Rect::new(r.x, y, r.w, (r.bottom() - y - 60.0).max(280.0));
+        field(ui, stage, &rows);
+        y += stage.h + 12.0;
         let cols = [Column::new(mark("Machine"), 0.3), Column::new(mark("Holds it"), 0.1), Column::new(mark("Tokens per second"), 0.15), Column::new(mark("Energy per token"), 0.15), Column::new(mark("Work a day"), 0.15), Column::new(mark("Electricity a day"), 0.15)];
         let cell = |k: usize, c: usize| {
             let p = &rows[k];
@@ -592,7 +625,7 @@ impl CostMeter {
     fn precisions_tab(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, i: &cost::Inputs, e: &cost::Estimate) -> f32 {
         let t = ui.theme.clone();
         let mut y = r.y;
-        y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &tr("The same model on this computer at other precisions. Fewer bits mean fewer bytes to read for each token, so less time and energy. What it costs in quality is measured in Convert."), t.ink);
+        let about = tr("The same model on this computer at other precisions. Fewer bits mean fewer bytes to read for each token, so less time and energy. What it costs in quality is measured in Convert.");
         let own = i.weight_bytes * 8.0 / i.params.max(1.0);
         // Best first, and the file as it is on top.
         let mut list: Vec<(String, f64)> = vec![(tr("this file"), own)];
@@ -604,6 +637,45 @@ impl CostMeter {
             let speed = e.tokens_per_s * own / bits.max(1e-9);
             (speed, i.watts / speed.max(1e-12))
         };
+        // Each precision as a block with as much area as it has bytes.
+        let stage = Rect::new(r.x, y, r.w, (r.bottom() - y - 50.0).max(280.0));
+        stagecraft::ground(ui, stage);
+        let foot = stagecraft::caption(ui, stage, &stagecraft::one_sentence(&about), &about, 12.0).y - 10.0;
+        let most = list.iter().map(|l| l.1).fold(1e-9, f64::max);
+        let n = list.len() as f32;
+        let sum: f32 = list.iter().map(|l| (l.1 / most).sqrt() as f32).sum();
+        let gap = 14.0;
+        let base = foot - 56.0;
+        // A narrow page gives every block the room its words need.
+        let side = ((stage.w - 32.0 - gap * (n - 1.0)) / sum).min(base - stage.y - 24.0).max(12.0);
+        // Wide pages leave room above: the row then stands near the middle.
+        let base = base - (base - side - stage.y - 24.0).max(0.0) * 0.42;
+        let grown = parts::grow(ui, id("cost-blocks"), own.to_bits(), 0.9);
+        let slot = (stage.w - 32.0) / n;
+        let tight = list.iter().any(|l| ((l.1 / most).sqrt() as f32) * side < 56.0);
+        let mut x = 16.0 + if tight { 0.0 } else { (stage.w - 32.0 - sum * side - gap * (n - 1.0)) / 2.0 };
+        for (k, (name, bits)) in list.iter().enumerate() {
+            let s0 = (bits / most).sqrt() as f32 * side;
+            let s1 = if tight { s0.min(slot - 6.0) } else { s0 };
+            let wide = if tight { slot } else { s1 };
+            let (speed, j) = per(*bits);
+            let b = ui.at(stage, x + (wide - s1) / 2.0, s1, base - s1 * grown, s1 * grown);
+            let c = if k == 0 { t.series_strong } else { t.series.mix(t.surface, 0.35) };
+            ui.canvas.fill_round_rect(b, (s1 * 0.08).min(10.0), c);
+            // A weight's bits as lines across the block.
+            for q in 1..(*bits).round().clamp(1.0, 32.0) as usize {
+                let yy = b.y + b.h * q as f32 / bits.round() as f32;
+                ui.canvas.fill_rect(Rect::new(b.x + 3.0, yy, (b.w - 6.0).max(1.0), 1.0), t.surface.with_alpha(0.35));
+            }
+            let words = ui.at(stage, x - 4.0, wide + 8.0, base + 6.0, 18.0);
+            let line = |dy: f32| Rect::new(words.x, words.y + dy, words.w, 16.0);
+            ui.label_center(line(0.0), name, 12.5, Font::Bold, t.ink);
+            ui.label_center(line(17.0), &util::bytes(i.params * bits / 8.0), 11.5, Font::Medium, t.ink2);
+            ui.label_center(line(33.0), &energy(j * 1e6), 11.0, Font::Regular, t.muted);
+            ui.tooltip(Rect::new(words.x, b.y.min(base - 20.0), words.w, base + 52.0 - b.y.min(base - 20.0)), format!("{name}\n{}: {}\n{}: {}\n{}: {}", tr("Bits per weight"), small(*bits), tr("Tokens per second"), small(speed), tr("Energy, a million"), energy(j * 1e6)));
+            x += wide + if tight { 0.0 } else { gap };
+        }
+        y += stage.h + 12.0;
         let cols = [Column::new(mark("Precision"), 0.22), Column::new(mark("Bits per weight"), 0.18), Column::new(mark("Weights"), 0.18), Column::new(mark("Tokens per second"), 0.2), Column::new(mark("Energy, a million"), 0.22)];
         let cell = |k: usize, c: usize| {
             let (name, bits) = &list[k];
@@ -631,21 +703,192 @@ impl CostMeter {
         let t = ui.theme.clone();
         let mut y = r.y;
         let tokens = util::count(i.train_tokens);
-        line(ui, Rect::new(r.x, y, r.w, 26.0), &tr("Tokens to train on"), &tokens, id("cost-d"), &mut self.train_log, 6.0, 13.0);
-        y += 30.0;
+        let two = r.w >= 560.0;
+        let w = if two { (r.w - 24.0) / 2.0 } else { r.w };
+        knob(ui, ui.at(r, 0.0, w, y, 42.0), &tr("Tokens to train on"), &tokens, id("cost-d"), &mut self.train_log, 6.0, 13.0);
         let flops = util::ltr(format!("{:.1}", self.tflops));
-        line(ui, Rect::new(r.x, y, r.w, 26.0), &tr("Training speed, TFLOP/s"), &flops, id("cost-f"), &mut self.tflops, 0.1, 1000.0);
-        y += 40.0;
-        y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &trf("Training on {} tokens takes about {} operations: {} of work and {} of electricity.", &[&tokens, &util::ltr(format!("{:.1e}", e.train_flops)), &duration(e.train_hours), &energy(e.train_kwh * 3.6e6)]), t.ink);
-        y += parts::numbers(ui, Rect::new(r.x, y, r.w, 60.0), &[(tr("Time"), duration(e.train_hours)), (tr("Energy"), energy(e.train_kwh * 3.6e6)), (tr("Cost"), money(e.train_cost)), (tr("CO₂"), mass(e.train_kg * 1000.0))]);
-        // What the training weighs once it is spread over the use.
+        let second = if two { ui.at(r, w + 24.0, w, y, 42.0) } else { Rect::new(r.x, y + 46.0, r.w, 42.0) };
+        knob(ui, second, &tr("Training speed, TFLOP/s"), &flops, id("cost-f"), &mut self.tflops, 0.1, 1000.0);
+        y = second.bottom() + 10.0;
+        let stage = Rect::new(r.x, y, r.w, (r.bottom() - y).max(320.0));
+        stagecraft::ground(ui, stage);
+        let facts = [(tr("Time"), duration(e.train_hours)), (tr("Energy"), energy(e.train_kwh * 3.6e6)), (tr("Cost"), money(e.train_cost)), (tr("CO₂"), mass(e.train_kg * 1000.0))];
+        let said: Vec<(String, Option<Color>, String)> = facts.iter().map(|(n, v)| (format!("{n} {v}"), None, String::new())).collect();
+        stagecraft::chips(ui, stage, 12.0, &said);
+        // What the training weighs beside a day of use: two discs, their areas in proportion.
         let day = self.use_per_day();
         let d = cost::day(&day, i, e.tokens_per_s, self.measured.map(|m| m.read));
+        let what = trf("Training on {} tokens takes about {} operations: {} of work and {} of electricity.", &[&tokens, &util::ltr(format!("{:.1e}", e.train_flops)), &duration(e.train_hours), &energy(e.train_kwh * 3.6e6)]);
+        let mut say = what.clone();
         if d.kwh > 0.0 && e.train_kwh > 0.0 {
-            y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &trf("The daily use above needs {} to spend as much energy as this training.", &[&duration(e.train_kwh / d.kwh * 24.0)]), t.ink2);
+            say = trf("The daily use above needs {} to spend as much energy as this training.", &[&duration(e.train_kwh / d.kwh * 24.0)]);
         }
-        y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &tr("A token takes about 6 operations per parameter to train on: 2 forward and 4 back. Data work, failed runs and tuning come on top, often several times over."), t.muted);
-        y - r.y
+        let full = format!("{what}\n{say}\n{}", tr("A token takes about 6 operations per parameter to train on: 2 forward and 4 back. Data work, failed runs and tuning come on top, often several times over."));
+        let foot = stagecraft::caption(ui, stage, &say, &full, 12.0).y - 44.0;
+        let top = stage.y + 48.0;
+        let high = ((foot - top) / 2.0).min(stage.w * 0.22).max(20.0);
+        let most = e.train_kwh.max(d.kwh).max(1e-12);
+        let grown = parts::grow(ui, id("cost-train"), e.train_kwh.to_bits() ^ d.kwh.to_bits().rotate_left(7), 0.8);
+        for (k, (name, kwh, c)) in [(tr("Training"), e.train_kwh, t.palette[1]), (tr("Energy a day"), d.kwh, t.palette[0])].into_iter().enumerate() {
+            let rad = ((kwh / most).sqrt() as f32 * high * grown).max(1.5);
+            let mid = ui.at(stage, stage.w * if k == 0 { 0.3 } else { 0.7 }, 0.0, 0.0, 0.0).x;
+            let cy = foot - high;
+            ui.canvas.fill_circle(mid, cy, rad, c.with_alpha(0.85));
+            if !ui.state.reduced_motion && rad > 12.0 {
+                let pulse = (ui.input.time as f32 * 0.5).fract();
+                ui.canvas.stroke_circle(mid, cy, rad + 10.0 * pulse, 1.4, c.with_alpha(0.4 * (1.0 - pulse)));
+            }
+            let words = Rect::new(mid - stage.w * 0.19, foot + 8.0, stage.w * 0.38, 18.0);
+            ui.label_center(words, &format!("{name} · {}", energy(kwh * 3.6e6)), 13.5, Font::Bold, t.ink);
+        }
+        stage.bottom() - r.y
+    }
+}
+
+/// The hours of work of a day on a clock of 24.
+fn clock(ui: &mut Ui, r: Rect, hours: f64, grown: f32, fine: bool) {
+    let t = ui.theme.clone();
+    let rad = (r.w.min(r.h) / 2.0 - 20.0).max(24.0);
+    let (cx, cy) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+    let at = |u: f32, d: f32| {
+        let a = u * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
+        (cx + a.cos() * d, cy + a.sin() * d)
+    };
+    let thick = (rad * 0.17).clamp(8.0, 30.0);
+    let arc = |ui: &mut Ui, to: f32, c: Color| {
+        let n = (to * 120.0).ceil().max(1.0) as usize;
+        let pts: Vec<(f32, f32)> = (0..=n).map(|k| at(to * k as f32 / n as f32, rad - thick / 2.0)).collect();
+        ui.canvas.polyline(&pts, thick, c);
+    };
+    arc(ui, 1.0, t.track);
+    let share = ((hours / 24.0) as f32).clamp(0.0, 1.0);
+    let c = if fine { t.series_strong } else { t.critical };
+    if share > 0.0 {
+        arc(ui, (share * grown).max(0.002), c);
+    }
+    for h in 0..24 {
+        let long = h % 6 == 0;
+        let (a, b) = (at(h as f32 / 24.0, rad - thick - 5.0), at(h as f32 / 24.0, rad - thick - if long { 13.0 } else { 9.0 }));
+        ui.canvas.line(a.0, a.1, b.0, b.1, if long { 2.0 } else { 1.0 }, t.muted);
+        if long {
+            let p = at(h as f32 / 24.0, rad + 10.0);
+            ui.label_center(Rect::new(p.0 - 16.0, p.1 - 8.0, 32.0, 16.0), &crate::lang::digits(&h.to_string()), 11.0, Font::Medium, t.muted);
+        }
+    }
+    let end = at(share * grown, rad - thick / 2.0);
+    ui.canvas.fill_circle(end.0, end.1, thick * 0.62, c);
+    ui.canvas.fill_circle(end.0, end.1, thick * 0.25, t.surface);
+    let wide = rad * 1.4;
+    ui.label_center(Rect::new(cx - wide / 2.0, cy - 20.0, wide, 28.0), &duration(hours), (rad * 0.2).clamp(14.0, 26.0), Font::Bold, t.ink);
+    ui.label_center(Rect::new(cx - wide / 2.0, cy + 10.0, wide, 16.0), &tr("Work a day"), 11.5, Font::Regular, t.muted);
+}
+
+/// The money of the machine and that of a host as two hills over the months.
+fn spent(ui: &mut Ui, r: Rect, own: &[f64], host: &[f64], grown: f32) {
+    let t = ui.theme.clone();
+    let most = own.iter().chain(host).copied().fold(1e-12, f64::max);
+    let n = own.len() - 1;
+    let end = 96.0f32.min(r.w * 0.3);
+    let plot = ui.at(r, 0.0, r.w - end, r.y + 24.0, r.h - 46.0);
+    ui.label(Rect::new(r.x, r.y, r.w, 16.0), &tr("Money spent, month by month"), 12.0, Font::Medium, t.ink2);
+    let x = |ui: &Ui, m: f32| ui.at(plot, m / n as f32 * plot.w, 0.0, 0.0, 0.0).x;
+    let y = |v: f64| plot.bottom() - (v / most) as f32 * plot.h * grown;
+    for m in (0..=n).step_by(12) {
+        let px = x(ui, m as f32);
+        ui.canvas.fill_rect(Rect::new(px, plot.y, 1.0, plot.h), t.grid);
+        ui.label_center(Rect::new(px - 40.0, plot.bottom() + 5.0, 80.0, 15.0), &trf("month {}", &[&m]), 10.5, Font::Regular, t.muted);
+    }
+    let mut lines = [(tr("your machine and its electricity"), own, t.palette[0]), (tr("hosted"), host, t.palette[1])];
+    // The higher hill first, so that the lower one is seen.
+    if own[n] < host[n] {
+        lines.reverse();
+    }
+    let ends = [y(lines[0].1[n]), y(lines[1].1[n])];
+    let low = (ends[1].max(ends[0] + 34.0)).min(plot.bottom() - 10.0);
+    let marks = [ends[0].min(low - 34.0), low];
+    for (k, (name, v, c)) in lines.iter().enumerate() {
+        let mut pts: Vec<(f32, f32)> = v.iter().enumerate().map(|(m, v)| (x(ui, m as f32), y(*v))).collect();
+        if ui.state.rtl {
+            pts.reverse();
+        }
+        ui.canvas.fill_under(&pts, plot.bottom(), c.with_alpha(0.22));
+        ui.canvas.polyline(&pts, 2.6, *c);
+        ui.canvas.fill_circle(x(ui, n as f32), ends[k], 5.0, *c);
+        let word = ui.at(r, r.w - end + 10.0, end - 10.0, marks[k] - 16.0, 16.0);
+        ui.label(word, &money(v[n]), 14.0, Font::Bold, *c);
+        ui.label(Rect::new(word.x, word.y + 16.0, word.w, 14.0), name, 10.5, Font::Regular, t.muted);
+        ui.tooltip(Rect::new(word.x, word.y, word.w, 30.0), name.clone());
+    }
+    // Where the machine has paid for itself.
+    if let Some(m) = (1..=n).find(|m| own[0] > 0.0 && host[*m] >= own[*m]) {
+        let p = (x(ui, m as f32), y(own[m]));
+        ui.canvas.fill_circle(p.0, p.1, 7.0, t.surface);
+        ui.canvas.stroke_circle(p.0, p.1, 6.0, 2.4, t.good);
+    }
+    if ui.hover(plot) {
+        let u = (ui.input.mouse.0 - plot.x) / plot.w;
+        let m = ((if ui.state.rtl { 1.0 - u } else { u }) * n as f32).round().clamp(0.0, n as f32) as usize;
+        let px = x(ui, m as f32);
+        ui.canvas.fill_rect(Rect::new(px, plot.y, 1.0, plot.h), t.ink2);
+        ui.tip_here(format!("{}\n{}: {}\n{}: {}", trf("month {}", &[&m]), tr("your machine and its electricity"), money(own[m]), tr("hosted"), money(host[m])));
+    }
+}
+
+/// Every machine where its speed (across) and its energy for a token (up) put it, both on scales
+/// of tens. Those that cannot hold the model stand in a row at the side.
+fn field(ui: &mut Ui, stage: Rect, rows: &[Place]) {
+    let t = ui.theme.clone();
+    stagecraft::ground(ui, stage);
+    let spot: Vec<(&Place, f64, f64)> = rows.iter().filter(|p| p.fits && p.speed > 0.0).map(|p| (p, p.speed.log10(), (p.watts / p.speed).log10())).collect();
+    let plot = stage.pad(58.0, 24.0, 40.0, 40.0);
+    let (mut a, mut b, mut c, mut d) = (f64::MAX, f64::MIN, f64::MAX, f64::MIN);
+    for (_, x, y) in &spot {
+        (a, b, c, d) = (a.min(*x), b.max(*x), c.min(*y), d.max(*y));
+    }
+    ui.label_center(Rect::new(plot.x, stage.bottom() - 24.0, plot.w, 16.0), &tr("Tokens per second"), 11.5, Font::Medium, t.ink2);
+    ui.label(ui.at(stage, 14.0, 200.0, stage.y + 10.0, 16.0), &tr("Energy per token"), 11.5, Font::Medium, t.ink2);
+    if spot.is_empty() {
+        return;
+    }
+    let (sx, sy) = ((b - a).max(0.3), (d - c).max(0.3));
+    let grown = parts::grow(ui, id("cost-field"), a.to_bits() ^ d.to_bits(), 0.8);
+    let place = |ui: &Ui, x: f64, y: f64| (ui.at(plot, 20.0 + ((x - a) / sx) as f32 * (plot.w - 150.0) * grown, 0.0, 0.0, 0.0).x, plot.y + 16.0 + ((d - y) / sy) as f32 * (plot.h - 32.0));
+    for (x, first) in [(a, true), (b, false)] {
+        let p = place(ui, x, c);
+        ui.canvas.fill_rect(Rect::new(p.0, plot.y, 1.0, plot.h), t.grid);
+        if first || b - a > 0.3 {
+            ui.label_center(Rect::new(p.0 - 50.0, plot.bottom() + 1.0, 100.0, 14.0), &small(10f64.powf(x)), 10.5, Font::Regular, t.muted);
+        }
+    }
+    for y in [c, d] {
+        let p = place(ui, a, y);
+        ui.canvas.fill_rect(Rect::new(plot.x, p.1, plot.w, 1.0), t.grid);
+        ui.label(ui.at(stage, 10.0, 60.0, p.1 - 8.0, 16.0), &energy(10f64.powf(y)), 10.5, Font::Regular, t.muted);
+    }
+    // The names keep clear of each other: the lower ones move down.
+    let mut order: Vec<usize> = (0..spot.len()).collect();
+    order.sort_by(|i, j| spot[*j].2.total_cmp(&spot[*i].2));
+    let mut taken: Vec<(f32, f32)> = Vec::new();
+    for i in order {
+        let (p, x, y) = spot[i];
+        let at = place(ui, x, y);
+        let good = p.day.hours <= 24.0;
+        let c = if good { t.series_strong } else { t.warning };
+        ui.canvas.fill_circle(at.0, at.1, 13.0, c.with_alpha(0.2));
+        ui.canvas.fill_circle(at.0, at.1, 7.0, c);
+        let name = tr_dyn(p.name);
+        let mut ly = at.1;
+        while taken.iter().any(|q| (q.0 - at.0).abs() < 130.0 && (q.1 - ly).abs() < 15.0) {
+            ly += 3.0;
+        }
+        taken.push((at.0, ly));
+        let w = (ui.text_width(&name, 11.5, Font::Medium) + 6.0).min(170.0);
+        let words = Rect::new(if ui.state.rtl { at.0 - 18.0 - w } else { at.0 + 18.0 }, ly - 8.0, w, 16.0);
+        ui.label(words, &name, 11.5, Font::Medium, t.ink);
+        let day = if good { duration(p.day.hours) } else { tr("over a day") };
+        let tip = format!("{name}\n{}: {}\n{}: {}\n{}: {day}", tr("Tokens per second"), small(p.speed), tr("Energy per token"), energy(p.watts / p.speed), tr("Work a day"));
+        ui.tooltip(Rect::new(at.0 - 13.0, at.1 - 13.0, 26.0, 26.0), tip.clone());
+        ui.tooltip(words, tip);
     }
 }
 

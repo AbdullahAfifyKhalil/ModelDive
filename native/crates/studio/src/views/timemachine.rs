@@ -15,6 +15,7 @@ use modeldive_ui::{id, ButtonKind, Font, Ui};
 use super::super::creative5::depth_parts::{self as parts, short, Trial};
 use super::super::{ActionSpec, Section, View};
 use crate::catalog::spec::{array_of, object, t as ty};
+use crate::components::stagecraft;
 use crate::components::table::{Column, Table, Value};
 use crate::components::{act, segmented_strip};
 use crate::jobs::Stream;
@@ -429,8 +430,21 @@ impl View for TimeMachine {
             let page = ui.at(page, 0.0, page.w - 10.0, page.y, page.h);
             let mut y = page.y + self.inputs(ui, page);
             if let Some(e) = &self.error {
-                super::super::empty(ui, Rect::new(page.x, y, page.w, 110.0), &tr("No run to show"), e);
-                return y + 120.0 - page.y;
+                // A run without its run: the path is drawn pale, with no figures.
+                let t = ui.theme.clone();
+                let stage = Rect::new(page.x, y, page.w, (body.bottom() - y - 6.0).max(240.0));
+                stagecraft::ground(ui, stage);
+                let foot = stagecraft::caption(ui, stage, &stagecraft::one_sentence(e), e, 14.0).y - 24.0;
+                ui.label_center(Rect::new(stage.x, stage.y + 18.0, stage.w, 24.0), &tr("No run to show"), 16.0, Font::Bold, t.ink);
+                let top = stage.y + 70.0;
+                let pts: Vec<(f32, f32)> = (0..7).map(|k| { let u = k as f32 / 6.0; (ui.at(stage, 60.0 + u * (stage.w - 120.0), 0.0, 0.0, 0.0).x, foot - (1.0 - (-2.4 * u).exp()) * (foot - top)) }).collect();
+                ui.canvas.polyline(&pts, 3.0, t.track);
+                for (k, p) in pts.iter().enumerate() {
+                    let rad = 26.0 - k as f32 * 2.6;
+                    ui.canvas.fill_circle(p.0, p.1, rad, t.track);
+                    ui.canvas.fill_circle(p.0, p.1, rad - 4.0, t.surface);
+                }
+                return stage.bottom() - page.y;
             }
             if let Some(s) = &self.stream {
                 let (_, what) = s.progress.get();
@@ -526,10 +540,17 @@ impl TimeMachine {
         let from = self.list.get(self.reference).map(|c| c.label.clone()).unwrap_or_default();
         let loss = self.losses.iter().rev().find_map(|l| l.1).map_or("·".to_string(), |v| util::ltr(crate::lang::digits(&format!("{v:.4}"))));
         let items = [(tr("Checkpoints"), if n == self.list.len() { n.to_string() } else { trf("{} of {}", &[&n, &self.list.len()]) }), (tr("Chosen, from the reference"), pct(p.drift)), (tr("Largest step"), self.biggest().map_or("·".into(), |b| pct(b.step))), (tr("Last logged loss"), loss)];
-        y += parts::numbers(ui, r, &items);
+        let said: Vec<(String, Option<modeldive_ui::Color>, String)> = items.iter().enumerate().map(|(i, (k, v))| (format!("{k} {v}"), (i == 1).then_some(t.series), String::new())).collect();
+        parts::facts(ui, r, &said);
+        y += 34.0;
         if let Some((s, sound)) = self.verdict() {
             let at = Rect::new(r.x, y, r.w, 20.0);
-            y += if sound { parts::say(ui, at, &s, t.ink) } else { parts::warn(ui, at, &s) } + 4.0;
+            let first = stagecraft::one_sentence(&s);
+            let h = if sound { parts::say(ui, at, &first, t.ink) } else { parts::warn(ui, at, &first) };
+            if first.len() < s.len() {
+                ui.tooltip(Rect::new(r.x, y, r.w, h), s);
+            }
+            y += h + 4.0;
         }
         // The timeline.
         let open = tr("Open this checkpoint");
@@ -552,18 +573,13 @@ impl TimeMachine {
     fn run_tab(&mut self, ui: &mut Ui, r: Rect) -> f32 {
         let t = ui.theme.clone();
         let wide = r.w >= 700.0;
-        let half = if wide { (r.w - 12.0) / 2.0 } else { r.w };
-        let h = 220.0;
-        let names = self.steps();
-        let drift: Vec<f32> = self.points.iter().map(|p| (p.drift * 100.0) as f32).collect();
-        let step: Vec<f32> = self.points.iter().map(|p| (p.step * 100.0) as f32).collect();
-        let a = ui.panel(ui.at(r, 0.0, half, r.y, h), &tr("Weights moved, % of their norm"));
-        let hit = charts::line_chart(ui, a, &[Series { name: &tr("from the reference"), values: &drift, color: t.series_strong }, Series { name: &tr("since the one before"), values: &step, color: t.palette[2] }], &|i| names.get(i).cloned().unwrap_or_default());
-        if let Some(i) = hit.filter(|_| ui.input.pressed) {
+        let first = if wide { (r.w * 0.6).floor() } else { r.w };
+        let h = if wide { (r.h - 8.0).max(300.0) } else { 280.0 };
+        if let Some(i) = self.path_walked(ui, ui.at(r, 0.0, first, r.y, h)) {
             self.pick = i as f32;
         }
         let by = if wide { r.y } else { r.y + h + 12.0 };
-        let b = ui.panel(ui.at(r, if wide { half + 12.0 } else { 0.0 }, half, by, h), &tr("Loss the trainer logged"));
+        let b = ui.panel(ui.at(r, if wide { first + 12.0 } else { 0.0 }, if wide { r.w - first - 12.0 } else { r.w }, by, h), &tr("Loss the trainer logged"));
         let of = |k: usize| self.losses.iter().filter_map(move |l| Some((l.0, if k == 0 { l.1 } else { l.2 }?))).collect::<Vec<_>>();
         let (train, eval) = (of(0), of(1));
         if train.is_empty() && eval.is_empty() {
@@ -580,11 +596,72 @@ impl TimeMachine {
             }
             charts::line_chart(ui, b, &series, &|i| main.get(i).map(|l| trf("step {}", &[&l.0])).unwrap_or_default());
         }
-        let mut y = by + h + 12.0;
+        by + h - r.y
+    }
+
+    /// The run as a path: every checkpoint a disc at its step, as high as the weights are from the
+    /// reference and as large as the step that led to it. Returns the one clicked.
+    fn path_walked(&self, ui: &mut Ui, stage: Rect) -> Option<usize> {
+        let t = ui.theme.clone();
+        stagecraft::ground(ui, stage);
+        let title = tr("Weights moved, % of their norm");
+        ui.label(ui.at(stage, 16.0, stage.w - 32.0, stage.y + 12.0, 18.0), &title, 13.0, Font::Bold, t.ink);
+        let mut foot = stage.bottom() - 36.0;
         if self.points.len() < 5 {
-            y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &tr("With so few checkpoints the lines show the ends of each stretch, not what happened inside it."), t.muted);
+            foot = stagecraft::caption(ui, stage, &tr("With so few checkpoints the lines show the ends of each stretch, not what happened inside it."), "", 10.0).y - 32.0;
         }
-        y - r.y
+        let names = self.steps();
+        let n = self.points.len();
+        let far = self.points.iter().map(|p| p.drift).fold(1e-12, f64::max);
+        let big = self.points.iter().map(|p| p.step).fold(1e-12, f64::max);
+        let top = stage.y + 84.0;
+        let grown = parts::grow(ui, id("tm-path"), id(&self.looked) ^ n as u64 ^ (self.reference as u64) << 20, 1.0);
+        // Evenly spaced: runs often log their last checkpoint at an uneven step.
+        let x = |ui: &Ui, i: usize| ui.at(stage, 54.0 + if n > 1 { i as f32 / (n - 1) as f32 } else { 0.5 } * (stage.w - 108.0), 0.0, 0.0, 0.0).x;
+        let pts: Vec<(f32, f32)> = self.points.iter().enumerate().map(|(i, p)| (x(ui, i), foot - (p.drift / far) as f32 * (foot - top) * grown)).collect();
+        let mut hill = pts.clone();
+        if ui.state.rtl {
+            hill.reverse();
+        }
+        ui.canvas.fill_under(&hill, foot, t.series.with_alpha(0.14));
+        ui.canvas.fill_rect(Rect::new(stage.x + 24.0, foot, stage.w - 48.0, 1.0), t.border);
+        ui.canvas.polyline(&pts, 3.0, t.series);
+        // A light walks the path once it is drawn.
+        if n > 1 && !ui.state.reduced_motion && ui.input.time > 0.0 && self.watch {
+            let u = (ui.input.time as f32 * 0.35).fract() * (n - 1) as f32;
+            let (i, v) = (u as usize, u.fract());
+            let (a, b) = (pts[i], pts[(i + 1).min(n - 1)]);
+            ui.canvas.fill_circle(a.0 + (b.0 - a.0) * v, a.1 + (b.1 - a.1) * v, 4.5, t.warning);
+        }
+        let mut hit = None;
+        let every = (n as f32 * 62.0 / (stage.w - 108.0)).ceil().max(1.0) as usize;
+        for (i, p) in self.points.iter().enumerate() {
+            let at = pts[i];
+            let on = i == self.at();
+            let rad = 6.0 + 18.0 * ((p.step / big) as f32).sqrt().min(1.0);
+            let c = if on { t.series_strong } else { t.series.mix(t.surface, 0.3) };
+            ui.canvas.fill_circle(at.0, at.1, rad + 2.0, t.surface);
+            ui.canvas.fill_circle(at.0, at.1, rad, c);
+            if on {
+                ui.canvas.stroke_circle(at.0, at.1, rad + 5.0, 2.0, t.series_strong);
+            }
+            if on || i % every == 0 {
+                ui.label_center(Rect::new(at.0 - 44.0, foot + 6.0, 88.0, 16.0), &names[i], 11.0, if on { Font::Bold } else { Font::Regular }, if on { t.ink } else { t.muted });
+                // A steep way up leaves the figure the room before it.
+                let aside = if pts.get(i + 1).is_some_and(|q| at.1 - q.1 > 60.0) { if ui.state.rtl { 24.0 } else { -24.0 } } else { 0.0 };
+                ui.label_center(Rect::new(at.0 - 44.0 + aside, at.1 - rad - 22.0, 88.0, 16.0), &pct(p.drift), 12.0, Font::Bold, if on { t.ink } else { t.ink2 });
+            }
+            let b = Rect::new(at.0 - rad - 4.0, at.1 - rad - 4.0, rad * 2.0 + 8.0, rad * 2.0 + 8.0);
+            modeldive_ui::audit::bind("pick");
+            if ui.hover(b) {
+                ui.set_cursor(modeldive_ui::Cursor::Hand);
+                ui.tooltip(b, format!("{}\n{}: {}\n{}: {}", names[i], tr("from the reference"), pct(p.drift), tr("since the one before"), pct(p.step)));
+            }
+            if ui.clicked(b) {
+                hit = Some(i);
+            }
+        }
+        hit
     }
 
     fn meter(&mut self, ui: &mut Ui, r: Rect) {
@@ -615,7 +692,7 @@ impl TimeMachine {
         if let Some((l, v)) = per[self.at()].iter().max_by(|a, b| a.1.total_cmp(&b.1)).filter(|x| x.1 > 0.0) {
             y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &trf("At {} layer {} has moved most: its most changed tensor by {}.", &[&self.points[self.at()].checkpoint.label, l, &pct(*v)]), t.ink);
         }
-        let h = (layers.len() as f32 * 18.0).clamp(80.0, 380.0);
+        let h = (layers.len() as f32 * 18.0).clamp((r.bottom() - y - 80.0).clamp(80.0, 520.0), 560.0);
         let inner = ui.panel(Rect::new(r.x, y, r.w, h + 68.0), &tr("Each layer's most moved tensor (rows) at each checkpoint (columns)"));
         let lw = 60.0;
         let map = Rect::new(inner.x + lw, inner.y, inner.w - lw, h);

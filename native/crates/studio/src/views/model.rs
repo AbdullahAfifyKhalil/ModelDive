@@ -26,6 +26,8 @@ pub struct Overview {
     pipe: Option<(String, Vec<super::model_pipe::Component>)>,
     /// Cached disk size (path, bytes), worked out once per model (avoids per-frame directory walks).
     disk: Option<(String, f64)>,
+    /// When the open model's picture began to draw itself (path, time).
+    born: Option<(String, f64)>,
 }
 
 /// The family of the open source: its folder's small files plus its tensors and metadata.
@@ -64,58 +66,232 @@ fn clue_source(source: &str) -> String {
     }
 }
 
-/// The registry card: family, what it is, whether it runs, the evidence and the glossary terms.
-fn draw_family(ui: &mut Ui, ctx: &mut Ctx, r: Rect, m: &modeldive_engine::family::Match) -> f32 {
+/// How far something that draws itself in has come, 0 to 1. Where no clock runs it is whole.
+fn grown(now: f64, since: f64, secs: f64) -> f32 {
+    if now <= 0.0 || since <= 0.0 {
+        return 1.0;
+    }
+    let k = ((now - since) / secs).clamp(0.0, 1.0) as f32;
+    1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k)
+}
+
+/// A row of layers the signal runs along, from the tokens in to the answer out. `lit` is where
+/// the signal is (in layers, may lie outside); `built` is how much of the row stands, 0 to 1.
+/// Returns each drawn layer's place, with the layer it stands for.
+fn layer_row(ui: &mut Ui, r: Rect, layers: usize, lit: Option<f32>, built: f32, tint: Color, ends: bool) -> Vec<(Rect, usize)> {
+    let t = ui.theme.clone();
+    let n = layers.clamp(1, 48);
+    let (lead, trail) = if ends { (34.0, 34.0) } else { (4.0, 4.0) };
+    let room = (r.w - lead - trail).max(40.0);
+    let pitch = (room / n as f32).min(34.0);
+    let w = (pitch * 0.72).max(2.0);
+    let x0 = r.x + lead + (room - pitch * n as f32) / 2.0;
+    let cy = r.y + r.h / 2.0;
+    let rail = t.axis.with_alpha(0.55);
+    if ends {
+        ui.canvas.line(r.x + 12.0, cy, r.right() - 12.0, cy, 1.5, rail);
+    }
+    // What goes in: three pieces of text.
+    for k in 0..if ends { 3 } else { 0 } {
+        ui.canvas.fill_round_rect(Rect::new(r.x + 2.0, cy - 15.0 + k as f32 * 11.0, [16.0, 11.0, 14.0][k], 7.0), 3.5, t.palette[(k * 2) % 8].with_alpha(0.75));
+    }
+    let mut out = Vec::with_capacity(n);
+    let standing = (built * n as f32).ceil() as usize;
+    for i in 0..n.min(standing) {
+        // The row is lower at its ends, like a stack seen from the side.
+        let u = if n > 1 { i as f32 / (n - 1) as f32 } else { 0.5 };
+        let h = r.h * (0.62 + 0.38 * (u * std::f32::consts::PI).sin());
+        let near = lit.map_or(0.0, |p| (-(i as f32 - p * n as f32 / layers.max(1) as f32).powi(2) / 2.4).exp());
+        let b = Rect::new(x0 + i as f32 * pitch + (pitch - w) / 2.0, cy - h / 2.0 - near * 4.0, w, h + near * 8.0);
+        let radius = (w / 2.0).min(6.0);
+        ui.canvas.fill_round_rect(b, radius, t.surface.mix(tint, 0.22 + 0.68 * near));
+        // The upper part mixes tokens, the lower part thinks about each: two tones.
+        ui.canvas.fill_round_rect(Rect::new(b.x, b.y, b.w, b.h * 0.42), radius, tint.with_alpha(0.22 + 0.5 * near));
+        out.push((b, i * layers.max(1) / n));
+    }
+    if !ends {
+        return out;
+    }
+    // What comes out.
+    let ox = r.right() - 14.0;
+    let done = lit.map_or(0.0, |p| ((p - layers as f32) / 2.0).clamp(0.0, 1.0));
+    ui.canvas.fill_triangle([(ox - 8.0, cy - 6.0), (ox - 8.0, cy + 6.0), (ox + 2.0, cy)], rail);
+    ui.canvas.fill_circle(ox + 8.0, cy, 5.0 + 2.0 * done, t.palette[1].with_alpha(0.7 + 0.3 * done));
+    out
+}
+
+/// A ring split by share (each part: share, colour), drawn clockwise from the top as far as `built`.
+fn ring(ui: &mut Ui, cx: f32, cy: f32, radius: f32, width: f32, parts: &[(f32, Color)], built: f32) {
+    let track = ui.theme.track;
+    ui.canvas.stroke_circle(cx, cy, radius, width, track);
+    let total: f32 = parts.iter().map(|p| p.0).sum::<f32>().max(1e-9);
+    let mut from = 0.0f32;
+    for (share, c) in parts {
+        let to = from + share / total;
+        let (a, b) = (from * built, to * built);
+        let steps = (((b - a) * 96.0).ceil() as usize).max(2);
+        let pts: Vec<(f32, f32)> = (0..=steps)
+            .map(|k| {
+                let ang = (a + (b - a) * k as f32 / steps as f32) * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
+                (cx + ang.cos() * radius, cy + ang.sin() * radius)
+            })
+            .collect();
+        ui.canvas.polyline(&pts, width, *c);
+        from = to;
+    }
+}
+
+/// The open model as a picture: a ring of its number types around its size, its layers in a
+/// row with the signal running along them, three chips and one sentence. What the family card
+/// said in words is one hover away.
+fn model_stage(ui: &mut Ui, r: Rect, sm: &Json, family: Option<&modeldive_engine::family::Match>, born: f64) {
+    use crate::components::stagecraft::{caption, chips, ground};
     use modeldive_engine::family::Run;
     let t = ui.theme.clone();
-    let shown: Vec<_> = m.evidence.iter().take(6).collect();
-    let h = 168.0 + shown.len().max(1) as f32 * 19.0 + if m.against.is_empty() { 0.0 } else { 19.0 };
-    let inner = ui.panel(Rect::new(r.x, r.y, r.w, h), &tr("Model family"));
-    let name = crate::lang::tr_dyn(m.family.name);
-    ui.label(ui.at(inner, 0.0, inner.w * 0.7, inner.y, 22.0), &name, 15.0, Font::Medium, t.ink);
-    let sure = trf("{}% confidence", &[&format!("{:.0}", m.confidence * 100.0)]);
-    let sw = ui.text_width(&sure, 12.0, Font::Medium) + 4.0;
-    ui.label(ui.at(inner, inner.w - sw, sw, inner.y + 2.0, 18.0), &sure, 12.0, Font::Medium, if m.confidence >= 0.7 { t.good } else { t.warning });
-    ui.label(ui.at(inner, 0.0, inner.w, inner.y + 24.0, 20.0), &crate::lang::tr_dyn(m.family.description), 12.5, Font::Regular, t.ink2);
-    let own = m.evidence.iter().any(|c| c.source == "trained in ModelDive");
-    let (run, color) = match m.family.run {
-        _ if own => (tr("It was trained here, and it runs here: open Live"), t.good),
-        Run::Yes(note) => (trf("Runs in ModelDive: {}", &[&crate::lang::tr_dyn(note)]), t.good),
-        Run::Partly(note) => (trf("Runs in part: {}", &[&crate::lang::tr_dyn(note)]), t.warning),
-        Run::InspectOnly if m.family.id == "unknown" => (tr("Its tensors can be read here. To run it, the app needs its config file beside it"), t.muted),
-        Run::InspectOnly => (tr("This kind can be read here, not run yet"), t.muted),
+    let now = ui.input.time;
+    let built = grown(now, born, 1.4);
+    let hover = ui.hover(r);
+    if built < 1.0 || hover {
+        ui.state.animating = true;
+    }
+    ground(ui, r);
+    let kind = sm.get("kind").cloned().unwrap_or_default();
+    let unknown_kind = matches!(s(&kind, "label"), "" | "Unknown model type");
+    let fam = family.map(|f| f.family).filter(|f| f.id != "unknown");
+    let (title, sub) = match fam {
+        Some(f) if unknown_kind => (tr_dyn(f.name), format!("{} · {}", s(sm, "format"), tr_dyn(f.description))),
+        _ => (tr_dyn(s(&kind, "label")), [s(&kind, "modality"), s(&kind, "architecture")].into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(" · ")),
     };
-    ui.label(ui.at(inner, 0.0, inner.w, inner.y + 46.0, 20.0), &run, 12.5, Font::Medium, color);
-    let mut y = inner.y + 74.0;
-    if shown.is_empty() {
-        ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), &tr("No evidence: no configuration, card or recognisable tensor names"), 12.0, Font::Regular, t.muted);
-        y += 19.0;
+    // What it is, how sure, and its number types: chips; the reasons are what pointing says.
+    let mut why = sub.clone();
+    for e in arr(&kind, "evidence").iter().filter_map(Json::as_str) {
+        why.push_str(&format!("\n• {e}"));
     }
-    for c in &shown {
-        let line = format!("• {}: {}", clue_source(c.source), c.value);
-        ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), &line, 12.0, Font::Mono, t.muted);
-        y += 19.0;
+    let mut items: Vec<(String, Option<Color>, String)> = Vec::new();
+    if !title.is_empty() {
+        items.push((title.clone(), Some(t.series), why));
     }
-    if !m.against.is_empty() {
-        let line = trf("Clues pointing elsewhere: {}", &[&m.against.len()]);
-        ui.label(ui.at(inner, 0.0, inner.w, y, 18.0), &line, 11.5, Font::Regular, t.muted);
+    let mut said = sub.clone();
+    let mut full = String::new();
+    let mut run_line: Option<(String, Color)> = None;
+    if let Some(m) = family {
+        let name = tr_dyn(m.family.name);
+        let mut clues = String::new();
+        for c in m.evidence.iter().take(6) {
+            clues.push_str(&format!("• {}: {}\n", clue_source(c.source), c.value));
+        }
+        if m.evidence.is_empty() {
+            clues.push_str(&tr("No evidence: no configuration, card or recognisable tensor names"));
+        }
+        if !m.against.is_empty() {
+            clues.push_str(&trf("Clues pointing elsewhere: {}", &[&m.against.len()]));
+        }
+        if name != title {
+            items.push((name.clone(), None, clues.trim_end().to_string()));
+        }
+        items.push((trf("{}% confidence", &[&format!("{:.0}", m.confidence * 100.0)]), Some(if m.confidence >= 0.7 { t.good } else { t.warning }), clues.trim_end().to_string()));
+        let own = m.evidence.iter().any(|c| c.source == "trained in ModelDive");
+        run_line = Some(match m.family.run {
+            _ if own => (tr("It was trained here, and it runs here: open Live"), t.good),
+            Run::Yes(note) => (trf("Runs in ModelDive: {}", &[&tr_dyn(note)]), t.good),
+            Run::Partly(note) => (trf("Runs in part: {}", &[&tr_dyn(note)]), t.warning),
+            Run::InspectOnly if m.family.id == "unknown" => (tr("Its tensors can be read here. To run it, the app needs its config file beside it"), t.muted),
+            Run::InspectOnly => (tr("This kind can be read here, not run yet"), t.muted),
+        });
+        said = tr_dyn(m.family.description);
+        full = format!("{name}\n{said}\n{}\n{}", run_line.as_ref().map_or("", |r| r.0.as_str()), clues.trim_end());
     }
-    y += 22.0;
-    // Glossary terms that explain the family open in the Tutorial.
+    let dtypes = arr(sm, "dtypes").to_vec();
+    let total: f64 = dtypes.iter().map(|d| f(d, "params")).sum::<f64>().max(1.0);
+    for (i, d) in dtypes.iter().enumerate().take(3) {
+        let tip = trf("{}: {} parameters, {}", &[&s(d, "dtype"), &util::count(f(d, "params")), &util::bytes(f(d, "bytes"))]);
+        items.push((format!("{}  {:.0}%", s(d, "dtype"), f(d, "params") / total * 100.0), Some(t.palette[i % 8]), tip));
+    }
+    chips(ui, r, 12.0, &items);
+    // Whether it runs here: one coloured line under the chips.
+    if let Some((line, color)) = &run_line {
+        let lr = ui.at(r, 14.0, r.w - 28.0, r.y + 40.0, 18.0);
+        ui.canvas.fill_circle(if ui.state.rtl { lr.right() - 4.0 } else { lr.x + 4.0 }, lr.y + 9.0, 3.5, *color);
+        ui.label(ui.at(r, 28.0, r.w - 42.0, r.y + 40.0, 18.0), line, 12.0, Font::Medium, *color);
+        ui.tooltip(lr, line.clone());
+    }
+    let pic = r.pad(14.0, 66.0, 14.0, 52.0);
+    // The ring of number types, the parameters counted up inside it.
+    let wide = r.w >= 560.0;
+    let ring_w = if wide { pic.h.min(150.0) } else { 0.0 };
+    if wide {
+        let (cx, cy, rad) = (pic.x + ring_w / 2.0, pic.y + pic.h / 2.0, ring_w / 2.0 - 9.0);
+        let parts: Vec<(f32, Color)> = dtypes.iter().enumerate().map(|(i, d)| ((f(d, "params") / total) as f32, t.palette[i % 8])).collect();
+        ring(ui, cx, cy, rad, 11.0, &parts, built);
+        ui.label_center(Rect::new(cx - rad, cy - 17.0, rad * 2.0, 24.0), &crate::lang::quantity(&util::count(f(sm, "params") * f64::from(built))), 19.0, Font::Bold, t.ink);
+        ui.label_center(Rect::new(cx - rad, cy + 7.0, rad * 2.0, 16.0), &tr("parameters"), 10.5, Font::Regular, t.muted);
+    }
+    // The layers, the signal running along them once (and again while pointed at).
+    let dims = modeldive_analysis::anatomy::dimensions(&sm.get("config").cloned().unwrap_or_default(), &sm.get("metadata").cloned().unwrap_or_default());
+    let layers = dims.layers.filter(|l| *l > 0).map(|l| l as usize);
+    let row = Rect::new(pic.x + ring_w + if wide { 22.0 } else { 0.0 }, pic.y + 4.0, pic.w - ring_w - if wide { 22.0 } else { 0.0 }, (pic.h - 44.0).max(40.0));
+    let count = layers.unwrap_or_else(|| (f(sm, "tensor_count") as usize).clamp(1, 24));
+    let lit = if now > 0.0 && (hover || now - born < 3.2) {
+        let since = if now - born < 3.2 { now - born - 0.9 } else { now % 2.6 };
+        Some((since / 1.9) as f32 * (count as f32 + 3.0) - 1.0)
+    } else {
+        None
+    };
+    let places = layer_row(ui, row, count, lit, built, t.series, true);
+    if layers.is_some() {
+        for (b, l) in &places {
+            if ui.hover(*b) {
+                ui.tip_here(trf("layer {}", &[l]));
+            }
+        }
+    }
+    // Its sizes, under the row: a figure and one word each.
+    let mut figures: Vec<(String, String)> = Vec::new();
+    match layers {
+        Some(l) => figures.push((util::thousands((l as f32 * built).round() as u64), tr("Layers"))),
+        None => figures.push((util::thousands((f(sm, "tensor_count") as f32 * built).round() as u64), tr("Tensors"))),
+    }
+    if let Some(w) = dims.width {
+        figures.push((util::thousands((w as f32 * built).round() as u64), tr("Width")));
+    }
+    if let Some(v) = dims.vocabulary {
+        figures.push((util::thousands((v as f32 * built).round() as u64), tr("Vocabulary")));
+    }
+    if let Some(c) = dims.context {
+        figures.push((util::thousands((c as f32 * built).round() as u64), tr("Context length")));
+    }
+    let slot = (row.w / figures.len().max(1) as f32).min(170.0);
+    for (i, (v, k)) in figures.iter().enumerate() {
+        if (i + 1) as f32 * slot > row.w + 1.0 {
+            break;
+        }
+        let c = ui.at(row, i as f32 * slot, slot - 8.0, row.bottom() + 8.0, 36.0);
+        ui.label(Rect::new(c.x, c.y, c.w, 20.0), &crate::lang::quantity(v), 15.0, Font::Bold, t.ink);
+        ui.label(Rect::new(c.x, c.y + 19.0, c.w, 15.0), k, 10.5, Font::Regular, t.muted);
+    }
+    if !said.is_empty() {
+        let say = crate::components::stagecraft::one_sentence(&said);
+        caption(ui, r, &say, if full.is_empty() { &said } else { &full }, 8.0);
+    }
+}
+
+/// The glossary terms that explain the family, as one row of links; they open in the Tutorial.
+/// Returns the height used.
+fn family_terms(ui: &mut Ui, ctx: &mut Ctx, r: Rect, m: &modeldive_engine::family::Match) -> f32 {
     let mut x = 0.0;
     for id in m.family.terms {
         let Some(term) = crate::glossary::TERMS.iter().find(|g| g.id == *id) else { continue };
-        let label = crate::lang::tr_dyn(term.name);
+        let label = tr_dyn(term.name);
         let w = ui.text_width(&label, 12.0, Font::Medium) + 18.0;
-        if x + w > inner.w {
+        if x + w > r.w {
             break;
         }
-        if ui.button(ui.at(inner, x, w, y, 22.0), &label, ButtonKind::Link) {
+        if ui.button(ui.at(r, x, w, r.y, 22.0), &label, ButtonKind::Link) {
             ctx.open_in(mark("Tutorial"), crate::workspace::Target { term: Some(id.to_string()), ..Default::default() });
         }
         x += w + 6.0;
     }
-    h + 12.0
+    if x > 0.0 { 32.0 } else { 0.0 }
 }
 
 fn brief(j: &Json) -> String {
@@ -182,6 +358,10 @@ impl View for Overview {
             self.disk.as_ref().map_or(0.0, |(_, b)| *b)
         };
         let remote_line = m.remote.as_ref().map(|r| r.read_line());
+        if self.born.as_ref().is_none_or(|(p, _)| *p != path) {
+            self.born = Some((path.clone(), ui.input.time));
+        }
+        let born = self.born.as_ref().map_or(0.0, |(_, at)| *at);
         let (run_kind, run_contrastive) = (m.kind, m.contrastive);
         let config_open = &mut self.config_open;
         if self.family.as_ref().is_none_or(|(p, _)| *p != path) {
@@ -229,22 +409,34 @@ impl View for Overview {
                     (mark("Chat"), "Chat"),
                     (mark("Interactive Tutorial"), "Tutorial"),
                 ];
+                use crate::components::stagecraft::{card, card_width, Sign};
+                let sign_of = |v: &str| match v {
+                    "Live" => Sign::Dots,
+                    "Live network" => Sign::States,
+                    "3-D world" => Sign::Orbit,
+                    "Headset" => Sign::Helix,
+                    "Logit lens" => Sign::Table,
+                    "Attention" => Sign::Tree,
+                    "Chat" => Sign::Letters,
+                    _ => Sign::Curve,
+                };
                 let shown: Vec<(String, &'static str, f32)> = actions
                     .iter()
                     .filter(|&&(_, v)| (v != "Tutorial" || (ctx.settings.is_simple() && has_learn)) && (ctx.views_here.contains(&v) || (v == "Tutorial" && ctx.settings.is_simple() && has_learn)))
                     .map(|&(k, v)| {
                         let l = tr(k);
-                        let w = ui.button_width(&l) + 4.0;
+                        let w = card_width(ui, &l);
                         (l, v, w)
                     })
                     .collect();
                 if !shown.is_empty() {
                     let tot: f32 = shown.iter().map(|(_, _, w)| *w).sum::<f32>() + (shown.len().saturating_sub(1)) as f32 * 8.0;
                     let mut open_v: Option<&'static str> = None;
-                    crate::components::hstrip(ui, id("overview-quick-bar"), Rect::new(body.x, y, body.w, 32.0), tot, t.page, |ui, sr, sx| {
+                    crate::components::hstrip(ui, id("overview-quick-bar"), Rect::new(body.x, y, body.w, 40.0), tot, t.page, |ui, sr, sx| {
                         let mut ax = 0.0f32;
                         for (i, (lbl, view_name, bw)) in shown.iter().enumerate() {
-                            if ui.button(ui.at(sr, ax - sx, *bw, sr.y + 1.0, 30.0), lbl, if i == 0 { ButtonKind::Primary } else { ButtonKind::Normal }) {
+                            let tip = crate::lang::trf("Open in {}", &[&tr_dyn(crate::shell::sidebar::display_name(view_name))]);
+                            if card(ui, ui.at(sr, ax - sx, *bw, sr.y + 2.0, 36.0), lbl, sign_of(view_name), t.palette[i % 8], i == 0, &tip) {
                                 open_v = Some(*view_name);
                             }
                             ax += *bw + 8.0;
@@ -258,41 +450,22 @@ impl View for Overview {
                         };
                         ctx.open_in(v, target);
                     }
-                    y += 42.0;
+                    y += 50.0;
                 }
             }
 
-            // Number types, as one bar split by share of parameters.
-            let dtypes = arr(&sm, "dtypes").to_vec();
-            let total: f64 = dtypes.iter().map(|d| f(d, "params")).sum::<f64>().max(1.0);
-            let card = Rect::new(body.x, y, body.w, 92.0);
-            let inner = ui.panel(card, &tr("Number types"));
-            let mut x = inner.x;
-            for (i, d) in dtypes.iter().enumerate() {
-                let w = (f(d, "params") / total) as f32 * inner.w;
-                let c = t.palette[i % 8];
-                ui.canvas.fill_round_rect(Rect::new(x, inner.y, (w - 2.0).max(2.0), 10.0), 3.0, c);
-                ui.tooltip(Rect::new(x, inner.y, w, 10.0), trf("{}: {} parameters, {}", &[&s(d, "dtype"), &util::count(f(d, "params")), &util::bytes(f(d, "bytes"))]));
-                x += w;
+            // The model itself: its number types as a ring, its layers as a row the signal runs along.
+            let known = !matches!(sm.at(&["kind", "label"]).and_then(Json::as_str).unwrap_or(""), "" | "Unknown model type");
+            let shown_family = family.as_ref().filter(|f| f.family.id != "unknown" || !known);
+            let stage = Rect::new(body.x, y, body.w, if body.w >= 560.0 { 268.0 } else { 236.0 });
+            model_stage(ui, stage, &sm, shown_family, born);
+            y += stage.h + 10.0;
+            if let Some(fm) = shown_family {
+                y += family_terms(ui, ctx, Rect::new(body.x, y, body.w, 24.0), fm);
             }
-            let mut lx = inner.x;
-            for (i, d) in dtypes.iter().enumerate() {
-                let label = format!("{}  {:.0}%", s(d, "dtype"), f(d, "params") / total * 100.0);
-                ui.canvas.fill_circle(lx + 5.0, inner.y + 31.0, 4.0, t.palette[i % 8]);
-                let w = ui.text_width(&label, 12.0, Font::Regular);
-                ui.label(Rect::new(lx + 14.0, inner.y + 22.0, w + 4.0, 18.0), &label, 12.0, Font::Regular, t.ink2);
-                lx += w + 30.0;
-            }
-            y += 104.0;
 
             // Diffusion pipelines: one row per component.
             y += super::model_pipe::draw(ui, ctx, Rect::new(body.x, y, body.w, 0.0), &pipe_rows);
-            // The paradigm registry's family, its evidence and whether it runs.
-            // A kind known from the file itself is told under Kind; "unrecognised" would contradict it.
-            let known = !matches!(sm.at(&["kind", "label"]).and_then(Json::as_str).unwrap_or(""), "" | "Unknown model type");
-            if let Some(fm) = family.as_ref().filter(|f| f.family.id != "unknown" || !known) {
-                y += draw_family(ui, ctx, Rect::new(body.x, y, body.w, 0.0), fm);
-            }
             // Unknown files and vendor binaries: what can be said, and the first bytes.
             y += draw_contents(ui, Rect::new(body.x, y, body.w, 0.0), &meta, &extras);
             // Tabular models: predicting a row is the main thing to do with them.
@@ -309,35 +482,23 @@ impl View for Overview {
                 y += 44.0;
             }
 
-            // What kind of model, and why we think so + Memory needed to run.
-            let kind = sm.get("kind").cloned().unwrap_or_default();
-            let evidence: Vec<String> = arr(&kind, "evidence").iter().filter_map(Json::as_str).map(String::from).collect();
+            // Memory needed to run, from the config: one figure each.
             let mut mem_rows = vec![(tr("Weights"), util::bytes(f(&sm, "bytes")))];
             mem_rows.extend(super::hardware::run_memory_rows(run_kind, run_contrastive, &sm));
-            match &remote_line {
+            let note = match &remote_line {
                 // On Hugging Face: what has been read so far, small files included.
-                Some(line) => mem_rows.push((tr("On Hugging Face"), line.clone())),
-                None => mem_rows.push((tr("Weights are read from disk as needed"), "".into())),
-            }
-            let kh = (70.0 + evidence.len() as f32 * 20.0).max(52.0 + mem_rows.len() as f32 * 26.0).max(150.0);
-            let cols = Rect::new(body.x, y, body.w, kh).columns(2, 12.0);
-            let inner = ui.panel(cols[0], &tr("Kind"));
-            // The modality guess knows LLMs and media models; otherwise the registry's family speaks.
-            let fam = family.as_ref().map(|f| f.family).filter(|f| f.id != "unknown");
-            let unknown_kind = matches!(s(&kind, "label"), "" | "Unknown model type");
-            let (title, sub) = match fam {
-                Some(f) if unknown_kind => (crate::lang::tr_dyn(f.name), format!("{} · {}", s(&sm, "format"), crate::lang::tr_dyn(f.description))),
-                _ => (crate::lang::tr_dyn(s(&kind, "label")), [s(&kind, "modality"), s(&kind, "architecture")].into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(" · ")),
+                Some(line) => format!("{}: {line}", tr("On Hugging Face")),
+                None => tr("Weights are read from disk as needed"),
             };
-            ui.label(Rect::new(inner.x, inner.y, inner.w, 22.0), &title, 15.0, Font::Medium, t.ink);
-            ui.label(Rect::new(inner.x, inner.y + 22.0, inner.w, 20.0), &sub, 12.5, Font::Regular, t.ink2);
-            for (i, e) in evidence.iter().enumerate() {
-                ui.label(Rect::new(inner.x, inner.y + 48.0 + i as f32 * 20.0, inner.w, 18.0), &format!("• {e}"), 12.0, Font::Regular, t.muted);
+            ui.label(ui.at(body, 0.0, body.w, y, 18.0), &tr("Memory to run").to_uppercase(), 10.5, Font::Bold, t.muted);
+            y += 20.0;
+            let figures: Vec<&(String, String)> = mem_rows.iter().filter(|(_, v)| !v.is_empty()).take(4).collect();
+            let cells = Rect::new(body.x, y, body.w, 60.0).columns(figures.len().max(1), 12.0);
+            for (c, (k, v)) in cells.iter().zip(&figures) {
+                stat(ui, *c, k, v);
+                ui.tooltip(*c, note.clone());
             }
-            // Memory needed to run, from the config.
-            let inner = ui.panel(cols[1], &tr("Memory to run"));
-            pairs(ui, inner, &mem_rows);
-            y += kh + 12.0;
+            y += 72.0;
 
             // Settings.
             let cfg = sm.get("config").cloned().unwrap_or_default();
@@ -451,6 +612,8 @@ pub struct Tensors {
     table: crate::components::table::Table,
     jobs: HashMap<(String, &'static str), Job<Json>>,
     tab: usize,
+    /// The tensor whose spread is shown, and when it began to rise.
+    risen: Option<(String, f64)>,
 }
 
 fn analysis_job(source: Arc<dyn Source>, name: String, kind: &'static str) -> Job<Json> {
@@ -676,7 +839,15 @@ impl View for Tensors {
             Some(Ok(j)) => {
                 let j = j.clone();
                 match kind {
-                    "stats" => draw_stats(ui, area, &j),
+                    "stats" => {
+                        let now = ui.input.time;
+                        if self.risen.as_ref().is_none_or(|(n, _)| *n != name) {
+                            self.risen = Some((name.clone(), now));
+                        }
+                        let built = grown(now, self.risen.as_ref().map_or(0.0, |(_, at)| *at), 0.7);
+                        ui.state.animating |= built < 1.0;
+                        draw_stats(ui, area, &j, built)
+                    }
                     "preview" => draw_preview(ui, area, &j),
                     _ => draw_spectrum(ui, area, &j),
                 }
@@ -685,7 +856,10 @@ impl View for Tensors {
     }
 }
 
-fn draw_stats(ui: &mut Ui, r: Rect, j: &Json) {
+/// The values of a tensor as one shape: how many values lie where, with the percentiles marked
+/// on it; the other figures are chips under it. `built` (0 to 1) is how far the shape has risen.
+fn draw_stats(ui: &mut Ui, r: Rect, j: &Json, built: f32) {
+    use crate::components::stagecraft::{chip, chip_width, ground};
     let t = ui.theme.clone();
     let cards = Rect::new(r.x, r.y, r.w, 64.0).columns(4, 10.0);
     stat(ui, cards[0], crate::lang::tr_s("Mean"), &util::num(f(j, "mean")));
@@ -694,22 +868,75 @@ fn draw_stats(ui: &mut Ui, r: Rect, j: &Json) {
     stat(ui, cards[3], crate::lang::tr_s("Largest"), &util::num(f(j, "max")));
     let empty_json = Json::Null;
     let hist = j.get("histogram").unwrap_or(&empty_json);
-    let card = Rect::new(r.x, r.y + 78.0, r.w, (r.h - 78.0 - 200.0).clamp(200.0, 360.0));
-    let inner = ui.panel(card, crate::lang::tr_s("How the values are spread"));
-    charts::histogram(ui, inner, &floats(hist, "counts"), f(hist, "min") as f32, f(hist, "max") as f32, t.series);
-    let q = hist.get("quantiles").unwrap_or(&empty_json);
-    let mut items: Vec<(String, String)> = q.as_object().unwrap_or(&[]).iter().map(|(k, v)| (trf("{} percentile", &[&k.replace('p', "")]), util::num(v.as_f64().unwrap_or(0.0)))).collect();
-    items.extend([
+    let figures = [
         (tr("Zeros"), format!("{:.2}%", f(j, "zero_fraction") * 100.0)),
         (tr("Not a number / infinite"), format!("{} / {}", f(j, "nan"), f(j, "inf"))),
         (tr("Skewness"), util::num(f(j, "skewness"))),
         (tr("Excess kurtosis (tails)"), util::num(f(j, "excess_kurtosis"))),
         (tr("Length (L2 norm)"), util::num(f(j, "l2_norm"))),
-    ]);
-    let y = card.bottom() + 12.0;
-    let card = Rect::new(r.x, y, r.w, 44.0 + items.len() as f32 * 26.0);
-    let inner = ui.panel(card, crate::lang::tr_s("Numbers"));
-    pairs(ui, inner, &items);
+    ];
+    let stage = Rect::new(r.x, r.y + 76.0, r.w, (r.h - 76.0 - 76.0).clamp(120.0, 520.0));
+    ground(ui, stage);
+    let title = crate::lang::tr_s("How the values are spread");
+    let tw = chip_width(ui, title);
+    chip(ui, ui.at(stage, 12.0, tw, stage.y + 10.0, 24.0), title, Some(t.series));
+    let counts = floats(hist, "counts");
+    let (lo, hi) = (f(hist, "min") as f32, f(hist, "max") as f32);
+    let plot = stage.pad(18.0, 48.0, 18.0, 40.0);
+    if counts.len() >= 2 && hi > lo && plot.h > 30.0 {
+        let most = counts.iter().fold(1e-9f32, |a, v| a.max(*v));
+        let n = counts.len();
+        let pts: Vec<(f32, f32)> = (0..n).map(|i| (plot.x + plot.w * (i as f32 + 0.5) / n as f32, plot.bottom() - counts[i] / most * plot.h * built)).collect();
+        ui.canvas.fill_under(&pts, plot.bottom(), t.series.with_alpha(0.2));
+        ui.canvas.polyline(&pts, 2.0, t.series);
+        ui.canvas.line(plot.x, plot.bottom(), plot.right(), plot.bottom(), 1.0, t.axis);
+        let x_of = |v: f32| plot.x + plot.w * ((v - lo) / (hi - lo)).clamp(0.0, 1.0);
+        let height_at = |x: f32| {
+            let i = (((x - plot.x) / plot.w * n as f32) as usize).min(n - 1);
+            counts[i] / most * plot.h * built
+        };
+        // The percentiles stand on the shape: the middle one strong, the others light.
+        let q = hist.get("quantiles").unwrap_or(&empty_json);
+        let mut last_label = f32::NEG_INFINITY;
+        for (k, v) in q.as_object().unwrap_or(&[]) {
+            let v = v.as_f64().unwrap_or(0.0);
+            let x = x_of(v as f32);
+            let middle = k == "p50";
+            let c = if middle { t.series_strong } else { t.ink2.with_alpha(0.55) };
+            ui.canvas.line(x, plot.bottom(), x, plot.bottom() - height_at(x).max(8.0), if middle { 2.0 } else { 1.0 }, c);
+            ui.canvas.fill_circle(x, plot.bottom(), if middle { 4.0 } else { 2.6 }, c);
+            let name = trf("{} percentile", &[&k.replace('p', "")]);
+            if x - last_label > 46.0 && x + 23.0 < plot.right() + 18.0 {
+                ui.label_center(Rect::new(x - 23.0, plot.bottom() + 5.0, 46.0, 14.0), &crate::lang::quantity(&format!("{}%", k.replace('p', ""))), 10.0, if middle { Font::Bold } else { Font::Mono }, if middle { t.ink } else { t.muted });
+                last_label = x;
+            }
+            let near = Rect::new(x - 5.0, plot.y, 10.0, plot.h + 22.0);
+            if ui.hover(near) {
+                ui.tip_here(format!("{name}: {}", util::num(v)));
+            }
+        }
+        ui.label(Rect::new(stage.x + 8.0, stage.bottom() - 18.0, 90.0, 14.0), &util::num(f64::from(lo)), 10.0, Font::Mono, t.muted);
+        ui.label_right(Rect::new(stage.right() - 98.0, stage.bottom() - 18.0, 90.0, 14.0), &util::num(f64::from(hi)), 10.0, Font::Mono, t.muted);
+        // Pointing anywhere on the shape says how many values lie there.
+        if ui.hover(plot) {
+            let i = (((ui.input.mouse.0 - plot.x) / plot.w * n as f32) as usize).min(n - 1);
+            let (a, b) = (lo + (hi - lo) * i as f32 / n as f32, lo + (hi - lo) * (i + 1) as f32 / n as f32);
+            ui.canvas.fill_circle(pts[i].0, pts[i].1, 4.0, t.ink);
+            ui.tip_here(format!("{} … {}: {}", util::num(f64::from(a)), util::num(f64::from(b)), util::thousands(counts[i] as u64)));
+        }
+    }
+    // The other figures: chips, wrapping onto a second line when they must.
+    let (mut x, mut y) = (0.0, stage.bottom() + 10.0);
+    for (k, v) in &figures {
+        let text = format!("{k}  {v}");
+        let w = chip_width(ui, &text);
+        if x + w > r.w && x > 0.0 {
+            x = 0.0;
+            y += 30.0;
+        }
+        chip(ui, ui.at(r, x, w.min(r.w), y, 24.0), &text, None);
+        x += w + 6.0;
+    }
 }
 
 fn draw_preview(ui: &mut Ui, r: Rect, j: &Json) {
@@ -760,6 +987,41 @@ fn draw_spectrum(ui: &mut Ui, r: Rect, j: &Json) {
 #[derive(Default)]
 pub struct Architecture {
     job: Option<Job<Json>>,
+    /// The walk from input to output: which part is shown, and whether it began by itself.
+    player: crate::components::stagecraft::Player,
+    step: usize,
+    began: bool,
+    /// The technique chosen, and the one pointed at in the last frame: its sentence is the caption.
+    tech: Option<usize>,
+    tech_hover: Option<usize>,
+}
+
+/// The parts of the stack a size belongs to: the block that repeats, the first part, or neither.
+fn size_home(label: &str) -> u8 {
+    match label {
+        "Layers" | "Attention heads" | "Key/value heads" | "Feed-forward width" => 1,
+        "Vocabulary" | "Width" => 0,
+        _ => 2,
+    }
+}
+
+/// How long the walk stays on one part, at the three speeds.
+const PART_SECS: [f64; 3] = [5.0, 3.0, 1.6];
+
+/// The first words of a part of the stack: its name on the picture.
+fn part_name(part: &str) -> String {
+    let end = part.find([':', ',']).unwrap_or(part.len());
+    let name = part[..end].trim();
+    if name.chars().count() > 46 {
+        name.chars().take(45).collect::<String>() + "…"
+    } else {
+        name.to_string()
+    }
+}
+
+/// Whether a part of the stack is the block that repeats.
+fn repeats(part: &str) -> bool {
+    part.contains('×') || part.to_lowercase().contains("layers") || part.to_lowercase().contains("block")
 }
 
 impl View for Architecture {
@@ -780,6 +1042,8 @@ impl View for Architecture {
     }
     fn reset(&mut self) {
         self.job = None;
+        (self.step, self.began, self.tech, self.tech_hover) = (0, false, None, None);
+        self.player.stop();
     }
     fn busy(&self) -> bool {
         self.job.as_ref().is_some_and(|j| j.result.is_none())
@@ -823,89 +1087,201 @@ impl View for Architecture {
         let t = ui.theme.clone();
         crate::components::header::ask_chip(ui, Rect::new(r.x, r.y, r.w, 28.0));
         let r = r.pad(0.0, 34.0, 0.0, 0.0);
+        let (mut player, mut step, mut began, mut tech) = (self.player, self.step, self.began, self.tech);
+        let shown_tech = self.tech_hover.or(tech);
+        let mut tech_hover = None;
         ui.scroll(id("architecture"), r, |ui, area| {
+            use crate::components::stagecraft::{caption, card, card_width, chip, chip_width, ground, one_sentence, Sign};
             // The scroll bar has a gutter of its own.
             let area = ui.at(area, 0.0, area.w - 12.0, area.y, area.h);
             let fam = j.get("family").cloned().unwrap_or_default();
             let title = if s(&fam, "title").is_empty() { tr("Architecture") } else { s(&fam, "title").to_string() };
-            let mut body = header(ui, area, &title, s(&fam, "what"));
-            if !s(&fam, "meaning").is_empty() {
-                let h = ui.paragraph(Rect::new(body.x, body.y, body.w.min(860.0), 80.0), s(&fam, "meaning"), 13.0, Font::Regular, t.ink);
-                body = body.pad(0.0, h + 14.0, 0.0, 0.0);
-            }
+            let body = header(ui, area, &title, s(&fam, "what"));
             let mut y = body.y;
-            // Sizes.
-            let dims = arr(&j, "dimensions").to_vec();
-            if !dims.is_empty() {
-                let n = dims.len().min(7);
-                let cards = Rect::new(body.x, y, body.w, 64.0).columns(n, 10.0);
-                for (i, d) in dims.iter().take(n).enumerate() {
-                    let v = d.get("value").map(|v| match v {
-                        Json::Int(i) => util::thousands(*i as u64),
-                        other => short(other),
-                    });
-                    stat(ui, cards[i], s(d, "label"), &v.unwrap_or_default());
-                }
-                y += 80.0;
+            // What the family means: one sentence, the rest on hover.
+            if !s(&fam, "meaning").is_empty() {
+                let line = ui.at(body, 0.0, body.w, y, 20.0);
+                ui.label(line, &one_sentence(s(&fam, "meaning")), 13.0, Font::Regular, t.ink2);
+                ui.tooltip(line, s(&fam, "meaning").to_string());
+                y += 28.0;
             }
-            // The stack, as a diagram from input to output.
+            let dims = arr(&j, "dimensions").to_vec();
+            let size_of = |label: &str| dims.iter().find(|d| s(d, "label") == label).and_then(|d| d.get("value")).and_then(Json::as_i64);
+            let figure = |d: &Json| match d.get("value") {
+                Some(Json::Int(i)) => util::thousands(*i as u64),
+                Some(other) => short(other),
+                None => String::new(),
+            };
             let stack: Vec<String> = arr(&j, "stack").iter().filter_map(Json::as_str).map(String::from).collect();
+            let techniques = arr(&j, "techniques").to_vec();
+            // The techniques are small tiles under the picture: how many lines they take.
+            let widths: Vec<f32> = techniques.iter().map(|k| card_width(ui, s(k, "title")).min(body.w)).collect();
+            let mut lines = usize::from(!widths.is_empty());
+            let mut run = 0.0;
+            for w in &widths {
+                if run + w > body.w && run > 0.0 {
+                    lines += 1;
+                    run = 0.0;
+                }
+                run += w + 8.0;
+            }
+            let tiles_h = lines as f32 * 44.0;
+            // The stack as a picture: its parts stand on one line from input to output, the
+            // block that repeats as a row of layers, each with its sizes under it; the walk goes
+            // from part to part by itself. The picture takes the height that is free.
             if !stack.is_empty() {
-                let box_h = 46.0;
-                let ch = 44.0 + stack.len() as f32 * (box_h + 18.0);
-                let card = Rect::new(body.x, y, body.w, ch);
-                let inner = ui.panel(card, &tr("From input to output"));
-                for (i, part) in stack.iter().enumerate() {
-                    let by = inner.y + i as f32 * (box_h + 18.0);
-                    let b = Rect::new(inner.x, by, inner.w.min(760.0), box_h);
-                    let repeated = part.contains('×') || part.to_lowercase().contains("layers") || part.to_lowercase().contains("block");
-                    let c = if repeated { t.series } else { t.palette[2] };
-                    ui.canvas.fill_round_rect(b, 8.0, c.with_alpha(0.10));
-                    ui.canvas.stroke_round_rect(b, 8.0, 1.0, c.with_alpha(0.5));
-                    if repeated {
-                        // A shadow card: this part repeats.
-                        ui.canvas.stroke_round_rect(Rect::new(b.x + 4.0, b.y - 4.0, b.w, b.h), 8.0, 1.0, c.with_alpha(0.25));
+                let now = ui.input.time;
+                if !began {
+                    began = true;
+                    step = 0;
+                    player.play(now);
+                }
+                step = step.min(stack.len() - 1);
+                let block = stack.iter().position(|p| repeats(p));
+                let stage = Rect::new(body.x, y, body.w, (area.bottom() - y - 56.0 - tiles_h - 8.0).max(340.0));
+                ground(ui, stage);
+                let cw = chip_width(ui, &tr("From input to output"));
+                chip(ui, ui.at(stage, 12.0, cw, stage.y + 10.0, 24.0), &tr("From input to output"), Some(t.series));
+                // Sizes that belong to no part stand beside the title.
+                let mut cx = 12.0 + cw + 6.0;
+                for d in dims.iter().filter(|d| size_home(s(d, "label")) == 2 || (size_home(s(d, "label")) == 1 && block.is_none())) {
+                    let text = format!("{}  {}", crate::lang::quantity(&figure(d)), tr_dyn(s(d, "label")));
+                    let w = chip_width(ui, &text);
+                    if cx + w < stage.w - 110.0 {
+                        chip(ui, ui.at(stage, cx, w, stage.y + 10.0, 24.0), &text, None);
+                        cx += w + 6.0;
                     }
-                    ui.label(b.pad(14.0, 0.0, 14.0, 0.0), part, 13.0, Font::Regular, t.ink);
-                    if repeated {
+                }
+                let within = player.within(now, PART_SECS);
+                let line = stage.pad(18.0, 48.0, 18.0, 66.0);
+                let under = 112.0;
+                let pic = Rect::new(line.x, line.y, line.w, (line.h - under).max(70.0));
+                // A repeated block takes four times the room of a single part.
+                let weight = |p: &String| if repeats(p) { 4.0 } else { 1.0 };
+                let total: f32 = stack.iter().map(weight).sum();
+                let cy = pic.y + pic.h / 2.0;
+                ui.canvas.line(line.x, cy, line.right(), cy, 1.5, t.axis.with_alpha(0.55));
+                let scale = ui.canvas.scale;
+                let mut x = line.x;
+                let mut chosen = None;
+                for (i, part) in stack.iter().enumerate() {
+                    let w = line.w * weight(part) / total;
+                    let slot = Rect::new(x, line.y, w, line.h);
+                    x += w;
+                    let on = i == step && shown_tech.is_none();
+                    let c = if repeats(part) { t.series } else { t.palette[2] };
+                    if repeats(part) {
+                        let layers = size_of("Layers").filter(|l| *l > 0).unwrap_or(6) as usize;
+                        let lit = (on && player.playing).then_some(within * (layers as f32 + 2.0) - 1.0);
+                        let row = Rect::new(slot.x + 4.0, pic.y, slot.w - 8.0, pic.h);
+                        if on {
+                            ui.canvas.fill_round_rect(row, 12.0, c.with_alpha(0.08));
+                            ui.canvas.stroke_round_rect(row, 12.0, 1.4, c.with_alpha(0.6));
+                        }
+                        layer_row(ui, row.pad(8.0, 10.0, 8.0, 10.0), layers, lit, 1.0, c, false);
+                    } else {
+                        // A single part: a station on the line, larger while the walk is on it.
+                        let swell = if on && player.playing { (within * std::f32::consts::PI).sin() * 3.0 } else { 0.0 };
+                        let rad = (pic.h * 0.2).clamp(15.0, 30.0).min(slot.w / 2.0 - 6.0) + if on { 3.0 } else { 0.0 } + swell;
+                        let cx = slot.x + slot.w / 2.0;
+                        ui.canvas.fill_circle(cx, cy, rad, t.surface);
+                        ui.canvas.fill_circle(cx, cy, rad, c.with_alpha(if on { 0.3 } else { 0.12 }));
+                        ui.canvas.stroke_circle(cx, cy, rad, if on { 2.0 } else { 1.2 }, c.with_alpha(if on { 1.0 } else { 0.55 }));
+                        ui.label_center(Rect::new(cx - rad, cy - 10.0, rad * 2.0, 20.0), &crate::lang::digits(&(i + 1).to_string()), 13.5, Font::Bold, t.ink);
+                    }
+                    // Its name, on two lines when one is too short for it.
+                    let names = ui.text.wrap(&part_name(part), slot.w - 6.0, 11.5, if on { Font::Bold } else { Font::Regular }, scale);
+                    for (k, l) in names.iter().take(2).enumerate() {
+                        ui.label_center(Rect::new(slot.x + 2.0, pic.bottom() + 6.0 + k as f32 * 15.0, slot.w - 4.0, 15.0), l, 11.5, if on { Font::Bold } else { Font::Regular }, if on { t.ink } else { t.ink2 });
+                    }
+                    // Its sizes: a figure and one word each.
+                    let home = if Some(i) == block { 1 } else if i == 0 && block != Some(0) { 0 } else { 3 };
+                    let mine: Vec<&Json> = dims.iter().filter(|d| size_home(s(d, "label")) == home).collect();
+                    let per = if home == 1 { mine.len().max(1) } else { 1 };
+                    let per = if slot.w / per as f32 >= 84.0 { per } else { per.div_ceil(2).max(1) };
+                    let cell_w = slot.w / per as f32;
+                    for (k, d) in mine.iter().enumerate() {
+                        let cell = Rect::new(slot.x + (k % per) as f32 * cell_w, pic.bottom() + 40.0 + (k / per) as f32 * 34.0, cell_w, 32.0);
+                        if cell.bottom() > line.bottom() + 4.0 {
+                            break;
+                        }
+                        ui.label_center(Rect::new(cell.x, cell.y, cell.w, 18.0), &crate::lang::quantity(&figure(d)), 14.0, Font::Bold, t.ink);
+                        ui.label_center(Rect::new(cell.x, cell.y + 17.0, cell.w, 14.0), &tr_dyn(s(d, "label")), 10.0, Font::Regular, t.muted);
+                    }
+                    let hit = Rect::new(slot.x, pic.y, slot.w, pic.h + 36.0);
+                    if ui.hover(hit) {
+                        ui.set_cursor(modeldive_ui::Cursor::Hand);
+                        ui.tooltip(hit, part.clone());
+                    }
+                    if ui.clicked(hit) | ui.a11y_control(modeldive_ui::a11y::Role::Button, hit, &part_name(part), on) {
+                        chosen = Some(i);
+                    }
+                    if repeats(part) && i == step {
                         // The repeated block: take the chosen layer to the views that look inside it.
                         let target = crate::workspace::Target::new().layer(ctx.ws.layer.unwrap_or(0));
                         let choices: Vec<crate::components::OpenIn> = [mark("Attention"), mark("Heads"), mark("Logit lens"), mark("Tensors")].into_iter().map(|v| (v, target.clone())).collect();
                         let ow = crate::components::open_in_width(ui);
-                        crate::components::open_in_menu(ui, ctx, Rect::new(b.right() - ow - 10.0, b.y + (b.h - 22.0) / 2.0, ow, 22.0), Some(b), id2("arch-open-in", i), &choices);
-                    }
-                    if i + 1 < stack.len() {
-                        let ax = b.x + 30.0;
-                        ui.canvas.line(ax, b.bottom() + 2.0, ax, b.bottom() + 16.0, 1.5, t.axis);
-                        ui.canvas.line(ax - 4.0, b.bottom() + 11.0, ax, b.bottom() + 16.0, 1.5, t.axis);
-                        ui.canvas.line(ax + 4.0, b.bottom() + 11.0, ax, b.bottom() + 16.0, 1.5, t.axis);
+                        crate::components::open_in_menu(ui, ctx, ui.at(stage, stage.w - ow - 12.0, ow, stage.y + 11.0, 22.0), None, id2("arch-open-in", i), &choices);
                     }
                 }
-                y += ch + 12.0;
+                if let Some(i) = chosen {
+                    step = i;
+                    tech = None;
+                    player.stop();
+                }
+                // One sentence: the part the walk is on, or the technique pointed at or chosen.
+                match shown_tech.and_then(|k| techniques.get(k)) {
+                    Some(k) => {
+                        let whole = format!("{}: {}{}", s(k, "title"), s(k, "what"), if s(k, "evidence").is_empty() { String::new() } else { format!("\n\n{}", trf("Seen as: {}", &[&s(k, "evidence")])) });
+                        caption(ui, stage, &format!("{}: {}", s(k, "title"), one_sentence(s(k, "what"))), &whole, 8.0);
+                    }
+                    None => {
+                        caption(ui, stage, &stack[step], &stack[step], 8.0);
+                    }
+                }
+                y += stage.h + 6.0;
+                let names: Vec<String> = stack.iter().map(|p| part_name(p)).collect();
+                let before = (step, player.playing);
+                player.bar(ui, Rect::new(body.x, y, body.w, 40.0), id("arch-walk"), &mut step, stack.len(), PART_SECS, t.series, &|k| names.get(k).cloned().unwrap_or_default());
+                if before != (step, player.playing) {
+                    tech = None;
+                }
+                y += 48.0;
+            } else if !dims.is_empty() {
+                // No stack to draw: the sizes alone.
+                let n = dims.len().min(7);
+                let cards = Rect::new(body.x, y, body.w, 60.0).columns(n, 10.0);
+                for (c, d) in cards.iter().zip(&dims) {
+                    stat(ui, *c, s(d, "label"), &figure(d));
+                }
+                y += 72.0;
             }
-            // Techniques.
-            let techniques = arr(&j, "techniques").to_vec();
+            // Techniques: a tile with a moving sign and a name each; the sentence is the caption.
+            const SIGNS: [Sign; 8] = [Sign::States, Sign::Tree, Sign::Letters, Sign::Orbit, Sign::Curve, Sign::Table, Sign::Dots, Sign::Chain];
+            let mut x = 0.0;
+            for (i, k) in techniques.iter().enumerate() {
+                let w = widths[i];
+                if x + w > body.w && x > 0.0 {
+                    x = 0.0;
+                    y += 44.0;
+                }
+                let b = ui.at(body, x, w, y, 36.0);
+                if ui.hover(b) {
+                    tech_hover = Some(i);
+                }
+                let tip = if stack.is_empty() { format!("{}\n\n{}", s(k, "what"), trf("Seen as: {}", &[&s(k, "evidence")])) } else { String::new() };
+                if card(ui, b, s(k, "title"), SIGNS[i % 8], t.palette[i % 8], tech == Some(i), &tip) {
+                    tech = if tech == Some(i) { None } else { Some(i) };
+                    player.stop();
+                }
+                x += w + 8.0;
+            }
             if !techniques.is_empty() {
-                ui.label(Rect::new(body.x, y, body.w, 22.0), &tr("Techniques it uses"), 14.0, Font::Bold, t.ink);
-                y += 30.0;
-                let cols = if body.w > 900.0 { 3 } else { 2 };
-                let cw = (body.w - 12.0 * (cols - 1) as f32) / cols as f32;
-                let mut heights = vec![0f32; cols];
-                for (i, tech) in techniques.iter().enumerate() {
-                    let c = i % cols;
-                    let text = format!("{}{}", s(tech, "what"), if s(tech, "evidence").is_empty() { String::new() } else { format!("\n\n{}", trf("Seen as: {}", &[&s(tech, "evidence")])) });
-                    let ph = ui.paragraph_height(cw - 28.0, &text, 12.5, Font::Regular);
-                    let h = 50.0 + ph;
-                    let b = Rect::new(body.x + c as f32 * (cw + 12.0), y + heights[c], cw, h);
-                    ui.card(b);
-                    ui.label(Rect::new(b.x + 14.0, b.y + 10.0, b.w - 28.0, 22.0), s(tech, "title"), 13.5, Font::Bold, t.ink);
-                    ui.paragraph(Rect::new(b.x + 14.0, b.y + 36.0, b.w - 28.0, ph), &text, 12.5, Font::Regular, t.ink2);
-                    heights[c] += h + 12.0;
-                }
-                y += heights.iter().cloned().fold(0.0, f32::max);
+                y += 44.0;
             }
-            y - area.y + 20.0
+            y - area.y + 12.0
         });
+        (self.player, self.step, self.began, self.tech, self.tech_hover) = (player, step, began, tech, tech_hover);
     }
 }
 

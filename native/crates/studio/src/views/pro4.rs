@@ -9,7 +9,8 @@ use modeldive_ui::{id, ButtonKind, Font, Ui};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use super::{header, stat, Section, View};
+use super::{header, Section, View};
+use crate::components::stagecraft::{self, Player};
 use crate::catalog::spec::t;
 use crate::jobs::Job;
 use crate::pro::{plugins, runs};
@@ -335,11 +336,8 @@ impl View for TrainingRuns {
         }
         let shown = self.shown();
         let tags = self.tags();
-        let tiles = Rect::new(r.x, y, r.w, 64.0).columns(4, 10.0);
-        stat(ui, tiles[0], &tr("Runs"), &format!("{} / {}", shown.len(), self.runs.len()));
-        stat(ui, tiles[1], &tr("Curves"), &tags.len().to_string());
+        // The figures as three chips over the curves; the curves are the page.
         let pts: usize = shown.iter().map(|r| r.scalars.get(&self.tag).map_or(0, Vec::len)).sum();
-        stat(ui, tiles[2], &tr("Points in this curve"), &pts.to_string());
         let best = shown.iter().filter_map(|r| r.best(&self.tag).map(|b| (r.name.clone(), b))).fold(None::<(String, f64)>, |acc, x| {
             let lower = !(self.tag.contains("acc") || self.tag.contains("f1") || self.tag.contains("reward"));
             match acc {
@@ -347,8 +345,12 @@ impl View for TrainingRuns {
                 _ => Some(x),
             }
         });
-        stat(ui, tiles[3], &tr("Best"), &best.map_or("—".into(), |(n, v)| format!("{} · {}", fmt(v as f32), short(&n, 18))));
-        y += 76.0;
+        stagecraft::chips(ui, Rect::new(r.x, y - 10.0, r.w, 44.0), 0.0, &[
+            (format!("{} {}", tr("Best"), best.map_or("—".into(), |(n, v)| format!("{} · {}", fmt(v as f32), short(&n, 18)))), Some(th.good), String::new()),
+            (format!("{} {} / {}", tr("Runs"), shown.len(), self.runs.len()), None, String::new()),
+            (format!("{} {}", tr("Curves"), tags.len()), None, format!("{} {}", tr("Points in this curve"), pts)),
+        ]);
+        y += 34.0;
         // Run list (left), chart (right).
         let lw = 250.0f32.min(r.w * 0.3);
         let body_h = (r.bottom() - y).max(200.0);
@@ -722,6 +724,11 @@ pub struct Plugins {
     log: Arc<Mutex<plugins::RunLog>>,
     running: Option<String>,
     last: Option<String>,
+    /// The four steps shown before any plugin is there: the player, the step, and whether it
+    /// has started by itself.
+    tour: Player,
+    tour_step: usize,
+    toured: bool,
 }
 
 const EXAMPLE_PLUGIN: &str = r#"{
@@ -905,7 +912,7 @@ impl View for Plugins {
             }
         }
         y += 42.0;
-        let (lr, rr) = Rect::new(r.x, y, r.w, r.bottom() - y).take_left((r.w * 0.5).max(300.0));
+        let (lr, rr) = Rect::new(r.x, y, r.w, r.bottom() - y).take_left((r.w * if self.list.is_empty() && self.last.is_none() && self.running.is_none() { 0.72 } else { 0.5 }).max(300.0));
         let mut run = None;
         if self.list.is_empty() && self.list_job.is_none() {
             let steps = [
@@ -914,18 +921,78 @@ impl View for Plugins {
                 (tr("Make it yours"), tr("Open main.py in the folder and change it. Any language works: the program reads and writes one line of JSON at a time.")),
                 (tr("Say what it may do"), tr("plugin.json lists the permissions it asks for. With only \"read\" it cannot change or delete anything, and it has no network.")),
             ];
-            ui.scroll(id("plugins-start"), lr.pad(0.0, 0.0, 16.0, 0.0), |ui, a| {
-                let mut yy = a.y;
-                ui.label(Rect::new(a.x, yy, a.w, 20.0), &tr("Your own button in the app, in four steps"), 14.0, Font::Bold, th.ink);
-                yy += 30.0;
-                for (i, (head, text)) in steps.iter().enumerate() {
-                    ui.label(ui.at(Rect::new(a.x, yy, a.w, 20.0), 0.0, 24.0, yy, 20.0), &crate::lang::number_digits(&(i + 1).to_string()), 15.0, Font::Bold, th.series);
-                    ui.label(ui.at(Rect::new(a.x, yy, a.w, 20.0), 26.0, a.w - 26.0, yy, 20.0), head, 13.0, Font::Bold, th.ink);
-                    yy += 22.0;
-                    yy += ui.paragraph(ui.at(Rect::new(a.x, yy, a.w, 60.0), 26.0, a.w - 26.0, yy, 60.0), text, 12.5, Font::Regular, th.ink2) + 14.0;
+            // The four steps as four stations on one line; the one shown moves, and they play
+            // by themselves once.
+            let stage = lr.pad(0.0, 0.0, 12.0, 0.0);
+            stagecraft::ground(ui, stage);
+            stagecraft::chips(ui, stage, 10.0, &[(tr("Your own button in the app, in four steps"), None, String::new())]);
+            let now = ui.input.time;
+            if !std::mem::replace(&mut self.toured, true) {
+                self.tour.play(now);
+            }
+            const SECS: [f64; 3] = [5.0, 3.2, 1.8];
+            let k = self.tour.within(now, SECS);
+            let bar = Rect::new(stage.x + 10.0, stage.bottom() - 48.0, stage.w - 20.0, 40.0);
+            let heads: Vec<String> = steps.iter().map(|s| s.0.clone()).collect();
+            let room = stage.pad(16.0, 46.0, 16.0, 130.0);
+            let n = steps.len();
+            // The stations share the whole room: side by side, or two by two where it is tall.
+            const GAP: f32 = 28.0;
+            let share = |per: usize| ((room.w - GAP * (per as f32 - 1.0)) / per as f32, (room.h / n.div_ceil(per) as f32 - 40.0).max(36.0));
+            let small = |per: usize| { let (w, h) = share(per); w.min(h) };
+            let per = if small(2) > small(n) { 2 } else { n };
+            let (cw, ch) = share(per);
+            let ch = ch.min(cw * 1.5);
+            let pitch = ch + 40.0;
+            let top = room.y + (room.h - pitch * n.div_ceil(per) as f32).max(0.0) / 2.0;
+            let cell = |ui: &Ui, i: usize| ui.at(room, (i % per) as f32 * (cw + GAP), cw, top + (i / per) as f32 * pitch, ch);
+            let ease = 1.0 - (1.0 - k) * (1.0 - k);
+            for i in 0..n {
+                let c = cell(ui, i);
+                let on = i == self.tour_step;
+                let tint = th.palette[i % th.palette.len()];
+                if i + 1 < n {
+                    // The way to the next station; a dot runs along it when the step before is done.
+                    let d = cell(ui, i + 1);
+                    let (pa, pb) = if d.y > c.y + 1.0 {
+                        ((c.x + cw / 2.0, c.bottom() + 30.0), (d.x + cw / 2.0, d.y - 4.0))
+                    } else if d.x > c.x {
+                        ((c.right() + 4.0, c.y + ch / 2.0), (d.x - 4.0, c.y + ch / 2.0))
+                    } else {
+                        ((c.x - 4.0, c.y + ch / 2.0), (d.right() + 4.0, c.y + ch / 2.0))
+                    };
+                    ui.canvas.line(pa.0, pa.1, pb.0, pb.1, 1.5, th.border);
+                    if on && self.tour.playing {
+                        let u = ((k - 0.72) / 0.28).clamp(0.0, 1.0);
+                        if u > 0.0 {
+                            ui.canvas.fill_circle(pa.0 + (pb.0 - pa.0) * u, pa.1 + (pb.1 - pa.1) * u, 4.0, tint);
+                        }
+                    }
                 }
-                yy - a.y
-            });
+                ui.canvas.fill_round_rect(c, 14.0, if on { th.surface.mix(tint, 0.16) } else { th.inset.with_alpha(0.6) });
+                ui.canvas.stroke_round_rect(c, 14.0, if on { 1.8 } else { 1.0 }, if on { tint } else { th.border.with_alpha(0.6) });
+                station(ui, c.inset(cw.min(ch) * 0.16), i, if on { ease } else if i < self.tour_step { 1.0 } else { 0.0 }, if on { tint } else { th.muted }, &th);
+                let nr = Rect::new(c.x + 6.0, c.y + 6.0, 18.0, 18.0);
+                ui.canvas.fill_circle(nr.x + 9.0, nr.y + 9.0, 11.0, if on { tint } else { th.track });
+                ui.label_center(nr, &crate::lang::number_digits(&(i + 1).to_string()), 11.0, Font::Bold, if on { th.page } else { th.ink2 });
+                let lr_ = Rect::new(c.x - GAP / 2.0 + 2.0, c.bottom() + 8.0, cw + GAP - 4.0, 18.0);
+                // Where the stations are narrow only the present one is named, over its neighbours' room.
+                let lr_ = if cw >= 110.0 { lr_ } else { let w = room.w.min(220.0); Rect::new((c.x + cw / 2.0 - w / 2.0).clamp(room.x, room.right() - w), lr_.y, w, 18.0) };
+                let name = if cw >= 110.0 || on { steps[i].0.as_str() } else { "" };
+                ui.label_center(lr_, name, 13.0, if on { Font::Bold } else { Font::Medium }, if on { th.ink } else { th.ink2 });
+                let hit = Rect::new(c.x, c.y, c.w, c.h + 28.0);
+                ui.tooltip(hit, steps[i].1.clone());
+                if ui.hover(hit) {
+                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+                }
+                if ui.clicked(hit) | ui.a11y_control(modeldive_ui::a11y::Role::Button, hit, &steps[i].0, on) {
+                    self.tour_step = i;
+                    self.tour.stop();
+                }
+            }
+            let text = &steps[self.tour_step.min(n - 1)].1;
+            stagecraft::caption(ui, stage, &stagecraft::one_sentence(text), text, 56.0);
+            self.tour.bar(ui, bar, id("plugins-tour"), &mut self.tour_step, n, SECS, th.series, &|i| heads.get(i).cloned().unwrap_or_default());
         } else {
             let list = &self.list;
             let running = self.running.is_some();
@@ -975,6 +1042,52 @@ impl View for Plugins {
             }
             y - area.y
         });
+    }
+}
+
+/// The small drawing of one of the four steps, `k` (0 to 1) into its movement: a file dropping
+/// into the folder, a button being pressed, lines being written, and the one permission granted.
+fn station(ui: &mut Ui, r: Rect, which: usize, k: f32, c: Color, th: &modeldive_ui::Theme) {
+    let (cx, cy, s) = (r.x + r.w / 2.0, r.y + r.h / 2.0, r.w.min(r.h));
+    let soft = c.with_alpha(0.35);
+    match which {
+        0 => {
+            let f = Rect::new(cx - s * 0.42, cy - s * 0.12, s * 0.84, s * 0.5);
+            ui.canvas.fill_round_rect(Rect::new(f.x, f.y - s * 0.12, s * 0.36, s * 0.2), 3.0, soft);
+            let drop = (1.0 - k) * s * 0.36;
+            ui.canvas.fill_round_rect(Rect::new(cx - s * 0.16, f.y - s * 0.22 - drop, s * 0.32, s * 0.4), 2.5, c.with_alpha(0.35 + 0.65 * k));
+            ui.canvas.fill_round_rect(f, 4.0, th.surface);
+            ui.canvas.fill_round_rect(f, 4.0, c.with_alpha(0.55));
+        }
+        1 => {
+            let b = Rect::new(cx - s * 0.42, cy - s * 0.16, s * 0.84, s * 0.32);
+            let press = if k > 0.6 { ((k - 0.6) / 0.4).min(1.0) } else { 0.0 };
+            ui.canvas.fill_round_rect(b, b.h / 2.0, c.with_alpha(0.3 + 0.6 * press));
+            ui.canvas.stroke_round_rect(b, b.h / 2.0, 1.5, c);
+            let (px, py) = (cx + s * 0.4 * (1.0 - k.min(0.6) / 0.6), cy + s * 0.44 * (1.0 - k.min(0.6) / 0.6) + s * 0.05);
+            ui.canvas.fill_triangle([(px, py), (px + s * 0.2, py + s * 0.1), (px + s * 0.08, py + s * 0.22)], th.ink);
+            if press > 0.0 {
+                ui.canvas.stroke_circle(px, py, s * 0.1 + s * 0.2 * press, 1.4, c.with_alpha(0.8 * (1.0 - press)));
+            }
+        }
+        2 => {
+            let f = Rect::new(cx - s * 0.32, cy - s * 0.44, s * 0.64, s * 0.88);
+            ui.canvas.stroke_round_rect(f, 4.0, 1.5, c);
+            for (i, w) in [0.7, 0.45, 0.8, 0.55, 0.65].iter().enumerate() {
+                let u = (k * 5.0 - i as f32).clamp(0.0, 1.0);
+                ui.canvas.fill_round_rect(Rect::new(f.x + s * 0.08, f.y + s * 0.1 + i as f32 * s * 0.15, (f.w - s * 0.16) * w * u, s * 0.06), 2.0, if i == 2 { c } else { soft });
+            }
+        }
+        _ => {
+            for (i, a) in [(0.0f32, true), (1.0, false), (2.0, false)].iter().enumerate() {
+                let y = cy - s * 0.36 + a.0 * s * 0.28;
+                let row = Rect::new(cx - s * 0.42, y, s * 0.84, s * 0.2);
+                ui.canvas.stroke_round_rect(row, row.h / 2.0, 1.3, if a.1 { c } else { soft });
+                let u = (k * 3.0 - i as f32).clamp(0.0, 1.0);
+                let knob = if a.1 { row.x + row.h / 2.0 + (row.w - row.h) * u } else { row.x + row.h / 2.0 };
+                ui.canvas.fill_circle(knob, y + row.h / 2.0, row.h / 2.0 - 2.5, if a.1 { c.with_alpha(0.4 + 0.6 * u) } else { soft });
+            }
+        }
     }
 }
 

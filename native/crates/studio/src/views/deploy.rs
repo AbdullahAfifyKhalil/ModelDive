@@ -20,7 +20,11 @@ use crate::Ctx;
 
 pub struct Deploy {
     context: usize,
-    table: crate::components::table::Table,
+    /// The machines page: the context its tanks were filled for, and when they began to fill.
+    risen: Option<(usize, f64)>,
+    /// Which command and which file is shown, and when it began to be typed out.
+    shown: [usize; 2],
+    typed: f64,
     /// The command just copied, and when.
     copied: Option<(String, f64)>,
     tab: usize,
@@ -41,7 +45,7 @@ impl Default for Deploy {
     fn default() -> Self {
         let context = std::env::var("MODELDIVE_DEPLOY_CONTEXT").ok().and_then(|v| CONTEXTS.iter().position(|c| c.to_string() == v)).unwrap_or(0);
         let tab = std::env::var("MODELDIVE_DEPLOY_TAB").ok().and_then(|v| TAB_KEYS.iter().position(|k| *k == v)).unwrap_or(0);
-        Deploy { context, table: Default::default(), copied: None, tab, prompt: "Write one sentence about the sea.".into(), tokens: 32, checking: None, checked: None, failed: None, start_next: false }
+        Deploy { context, risen: None, shown: [0, 0], typed: 0.0, copied: None, tab, prompt: "Write one sentence about the sea.".into(), tokens: 32, checking: None, checked: None, failed: None, start_next: false }
     }
 }
 
@@ -250,6 +254,9 @@ impl View for Deploy {
             }
             y += 44.0;
             let left = Rect::new(page.x, y, page.w, (r.bottom() - y).max(300.0));
+            if self.tab != 3 && !(self.tab == 0 && self.checked.is_some()) {
+                self.risen = None;
+            }
             y += match self.tab {
                 0 => self.check_tab(ui, ctx, left),
                 1 => {
@@ -262,7 +269,7 @@ impl View for Deploy {
                     let intro = tr("Files that keep the model running on another machine, or whenever this one is on, and programs that ask it.");
                     self.texts(ui, ctx, left, &list, &intro)
                 }
-                _ => self.machines(ui, ctx, left, &a, &targets),
+                _ => self.machines(ui, left, &a, &targets),
             };
             y + 12.0 - page.y
         });
@@ -273,6 +280,9 @@ impl Deploy {
     fn check_tab(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> f32 {
         let t = ui.theme.clone();
         let mut y = r.y;
+        if self.checked.is_some() && self.risen.is_none() {
+            self.risen = Some((usize::MAX, ui.input.time));
+        }
         if let Some(why) = Self::untried(ctx) {
             return parts::say(ui, r, &why, t.ink2);
         }
@@ -307,33 +317,67 @@ impl Deploy {
         let at = Rect::new(r.x, y, r.w, 20.0);
         y += if good { parts::say(ui, at, &text, t.good) } else { parts::warn(ui, at, &text) } + 2.0;
         y += parts::numbers(ui, Rect::new(r.x, y, r.w, 60.0), &[(tr("Ready after"), secs(c.ready)), (tr("First answer"), secs(c.first.seconds)), (tr("The same again"), secs(c.again.seconds)), (tr("Tokens per second, alone"), crate::util::num(alone))]);
+        // The check as a picture: what the server said, and how it holds up as more ask at once.
+        use crate::components::stagecraft::{caption, chip, chip_width, ground};
         let reply = parts::own(ui, c.again.text.trim());
-        if !reply.is_empty() {
-            let h = ui.paragraph_height(r.w - 24.0, &reply, 12.5, Font::Regular) + 18.0;
-            ui.canvas.fill_round_rect(Rect::new(r.x, y, r.w, h), 7.0, t.wash);
-            ui.paragraph(Rect::new(r.x + 12.0, y + 9.0, r.w - 24.0, h), &reply, 12.5, Font::Regular, t.ink);
-            y += h + 14.0;
-        }
-        use crate::components::table::{Column, Table, Value};
-        let cols = [Column::new(mark("Requests at once"), 0.2), Column::new(mark("Tokens per second, together"), 0.26), Column::new(mark("Middle wait"), 0.16), Column::new(mark("Longest wait"), 0.16), Column::new(mark("Asked again"), 0.12), Column::new(mark("Failed"), 0.1)];
+        let now = ui.input.time;
+        let since = self.risen.map_or(0.0, |(_, at)| at);
+        let k = if now <= 0.0 { 1.0 } else { ((now - since) / 1.4).clamp(0.0, 1.0) as f32 };
+        let rise = 1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k);
+        ui.state.animating |= k < 1.0;
+        let stage = Rect::new(r.x, y, r.w, (r.bottom() - y - 44.0).max(300.0));
+        ground(ui, stage);
+        let title = tr("Tokens per second, together");
+        let tw = chip_width(ui, &title);
+        chip(ui, ui.at(stage, 12.0, tw, stage.y + 10.0, 24.0), &title, Some(t.series));
+        let cap_y = if reply.is_empty() { stage.bottom() } else { caption(ui, stage, &reply, &reply, 8.0).y };
+        let plot = Rect::new(stage.x + 30.0, stage.y + 64.0, stage.w - 60.0, (cap_y - stage.y - 64.0 - 64.0).max(60.0));
+        // One point per number of requests sent together; the first is the request sent alone.
         let loads = &c.loads;
-        let cell = |k: usize, col: usize| {
-            // The first row is the request sent alone.
-            let (n, speed, mid, long, away, bad) = if k == 0 { (1, alone, c.again.seconds, c.again.seconds, c.again.away, 0) } else { let l = &loads[k - 1]; (l.at_once, l.tokens_per_s, l.middle, l.longest, l.away, l.failed) };
-            match col {
-                0 => Value::Num(n as f64, crate::lang::digits(&n.to_string())),
-                1 => Value::Num(speed, crate::util::num(speed)),
-                2 => Value::Num(mid, secs(mid)),
-                3 => Value::Num(long, secs(long)),
-                4 => Value::Num(away as f64, crate::lang::digits(&away.to_string())),
-                _ => Value::Num(bad as f64, crate::lang::digits(&bad.to_string())),
+        let point = |i: usize| if i == 0 { (1usize, alone, c.again.seconds, c.again.seconds, c.again.away, 0usize) } else { let l = &loads[i - 1]; (l.at_once, l.tokens_per_s, l.middle, l.longest, l.away, l.failed) };
+        let n = loads.len() + 1;
+        let most = (0..n).map(|i| point(i).1).fold(1e-9f64, f64::max);
+        let longest = (0..n).map(|i| point(i).3).fold(1e-9f64, f64::max);
+        let step = plot.w / n as f32;
+        let rtl = ui.state.rtl;
+        let px = |i: usize| if rtl { plot.right() - step * (i as f32 + 0.5) } else { plot.x + step * (i as f32 + 0.5) };
+        let py = |v: f64| plot.bottom() - (v / most) as f32 * plot.h * rise;
+        ui.canvas.line(plot.x, plot.bottom(), plot.right(), plot.bottom(), 1.0, t.axis);
+        let mut line: Vec<(f32, f32)> = (0..n).map(|i| (px(i), py(point(i).1))).collect();
+        line.sort_by(|a, b| a.0.total_cmp(&b.0));
+        if n > 1 {
+            ui.canvas.fill_under(&line, plot.bottom(), t.series.with_alpha(0.16));
+            ui.canvas.polyline(&line, 2.2, t.series);
+        }
+        for i in 0..n {
+            let (at_once, speed, mid, long, away, bad) = point(i);
+            let (x, top) = (px(i), py(speed));
+            // The requests themselves, as dots under the line: more of them, a longer wait.
+            for d in 0..at_once.min(8) {
+                let dx = (d as f32 - (at_once.min(8) as f32 - 1.0) / 2.0) * 9.0;
+                ui.canvas.fill_circle(x + dx, plot.bottom() + 12.0, 3.2, if bad > d { t.critical } else { t.series.with_alpha(0.75) });
             }
-        };
-        let h = (loads.len() + 1) as f32 * 28.0 + 44.0;
-        let card = Rect::new(r.x, y, r.w, h);
-        ui.card(card);
-        Table::default().draw(ui, ctx, "deploy-loads", card.inset(6.0), &cols, loads.len() + 1, 28.0, &cell, None);
-        y += h + 8.0;
+            ui.canvas.fill_circle(x, top, 6.0, if bad > 0 { t.critical } else { t.series_strong });
+            let figure = crate::lang::quantity(&crate::util::num(speed * f64::from(rise)));
+            let fw = ui.text_width(&figure, 13.0, Font::Bold) + 16.0;
+            let tag = Rect::new(x - fw / 2.0, (top - 30.0).max(stage.y + 38.0), fw, 22.0);
+            ui.canvas.fill_round_rect(tag, 11.0, t.series_strong);
+            ui.label_center(tag, &figure, 13.0, Font::Bold, t.page);
+            // How long the slowest of them waited: a clock hand that goes further round.
+            let (cx, cy, rad) = (x, plot.bottom() + 40.0, 9.0);
+            ui.canvas.stroke_circle(cx, cy, rad, 1.4, t.ink2.with_alpha(0.5));
+            let ang = (long / longest) as f32 * rise * std::f32::consts::TAU * 0.92 - std::f32::consts::FRAC_PI_2;
+            ui.canvas.line(cx, cy, cx + ang.cos() * (rad - 2.0), cy + ang.sin() * (rad - 2.0), 1.8, t.ink);
+            let wait = secs(long);
+            let ww = ui.text_width(&wait, 11.0, Font::Mono) + 4.0;
+            ui.label(Rect::new(cx + rad + 5.0, cy - 8.0, ww, 16.0), &wait, 11.0, Font::Mono, t.ink2);
+            let col = Rect::new(x - step / 2.0, plot.y - 30.0, step, plot.h + 86.0);
+            if ui.hover(col) {
+                let d = |v: usize| crate::lang::digits(&v.to_string());
+                ui.tip_here(format!("{}: {}\n{}: {}\n{}: {}\n{}: {}\n{}: {}\n{}: {}", tr("Requests at once"), d(at_once), tr("Tokens per second, together"), crate::util::num(speed), tr("Middle wait"), secs(mid), tr("Longest wait"), secs(long), tr("Asked again"), d(away), tr("Failed"), d(bad)));
+            }
+        }
+        y += stage.h + 8.0;
         if let Some(l) = loads.last() {
             let k = l.tokens_per_s / alone.max(1e-9);
             let text = if k > 1.3 { trf("Together, {} requests get {} times the tokens of one alone: the server gains from company.", &[&l.at_once, &format!("{k:.1}")]) } else { trf("The server writes one answer at a time, in the order the requests came. Of {} requests sent together the last had its answer after {}. For many users at once, use vLLM or llama.cpp.", &[&l.at_once, &secs(l.longest)]) };
@@ -349,48 +393,93 @@ impl Deploy {
         if list.is_empty() {
             return parts::say(ui, r, &tr("This model is read from the internet: download it first (or open a file on this computer), and the commands for it appear here."), t.ink2);
         }
+        use crate::components::stagecraft::{card, card_width, caption, ground, one_sentence, Sign};
+        let which = usize::from(self.tab == 2);
         let lbl = tr("Open Serve");
         let bw = ui.button_width(&lbl);
-        let h = ui.paragraph(ui.at(r, 0.0, (r.w - bw - 16.0).min(860.0), y, 40.0), intro, 12.5, Font::Regular, t.ink2);
+        // One sentence of what this page is; the rest on hover.
+        let line = ui.at(r, 0.0, (r.w - bw - 16.0).max(60.0), y + 6.0, 20.0);
+        ui.label(line, &one_sentence(intro), 12.5, Font::Regular, t.ink2);
+        ui.tooltip(line, intro.to_string());
         if ui.button(ui.at(r, r.w - bw, bw, y, 30.0), &lbl, ButtonKind::Normal) {
             ctx.open_in("Serve", crate::workspace::Target::new());
         }
-        y += h.max(30.0) + 14.0;
-        for c in list {
-            ui.label(ui.at(r, 0.0, r.w, y, 18.0), &tr_dyn(c.title), 13.0, Font::Bold, t.ink);
-            y += 20.0;
-            y += ui.paragraph(Rect::new(r.x, y, r.w, 18.0), &tr_dyn(c.note), 11.5, Font::Regular, t.muted) + 4.0;
-            let copied = self.copied.as_ref().is_some_and(|(k, at)| k == c.title && ui.input.time - at < 1.5);
-            let cl = if copied { tr("Copied") } else { tr("Copy") };
-            let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(64.0);
-            let code = ui.at(r, 0.0, r.w - cw - 10.0, y, 0.0);
-            // Long lines wrap at any character: a path must be readable to its end.
-            let per = ((code.w - 24.0) / ui.text_width("0", 11.5, Font::Mono).max(1.0)).floor().max(8.0) as usize;
-            let lines: Vec<String> = c.text.lines().flat_map(|l| { let v: Vec<char> = l.chars().collect(); if v.is_empty() { vec![String::new()] } else { wrap(&v, per) } }).collect();
-            let h = lines.len() as f32 * 17.0 + 16.0;
-            let code = Rect::new(code.x, y, code.w, h);
-            ui.canvas.fill_round_rect(code, 7.0, t.wash);
-            let rtl = std::mem::replace(&mut ui.state.rtl, false);
-            for (k, l) in lines.iter().enumerate() {
-                ui.label(Rect::new(code.x + 12.0, y + 8.0 + k as f32 * 17.0, code.w - 16.0, 17.0), l, 11.5, Font::Mono, t.ink);
+        y += 40.0;
+        // A card for each; the chosen one is typed out on the stage below.
+        const SIGNS: [Sign; 6] = [Sign::Orbit, Sign::Letters, Sign::Curve, Sign::Table, Sign::Reads, Sign::Tube];
+        let now = ui.input.time;
+        let chosen = self.shown[which].min(list.len() - 1);
+        let (mut x, mut pick) = (0.0, None);
+        for (i, c) in list.iter().enumerate() {
+            let name = tr_dyn(c.title);
+            let w = card_width(ui, &name).min(r.w);
+            if x + w > r.w && x > 0.0 {
+                x = 0.0;
+                y += 44.0;
             }
-            ui.state.rtl = rtl;
-            if ui.button(ui.at(r, r.w - cw, cw, y, 30.0), &cl, ButtonKind::Normal) {
-                ui.state.clipboard_out = Some(c.text.clone());
-                self.copied = Some((c.title.into(), ui.input.time));
+            if card(ui, ui.at(r, x, w, y, 36.0), &name, SIGNS[i % 6], t.palette[i % 8], i == chosen, &tr_dyn(c.note)) {
+                pick = Some(i);
             }
-            y += h.max(30.0) + 16.0;
+            x += w + 8.0;
         }
+        y += 46.0;
+        if let Some(i) = pick {
+            self.shown[which] = i;
+            self.typed = now;
+        }
+        let c = &list[chosen];
+        let cw = ui.button_width(&tr("Copied")).max(ui.button_width(&tr("Copy"))).max(64.0);
+        // Long lines wrap at any character: a path must be readable to its end.
+        let per = ((r.w - 56.0) / ui.text_width("0", 12.5, Font::Mono).max(1.0)).floor().max(8.0) as usize;
+        let lines: Vec<String> = c.text.lines().flat_map(|l| { let v: Vec<char> = l.chars().collect(); if v.is_empty() { vec![String::new()] } else { wrap(&v, per) } }).collect();
+        let stage = Rect::new(r.x, y, r.w, (lines.len() as f32 * 19.0 + 124.0).max(200.0));
+        ground(ui, stage);
+        // A window with three lights, as a terminal has.
+        for (k, col) in [t.critical, t.warning, t.good].into_iter().enumerate() {
+            ui.canvas.fill_circle(stage.x + 20.0 + k as f32 * 16.0, stage.y + 20.0, 5.0, col.with_alpha(0.8));
+        }
+        ui.label_center(Rect::new(stage.x + 80.0, stage.y + 10.0, stage.w - 160.0 - cw, 20.0), &tr_dyn(c.title), 12.5, Font::Bold, t.ink2);
+        let copied = self.copied.as_ref().is_some_and(|(k, at)| k == c.title && now - at < 1.5);
+        if ui.button(ui.at(stage, stage.w - cw - 12.0, cw, stage.y + 8.0, 28.0), &if copied { tr("Copied") } else { tr("Copy") }, ButtonKind::Normal) {
+            ui.state.clipboard_out = Some(c.text.clone());
+            self.copied = Some((c.title.into(), now));
+        }
+        ui.canvas.fill_rect(Rect::new(stage.x + 1.0, stage.y + 42.0, stage.w - 2.0, 1.0), t.border.with_alpha(0.6));
+        // The text is typed out when it is chosen; where no clock runs it is whole.
+        let total: usize = lines.iter().map(|l| l.chars().count() + 1).sum();
+        let done = if now <= 0.0 || self.typed <= 0.0 { total } else { (((now - self.typed) * 420.0) as usize).min(total) };
+        ui.state.animating |= done < total;
+        let rtl = std::mem::replace(&mut ui.state.rtl, false);
+        let mut left = done;
+        for (k, l) in lines.iter().enumerate() {
+            let at = Rect::new(stage.x + 20.0, stage.y + 54.0 + k as f32 * 19.0, stage.w - 36.0, 19.0);
+            let n = l.chars().count();
+            let part: String = l.chars().take(left.min(n)).collect();
+            ui.label(at, &part, 12.5, Font::Mono, t.ink);
+            if left <= n && done < total {
+                let cx = at.x + ui.text_width(&part, 12.5, Font::Mono) + 1.0;
+                ui.canvas.fill_rect(Rect::new(cx, at.y + 2.0, 7.0, 14.0), t.series);
+                break;
+            }
+            left -= n.min(left);
+            left = left.saturating_sub(1);
+        }
+        ui.state.rtl = rtl;
+        let note = tr_dyn(c.note);
+        if !note.is_empty() {
+            caption(ui, stage, &note, &note, 8.0);
+        }
+        y += stage.h + 8.0;
         y - r.y
     }
 
-    fn machines(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, a: &Json, targets: &[Json]) -> f32 {
+    fn machines(&mut self, ui: &mut Ui, r: Rect, a: &Json, targets: &[Json]) -> f32 {
         let t = ui.theme.clone();
         let g = |k: &str| a.get(k).and_then(Json::as_f64).unwrap_or(0.0);
         let decoder = a.get("decoder").and_then(Json::as_bool) == Some(true);
         let mut y = r.y;
         let fits = targets.iter().filter(|x| x.get("fits").and_then(Json::as_bool) == Some(true)).count();
-        y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &trf("It fits {} of these {} kinds of machine. The table gives the best precision each can hold.", &[&fits, &targets.len()]), t.ink);
+        y += parts::say(ui, Rect::new(r.x, y, r.w, 20.0), &crate::components::stagecraft::one_sentence(&trf("It fits {} of these {} kinds of machine. The table gives the best precision each can hold.", &[&fits, &targets.len()])), t.ink);
         if decoder && g("kv_cache") > 0.0 {
             let row = Rect::new(r.x, y, r.w, 30.0);
             let x = parts::name(ui, row, 0.0, &tr("Context length"));
@@ -400,25 +489,74 @@ impl Deploy {
             }
             y += 40.0;
         }
-            use crate::components::table::{Column, Value};
-            let cols = [Column::new(mark("Machine"), 0.22), Column::new(mark("Precision"), 0.1).mono(), Column::new(mark("Memory"), 0.09), Column::new(mark("Quality"), 0.14), Column::new(mark("Tokens/s at most"), 0.14), Column::new(mark("Run it with"), 0.31)];
-            let cell = |r: usize, c: usize| {
-                let x = &targets[r];
-                let fits = x.get("fits").and_then(Json::as_bool) == Some(true);
-                let n = |k: &str| x.get(k).and_then(Json::as_f64).unwrap_or(0.0);
-                match c {
-                    0 => Value::Text(tr_dyn(s(x, "name"))),
-                    1 => Value::Text(if fits { s(x, "precision").to_string() } else { "·".into() }),
-                    2 => Value::Num(n("memory"), crate::util::bytes(n("memory"))),
-                    3 => Value::Num(if fits { 1.0 } else { 0.0 }, quality_word(s(x, "quality"))),
-                    4 => Value::Num(n("tokens_per_second"), if fits && decoder { format!("~{}", crate::util::count(n("tokens_per_second").round() as _)) } else { "·".into() }),
-                    _ => Value::Text(s(x, "runtime").to_string()),
-                }
+        // Each machine is a card: its memory as a tank the model fills, and what it gets there.
+        let now = ui.input.time;
+        if self.risen.is_none_or(|(c, _)| c != self.context) {
+            self.risen = Some((self.context, now));
+        }
+        let since = self.risen.map_or(0.0, |(_, at)| at);
+        let rise = if now <= 0.0 { 1.0 } else { let k = ((now - since) / 1.0).clamp(0.0, 1.0) as f32; 1.0 - (1.0 - k) * (1.0 - k) * (1.0 - k) };
+        ui.state.animating |= rise < 1.0;
+        let per = if r.w >= 900.0 { 3 } else if r.w >= 520.0 { 2 } else { 1 };
+        let (cw, ch) = ((r.w - 12.0 * (per - 1) as f32) / per as f32, 126.0);
+        for (i, x) in targets.iter().enumerate() {
+            let card = ui.at(r, (i % per) as f32 * (cw + 12.0), cw, y + (i / per) as f32 * (ch + 12.0), ch);
+            let fits = x.get("fits").and_then(Json::as_bool) == Some(true);
+            let n = |k: &str| x.get(k).and_then(Json::as_f64).unwrap_or(0.0);
+            let quality = s(x, "quality");
+            let tint = match quality {
+                "lossless" | "near" => t.good,
+                "small" | "noticeable" => t.warning,
+                _ => t.critical,
             };
-            let body = Rect::new(r.x, y, r.w, targets.len() as f32 * 30.0 + 48.0);
-            ui.card(body);
-            self.table.draw(ui, ctx, "deploy-targets", body.inset(6.0), &cols, targets.len(), 30.0, &cell, None);
-            y = body.bottom() + 8.0;
+            ui.canvas.fill_round_rect(card, 10.0, t.surface);
+            ui.canvas.stroke_round_rect(card, 10.0, 1.0, if fits { t.border.with_alpha(0.6) } else { t.critical.with_alpha(0.35) });
+            // The tank: as full as the model fills the machine's memory.
+            let tank = ui.at(card, 14.0, 34.0, card.y + 14.0, ch - 28.0);
+            let budget = (n("memory") + n("headroom")).max(1.0);
+            let full = (n("memory") / budget).clamp(0.0, 1.0) as f32;
+            ui.canvas.fill_round_rect(tank, 8.0, t.inset);
+            let level = (tank.h - 4.0) * full * rise;
+            let wave = if ui.hover(card) && fits { ui.state.animating = true; (now as f32 * 3.0).sin() * 1.5 } else { 0.0 };
+            if level > 1.0 {
+                ui.canvas.fill_round_rect(Rect::new(tank.x + 2.0, tank.bottom() - 2.0 - level + wave, tank.w - 4.0, level - wave), 6.0, tint.with_alpha(if fits { 0.75 } else { 0.35 }));
+            }
+            ui.canvas.stroke_round_rect(tank, 8.0, 1.4, tint.with_alpha(0.7));
+            if !fits {
+                // It runs over: a mark above the brim.
+                ui.canvas.line(tank.x + 9.0, tank.y + 10.0, tank.right() - 9.0, tank.bottom() - 10.0, 2.0, t.critical);
+                ui.canvas.line(tank.right() - 9.0, tank.y + 10.0, tank.x + 9.0, tank.bottom() - 10.0, 2.0, t.critical);
+            }
+            let text = |ui: &Ui, row: f32, h: f32| ui.at(card, 60.0, cw - 72.0, card.y + 12.0 + row, h);
+            let name = tr_dyn(s(x, "name"));
+            ui.label(text(ui, 0.0, 20.0), &name, 13.5, Font::Bold, if fits { t.ink } else { t.ink2 });
+            let memory = crate::util::bytes(n("memory"));
+            let speed = if fits && decoder { trf("{} tok/s", &[&format!("~{}", crate::util::count(n("tokens_per_second").round() as _))]) } else { String::new() };
+            if fits {
+                let line = [s(x, "precision").to_string(), memory.clone(), trf("{} free", &[&crate::util::bytes(n("headroom").max(0.0))])].join(" · ");
+                ui.label(text(ui, 22.0, 18.0), &line, 11.5, Font::Mono, t.ink2);
+                ui.label(text(ui, 42.0, 18.0), &quality_word(quality), 12.0, Font::Medium, tint);
+                if !speed.is_empty() {
+                    ui.label(text(ui, 62.0, 18.0), &speed, 12.0, Font::Bold, t.ink);
+                }
+                ui.label(text(ui, 82.0, 18.0), s(x, "runtime"), 11.0, Font::Regular, t.muted);
+            } else {
+                ui.label(text(ui, 22.0, 18.0), &memory, 11.5, Font::Mono, t.ink2);
+                ui.label(text(ui, 42.0, 18.0), &quality_word(quality), 12.0, Font::Medium, tint);
+            }
+            if ui.hover(card) {
+                let mut tip = format!("{}: {name}\n{}: {memory}\n{}: {}", tr("Machine"), tr("Memory"), tr("Quality"), quality_word(quality));
+                if fits {
+                    tip.push_str(&format!("\n{}: {}", tr("Precision"), s(x, "precision")));
+                    if !speed.is_empty() {
+                        tip.push_str(&format!("\n{}: {speed}", tr("Tokens/s at most")));
+                    }
+                    tip.push_str(&format!("\n{}: {}", tr("Run it with"), s(x, "runtime")));
+                }
+                ui.tooltip(card, tip);
+            }
+        }
+        y += targets.len().div_ceil(per) as f32 * (ch + 12.0);
             y += ui.paragraph(Rect::new(r.x, y, r.w, 40.0), &trf("Memory is the weights at that precision, the KV cache or state at 16 bits, and 10% on top. Speed is the most the memory bandwidth allows ({}% of the weights read per token); real runs reach half to 80% of it. These are estimates.", &[&format!("{:.0}", g("active_share") * 100.0)]), 11.5, Font::Regular, t.muted);
         y - r.y
     }

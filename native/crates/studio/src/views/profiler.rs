@@ -8,7 +8,8 @@ use modeldive_core::{obj, Json};
 use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
-use super::{empty, error, stat, working, View};
+use super::{empty, error, working, View};
+use crate::components::stagecraft::{caption, chips, ground, pill, pill_width};
 use crate::jobs::Job;
 use crate::lang::{mark, tr, trf};
 use crate::pro::profile;
@@ -28,11 +29,13 @@ pub struct Profiler {
     pending: bool,
     started: bool,
     table: crate::components::table::Table,
+    /// When the result on show was first drawn.
+    born: Option<f64>,
 }
 
 impl Default for Profiler {
     fn default() -> Self {
-        Profiler { prompt: 128.0, generate: 16.0, bench: true, phase: 0, model: "open".into(), job: None, pending: false, started: false, table: Default::default() }
+        Profiler { prompt: 128.0, generate: 16.0, bench: true, phase: 0, model: "open".into(), job: None, pending: false, started: false, table: Default::default(), born: None }
     }
 }
 
@@ -62,6 +65,7 @@ impl Profiler {
         }
         let cfg = profile::Config { prompt: self.prompt as usize, generate: self.generate as usize, bench: self.bench };
         let name = c.name.clone();
+        self.born = None;
         self.job = Some(
             Job::spawn_model(move |p| {
                 let mut j = profile::run(&e, cfg, p)?;
@@ -73,28 +77,38 @@ impl Profiler {
         true
     }
 
-    /// The flame chart of one pass; returns nothing, draws tooltips on hover.
-    fn flame(&self, ui: &mut Ui, r: Rect, res: &Json) {
+    /// The picture of one pass in `r`: the flame chart growing in from its start (`grow` 0 to 1),
+    /// and under it the time of each layer as a line with the slowest one marked.
+    fn flame(&self, ui: &mut Ui, r: Rect, res: &Json, grow: f32) {
         let t = ui.theme.clone();
-        ui.card(r);
         let ph = PHASE_IDS[self.phase];
+        let key = if self.phase == 0 { "decode_s" } else { "prefill_s" };
         let pass = res.get(ph).cloned().unwrap_or(Json::Null);
         let layers = arr(res, "layers");
         let total = f(&pass, "wall").max(1e-12);
-        let inner = r.inset(14.0);
-        let title = if self.phase == 0 { trf("One new token at context {} · {} per token", &[&f(res, "context"), &ms(total)]) } else { trf("{} prompt tokens in one pass · {}", &[&f(&pass, "tokens"), &ms(total)]) };
-        ui.label(Rect::new(inner.x, inner.y, inner.w, 18.0), &title, 12.5, Font::Bold, t.ink);
-        let rows_y = inner.y + 28.0;
-        let row_h = ((inner.h - 60.0) / 3.0).clamp(18.0, 30.0);
+        let inner = r;
+        let has_curve = layers.len() >= 2 && inner.h >= 190.0;
+        // The rows take what the stage gives them (no row taller than 110), the line of the
+        // layers the rest.
+        let flame_h = if has_curve { (inner.h * 0.62).min(3.0 * 110.0 + 44.0) } else { inner.h };
+        // Three rows and the line that names the parts under them.
+        let row_h = ((flame_h - 44.0) / 3.0).clamp(14.0, 110.0);
+        let rows_y = inner.y;
         let width = inner.w;
         let seg = |ui: &mut Ui, x0: f64, dt: f64, depth: usize, c: Color, label: &str, tip: String| {
             let x = (x0 / total) as f32 * width;
             let w = ((dt / total) as f32 * width).max(0.5);
-            let rr = ui.at(inner, x, w, rows_y + depth as f32 * (row_h + 3.0), row_h);
+            // Not there yet while the pass is still being drawn.
+            let w = w.min(width * grow - x);
+            if w <= 0.0 {
+                return;
+            }
+            let rr = ui.at(inner, x, w, rows_y + depth as f32 * (row_h + 4.0), row_h);
             let hover = ui.hover(rr);
-            ui.canvas.fill_rect(Rect::new(rr.x + 0.5, rr.y, (rr.w - 1.0).max(0.5), rr.h), if hover { c.mix(t.ink, 0.25) } else { c });
-            if rr.w > ui.text_width(label, 10.5, Font::Medium) + 8.0 {
-                ui.label_center(rr, label, 10.5, Font::Medium, t.on_accent);
+            let body = Rect::new(rr.x + 0.75, rr.y, (rr.w - 1.5).max(0.5), rr.h);
+            ui.canvas.fill_round_rect(body, (body.w / 2.0).min(5.0), if hover { c.mix(t.ink, 0.25) } else { c });
+            if rr.w > ui.text_width(label, 11.0, Font::Medium) + 8.0 {
+                ui.label_center(rr, label, 11.0, Font::Medium, t.on_accent);
             }
             ui.tooltip(rr, tip);
         };
@@ -113,7 +127,7 @@ impl Profiler {
             seg(ui, x, sum, 1, t.series.with_alpha(0.85), &format!("{li}"), trf("Layer {} ({}) · {} ({})", &[&li, &s(l, "kind"), &ms(sum), &share(sum)]));
             let mut px = x;
             for (k, dt) in v.iter().enumerate().take(3) {
-                seg(ui, px, *dt, 2, colours[k], "", trf("Layer {} · {} {} ({})", &[&li, &parts[k], &ms(*dt), &share(*dt)]));
+                seg(ui, px, *dt, 2, colours[k], &parts[k], trf("Layer {} · {} {} ({})", &[&li, &parts[k], &ms(*dt), &share(*dt)]));
                 px += dt;
             }
             x += sum;
@@ -126,15 +140,61 @@ impl Profiler {
         if gap > 0.0 {
             seg(ui, x, gap, 1, t.track, "", trf("Outside the measured parts · {} ({})", &[&ms(gap), &share(gap)]));
         }
-        // Legend.
-        let ly = inner.bottom() - 16.0;
+        // The three parts of a layer, named once under the chart.
+        let ly = rows_y + 3.0 * (row_h + 4.0) + 4.0;
         let mut lx = 0.0;
         for (k, p) in parts.iter().enumerate() {
             let sw = ui.at(inner, lx, 10.0, ly + 3.0, 10.0);
-            ui.canvas.fill_rect(sw, colours[k]);
+            ui.canvas.fill_round_rect(sw, 3.0, colours[k]);
             let w = ui.text_width(p, 11.0, Font::Regular) + 24.0;
             ui.label(ui.at(inner, lx + 14.0, w, ly, 16.0), p, 11.0, Font::Regular, t.ink2);
             lx += w + 10.0;
+        }
+        if !has_curve {
+            return;
+        }
+        // Layer by layer: the time of each as a line over an area; the slowest one beats.
+        let area = Rect::new(inner.x + 8.0, ly + 30.0, inner.w - 16.0, (inner.bottom() - ly - 36.0).max(30.0));
+        let times: Vec<f64> = layers.iter().map(|l| f(l, key)).collect();
+        let peak = times.iter().copied().fold(1e-12, f64::max);
+        let slow = times.iter().position(|v| *v >= peak).unwrap_or(0);
+        let n = times.len();
+        let rtl = ui.state.rtl;
+        let at = |k: usize, v: f64| {
+            let u = k as f32 / (n - 1) as f32;
+            (if rtl { area.right() - area.w * u } else { area.x + area.w * u }, area.bottom() - (v / peak) as f32 * (area.h - 14.0) * grow)
+        };
+        let mut pts: Vec<(f32, f32)> = times.iter().enumerate().map(|(k, v)| at(k, *v)).collect();
+        if rtl {
+            pts.reverse();
+        }
+        ui.canvas.line(area.x, area.bottom(), area.right(), area.bottom(), 1.0, t.border);
+        ui.canvas.fill_under(&pts, area.bottom(), t.series.with_alpha(0.14));
+        ui.canvas.polyline(&pts, 2.0, t.series);
+        let sum: f64 = times.iter().sum::<f64>().max(1e-12);
+        for (k, v) in times.iter().enumerate() {
+            let (px, py) = at(k, *v);
+            let hit = Rect::new(px - (area.w / n as f32 / 2.0).max(5.0), area.y, (area.w / n as f32).max(10.0), area.h);
+            let hover = ui.hover(hit);
+            if k == slow {
+                let beat = 0.5 + 0.5 * (ui.input.time as f32 * 3.0).sin();
+                ui.canvas.fill_circle(px, py, 7.0 + 4.0 * beat, t.warning.with_alpha(0.28 - 0.14 * beat));
+                ui.canvas.fill_circle(px, py, 4.5, t.warning);
+                ui.state.animating = true;
+            } else if n <= 48 || hover {
+                ui.canvas.fill_circle(px, py, if hover { 4.0 } else { 2.6 }, t.series);
+            }
+            if hover {
+                ui.canvas.line(px, area.y, px, area.bottom(), 1.0, t.border);
+            }
+            // With few layers there is room to write each one's number and time by its dot.
+            if n <= 12 && grow >= 1.0 {
+                let text = crate::lang::quantity(&format!("{} · {}", f(&layers[k], "layer") as usize, ms(*v)));
+                let w = ui.text_width(&text, 11.0, Font::Medium) + 6.0;
+                let lx = (px - w / 2.0).clamp(area.x, area.right() - w);
+                ui.label_center(Rect::new(lx, py + 10.0, w, 16.0), &text, 11.0, Font::Medium, t.ink2);
+            }
+            ui.tooltip(hit, trf("Layer {} ({}) · {} ({})", &[&(f(&layers[k], "layer") as usize), &s(&layers[k], "kind"), &ms(*v), &format!("{:.1}%", v / sum * 100.0)]));
         }
     }
 }
@@ -243,7 +303,7 @@ impl View for Profiler {
             self.pending = false;
             self.start(ctx);
         }
-        let (bar, rest) = r.take_top(48.0);
+        let (bar, rest) = r.take_top(46.0);
         let names: Vec<String> = all.iter().map(|(_, c)| c.name.clone()).collect();
         let chosen = all.iter().position(|(k, c)| *k == self.model || c.name == self.model).unwrap_or(0);
         let dw = (bar.w * 0.28).min(280.0);
@@ -293,24 +353,49 @@ impl View for Profiler {
         let mem = res.get("memory").cloned().unwrap_or(Json::Null);
         let bench = res.get("bench").cloned().unwrap_or(Json::Null);
         let cov = res.get("coverage").cloned().unwrap_or(Json::Null);
-        let (tiles, rest) = rest.take_top(78.0);
-        let ts = tiles.pad(0.0, 0.0, 0.0, 12.0).columns(5, 10.0);
-        // The bench's own figures are compared in the line beside the tabs.
-        let speed = |v: f64| if v >= 1000.0 { crate::util::count(v) } else { format!("{v:.1}") };
-        stat(ui, ts[0], &tr("Prompt tok/s"), &speed(f(&p, "tokens_per_second")));
-        stat(ui, ts[1], &tr("New tokens/s"), &speed(f(&d, "tokens_per_second")));
-        stat(ui, ts[2], &tr("Layers explain"), &format!("{:.1}% · {:.1}%", f(&cov, "decode") * 100.0, f(&cov, "prefill") * 100.0));
-        stat(ui, ts[3], &tr("Weights"), &bytes(f(&mem, "weights_layers") + f(&mem, "embed") + f(&mem, "head")));
-        stat(ui, ts[4], &trf("KV cache at {} tokens", &[&f(&res, "context")]), &bytes(f(&mem, "kv")));
-        let (tabs_r, rest) = rest.take_top(40.0);
-        if let Some(k) = super::segmented(ui, ui.at(tabs_r, 0.0, 300.0, tabs_r.y, 30.0), &PHASES, self.phase) {
-            self.phase = k;
+        // When this result was first seen: the picture grows in from there.
+        let now = ui.input.time;
+        let born = *self.born.get_or_insert(now);
+        let grow = if now > 0.0 { (((now - born) / 0.9).clamp(0.0, 1.0)) as f32 } else { 1.0 };
+        let grow = 1.0 - (1.0 - grow).powi(3);
+        if grow < 1.0 {
+            ui.state.animating = true;
         }
-        if bench.get("tg").is_some() {
-            ui.label(ui.at(tabs_r, 316.0, tabs_r.w - 316.0, tabs_r.y + 6.0, 18.0), &trf("Speed bench {}: the profiler's speeds differ by {} (prompt) and {} (new tokens).", &[&s(&bench, "config"), &format!("{:+.1}%", f(&bench, "pp_diff") * 100.0), &format!("{:+.1}%", f(&bench, "tg_diff") * 100.0)]), 11.0, Font::Regular, t.ink2);
+        let n_layers = arr(&res, "layers").len();
+        // The picture takes the page; the table of every layer keeps a strip under it.
+        let table_h = (n_layers as f32 * 26.0 + 44.0).clamp(96.0, (rest.h * 0.3).max(96.0));
+        let (table_r, stage) = rest.take_bottom(table_h);
+        let stage = stage.pad(0.0, 0.0, 0.0, 10.0);
+        ground(ui, stage);
+        // Which pass, then three figures; the rest of the figures are what pointing at them says.
+        let mut px = 10.0;
+        for (k, name) in PHASES.iter().enumerate() {
+            let l = tr(name);
+            let w = pill_width(ui, &l);
+            if pill(ui, ui.at(stage, px, w, stage.y + 8.0, 28.0), &l, k == self.phase) {
+                self.phase = k;
+                self.born = Some(now);
+            }
+            px += w + 4.0;
         }
-        let (fl, rest) = rest.take_top((rest.h * 0.42).clamp(150.0, 220.0));
-        self.flame(ui, fl.pad(0.0, 0.0, 0.0, 10.0), &res);
+        let speed = |v: f64| crate::lang::quantity(&if v >= 1000.0 { crate::util::count(v) } else { format!("{v:.1}") });
+        let bench_tip = if bench.get("tg").is_some() {
+            trf("Speed bench {}: the profiler's speeds differ by {} (prompt) and {} (new tokens).", &[&s(&bench, "config"), &format!("{:+.1}%", f(&bench, "pp_diff") * 100.0), &format!("{:+.1}%", f(&bench, "tg_diff") * 100.0)])
+        } else {
+            String::new()
+        };
+        let items = [
+            (format!("{} · {}", tr("New tokens/s"), speed(f(&d, "tokens_per_second"))), Some(t.series), bench_tip.clone()),
+            (format!("{} · {}", tr("Prompt tok/s"), speed(f(&p, "tokens_per_second"))), None, bench_tip),
+            (format!("{} · {}", tr("Weights"), bytes(f(&mem, "weights_layers") + f(&mem, "embed") + f(&mem, "head"))), None, format!("{} · {}", trf("KV cache at {} tokens", &[&f(&res, "context")]), bytes(f(&mem, "kv")))),
+            (format!("{} · {:.1}% · {:.1}%", tr("Layers explain"), f(&cov, "decode") * 100.0, f(&cov, "prefill") * 100.0), None, String::new()),
+        ];
+        chips(ui, stage, px + 8.0, &items);
+        let pass = if self.phase == 0 { &d } else { &p };
+        let say = if self.phase == 0 { trf("One new token at context {} · {} per token", &[&f(&res, "context"), &ms(f(pass, "wall"))]) } else { trf("{} prompt tokens in one pass · {}", &[&f(pass, "tokens"), &ms(f(pass, "wall"))]) };
+        let cap = caption(ui, stage, &say, &say, 10.0);
+        self.flame(ui, Rect::new(stage.x + 16.0, stage.y + 50.0, stage.w - 32.0, (cap.y - stage.y - 60.0).max(60.0)), &res, grow);
+        let rest = table_r;
         let layers: Vec<Json> = arr(&res, "layers").to_vec();
         let key = if self.phase == 0 { "decode_s" } else { "prefill_s" };
         let total: f64 = layers.iter().map(|l| f(l, key)).sum::<f64>().max(1e-12);

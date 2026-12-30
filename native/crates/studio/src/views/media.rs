@@ -455,7 +455,14 @@ impl View for Translate {
         let out = self.output();
         ui.canvas.fill_rect(Rect::new(top.x, top.y, 3.0, 40.0), c(ORANGE));
         ui.label(Rect::new(top.x + 12.0, top.y, top.w - 12.0, 20.0), &if self.tokens.is_empty() { tr("READY") } else { tr("OUTPUT") }, 14.0, Font::Mono, c(INK));
-        ui.paragraph(Rect::new(top.x + 12.0, top.y + 26.0, top.w - 12.0, 60.0), &out, 16.0, Font::Regular, c(INK));
+        // A long output keeps to its three lines (the whole of it is what pointing at it says).
+        let out_r = Rect::new(top.x + 12.0, top.y + 26.0, top.w - 12.0, 72.0);
+        ui.canvas.push_clip(out_r);
+        let out_h = ui.paragraph(out_r, &out, 16.0, Font::Regular, c(INK));
+        ui.canvas.pop_clip();
+        if out_h > out_r.h {
+            ui.tooltip(out_r, out.clone());
+        }
         // Source pieces with heat from the hovered (or newest) target token.
         // Hover shows a token for a moment; a click (or the shared token) keeps it.
         let focus = self.hover_target.filter(|&i| i < self.tokens.len()).or(ctx.ws.token.filter(|&i| i < self.tokens.len())).or(self.tokens.len().checked_sub(1));

@@ -10,7 +10,7 @@ use crate::lang::{mark, tr, trf};
 use std::sync::Arc;
 
 use modeldive_engine::inspect;
-use modeldive_ui::canvas::Rect;
+use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{Font, Ui};
 
 use super::{error, working, View};
@@ -317,6 +317,62 @@ pub struct Heads {
     off: Option<Job<Vec<Off>>>,
     test: bool,
     table: crate::components::table::Table,
+    /// When the scores were first shown: the dials turn up from there.
+    born: f64,
+}
+
+/// What a head of one kind does, in a few strokes: six tokens in a row and the look from the
+/// reading token back to what this kind looks at. `time` moves a point along the look.
+fn kind_sign(ui: &mut Ui, r: Rect, kind: usize, time: f32, c: Color) {
+    let t = ui.theme.clone();
+    let n = 6;
+    let step = r.w / n as f32;
+    let base = r.bottom() - 5.0;
+    let x = |i: usize| r.x + step * (i as f32 + 0.5);
+    // Tokens that are the same word share a colour: the copy and what followed it.
+    let same: &[usize] = match kind {
+        1 | 2 => &[0, 4],
+        _ => &[],
+    };
+    for i in 0..n {
+        let mark = same.contains(&i);
+        ui.canvas.fill_circle(x(i), base, if mark { 3.4 } else { 2.6 }, if mark { t.palette[1] } else { t.muted.with_alpha(0.55) });
+    }
+    let looks: &[(usize, usize)] = match kind {
+        0 => &[(5, 4)],
+        1 => &[(4, 1)],
+        2 => &[(4, 0)],
+        _ => &[(5, 0), (4, 0), (3, 0), (2, 0)],
+    };
+    for (k, (from, to)) in looks.iter().enumerate() {
+        let (a, b) = (x(*from), x(*to));
+        let rise = ((a - b).abs() * 0.5).min(r.h - 9.0);
+        let at = |u: f32| (a + (b - a) * u, base - 4.0 - (u * std::f32::consts::PI).sin() * rise);
+        let pts: Vec<(f32, f32)> = (0..=14).map(|i| at(i as f32 / 14.0)).collect();
+        ui.canvas.polyline(&pts, 1.5, c.with_alpha(0.55));
+        let u = (time * 0.7 + k as f32 * 0.21).fract();
+        let p = at(u);
+        ui.canvas.fill_circle(p.0, p.1, 2.6, c);
+    }
+}
+
+/// A small dial: a ring filled as far as `value` (0 to 1), the figure inside.
+fn dial(ui: &mut Ui, (cx, cy): (f32, f32), radius: f32, value: f32, shown: f32, c: Color, strong: bool) {
+    let t = ui.theme.clone();
+    ui.canvas.stroke_circle(cx, cy, radius, 4.0, t.grid);
+    let sweep = (value * shown).clamp(0.0, 1.0);
+    let steps = ((sweep * 40.0).ceil() as usize).max(2);
+    let pts: Vec<(f32, f32)> = (0..=steps)
+        .map(|k| {
+            let a = sweep * k as f32 / steps as f32 * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
+            (cx + a.cos() * radius, cy + a.sin() * radius)
+        })
+        .collect();
+    ui.canvas.polyline(&pts, 4.0, c);
+    if strong {
+        ui.canvas.stroke_circle(cx, cy, radius + 4.5, 1.6, t.series_strong);
+    }
+    ui.label_center(Rect::new(cx - radius, cy - 8.0, radius * 2.0, 16.0), &crate::lang::digits(&format!("{:.0}", value * shown * 100.0)), 10.5, Font::Bold, t.ink);
 }
 
 impl Heads {
@@ -391,6 +447,7 @@ impl View for Heads {
     fn reset(&mut self) {
         self.job = None;
         self.off = None;
+        self.born = 0.0;
     }
     fn syncs_workspace(&self) -> bool {
         true
@@ -504,7 +561,8 @@ impl View for Heads {
         let mut hover = None;
         let chosen = ctx.ws.layer.zip(ctx.ws.head);
         for l in 0..sc.layers {
-            if l % (sc.layers / 16).max(1) == 0 {
+            // Rows lower than the letters: name only every second, third… layer.
+            if l % (sc.layers / 16).max((12.0 / ch.max(0.5)).ceil() as usize).max(1) == 0 {
                 ui.label_right(Rect::new(grid_r.x, grid.y + l as f32 * ch, 34.0, ch), &format!("L{l}"), 10.0, Font::Mono, t.muted);
             }
             let layer_has_attn = sc.has_attn.get(l).copied().unwrap_or(true);
@@ -567,29 +625,69 @@ impl View for Heads {
             crate::components::open_in_menu(ui, ctx, ui.at(side, side.w - ow, ow, y - 2.0, 22.0), None, modeldive_ui::id("heads-open-in"), &choices);
             y += 34.0;
         }
-        for (k, title) in STRONGEST.iter().enumerate() {
-            ui.label(Rect::new(side.x, y, side.w, 20.0), &tr(title), 13.0, Font::Bold, t.ink);
-            y += 24.0;
-            let mut order: Vec<usize> = (0..sc.s.len()).filter(|&i| sc.has_attn.get(i / sc.heads).copied().unwrap_or(true)).collect();
-            order.sort_by(|a, b| sc.s[*b][k].total_cmp(&sc.s[*a][k]));
-            for &i in order.iter().take(4) {
-                let v = sc.s[i][k];
-                let line = ui.at(side, 0.0, side.w, y, 20.0);
-                if ui.hover(line) {
-                    ui.set_cursor(modeldive_ui::Cursor::Hand);
+        // Each kind is a card: what such a head does, drawn, and its four strongest heads as dials.
+        let now = ui.input.time;
+        if self.born <= 0.0 {
+            self.born = now;
+        }
+        let shown = if now <= 0.0 { 1.0 } else { let k = ((now - self.born) / 0.9).clamp(0.0, 1.0) as f32; 1.0 - (1.0 - k) * (1.0 - k) };
+        if shown < 1.0 {
+            ui.state.animating = true;
+        }
+        let gap = 8.0;
+        let card_h = ((side.bottom() - y - gap * 3.0) / 4.0).clamp(76.0, 190.0);
+        let top = y;
+        let (mut pick, layers, heads) = (None, sc.layers, sc.heads);
+        ui.scroll(modeldive_ui::id("heads-kinds"), Rect::new(side.x, top, side.w, (side.bottom() - top).max(60.0)), |ui, sa| {
+            let side = Rect::new(sa.x, sa.y, sa.w - if card_h * 4.0 + gap * 3.0 > sa.h { 10.0 } else { 0.0 }, sa.h);
+            let mut y = sa.y;
+            let chosen_kind = chosen.filter(|(l, h)| *l < layers && *h < heads).map(|(l, h)| sc.s[l * sc.heads + h].iter().enumerate().fold((0, 0f32), |acc, (i, &x)| if x > acc.1 { (i, x) } else { acc }).0);
+            for (k, title) in STRONGEST.iter().enumerate() {
+                let card = Rect::new(side.x, y, side.w, card_h);
+                let live = ui.hover(card) || chosen_kind == Some(k);
+                ui.canvas.fill_round_rect(card, 10.0, if chosen_kind == Some(k) { t.surface.mix(colors[k], 0.08) } else { t.surface });
+                ui.canvas.stroke_round_rect(card, 10.0, 1.0, if live { colors[k].with_alpha(0.7) } else { t.border.with_alpha(0.6) });
+                if ui.hover(card) {
+                    ui.state.animating = true;
                 }
-                if ui.clicked(line) {
-                    ctx.ws.layer = Some(i / sc.heads);
-                    ctx.ws.head = Some(i % sc.heads);
+                let sign_w = 104.0f32.min(card.w * 0.36);
+                let lead = ui.at(card, 10.0, sign_w.min(78.0), card.y + 8.0, (card_h - 34.0).clamp(22.0, 70.0));
+                kind_sign(ui, lead, k, if ui.hover(card) { now as f32 } else { 0.35 }, colors[k]);
+                let name = ui.at(card, 10.0, sign_w + 6.0, lead.bottom() + 2.0, 18.0);
+                ui.label(name, &tr(KINDS[k]), 11.5, Font::Bold, t.ink);
+                ui.tooltip(Rect::new(lead.x, lead.y, sign_w, card_h - 16.0), tr(title));
+                let mut order: Vec<usize> = (0..sc.s.len()).filter(|&i| sc.has_attn.get(i / sc.heads).copied().unwrap_or(true)).collect();
+                order.sort_by(|a, b| sc.s[*b][k].total_cmp(&sc.s[*a][k]));
+                let dials = ui.at(card, sign_w + 22.0, card.w - sign_w - 30.0, card.y, card_h);
+                let named = card_h >= 78.0;
+                let radius = ((card_h - if named { 40.0 } else { 22.0 }) / 2.0).min(dials.w / 8.0 - 8.0).clamp(11.0, 30.0);
+                // A narrow card shows as many of the four as stand side by side.
+                let fit = ((dials.w / (radius * 2.0 + 12.0)).floor() as usize).clamp(1, 4);
+                let slot = dials.w / fit as f32;
+                for (n, &i) in order.iter().take(fit).enumerate() {
+                    let v = sc.s[i][k];
+                    let cell = ui.at(dials, n as f32 * slot, slot, card.y + 4.0, card_h - 8.0);
+                    let (l, h) = (i / sc.heads, i % sc.heads);
+                    let (cx, cy) = (cell.x + cell.w / 2.0, cell.y + if named { (cell.h - 16.0) / 2.0 } else { cell.h / 2.0 });
+                    dial(ui, (cx, cy), radius, v, shown, colors[k], chosen == Some((l, h)));
+                    if named {
+                        ui.label_center(Rect::new(cell.x, cell.bottom() - 17.0, cell.w, 15.0), &format!("L{l}·H{h}"), 10.5, Font::Mono, t.ink2);
+                    }
+                    if ui.hover(cell) {
+                        ui.set_cursor(modeldive_ui::Cursor::Hand);
+                        ui.tip_here(format!("{}\n{} {:.0}%", trf("layer {}, head {}", &[&l, &h]), tr(KINDS[k]), v * 100.0));
+                    }
+                    if ui.clicked(cell) | ui.a11y_control(modeldive_ui::a11y::Role::Button, cell, &format!("L{l}·H{h}"), chosen == Some((l, h))) {
+                        pick = Some((l, h));
+                    }
                 }
-                ui.label(Rect::new(side.x, y, 90.0, 20.0), &format!("L{} · H{}", i / sc.heads, i % sc.heads), 12.0, Font::Mono, t.ink2);
-                let bar = Rect::new(side.x + 90.0, y + 6.0, (side.w - 150.0).max(40.0), 8.0);
-                ui.canvas.fill_round_rect(bar, 4.0, t.grid);
-                ui.canvas.fill_round_rect(Rect::new(bar.x, bar.y, bar.w * v, 8.0), 4.0, colors[k]);
-                ui.label(Rect::new(bar.right() + 8.0, y, 50.0, 20.0), &format!("{:.0}%", v * 100.0), 12.0, Font::Mono, t.ink2);
-                y += 22.0;
+                y += card_h + gap;
             }
-            y += 12.0;
+            y - sa.y - gap
+        });
+        if let Some((l, h)) = pick {
+            ctx.ws.layer = Some(l);
+            ctx.ws.head = Some(h);
         }
     }
 }

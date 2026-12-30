@@ -7,10 +7,11 @@ use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{id, id2, ButtonKind, Font, Ui};
 
 use super::bench::{Benchmark, TABS};
-use super::depth_parts::{bar, numbers, say, short, warn};
+use super::depth_parts::{grow, say, short, wall, warn};
 use crate::bench::{Metric, Run, Sample};
 use crate::bench_read::{self as read, Tone};
 use crate::components::table::{Column, Value};
+use crate::components::stagecraft;
 use crate::components::{act, segmented_strip};
 use crate::lang::{mark, tr, trf};
 use crate::Ctx;
@@ -25,14 +26,14 @@ fn value(m: &Metric) -> String {
 
 /// A chart whose rows are runs: a dot with its likely range on a scale, and marks for guessing
 /// and for people. Returns the height drawn.
-fn stand(ui: &mut Ui, r: Rect, rows: &[(String, f64, Option<(f64, f64)>, bool)], chance: Option<f64>, people: Option<f64>) -> f32 {
+fn stand(ui: &mut Ui, r: Rect, rows: &[(String, f64, Option<(f64, f64)>, bool)], chance: Option<f64>, people: Option<f64>, tall: f32, grown: f32) -> f32 {
     let t = ui.theme.clone();
     let name_w = (r.w * 0.32).clamp(90.0, 220.0);
     let val_w = 52.0;
     let track = ui.at(r, name_w + 10.0, (r.w - name_w - val_w - 24.0).max(60.0), r.y, 0.0);
     let x = |v: f64| (v / 100.0).clamp(0.0, 1.0) as f32 * track.w;
     let top = r.y + 20.0;
-    let bottom = top + rows.len() as f32 * 28.0;
+    let bottom = top + rows.len() as f32 * tall;
     for v in [0.0, 25.0, 50.0, 75.0, 100.0] {
         ui.canvas.fill_rect(ui.at(track, x(v), 1.0, top, bottom - top), t.grid);
         ui.label_center(ui.at(track, x(v) - 20.0, 40.0, bottom + 3.0, 14.0), &format!("{v:.0}%"), 10.5, Font::Regular, t.muted);
@@ -44,35 +45,22 @@ fn stand(ui: &mut Ui, r: Rect, rows: &[(String, f64, Option<(f64, f64)>, bool)],
         ui.label_center(ui.at(track, (x(v) - w / 2.0).clamp(-6.0, (track.w - w + 6.0).max(0.0)), w, r.y, 16.0), &word, 11.0, Font::Medium, color);
     }
     for (i, (name, v, range, on)) in rows.iter().enumerate() {
-        let y = top + i as f32 * 28.0;
+        let y = top + i as f32 * tall;
         let c = if *on { t.series } else { t.muted };
-        ui.label(ui.at(r, 0.0, name_w, y, 28.0), name, 12.5, if *on { Font::Medium } else { Font::Regular }, if *on { t.ink } else { t.ink2 });
+        ui.label(ui.at(r, 0.0, name_w, y, tall), name, 12.5, if *on { Font::Medium } else { Font::Regular }, if *on { t.ink } else { t.ink2 });
         if let Some((lo, hi)) = range {
-            ui.canvas.fill_round_rect(ui.at(track, x(*lo), (x(*hi) - x(*lo)).max(2.0), y + 10.0, 8.0), 4.0, c.with_alpha(0.32));
+            // The range opens from the score outwards.
+            let (a, b) = (x(*v) + (x(*lo) - x(*v)) * grown, x(*v) + (x(*hi) - x(*v)) * grown);
+            let thick = (tall * 0.42).clamp(8.0, 22.0);
+            ui.canvas.fill_round_rect(ui.at(track, a, (b - a).max(2.0), y + (tall - thick) / 2.0, thick), thick / 2.0, c.with_alpha(0.32));
         }
-        let dot = ui.at(track, x(*v) - 5.0, 10.0, y + 9.0, 10.0);
-        ui.canvas.fill_circle(dot.x + 5.0, dot.y + 5.0, 5.0, c);
-        ui.label_right(ui.at(r, r.w - val_w, val_w, y, 28.0), &crate::util::ltr(format!("{v:.0}%")), 12.5, Font::Medium, t.ink);
+        let dot = ui.at(track, x(*v), 0.0, y + tall / 2.0, 0.0);
+        ui.canvas.fill_circle(dot.x, dot.y, (tall * 0.2).clamp(5.0, 10.0), c);
+        ui.label_right(ui.at(r, r.w - val_w, val_w, y, tall), &crate::util::ltr(format!("{v:.0}%")), 12.5, Font::Medium, t.ink);
         let tip = range.map(|(lo, hi)| trf("{}: {}, likely between {} and {}", &[name, &format!("{v:.1}%"), &format!("{lo:.0}%"), &format!("{hi:.0}%")])).unwrap_or_else(|| name.clone());
-        ui.tooltip(Rect::new(r.x, y, r.w, 28.0), tip);
+        ui.tooltip(Rect::new(r.x, y, r.w, tall), tip);
     }
     bottom + 24.0 - r.y
-}
-
-/// Bars for numbers that are not shares. Returns the height drawn.
-fn lengths(ui: &mut Ui, r: Rect, rows: &[(String, f64, String, bool)]) -> f32 {
-    let t = ui.theme.clone();
-    let name_w = (r.w * 0.32).clamp(90.0, 220.0);
-    let val_w = rows.iter().map(|x| ui.text_width(&x.2, 12.5, Font::Medium)).fold(50.0, f32::max) + 6.0;
-    let most = rows.iter().map(|x| x.1.abs()).fold(1e-12, f64::max);
-    for (i, (name, v, shown, on)) in rows.iter().enumerate() {
-        let y = r.y + i as f32 * 28.0;
-        ui.label(ui.at(r, 0.0, name_w, y, 28.0), name, 12.5, if *on { Font::Medium } else { Font::Regular }, if *on { t.ink } else { t.ink2 });
-        let track = ui.at(r, name_w + 10.0, (r.w - name_w - val_w - 24.0).max(40.0), y + 9.0, 10.0);
-        bar(ui, track, (v.abs() / most) as f32, if *on { t.series } else { t.muted });
-        ui.label_right(ui.at(r, r.w - val_w, val_w, y, 28.0), shown, 12.5, Font::Medium, t.ink);
-    }
-    rows.len() as f32 * 28.0 + 4.0
 }
 
 fn heading(ui: &mut Ui, r: Rect, text: &str) -> f32 {
@@ -161,90 +149,114 @@ impl Benchmark {
         }
         ui.scroll(id2("bench-body", self.tab), body, |ui, area| {
             let area = ui.at(area, 0.0, area.w - 8.0, area.y, area.h);
-            if self.tab == 0 { self.draw_reading(ui, ctx, area) } else { self.draw_compare(ui, ctx, area) }
+            if self.tab == 0 { self.draw_reading(ui, ctx, area, body.h - 2.0) } else { self.draw_compare(ui, ctx, area) }
         });
     }
 
-    /// While questions come in: the score so far and how it settles.
+    /// While questions come in: the wall fills, a tile for each answer.
     fn draw_live(&mut self, ui: &mut Ui, r: Rect) {
         let t = ui.theme.clone();
+        stagecraft::ground(ui, r);
         if self.live.is_empty() {
-            ui.label(ui.at(r, 0.0, r.w, r.y, 22.0), &tr("The result comes here."), 13.0, Font::Regular, t.muted);
+            for k in 0..5 {
+                let up = (ui.input.time as f32 * 3.0 - k as f32 * 0.7).sin().max(0.0);
+                ui.canvas.fill_circle(r.x + r.w / 2.0 + (k as f32 - 2.0) * 22.0, r.y + r.h / 2.0 - 10.0 * up, 6.0, t.series.with_alpha(0.35 + 0.6 * up));
+            }
+            ui.state.animating = true;
+            stagecraft::caption(ui, r, &tr("The result comes here."), "", 14.0);
             return;
         }
         let k = self.live.iter().filter(|s| s.correct).count();
-        ui.label(ui.at(r, 0.0, r.w, r.y, 26.0), &trf("{} of {} right so far", &[&k, &self.live.len()]), 16.0, Font::Bold, t.ink);
-        let run: Vec<f32> = self
-            .live
-            .iter()
-            .scan((0.0f32, 0.0f32), |s, x| {
-                *s = (s.0 + f32::from(u8::from(x.correct)), s.1 + 1.0);
-                Some(100.0 * s.0 / s.1)
-            })
-            .collect();
-        let chart = Rect::new(r.x, r.y + 34.0, r.w.min(760.0), (r.h - 40.0).clamp(80.0, 220.0));
-        let name = tr("Right so far, %");
-        charts::line_chart(ui, chart, &[Series { name: &name, values: &run, color: t.series }], &|i| (i + 1).to_string());
+        let live = &self.live;
+        let total = self.expected.max(live.len());
+        let room = r.pad(16.0, 16.0, 16.0, 66.0);
+        wall(ui, room, total, 1.0, &|i| live.get(i).map(|s| if s.correct { t.good } else { t.critical }), &|i| live.get(i).map(|s| short(&s.prompt, 160)).unwrap_or_default());
+        stagecraft::caption(ui, r, &trf("{} of {} right so far", &[&k, &live.len()]), "", 14.0);
     }
 
-    fn draw_reading(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> f32 {
+    fn draw_reading(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect, room_h: f32) -> f32 {
         let t = ui.theme.clone();
         let Some(i) = self.current(ctx) else {
             let other = self.history.iter().any(|x| read::test_of(x) == self.test_key());
             let text = if other { tr("This model has not taken this test yet. Press Run, or look at other models under All runs.") } else { tr("No result yet. Press Run.") };
-            ui.paragraph(ui.at(r, 0.0, r.w.min(700.0), r.y + 4.0, 20.0), &text, 13.0, Font::Regular, t.muted);
-            return 40.0;
+            // The shape of the result to come, pale: tiles for questions, lanes for figures.
+            let stage = Rect::new(r.x, r.y, r.w, room_h.max(200.0));
+            stagecraft::ground(ui, stage);
+            let foot = stagecraft::caption(ui, stage, &text, "", 14.0).y;
+            let room = Rect::new(stage.x + 16.0, stage.y + 20.0, stage.w - 32.0, foot - stage.y - 36.0);
+            if ["Perplexity", "Speed", "Speed by length", "Endpoint latency"].contains(&self.suite.as_str()) {
+                let lane = room.h / 4.0;
+                for k in 0..4 {
+                    let bar = Rect::new(room.x + 24.0, room.y + (k as f32 + 0.5) * lane - 7.0, room.w - 48.0, 14.0);
+                    ui.canvas.fill_round_rect(bar, 7.0, t.track.with_alpha(0.6));
+                }
+            } else {
+                wall(ui, room, 40, 1.0, &|_| None, &|_| String::new());
+            }
+            return stage.h;
         };
         self.samples_at(i);
         let run = self.whole(i);
-        let mut y = r.y;
         let (text, tone) = read::sentence(&run);
         let color = match tone {
             Tone::Good => t.good,
             Tone::Warn => t.warning,
             Tone::Plain => t.series,
         };
-        let w = (r.w - 14.0).min(780.0);
-        let h = ui.paragraph_height(w, &text, 14.0, Font::Medium);
-        ui.canvas.fill_round_rect(ui.at(r, 0.0, 3.0, y + 1.0, h), 1.5, color);
-        ui.paragraph(ui.at(r, 14.0, w, y, 20.0), &text, 14.0, Font::Medium, t.ink);
-        y += h + 6.0;
+        let stage = Rect::new(r.x, r.y, r.w, room_h.max(340.0));
+        stagecraft::ground(ui, stage);
+        let grown = grow(ui, id("bench-grow"), id2(&run.signature(), i), 1.1);
+        let lively = grown < 1.0 || ui.hover(stage);
+        // The score, the numbers beside it and when it was, as chips; what they say when pointed at.
+        let main = read::main_metric(&run).cloned();
+        let share = read::right_of(&run);
+        let mut said: Vec<(String, Option<Color>, String)> = Vec::new();
         let when = trf("{}, {}. The run took {}.", &[&run.model, &run.when, &read::duration(run.seconds)]);
-        ui.label(ui.at(r, 14.0, r.w - 14.0, y, 18.0), &when, 11.5, Font::Regular, t.muted);
-        ui.tooltip(ui.at(r, 14.0, r.w - 14.0, y, 18.0), run.signature());
-        y += 28.0;
-        // The numbers; those that a curve below shows are left to it.
         let curve = run.suite == "Speed by length" || run.suite == "Noise";
+        if let Some(m) = main.as_ref().filter(|_| share.is_some()) {
+            said.push((format!("{} {}", read::plain(&m.name), value(m)), Some(color), text.clone()));
+        }
+        // What a lane or a curve shows is left to it.
+        let lanes: Vec<Metric> = if share.is_some() || curve { Vec::new() } else { run.metrics.iter().filter(|m| m.name != "chance" && m.value > 0.0 && m.value.is_finite()).take(((stage.h - 110.0) / 74.0).max(1.0) as usize).cloned().collect() };
         if !curve {
-            let tiles: Vec<(String, String)> = run.metrics.iter().filter(|m| m.name != "chance").take(8).map(|m| (read::plain(&m.name), value(m))).collect();
-            y += numbers(ui, Rect::new(r.x, y, r.w, 60.0), &tiles) + 10.0;
+            let left = run.metrics.iter().filter(|m| m.name != "chance" && !lanes.iter().any(|l| l.name == m.name) && !(share.is_some() && main.as_ref().is_some_and(|x| x.name == m.name)));
+            said.extend(left.map(|m| (format!("{} {}", read::plain(&m.name), value(m)), None, String::new())));
         }
-        let chart_w = r.w.min(820.0);
-        if run.suite == "Speed by length" {
-            for (prefix, title) in [("write at ", tr("Tokens written a second, by tokens already in the context")), ("read at ", tr("Tokens read a second, by tokens already in the context"))] {
-                let pts = read::curve(&run, prefix);
-                y += heading(ui, Rect::new(r.x, y, chart_w, 22.0), &title);
-                let v: Vec<f32> = pts.iter().map(|p| p.1 as f32).collect();
-                let name = tr("Tokens a second");
-                charts::line_chart(ui, ui.at(r, 0.0, chart_w, y, 170.0), &[Series { name: &name, values: &v, color: t.series }], &|i| crate::util::thousands(pts[i].0 as u64));
-                y += 184.0;
+        said.push((run.when.trim_end_matches(" UTC").to_string(), None, format!("{when}\n{}", run.signature())));
+        stagecraft::chips(ui, stage, 12.0, &said);
+        let cap = stagecraft::caption(ui, stage, &text, "", 12.0);
+        let inside = Rect::new(stage.x + 18.0, stage.y + 46.0, stage.w - 36.0, (cap.y - stage.y - 58.0).max(80.0));
+        if curve {
+            self.draw_curves(ui, inside, &run);
+        } else if let Some((right, asked)) = share {
+            // Where the score stands beside guessing and other models, under the wall of answers.
+            let field = self.field(i, &run);
+            let row = if field.len() == 1 { 44.0 } else { (inside.h * 0.5 / field.len() as f32).clamp(20.0, 30.0) };
+            let need = 44.0 + row * field.len() as f32;
+            let (top, low) = inside.take_top((inside.h - need).max(60.0));
+            let known = !run.samples.is_empty();
+            let samples = &run.samples;
+            let tile = |k: usize| Some(if if known { samples[k].correct } else { k < right } { t.good } else { t.critical });
+            let tip = |k: usize| if known { format!("{} · {}", k + 1, short(&samples[k].prompt, 160)) } else { trf("{} of {} right", &[&right, &asked]) };
+            let hit = wall(ui, top.pad(0.0, 0.0, 0.0, 12.0), if known { samples.len() } else { asked }, grown, &tile, &tip);
+            if hit.is_some() && known {
+                self.tab = 2;
+                self.filter = 0;
             }
-            return y - r.y;
+            let rows: Vec<_> = field.iter().map(|&j| (self.history[j].model.clone(), self.main_value(j), read::interval(&self.history[j]), j == i)).collect();
+            stand(ui, low, &rows, read::chance(&run), read::people(read::test_of(&run)), row, grown);
+            ui.tooltip(ui.at(low, 0.0, low.w, low.y, 18.0), if read::people(read::test_of(&run)).is_some() { tr("The band is where the true score lies 95 times in 100. The mark for people is from the paper of the test.") } else { tr("The band is where the true score lies 95 times in 100. More questions make it narrower.") });
+        } else if !lanes.is_empty() {
+            let field = self.field(i, &run);
+            let each = inside.h / lanes.len() as f32;
+            for (k, m) in lanes.iter().enumerate() {
+                let others: Vec<(String, f64)> = field.iter().filter(|j| **j != i).filter_map(|&j| Some((self.history[j].model.clone(), self.history[j].metrics.iter().find(|x| x.name == m.name)?.value))).collect();
+                let c = if k == 0 { t.series } else { t.palette[k % t.palette.len()] };
+                super::depth_parts::scale_lane(ui, Rect::new(inside.x, inside.y + k as f32 * each, inside.w, each), &read::plain(&m.name), &value(m), m.value, &others, c, grown, lively);
+            }
         }
-        if run.suite == "Noise" {
-            let pts = read::noise(&run);
-            y += heading(ui, Rect::new(r.x, y, chart_w, 22.0), &tr("Right answers, by the size of the errors added to the inputs"));
-            let v: Vec<f32> = pts.iter().map(|p| p.1 as f32).collect();
-            let c = vec![read::chance(&run).unwrap_or(0.0) as f32; v.len()];
-            let (a, b) = (tr("Right, %"), tr("Always the commonest class, %"));
-            charts::line_chart(ui, ui.at(r, 0.0, chart_w, y, 200.0), &[Series { name: &a, values: &v, color: t.series }, Series { name: &b, values: &c, color: t.warning }], &|i| pts[i].0.to_string());
-            y += 206.0;
-            crate::components::legend(ui, ui.at(r, 0.0, chart_w, y, 20.0), &[(a, t.series), (b, t.warning)]);
-            y += 26.0;
-            y += say(ui, Rect::new(r.x, y, r.w, 20.0), &tr("The scale below counts in spreads: 1 means errors as large as the usual differences between rows."), t.muted);
-            return y - r.y;
-        }
-        y += self.draw_field(ui, ctx, Rect::new(r.x, y, chart_w, 60.0), i, &run);
+        let mut y = stage.bottom() + 12.0;
+        let chart_w = r.w.min(820.0);
         if run.suite == "Labelled table" || run.suite == crate::bench_image::FOLDER {
             if let Some((names, v)) = mix_ups(&run.samples).filter(|_| read::right_of(&run).is_some()) {
                 y += 8.0 + heading(ui, Rect::new(r.x, y + 8.0, chart_w, 22.0), &tr("What was taken for what"));
@@ -269,44 +281,57 @@ impl Benchmark {
                     y += 28.0;
                 }
                 y += 6.0 + say(ui, Rect::new(r.x, y + 6.0, r.w, 20.0), &tr("Rows: what it is. Columns: what the model said."), t.muted);
+                return y - r.y;
             }
         }
-        y - r.y
+        stage.h
     }
 
-    /// This run among the newest run of every model on the same test.
-    fn draw_field(&mut self, ui: &mut Ui, _ctx: &Ctx, r: Rect, i: usize, run: &Run) -> f32 {
-        let Some(main) = read::main_metric(run) else { return 0.0 };
+    /// The runs that are one curve or two, filling `r`.
+    fn draw_curves(&self, ui: &mut Ui, r: Rect, run: &Run) {
+        let t = ui.theme.clone();
+        if run.suite == "Speed by length" {
+            let two = r.w >= 640.0;
+            for (k, (prefix, title)) in [("write at ", tr("Tokens written a second, by tokens already in the context")), ("read at ", tr("Tokens read a second, by tokens already in the context"))].into_iter().enumerate() {
+                let c = if two { ui.at(r, k as f32 * (r.w / 2.0 + 10.0), r.w / 2.0 - 10.0, r.y, r.h) } else { Rect::new(r.x, r.y + k as f32 * r.h / 2.0, r.w, r.h / 2.0 - 8.0) };
+                let pts = read::curve(run, prefix);
+                heading(ui, c, &title);
+                let v: Vec<f32> = pts.iter().map(|p| p.1 as f32).collect();
+                let name = tr("Tokens a second");
+                charts::line_chart(ui, c.pad(0.0, 26.0, 0.0, 0.0), &[Series { name: &name, values: &v, color: if k == 0 { t.series } else { t.palette[1] } }], &|i| crate::util::thousands(pts[i].0 as u64));
+            }
+            return;
+        }
+        let pts = read::noise(run);
+        let v: Vec<f32> = pts.iter().map(|p| p.1 as f32).collect();
+        let c = vec![read::chance(run).unwrap_or(0.0) as f32; v.len()];
+        let (a, b) = (tr("Right, %"), tr("Always the commonest class, %"));
+        heading(ui, r, &tr("Right answers, by the size of the errors added to the inputs"));
+        ui.tooltip(Rect::new(r.x, r.y, r.w, 22.0), tr("The scale below counts in spreads: 1 means errors as large as the usual differences between rows."));
+        charts::line_chart(ui, r.pad(0.0, 26.0, 0.0, 26.0), &[Series { name: &a, values: &v, color: t.series }, Series { name: &b, values: &c, color: t.warning }], &|i| pts[i].0.to_string());
+        crate::components::legend(ui, Rect::new(r.x, r.bottom() - 20.0, r.w, 20.0), &[(a, t.series), (b, t.warning)]);
+    }
+
+    fn main_value(&self, j: usize) -> f64 {
+        read::main_metric(&self.history[j]).map_or(0.0, |m| m.value)
+    }
+
+    /// This run among the newest run of every model on the same test, the best first.
+    fn field(&self, i: usize, run: &Run) -> Vec<usize> {
         let mut rows: Vec<usize> = vec![i];
+        let Some(main) = read::main_metric(run) else { return rows };
         for (j, other) in self.history.iter().enumerate().rev() {
             if j != i && read::comparable(run, other) && !rows.iter().any(|&k| self.history[k].model == other.model) {
                 rows.push(j);
             }
         }
         let better = read::more_is_better(&main.name).unwrap_or(true);
-        let val = |j: usize| read::main_metric(&self.history[j]).map_or(0.0, |m| m.value);
-        rows.sort_by(|a, b| if better { val(*b).total_cmp(&val(*a)) } else { val(*a).total_cmp(&val(*b)) });
-        rows.truncate(12);
+        rows.sort_by(|a, b| if better { self.main_value(*b).total_cmp(&self.main_value(*a)) } else { self.main_value(*a).total_cmp(&self.main_value(*b)) });
+        rows.truncate(8);
         if !rows.contains(&i) {
             rows.push(i);
         }
-        let share = read::right_of(run).is_some();
-        if rows.len() < 2 && !share {
-            return 0.0;
-        }
-        let title = if rows.len() < 2 { tr("Where this score stands") } else { trf("{}: every model that took this test", &[&read::plain(&main.name)]) };
-        let mut h = heading(ui, r, &title);
-        let at = Rect::new(r.x, r.y + h, r.w, 30.0);
-        if share {
-            let v: Vec<_> = rows.iter().map(|&j| (self.history[j].model.clone(), val(j), read::interval(&self.history[j]), j == i)).collect();
-            h += stand(ui, at, &v, read::chance(run), read::people(read::test_of(run)));
-            let note = if read::people(read::test_of(run)).is_some() { tr("The band is where the true score lies 95 times in 100. The mark for people is from the paper of the test.") } else { tr("The band is where the true score lies 95 times in 100. More questions make it narrower.") };
-            h += say(ui, Rect::new(r.x, r.y + h, r.w, 20.0), &note, ui.theme.muted);
-        } else {
-            let v: Vec<_> = rows.iter().map(|&j| (self.history[j].model.clone(), val(j), read::main_metric(&self.history[j]).map(value).unwrap_or_default(), j == i)).collect();
-            h += lengths(ui, at, &v);
-        }
-        h
+        rows
     }
 
     fn draw_compare(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) -> f32 {
@@ -352,10 +377,19 @@ impl Benchmark {
                     if let Some([both, one, two, none]) = v.pairs {
                         y += 8.0 + heading(ui, Rect::new(r.x, y + 8.0, r.w, 22.0), &tr("On the same questions"));
                         let n = |k: usize| k.to_string();
-                        y += numbers(ui, Rect::new(r.x, y, r.w, 60.0), &[(tr("Both right"), n(both)), (tr("Only the first right"), n(one)), (tr("Only the second right"), n(two)), (tr("Neither right"), n(none))]) + 6.0;
-                        y += say(ui, Rect::new(r.x, y, r.w, 20.0), &tr("Only the questions where they differ can tell which is better, so those are what is tested."), t.muted);
-                        // The questions they disagree on.
+                        // Every question both were asked, a tile each, coloured by who had it right.
                         let other: std::collections::HashMap<&str, &Sample> = rb.samples.iter().map(|s| (s.prompt.as_str(), s)).collect();
+                        let both_asked: Vec<&Sample> = ra.samples.iter().filter(|s| other.contains_key(s.prompt.as_str())).collect();
+                        let hues = [t.good, t.palette[0], t.palette[1], t.muted];
+                        let board = Rect::new(r.x, y, r.w, 230.0);
+                        stagecraft::ground(ui, board);
+                        let said: Vec<(String, Option<Color>, String)> = [(tr("Both right"), both), (tr("Only the first right"), one), (tr("Only the second right"), two), (tr("Neither right"), none)].into_iter().zip(hues).map(|((w, k), c)| (format!("{w} {}", n(k)), Some(c), tr("Only the questions where they differ can tell which is better, so those are what is tested."))).collect();
+                        stagecraft::chips(ui, board, 12.0, &said);
+                        let of = |k: usize| both_asked.get(k).map(|s| match (s.correct, other[s.prompt.as_str()].correct) { (true, true) => hues[0], (true, false) => hues[1], (false, true) => hues[2], _ => hues[3] });
+                        let grown = grow(ui, id("bench-pair-grow"), (a * 100_003 + b) as u64, 1.0);
+                        wall(ui, board.pad(16.0, 46.0, 16.0, 16.0), both_asked.len(), grown, &of, &|k| both_asked.get(k).map(|s| short(&s.prompt, 160)).unwrap_or_default());
+                        y += board.h + 10.0;
+                        // The questions they disagree on.
                         for s in ra.samples.iter().filter(|s| other.get(s.prompt.as_str()).is_some_and(|o| o.correct != s.correct)).take(20) {
                             let who = if s.correct { t.palette[0] } else { t.palette[1] };
                             ui.canvas.fill_round_rect(ui.at(r, 0.0, 8.0, y + 8.0, 8.0), 2.0, who);

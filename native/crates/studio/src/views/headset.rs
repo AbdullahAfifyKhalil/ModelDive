@@ -11,6 +11,7 @@ use modeldive_ui::canvas::{Color, Rect};
 use modeldive_ui::{id, ButtonKind, Font, Ui};
 
 use super::{ActionSpec, View};
+use crate::components::stagecraft::{caption, ground, one_sentence};
 use crate::xr::{qr::Qr, Cmd};
 use crate::Ctx;
 
@@ -217,7 +218,7 @@ impl View for Headset {
 
     fn draw(&mut self, ui: &mut Ui, ctx: &mut Ctx, r: Rect) {
         let t = ui.theme.clone();
-        let r = super::header(ui, r, &tr("Headset"), &tr("See the model in 3-D in a VR or AR headset and walk inside it while you work here: the headset's browser opens a page this app serves (WebXR, no app to install), and every selection, view change and live run stays in step both ways. Works with Meta Quest, Apple Vision Pro, Android XR, Pico, PC VR headsets and any second browser."));
+        let r = super::header(ui, r, &tr("Headset"), &tr("Walk through the open model in a headset"));
         let on = ctx.xr.settings.on;
         let info = ctx.xr.info.clone().map(|i| if ctx.hide.pairing { Arc::new(i.without_pairing()) } else { i });
         let mut toggle_xr = false;
@@ -265,47 +266,93 @@ impl View for Headset {
         let Some(info) = info else {
             ui.scroll(id("headset-off-scroll"), rest_r, |ui, a| {
                 let col_w = a.w.max(240.0);
-                let (_, h) = crate::components::showcase::draw(
-                    ui,
-                    a,
-                    "Headset",
-                    &tr("Walk through the open model in a headset"),
-                    &tr("The headset opens a page from this computer in its own browser, so there is nothing to install on it. What you choose there is chosen here too, and the other way round. A second browser window on this computer works as well, to try it without a headset."),
-                    &[],
-                );
-                let mut y = a.y + h + 18.0;
-                // 3-Step Visual Setup Cards.
-                ui.label(Rect::new(a.x, y, col_w, 18.0), &tr("How to connect in 3 steps"), 13.0, Font::Bold, t.ink);
-                y += 22.0;
+                let now = ui.input.time as f32;
+                // The way there as one picture: this computer sends, the headset scans, you walk in.
                 let steps = [
-                    ("1", tr("Turn on headset mode"), tr("Click Turn on above to start a local encrypted WebXR room on your Wi-Fi."), t.series),
-                    ("2", tr("Scan QR or enter 6-digit code"), tr("Open your headset's browser, scan the QR code, or type the short local URL."), t.palette[2]),
-                    ("3", tr("Walk, pinch & inspect in 3-D"), tr("Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns."), t.good),
+                    (tr("Turn on headset mode"), tr("Click Turn on above to start a local encrypted WebXR room on your Wi-Fi."), t.series),
+                    (tr("Scan QR or enter 6-digit code"), tr("Open your headset's browser, scan the QR code, or type the short local URL."), t.palette[2]),
+                    (tr("Walk, pinch & inspect in 3-D"), tr("Press Enter VR or AR. Trigger/pinch chooses layers & tokens; left stick walks, right turns."), t.good),
                 ];
-                let cols = if col_w >= 640.0 { 3 } else { 1 };
-                let ch_card = if cols == 3 { 112.0 } else { 88.0 };
-                let gap = 10.0;
-                let cw = (col_w - gap * (cols - 1) as f32) / cols as f32;
-                for (i, (num, title, desc, col)) in steps.iter().enumerate() {
-                    let cr = if cols == 3 {
-                        ui.at(Rect::new(a.x, y, col_w, ch_card), i as f32 * (cw + gap), cw, y, ch_card)
-                    } else {
-                        Rect::new(a.x, y + i as f32 * (ch_card + gap), col_w, ch_card)
-                    };
-                    ui.canvas.fill_round_rect(cr, 10.0, t.surface);
-                    if t.high_contrast {
-                        ui.canvas.stroke_round_rect(cr, 10.0, 1.0, t.border);
+                let across = col_w >= 640.0;
+                let stage_h = if across { (rest_r.h - 56.0).max(250.0) } else { 3.0 * 132.0 + 76.0 };
+                let stage = Rect::new(a.x, a.y, col_w, stage_h);
+                ground(ui, stage);
+                let about = tr("The headset opens a page from this computer in its own browser, so there is nothing to install on it. What you choose there is chosen here too, and the other way round. A second browser window on this computer works as well, to try it without a headset.");
+                let cap = caption(ui, stage, &one_sentence(&about), &about, 12.0);
+                let body = Rect::new(stage.x + 14.0, stage.y + 14.0, stage.w - 28.0, cap.y - stage.y - 26.0);
+                let gap = if across { 46.0 } else { 10.0 };
+                let (pw, ph) = if across { ((body.w - 2.0 * gap) / 3.0, body.h) } else { (body.w, (body.h - 2.0 * gap) / 3.0) };
+                // Which step the travelling light is on: each is lit in turn.
+                let turn = if now > 0.0 { (now * 0.5) % 3.0 } else { 0.0 };
+                let mut mids = Vec::new();
+                for (i, (title, desc, col)) in steps.iter().enumerate() {
+                    let pr = if across { ui.at(body, i as f32 * (pw + gap), pw, body.y, ph) } else { Rect::new(body.x, body.y + i as f32 * (ph + gap), pw, ph) };
+                    let lit = turn as usize == i;
+                    ui.canvas.fill_round_rect(pr, 12.0, col.with_alpha(if lit { 0.13 } else { 0.06 }));
+                    ui.canvas.stroke_round_rect(pr, 12.0, if lit { 1.6 } else { 1.0 }, col.with_alpha(if lit { 0.75 } else { 0.3 }));
+                    // The picture of the step, over its name.
+                    let pic = if across { Rect::new(pr.x + 10.0, pr.y + 10.0, pr.w - 20.0, pr.h - 54.0) } else { ui.at(pr, 10.0, 130.0, pr.y + 8.0, pr.h - 16.0) };
+                    let (cx, cy) = (pic.x + pic.w / 2.0, pic.y + pic.h / 2.0);
+                    let u = (pic.w.min(pic.h) / 2.0 - 8.0).clamp(30.0, 130.0);
+                    match i {
+                        0 => {
+                            // The computer calls out: rings leave the Wi-Fi sign.
+                            for k in 0..3 {
+                                let g = (now * 0.5 + k as f32 / 3.0).fract();
+                                ui.canvas.stroke_circle(cx, cy, u * (0.45 + 0.6 * g), 1.6, col.with_alpha(0.5 * (1.0 - g)));
+                            }
+                            ui.canvas.fill_circle(cx, cy, u * 0.42, *col);
+                            draw_wifi(ui, Rect::new(cx - u * 0.36, cy - u * 0.36, u * 0.72, u * 0.72), Color::WHITE);
+                        }
+                        1 => {
+                            // A code to scan, and the line of the scanner going over it.
+                            let q = Rect::new(cx - u * 0.8, cy - u * 0.8, u * 1.6, u * 1.6);
+                            ui.canvas.fill_round_rect(q, 8.0, Color::WHITE);
+                            let n = 9;
+                            let cell = (q.w - 12.0) / n as f32;
+                            for k in 0..n * n {
+                                let (x, y) = (k % n, k / n);
+                                let corner = (x < 3 || x >= n - 3) && y < 3 || (x < 3 && y >= n - 3);
+                                let on = if corner { x % (n - 1) == 0 || y % (n - 1) == 0 || x == 2 || y == 2 || x == n - 3 || y == n - 3 || (x == 1 && y == 1) || (x == n - 2 && y == 1) || (x == 1 && y == n - 2) } else { (k * 7 + x * 3 + y * 5) % 3 != 0 };
+                                if on {
+                                    ui.canvas.fill_rect(Rect::new(q.x + 6.0 + x as f32 * cell, q.y + 6.0 + y as f32 * cell, cell + 0.3, cell + 0.3), Color::hex(0x111827));
+                                }
+                            }
+                            let sy = q.y + 4.0 + (q.h - 8.0) * (0.5 + 0.5 * (now * 1.6).sin());
+                            ui.canvas.fill_round_rect(Rect::new(q.x - 6.0, sy - 1.5, q.w + 12.0, 3.0), 1.5, *col);
+                        }
+                        _ => {
+                            let side = (u * 2.0).min(pic.w);
+                            crate::components::motion_previews::draw_preview(ui, Rect::new(cx - side * 0.75, cy - u, side * 1.5, u * 2.0).intersect(&pic), crate::components::motion_previews::guide_for("Headset").kind, *col);
+                        }
                     }
-                    let badge_r = ui.at(cr, 12.0, 24.0, cr.y + 12.0, 24.0);
-                    ui.canvas.fill_round_rect(badge_r, 12.0, col.with_alpha(if t.dark { 0.24 } else { 0.14 }));
-                    ui.label_center(badge_r, num, 11.5, Font::Bold, *col);
-                    ui.label(ui.at(cr, 44.0, (cr.w - 56.0).max(40.0), cr.y + 14.0, 18.0), title, 12.5, Font::Bold, t.ink);
-                    ui.paragraph(ui.at(cr, 12.0, (cr.w - 24.0).max(60.0), cr.y + 44.0, cr.h - 50.0), desc, 11.5, Font::Regular, t.ink2);
+                    let (bx, tx, ty, tw) = if across { (10.0, 42.0, pr.bottom() - 36.0, pr.w - 50.0) } else { (150.0, 182.0, pr.y + pr.h / 2.0 - 12.0, pr.w - 190.0) };
+                    let badge_r = ui.at(pr, bx, 24.0, ty, 24.0);
+                    ui.canvas.fill_round_rect(badge_r, 12.0, col.with_alpha(if t.dark { 0.3 } else { 0.18 }));
+                    ui.label_center(badge_r, &crate::lang::digits(&(i + 1).to_string()), 11.5, Font::Bold, *col);
+                    ui.label(ui.at(pr, tx, tw.max(40.0), ty, 24.0), title, 13.0, Font::Bold, t.ink);
+                    ui.tooltip(pr, desc.clone());
+                    mids.push(pr);
                 }
-                y += if cols == 3 { ch_card } else { 3.0 * ch_card + 2.0 * gap } + 12.0;
-
+                // From each step to the next, an arrow with a light running along it.
+                for w in mids.windows(2) {
+                    let (p0, p1) = if across {
+                        let y = w[0].y + w[0].h / 2.0;
+                        if w[0].x < w[1].x { ((w[0].right() + 8.0, y), (w[1].x - 8.0, y)) } else { ((w[0].x - 8.0, y), (w[1].right() + 8.0, y)) }
+                    } else {
+                        continue;
+                    };
+                    ui.canvas.line(p0.0, p0.1, p1.0, p1.1, 1.6, t.border);
+                    let d = if p1.0 > p0.0 { 1.0 } else { -1.0 };
+                    ui.canvas.fill_triangle([(p1.0, p1.1), (p1.0 - 7.0 * d, p1.1 - 5.0), (p1.0 - 7.0 * d, p1.1 + 5.0)], t.muted);
+                    let g = (now * 0.9).fract();
+                    ui.canvas.fill_circle(p0.0 + (p1.0 - p0.0) * g, p0.1, 3.2, t.series);
+                }
+                if now > 0.0 {
+                    ui.state.animating = true;
+                }
                 // The cable, as a quiet second choice.
-                let usb_r = Rect::new(a.x, y, col_w, 30.0);
+                let usb_r = Rect::new(a.x, stage.bottom() + 10.0, col_w, 30.0);
                 ui.paragraph(ui.at(usb_r, 14.0, (usb_r.w - 28.0).max(60.0), usb_r.y + 4.0, 34.0), &tr("Or with a USB cable: turn on the headset's developer mode once, then open http://localhost:47801 in it.").replace("47801", &ctx.xr.settings.local_port.to_string()), 11.5, Font::Regular, t.muted);
 
                 usb_r.bottom() + 20.0 - a.y

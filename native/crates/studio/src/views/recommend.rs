@@ -48,6 +48,12 @@ pub struct Recommend {
     job: Option<(String, Job<Answer>)>,
     /// The item points rasterised once per (size, colouring): (key, width, pixels).
     map_cache: Option<(String, usize, Vec<u32>)>,
+    /// The answer on show (best item, length, history) and when it came: its scores grow in.
+    shown: Option<(Option<usize>, usize, usize)>,
+    shown_at: f64,
+    /// The item whose neighbours are drawn and since when.
+    near_of: Option<usize>,
+    near_at: f64,
 }
 
 impl Default for Recommend {
@@ -64,6 +70,10 @@ impl Default for Recommend {
             selected: env("MODELDIVE_REC_ITEM").and_then(|v| v.parse().ok()),
             job: None,
             map_cache: None,
+            shown: None,
+            shown_at: 0.0,
+            near_of: None,
+            near_at: 0.0,
         }
     }
 }
@@ -140,42 +150,104 @@ impl Recommend {
         let top = a.top.first().map_or(1.0, |t| t.1);
         let low = a.top.last().map_or(0.0, |t| t.1);
         let span = (top - low).abs().max(1e-6);
+        // A new answer draws itself in: the scores slide out to their places.
+        let now = ui.input.time;
+        let sig = (a.top.first().map(|t| t.0), a.top.len(), a.query.history.len());
+        if self.shown != Some(sig) {
+            self.shown = Some(sig);
+            self.shown_at = now;
+        }
+        let grow = if now > 0.0 { ((now - self.shown_at) / 0.7).clamp(0.0, 1.0) as f32 } else { 1.0 };
+        let grow = 1.0 - (1.0 - grow).powi(3);
+        if grow < 1.0 {
+            ui.state.animating = true;
+        }
+        // Enough room for each row to breathe, never more rows than fit.
+        let rh = ((p.h - 4.0) / a.top.len().max(1) as f32).clamp(18.0, 64.0);
+        let (x0, x1) = (p.x + p.w * 0.6, p.right() - 66.0);
+        let mut trail: Vec<(f32, f32)> = Vec::new();
+        let mut marks: Vec<(f32, f32, bool, Color)> = Vec::new();
         for (k, (i, s)) in a.top.iter().enumerate() {
-            let y = p.y + k as f32 * 18.0;
-            if y + 18.0 > p.bottom() {
+            let y = p.y + k as f32 * rh;
+            if y + rh > p.bottom() {
                 break;
             }
-            let row = Rect::new(p.x, y, p.w, 17.0);
+            let row = Rect::new(p.x, y, p.w, rh - 1.0);
             let sel = self.selected == Some(*i);
-            if sel {
-                ui.canvas.fill_rect(row, c(GOLD).with_alpha(0.12));
+            let hover = ui.hover(row);
+            if sel || hover {
+                ui.canvas.fill_round_rect(row, 4.0, c(GOLD).with_alpha(if sel { 0.14 } else { 0.06 }));
             }
             let col = if self.by_genre { run.genre(*i).map_or(c(MUTED), |g| class_colour(g as i64)) } else { class_colour(run.cluster.get(i - run.model.first_item).copied().unwrap_or(0) as i64) };
-            ui.canvas.fill_circle(p.x + 6.0, y + 8.5, 4.0, col);
-            ui.label(Rect::new(p.x + 16.0, y, p.w * 0.58, 17.0), &format!("{}. {}", k + 1, run.title(*i)), 11.5, Font::Mono, c(if sel { GOLD } else { INK }));
-            let bw = (p.w * 0.38 - 62.0).max(10.0) * (0.15 + 0.85 * (s - low) / span);
-            ui.canvas.fill_rect(Rect::new(p.x + p.w * 0.62, y + 4.0, bw, 9.0), c(TEAL).with_alpha(0.85));
-            ui.label_right(Rect::new(p.right() - 56.0, y, 56.0, 17.0), &format!("{s:.3}"), 10.5, Font::Mono, c(MUTED));
+            ui.label(Rect::new(p.x + 6.0, y, p.w * 0.58 - 6.0, rh), &format!("{}. {}", k + 1, run.title(*i)), 11.5, Font::Mono, c(if sel { GOLD } else { INK }));
+            // Where the score stands between the last and the first of the list.
+            let u = (0.08 + 0.92 * (s - low) / span) * grow;
+            let (dx, dy) = (x0 + (x1 - x0) * u, y + rh / 2.0);
+            ui.canvas.line(x0, dy, x1, dy, 1.0, c(MUTED).with_alpha(0.16));
+            trail.push((dx, dy));
+            marks.push((dx, dy, sel, col));
+            ui.label_right(Rect::new(p.right() - 56.0, y, 56.0, rh), &format!("{s:.3}"), 10.5, Font::Mono, c(MUTED));
             if ui.clicked(row) {
                 self.selected = Some(*i);
             }
+        }
+        ui.canvas.polyline(&trail, 1.5, c(TEAL).with_alpha(0.55));
+        for (dx, dy, sel, col) in marks {
+            if sel {
+                ui.canvas.stroke_circle(dx, dy, 7.5, 1.5, c(GOLD));
+            }
+            ui.canvas.fill_circle(dx, dy, 4.5, col);
         }
     }
 
     fn side(&mut self, ui: &mut Ui, r: Rect, run: &RecRun, a: &Answer) {
         match self.tab {
             Tab::Top => {
-                let (near_r, hist_r) = r.take_top(r.h * 0.55);
+                // The history keeps a strip as tall as it needs; the picture takes the rest.
+                let hist_h = (40.0 + a.query.history.len() as f32 * 15.0).clamp(56.0, r.h * 0.4);
+                let (hist_r, near_r) = r.take_bottom(hist_h);
                 let item = self.selected.or_else(|| a.top.first().map(|t| t.0));
                 let p = panel(ui, near_r, &trf("NEAREST TO {} · {}", &[&item.map(|i| run.title(i)).unwrap_or_default(), &run.space]));
-                for (k, (i, cos)) in a.near.iter().enumerate() {
-                    let y = p.y + k as f32 * 16.0;
-                    if y + 16.0 > p.bottom() {
-                        break;
-                    }
-                    ui.label(Rect::new(p.x, y, p.w - 70.0, 16.0), &run.title(*i), 11.0, Font::Mono, c(INK));
-                    ui.label_right(Rect::new(p.right() - 66.0, y, 66.0, 16.0), &format!("cos {cos:.2}"), 10.5, Font::Mono, c(MUTED));
+                // The item in the middle and its neighbours around it: the nearer, the more alike.
+                let now = ui.input.time;
+                if self.near_of != item {
+                    self.near_of = item;
+                    self.near_at = now;
                 }
+                let grow = if now > 0.0 { ((now - self.near_at) / 0.6).clamp(0.0, 1.0) as f32 } else { 1.0 };
+                let grow = 1.0 - (1.0 - grow).powi(3);
+                if grow < 1.0 {
+                    ui.state.animating = true;
+                }
+                let (cx, cy) = (p.x + p.w / 2.0, p.y + p.h / 2.0);
+                // Circles stay circles: the smaller of the two rooms decides.
+                let rx = (p.w / 2.0 - 90.0).min(p.h / 2.0 - 16.0).max(30.0);
+                let ry = rx;
+                let n = a.near.len().max(1);
+                let far = a.near.iter().map(|x| 1.0 - x.1).fold(1e-6f32, f32::max);
+                for ring in [0.5f32, 1.0] {
+                    let pts: Vec<(f32, f32)> = (0..=48).map(|k| { let t = k as f32 / 48.0 * std::f32::consts::TAU; (cx + t.cos() * rx * ring, cy + t.sin() * ry * ring) }).collect();
+                    ui.canvas.polyline(&pts, 1.0, c(MUTED).with_alpha(0.14));
+                }
+                for (k, (i, cos)) in a.near.iter().enumerate() {
+                    let ang = -std::f32::consts::FRAC_PI_2 + (k as f32 + 0.5) / n as f32 * std::f32::consts::TAU;
+                    let d = (0.3 + 0.7 * (1.0 - cos) / far) * grow;
+                    let (x, y) = (cx + ang.cos() * rx * d, cy + ang.sin() * ry * d);
+                    ui.canvas.line(cx, cy, x, y, 1.0 + 2.5 * cos.max(0.0), c(TEAL).with_alpha(0.2 + 0.6 * cos.max(0.0)));
+                    let col = if self.by_genre { run.genre(*i).map_or(c(MUTED), |g| class_colour(g as i64)) } else { class_colour(run.cluster.get(i.wrapping_sub(run.model.first_item)).copied().unwrap_or(0) as i64) };
+                    let hit = Rect::new(x - 9.0, y - 9.0, 18.0, 18.0);
+                    ui.canvas.fill_circle(x, y, if ui.hover(hit) { 7.0 } else { 5.5 }, col);
+                    let title: String = run.title(*i).chars().take(22).collect();
+                    let tw = ui.text_width(&title, 10.5, Font::Mono) + 4.0;
+                    let lr = if ang.cos() >= 0.0 { Rect::new(x + 9.0, y - 8.0, tw, 16.0) } else { Rect::new(x - 9.0 - tw, y - 8.0, tw, 16.0) };
+                    ui.label(lr, &title, 10.5, Font::Mono, c(INK));
+                    ui.tooltip(hit, format!("{} · cos {cos:.2}", run.title(*i)));
+                    if ui.clicked(hit) {
+                        self.selected = Some(*i);
+                    }
+                }
+                ui.canvas.fill_circle(cx, cy, 9.0, c(GOLD).with_alpha(0.3));
+                ui.canvas.fill_circle(cx, cy, 6.0, c(GOLD));
                 let h = &a.query.history;
                 let p = panel(ui, hist_r.pad(0.0, 8.0, 0.0, 0.0), &trf("HISTORY · {} items (newest first)", &[&h.len()]));
                 for (k, i) in h.iter().rev().enumerate() {

@@ -3891,7 +3891,7 @@ Take a few real steps of gradient descent on one sentence with the open language
 | `sentence` | string |  | The sentence to teach (at most 128 tokens are used). |
 | `related` | string |  | A sentence that says the same thing in other words: did it learn the fact or only the words? |
 | `steps` | integer (1–50) |  | How many steps (default 3). |
-| `size` | one of `very_small`, `small`, `large`, `very_large` |  | Length of the first step: 0.1%, 0.3%, 1% or 3% of the length of the weights. |
+| `size` | one of `very_small`, `small`, `large`, `very_large` |  | The longest a step may be: 0.1%, 0.3%, 1% or 3% of the length of the weights, and by the slope no more than 5%, 15%, 40% or 100% of the loss. A step that does not lower the loss is halved and tried again. |
 | `part` | one of `all`, `attention`, `feed_forward`, `layer` |  | What may change. |
 | `layer` | integer (0–1000) |  | The layer, when part is layer. |
 
@@ -4102,7 +4102,7 @@ Write the sound as a 16-bit mono WAV file at 22,050 Hz. (View "Sound of the mode
 
 #### `view.probes.train` — Train probes
 
-Read the hidden state at every layer for each example, then fit an L2 logistic-regression probe per layer (standardised features) and score it by 5-fold held-out accuracy with a 95% Wilson interval, a shuffled-label control and a probe that sees only the words. Default: 16 positive vs 16 negative sentences (sentiment). Then a permutation test at the best layer (99 label shuffles, p = (1 + shuffles at least as accurate) / 100) and an exact binomial test against guessing. The best layer goes to the results history (kind probe), with both p-values. (View "Probes": Train a linear probe at every layer: where can a property be read from the hidden states?.)
+Read the hidden state at every layer for each example, then fit an L2 logistic-regression probe per layer (standardised features) and score it by 5-fold held-out accuracy with a 95% Wilson interval, a shuffled-label control and a probe that sees only the words. Default: 16 positive vs 16 negative sentences (sentiment). Then a permutation test of the best layer (99 label shuffles, each scored by the best of all the layers, p = (1 + shuffles at least as accurate) / 100) and an exact binomial test against guessing. The best layer goes to the results history (kind probe), with both p-values. (View "Probes": Train a linear probe at every layer: where can a property be read from the hidden states?.)
 
 *long-running (a job with progress)* For: text-generation, text-encoder, not-runnable.
 

@@ -186,6 +186,10 @@ pub struct DataPrep {
     form: Form,
     foreseen: Option<(String, Result<String, String>)>,
     faults: Option<((usize, usize), steps::Faults)>,
+    /// The cells of the table as shown (by step, steps recorded and rows that fit).
+    field: Option<((usize, usize, usize), steps::Field)>,
+    /// The picture before "Clean it" was pressed and when: its cells are shown being mended.
+    mended: Option<(steps::Field, f64)>,
     /// The page has opened something by itself.
     started: bool,
     chart_ready: bool,
@@ -243,6 +247,8 @@ impl Default for DataPrep {
             form: Form::default(),
             foreseen: None,
             faults: None,
+            field: None,
+            mended: None,
             started: false,
             chart_ready: std::env::var_os("MODELDIVE_DATATK_X").is_some(),
             code: 0,
@@ -1011,6 +1017,8 @@ impl DataPrep {
             ui.state.animating = true;
         }
         match self.tab {
+            // The table as a picture where there is room for it; in a small window, its figures.
+            0 if rest.w >= 620.0 && rest.h >= 300.0 => self.draw_field(ui, rest),
             0 => self.draw_profile(ui, rest),
             1 => self.draw_steps(ui, ctx, rest),
             2 => self.draw_charts(ui, ctx, rest),
@@ -1143,6 +1151,202 @@ impl DataPrep {
         self.frame_ms = t0.elapsed().as_secs_f32() * 1000.0;
     }
 }
+
+/// Seconds the cells take to be mended after "Clean it".
+const MEND_SECS: f64 = 1.6;
+
+impl DataPrep {
+    /// The table itself as the page: one row of cells for every record and one column for every
+    /// field, the empty, repeated, far-off and mixed cells in colour; a chip for every kind of
+    /// fault lights its cells when pointed at; the column cards stand over their columns. A large
+    /// table shows an even sample of its rows and says so. "Clean it" plays the cells being mended.
+    fn draw_field(&mut self, ui: &mut Ui, r: Rect) {
+        use crate::components::stagecraft as sc;
+        let t = ui.theme.clone();
+        let now = ui.input.time;
+        let whole = self.whole_profile();
+        let p = self.profile_now().cloned().unwrap_or(Json::Null);
+        let bad = self.found();
+        let Some(h) = &self.hist else { return };
+        let f = h.current();
+        let (steps_done, nrows, ncols) = (h.cursor, f.rows(), f.cols.len());
+        let names = f.names();
+        // The links between columns stand beside the field in a wide window.
+        let side = if r.w >= 1000.0 { 250.0 } else { 0.0 };
+        let cards = ncols > 0 && (r.w - side) / ncols as f32 >= 118.0 && r.h >= 470.0;
+        let top = 38.0 + if cards { 132.0 } else { 24.0 };
+        let room = Rect::new(r.x, r.y + top, r.w - side, (r.h - top - 2.0).max(40.0));
+        // As many rows as the height shows at four points each.
+        let most = ((room.h - 16.0) / 4.0).floor().max(8.0) as usize;
+        let key = (h.cursor, h.recipe.steps.len(), most);
+        if self.field.as_ref().map(|x| x.0) != Some(key) {
+            let fresh = steps::field(f, most);
+            self.field = Some((key, fresh));
+        }
+        let field = self.field.as_ref().map(|x| x.1.clone()).unwrap_or_default();
+        // The chips: the size of the table, then a chip for each kind of fault with its count.
+        let colour = |m: u8| match m {
+            steps::EMPTY => t.warning,
+            steps::REPEATED => t.palette[4 % t.palette.len()],
+            steps::FAR => t.critical,
+            steps::WORD => t.palette[1],
+            steps::WAYS => t.palette[3 % t.palette.len()],
+            _ => t.inset,
+        };
+        let cut = |s: String| s.trim_end_matches(['.', '。']).to_string();
+        let mut chips: Vec<(String, u8, String)> = vec![(cut(trf("{} rows and {} columns.", &[&nrows, &ncols])), steps::FINE, bad.sentence(nrows, ncols))];
+        if bad.repeated > 0 {
+            chips.push((cut(trf("Repeated rows: {}.", &[&bad.repeated])), steps::REPEATED, String::new()));
+        }
+        if bad.empty > 0 {
+            chips.push((cut(trf("Empty cells: {}.", &[&bad.empty])), steps::EMPTY, String::new()));
+        }
+        if !bad.far.is_empty() {
+            let all = bad.far.iter().map(|x| x.0.as_str()).collect::<Vec<_>>().join(", ");
+            let whole = cut(trf("Numbers far from the rest: {} (in {}).", &[&bad.far.iter().map(|x| x.1).sum::<usize>(), &all]));
+            chips.push((whole.split(" (").next().unwrap_or(&whole).to_string(), steps::FAR, whole));
+        }
+        if !bad.as_text.is_empty() {
+            let whole = cut(trf("Numbers mixed with words: {}.", &[&bad.as_text.join(", ")]));
+            chips.push((whole.clone(), steps::WORD, whole));
+        }
+        if !bad.mixed.is_empty() {
+            let whole = cut(trf("One word written in several ways: {}.", &[&bad.mixed.join(", ")]));
+            chips.push((whole.clone(), steps::WAYS, whole));
+        }
+        if field.rows.len() < field.total {
+            chips.push((trf("{} of {} rows shown", &[&field.rows.len(), &field.total]), steps::FINE, String::new()));
+        }
+        if let Some((w, true, _)) = &whole {
+            let rows_of = |j: &Json, k: &str| j.get(k).and_then(Json::as_f64).unwrap_or(0.0);
+            if steps_done > 0 || rows_of(w, "rows") > rows_of(&p, "rows") {
+                chips[0].2 = format!("{}\n{}", chips[0].2, trf("The file itself has {} rows, {} of them repeated. The steps have not changed it.", &[&draw::short(rows_of(w, "rows")), &draw::short(rows_of(w, "duplicate_rows"))]));
+            }
+        }
+        if let Some(im) = p.get("imbalance").filter(|x| !x.is_null()) {
+            let ratio = im.get("ratio").and_then(Json::as_f64).unwrap_or(0.0);
+            if ratio >= 3.0 {
+                let col = im.get("column").and_then(Json::as_str).unwrap_or("");
+                chips.push((format!("⚠ {col} ×{}", draw::short(ratio)), steps::FINE, trf("In {}, the most common value appears {} times as often as the rarest. A model may learn to say the common one always.", &[&col, &draw::short(ratio)])));
+            }
+        }
+        let c = p.get("correlations").cloned().unwrap_or(Json::Null);
+        if side == 0.0 {
+            let pairs: Vec<String> = draw::strongest(&c).iter().take(8).map(|(a, b, v)| format!("{a} × {b}  {v:.2}")).collect();
+            if !pairs.is_empty() {
+                chips.push((tr("Columns that move together"), steps::FINE, pairs.join("\n")));
+            }
+        }
+        // The button that mends, at the row's end.
+        let mend = bad.mend();
+        let label = tr("Clean it");
+        let bw = if mend.is_empty() { 0.0 } else { ui.button_width(&label) + 10.0 };
+        if !mend.is_empty() {
+            let b = ui.at(r, r.w - bw + 10.0, bw - 10.0, r.y, 30.0);
+            ui.tooltip(b, mend.iter().map(steps::words).collect::<Vec<_>>().join("\n"));
+            if act::button(ui, "clean", b, &label, ButtonKind::Primary) {
+                // The picture as it was is kept, to show its cells being mended.
+                self.mended = Some((field.clone(), now));
+                self.push_all(mend);
+            }
+        }
+        let mut lit = steps::FINE;
+        let mut x = 0.0;
+        for (text, kind, tip) in &chips {
+            let w = sc::chip_width(ui, text).min(r.w - bw);
+            if x + w > r.w - bw {
+                break;
+            }
+            let b = ui.at(r, x, w, r.y + 3.0, 24.0);
+            sc::chip(ui, b, text, (*kind != steps::FINE).then(|| colour(*kind)));
+            if ui.hover(b) {
+                lit = *kind;
+                if !tip.is_empty() {
+                    ui.tooltip(b, tip.clone());
+                }
+            }
+            x += w + 6.0;
+        }
+        if side > 0.0 {
+            draw::links(ui, ui.at(r, r.w - side + 16.0, side - 16.0, r.y + 40.0, 400.0), &c);
+        }
+        // The cards (or only the names) over their columns.
+        let cw = room.w / ncols.max(1) as f32;
+        let profiles = p.get("column_profiles").and_then(Json::as_array).map(|a| a.to_vec()).unwrap_or_default();
+        for (i, name) in names.iter().enumerate() {
+            let head = ui.at(room, i as f32 * cw, cw - if cards { 6.0 } else { 2.0 }, r.y + 38.0, top - 44.0);
+            match profiles.get(i).filter(|_| cards) {
+                Some(c) => draw::column_card(ui, head, c, i),
+                None => {
+                    ui.label(head, name, 11.0, Font::Medium, t.ink2);
+                    ui.tooltip(head, name.clone());
+                }
+            }
+        }
+        // While the mending plays, the picture is the one from before it.
+        let mut k = 1.0f32;
+        if let Some((_, at)) = &self.mended {
+            k = if now > 0.0 { ((now - at) / MEND_SECS).clamp(0.0, 1.0) as f32 } else { 1.0 };
+            if k >= 1.0 {
+                self.mended = None;
+            } else {
+                ui.state.animating = true;
+            }
+        }
+        let shown = self.mended.as_ref().map_or(&field, |m| &m.0);
+        let n = shown.rows.len().max(1);
+        let ch = ((room.h - 4.0) / n as f32).clamp(1.0, 26.0);
+        let gap = if ch >= 6.0 { 1.5 } else if ch >= 3.0 { 0.5 } else { 0.0 };
+        let words = ch >= 17.0 && cw >= 60.0;
+        let scw = cw / shown.cols.max(1) as f32 * ncols.max(1) as f32;
+        let mut tip = None;
+        for row in 0..shown.rows.len() {
+            // The mending passes down the table.
+            let done = if self.mended.is_some() { ((k * 1.4 - row as f32 / n as f32) * 3.0).clamp(0.0, 1.0) } else { 0.0 };
+            for col in 0..shown.cols {
+                let m = shown.mark(row, col);
+                let mut cell = ui.at(room, col as f32 * scw, scw - if cards { 6.0 } else { 2.0 }, room.y + row as f32 * ch, (ch - gap).max(1.0));
+                let mut fill = if m == steps::FINE { t.inset } else { colour(m) };
+                if m != steps::FINE {
+                    if lit != steps::FINE && lit != m {
+                        fill = t.inset.mix(fill, 0.25);
+                    }
+                    // A repeated row closes up; the other faults turn good.
+                    if m == steps::REPEATED {
+                        cell.h *= 1.0 - done;
+                        fill = fill.with_alpha(1.0 - done);
+                    } else {
+                        fill = fill.mix(t.good, done);
+                    }
+                } else if lit != steps::FINE {
+                    fill = fill.with_alpha(0.5);
+                }
+                if cell.h < 0.4 {
+                    continue;
+                }
+                if ch >= 8.0 {
+                    ui.canvas.fill_round_rect(cell, 2.5, fill);
+                } else {
+                    ui.canvas.fill_rect(cell, fill);
+                }
+                if words && done == 0.0 {
+                    let text = shown.text.get(row * shown.cols + col).map(String::as_str).unwrap_or("");
+                    ui.label(Rect::new(cell.x + 6.0, cell.y, cell.w - 10.0, cell.h), text, 11.0, Font::Mono, if m == steps::FINE { t.ink2 } else { t.on_accent });
+                }
+                if tip.is_none() && ui.hover(Rect::new(cell.x, cell.y, cell.w, ch)) {
+                    let text = shown.text.get(row * shown.cols + col).cloned().unwrap_or_default();
+                    let place = format!("{} · {}", names.get(col).cloned().unwrap_or_default(), crate::lang::digits(&(shown.rows[row] + 1).to_string()));
+                    tip = Some((Rect::new(cell.x, cell.y, cell.w, ch), if text.is_empty() { place } else { format!("{place}\n{text}") }));
+                }
+            }
+        }
+        if let Some((at, text)) = tip {
+            ui.canvas.stroke_round_rect(at, 2.5, 1.2, t.ink);
+            ui.tooltip(at, text);
+        }
+    }
+}
+
 
 /// For other views and tests: the recipe JSON of a list of steps.
 pub fn recipe_of(steps: Vec<Json>) -> Json {

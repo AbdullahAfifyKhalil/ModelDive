@@ -15,6 +15,7 @@ use crate::agentlab::layout::{card_h, layout_fit, CARD_W};
 use crate::agentlab::prompt::{self, Answer, EvalSet, Op, Template};
 use crate::agentlab::{self as lab, kfmt, money, Kind, Node, Run, State, Tokens};
 use crate::components::act;
+use crate::components::stagecraft::{self, Sign};
 use crate::jobs::Stream;
 use crate::lang::{mark, tr, trf};
 use crate::Ctx;
@@ -53,6 +54,9 @@ pub struct AgentLab {
     /// Replay: (wall time it started, run time it started from, speed).
     playing: Option<(f64, f64, f64)>,
     strip: bool,
+    /// The samples as drawn on an empty canvas, and which of them is shown.
+    samples: Vec<(Run, Vec<(f32, f32)>)>,
+    sample: usize,
     choices: Vec<(String, String)>,
     choices_at: f64,
     choosing_file: bool,
@@ -99,6 +103,8 @@ impl Default for AgentLab {
             scrub: None,
             playing: None,
             strip: true,
+            samples: Vec::new(),
+            sample: 0,
             choices: Vec::new(),
             choices_at: -100.0,
             choosing_file: false,
@@ -487,19 +493,7 @@ impl AgentLab {
             self.selected = None;
         }
         if n == 0 {
-            let labels: Vec<String> = SAMPLES.iter().map(|(_, title, _)| tr(title)).collect();
-            let names: Vec<&str> = labels.iter().map(String::as_str).collect();
-            let text = if self.key == "live" {
-                tr("Ask the assistant something and each step it takes appears here as it happens: what was sent, which tools it called, what came back, how long it took and what it cost. A sample shows a finished run.")
-            } else {
-                tr("This run has no recorded steps yet. A sample shows a finished run.")
-            };
-            let place = Rect::new(area.x + 12.0, area.y + 34.0, area.w - 24.0, area.h - 40.0);
-            let (pressed, _) = crate::components::showcase::draw(ui, place, "Agent lab", &tr("Watch an agent work"), &text, &names);
-            let open_sample = pressed.map(|k| SAMPLES[k].0);
-            if let Some(skey) = open_sample {
-                let _ = self.open(skey);
-            }
+            self.waiting_stage(ui, area);
         }
         // Legend and zoom.
         let mut x = area.x + 10.0;
@@ -514,9 +508,86 @@ impl AgentLab {
             ui.label(Rect::new(x + 14.0, area.y + 8.0, w - 14.0, 18.0), &l, 10.5, Font::Medium, t.ink2);
             x += w + 4.0;
         }
-        let zl = format!("{:.0}%", self.zoom * 100.0);
-        ui.label_right(Rect::new(area.right() - 90.0, area.y + 8.0, 80.0, 18.0), &zl, 10.5, Font::Mono, t.muted);
+        if n > 0 {
+            let zl = format!("{:.0}%", self.zoom * 100.0);
+            ui.label_right(Rect::new(area.right() - 90.0, area.y + 8.0, 80.0, 18.0), &zl, 10.5, Font::Mono, t.muted);
+        }
         ui.canvas.pop_clip();
+    }
+
+    /// Nothing recorded yet: a sample run fills the canvas, its steps lit in the order they
+    /// happened. Pointing at a sample's card shows that one; pressing it, or the picture, opens it.
+    fn waiting_stage(&mut self, ui: &mut Ui, area: Rect) {
+        let t = ui.theme.clone();
+        let time = super::build_parts::clock(ui);
+        if self.samples.is_empty() {
+            self.samples = SAMPLES
+                .iter()
+                .map(|(key, _, text)| {
+                    let run = lab::import::any(text, key.trim_start_matches("sample:")).unwrap_or_default();
+                    let pos = layout_fit(&run, 2.0);
+                    (run, pos)
+                })
+                .collect();
+        }
+        let rtl = std::mem::replace(&mut ui.state.rtl, crate::lang::rtl());
+        let a = area.pad(18.0, 14.0, 18.0, 12.0);
+        ui.label(ui.at(a, 0.0, a.w, a.y, 26.0), &tr("Watch an agent work"), 18.0, Font::Bold, t.ink);
+        let text = if self.key == "live" {
+            tr("Ask the assistant something and each step it takes appears here as it happens: what was sent, which tools it called, what came back, how long it took and what it cost. A sample shows a finished run.")
+        } else {
+            tr("This run has no recorded steps yet. A sample shows a finished run.")
+        };
+        let mut y = a.y + 30.0;
+        if area.h >= 300.0 {
+            y += ui.paragraph(ui.at(a, 0.0, a.w.min(820.0), y, 20.0), &text, 12.5, Font::Regular, t.ink2) + 12.0;
+        } else {
+            ui.tooltip(ui.at(a, 0.0, a.w, a.y, 26.0), text);
+        }
+        // The samples, on as many rows as they need.
+        let signs = [Sign::States, Sign::Reads, Sign::Tree];
+        let mut opened = None;
+        let mut x = 0.0;
+        for (k, (_, title, _)) in SAMPLES.iter().enumerate() {
+            let label = tr(title);
+            let w = stagecraft::card_width(ui, &label).min(a.w);
+            if x > 0.0 && x + w > a.w {
+                x = 0.0;
+                y += 42.0;
+            }
+            let b = ui.at(a, x, w, y, 36.0);
+            if ui.hover(b) {
+                self.sample = k;
+            }
+            modeldive_ui::audit::bind("source");
+            if stagecraft::card(ui, b, &label, signs[k], t.palette[[4, 2, 1][k]], self.sample == k, "") {
+                opened = Some(k);
+            }
+            x += w + 8.0;
+        }
+        y += 48.0;
+        ui.state.rtl = false;
+        let stage = Rect::new(a.x, y, a.w, a.bottom() - y);
+        if stage.h >= 60.0 {
+            let (run, pos) = &self.samples[self.sample];
+            let list: Vec<super::build_parts::Step> = run.nodes.iter().zip(pos).map(|(n, p)| super::build_parts::Step { at: *p, name: n.title.clone(), color: kind_color(&t, n.kind) }).collect();
+            let links: Vec<(usize, usize)> = run.edges.iter().map(|e| (e.from, e.to)).collect();
+            // One step after another, in the order they began.
+            let mut order: Vec<usize> = (0..list.len()).collect();
+            order.sort_by(|a, b| run.nodes[*a].t0.total_cmp(&run.nodes[*b].t0));
+            let lit = order.get((time / 0.7) as usize % order.len().max(1)).copied();
+            super::build_parts::steps(ui, stage, &list, &links, time, lit);
+            if ui.hover(stage) {
+                ui.set_cursor(Cursor::Hand);
+                if ui.clicked(stage) {
+                    opened = Some(self.sample);
+                }
+            }
+        }
+        ui.state.rtl = rtl;
+        if let Some(k) = opened {
+            let _ = self.open(SAMPLES[k].0);
+        }
     }
 
     fn card(&self, ui: &mut Ui, r: Rect, i: usize, hovered: bool, wall: f64, tt: f64) {

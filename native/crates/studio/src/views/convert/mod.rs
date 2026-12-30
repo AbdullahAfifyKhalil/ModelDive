@@ -14,7 +14,7 @@ use modeldive_ui::canvas::{Canvas, Color, Rect};
 use modeldive_ui::charts::{self, Series};
 use modeldive_ui::{id, ButtonKind, Cursor, Font, Ui};
 
-use super::{segmented, stat, ActionSpec, Section, View};
+use super::{ActionSpec, Section, View};
 use crate::components::act;
 use crate::jobs::Job;
 use crate::lang::{mark, tr, tr_dyn, trf};
@@ -158,6 +158,12 @@ pub struct Convert {
     meta_job: Option<Job<Json>>,
     meta_for: String,
     advanced: bool,
+    /// The plan's tensors are listed in place of the picture.
+    show_plan: bool,
+    /// The input whose size was last read, and that size.
+    input_size: (String, f64),
+    /// The new file's share of the old one as it is drawn: it moves to the next preset's.
+    shown_ratio: Option<f32>,
 }
 
 impl Default for Convert {
@@ -232,6 +238,9 @@ impl Default for Convert {
             meta_job: None,
             meta_for: String::new(),
             advanced: false,
+            show_plan: false,
+            input_size: (String::new(), 0.0),
+            shown_ratio: None,
         }
     }
 }
@@ -1224,6 +1233,9 @@ fn summary_line(op: &str, j: &Json) -> String {
 }
 
 
+mod pages;
+mod stage;
+pub(super) use stage::lora_picture;
 mod workers;
 use workers::*;
 

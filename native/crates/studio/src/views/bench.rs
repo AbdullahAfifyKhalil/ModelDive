@@ -14,6 +14,7 @@ use super::View;
 use crate::bench::{self, Run, Sample};
 use crate::bench_read as read;
 use crate::components::act;
+use crate::components::stagecraft::{self, Sign};
 use crate::jobs::{Job, Progress, Stream};
 use crate::{Ctx, Engine, Runner};
 
@@ -68,6 +69,8 @@ pub struct Benchmark {
     max_tokens: f32,
     pub(super) job: Option<Stream<Event>>,
     pub(super) live: Vec<Sample>,
+    /// How many questions the running test was asked for (tiles still empty on the wall).
+    pub(super) expected: usize,
     pub(super) error: Option<String>,
     pub(super) history: Vec<Run>,
     pub(super) table: crate::components::table::Table,
@@ -124,6 +127,7 @@ impl Default for Benchmark {
             max_tokens: 128.0,
             job: None,
             live: Vec::new(),
+            expected: 0,
             error: None,
             history: bench::load_history(),
             table: Default::default(),
@@ -584,26 +588,21 @@ impl Benchmark {
                     ui.label(ui.at(area, 10.0, area.w - 12.0, y, 18.0), &tr(g), 11.5, Font::Medium, t.muted);
                     y += 21.0;
                 }
-                let row = ui.at(area, 0.0, area.w - 8.0, y, 27.0);
+                let row = ui.at(area, 0.0, area.w - 8.0, y, 36.0);
                 let on = suite == *name;
-                if on {
-                    ui.canvas.fill_round_rect(row, 6.0, t.series.with_alpha(0.15));
-                } else if ui.hover(row) {
-                    ui.canvas.fill_round_rect(row, 6.0, t.wash);
-                }
+                let (kind, tint) = look_of(g, name, &t);
                 // The last score of this model, where the main number is a share or a speed.
                 let mut score = history.iter().rev().find(|r| r.model == model && read::test_of(r) == *name).and_then(short_score).unwrap_or_default();
-                if ui.text_width(&score, 11.5, Font::Medium) + ui.text_width(&read::title(name), 13.0, Font::Medium) + 30.0 > row.w {
+                let label = read::title(name);
+                if ui.text_width(&score, 11.5, Font::Bold) + ui.text_width(&label, 12.5, Font::Medium) + 58.0 > row.w {
                     score.clear();
                 }
-                let sw = if score.is_empty() { 0.0 } else { ui.text_width(&score, 11.5, Font::Medium) + 8.0 };
-                ui.label(ui.at(row, 10.0, row.w - 16.0 - sw, y, 27.0), &read::title(name), 13.0, if on { Font::Medium } else { Font::Regular }, if busy && !on { t.muted } else { t.ink });
-                ui.label_right(ui.at(row, 10.0, row.w - 18.0, y, 27.0), &score, 11.5, Font::Medium, t.ink2);
                 modeldive_ui::audit::bind("suite");
-                if ui.clicked(row) && !busy {
+                if stagecraft::card(ui, row, &label, kind, if busy && !on { t.muted } else { tint }, on, "") && !busy {
                     chosen = Some(*name);
                 }
-                y += 28.0;
+                ui.label_right(ui.at(row, 10.0, row.w - 20.0, y, 36.0), &score, 11.5, Font::Bold, t.ink2);
+                y += 40.0;
             }
             y - area.y
         });
@@ -622,13 +621,17 @@ impl Benchmark {
             y += 26.0;
         }
         let w = r.w.min(760.0);
-        y += ui.paragraph(ui.at(r, 0.0, w, y, 20.0), &about(kind, &suite), 13.0, Font::Regular, t.ink2) + 2.0;
         let model = ctx.model.as_ref().map(|m| m.name()).unwrap_or_default();
         let mut line = needs(kind, &suite, self.source, self.how_many(kind));
         if let Some(s) = read::estimate(&self.history, &model, self.test_key(), if counted(kind, &suite, self.source).is_some() { self.how_many(kind) } else { 0 }) {
             line = format!("{line} {}", trf("Takes {}.", &[&read::duration(s)]));
         }
-        y += ui.paragraph(ui.at(r, 0.0, w, y, 20.0), &line, 12.0, Font::Regular, t.muted) + 10.0;
+        // One sentence of what it is; the rest when it is pointed at.
+        let what = about(kind, &suite);
+        let first = stagecraft::one_sentence(&what);
+        let h = ui.paragraph(ui.at(r, 0.0, w, y, 20.0), &first, 13.0, Font::Regular, t.ink2);
+        ui.tooltip(ui.at(r, 0.0, w, y, h), format!("{what}\n{line}"));
+        y += h + 8.0;
         y = self.draw_settings(ui, ctx, r, y, kind);
 
         // Run, and what is happening.
@@ -664,7 +667,17 @@ impl Benchmark {
             } else if has_source(kind, &suite) {
                 let p = ctx.settings.provider().clone();
                 let label = trf("Also ask {} ({}) the same questions", &[&p.name, &cloud_model_name(&p)]);
-                act::checkbox(ui, "suite", ui.at(r, run_w + 14.0, rest.w, y + 3.0, 24.0), &label, &mut self.with_cloud);
+                let lw = (ui.text_width(&label, 13.0, Font::Regular) + 36.0).min(rest.w);
+                act::checkbox(ui, "suite", ui.at(r, run_w + 14.0, lw, y + 3.0, 24.0), &label, &mut self.with_cloud);
+                // What the test needs, beside it where there is room.
+                if rest.w - lw >= ui.text_width(&line, 12.0, Font::Regular) + 14.0 {
+                    ui.label_right(ui.at(rest, lw + 10.0, rest.w - lw - 10.0, rest.y, 20.0), &line, 12.0, Font::Regular, t.muted);
+                    line.clear();
+                }
+            }
+            if !line.is_empty() {
+                y += 34.0;
+                y += ui.paragraph(ui.at(r, 0.0, w, y, 18.0), &line, 12.0, Font::Regular, t.muted) - 34.0;
             }
         }
         y += 40.0;
@@ -768,9 +781,15 @@ impl Benchmark {
                 let words: Vec<String> = opts.iter().map(|o| tr(o)).collect();
                 let words: Vec<&str> = words.iter().map(String::as_str).collect();
                 let w = super::segmented_width(ui, opts).min(r.w);
-                if let Some(i) = act::tabs(ui, "suite", ui.at(r, 0.0, w, y, 28.0), &words, at) {
+                let one = r.w - w >= 240.0 && self.source != Source::File && !bench::task(&suite).is_some_and(|t| t.generative) && counted(kind, &suite, self.source).is_some();
+                if let Some(i) = act::tabs(ui, "suite", ui.at(r, 0.0, w, y + if one { 7.0 } else { 0.0 }, 28.0), &words, at) {
                     self.source = of(i);
                     self.shown = None;
+                }
+                if let Some((name, lo, hi)) = counted(kind, &suite, self.source).filter(|_| one) {
+                    let step = if hi >= 1000.0 { 10.0 } else { 1.0 };
+                    self.samples = self.samples.clamp(lo, hi);
+                    return sliders(ui, ui.at(r, w + 20.0, r.w - w - 20.0, y, 42.0), y, &mut [(name, "b-n", &mut self.samples, lo, hi, step)]);
                 }
                 y += 36.0;
                 if self.source == Source::File {
@@ -833,6 +852,7 @@ impl Benchmark {
         let suite = self.suite.clone();
         let name = ctx.model.as_ref().map(|m| m.name()).unwrap_or_default();
         let n = self.how_many(kind);
+        self.expected = if counted(kind, &suite, self.source).is_some() && n <= 2000 { n } else { 0 };
         if suite == "Endpoint latency" {
             let p = ctx.settings.provider().clone();
             let key = p.key(&ctx.settings);
@@ -1036,7 +1056,28 @@ impl Benchmark {
     }
 }
 
-/// The main number of a run, short enough for the list of tests.
+/// The sign and colour of a test's card.
+fn look_of(group: &str, test: &str, t: &modeldive_ui::Theme) -> (Sign, modeldive_ui::Color) {
+    match group {
+        "Speed" | "Service" => (if test == "Speed by length" { Sign::Curve } else { Sign::Reads }, t.palette[1]),
+        "Maths" => (Sign::Table, t.palette[2]),
+        "Knowledge and reasoning" => {
+            let kind = match test {
+                "HellaSwag" => Sign::Chain,
+                "PIQA" => Sign::Tube,
+                "WinoGrande" => Sign::States,
+                "BoolQ" => Sign::Dots,
+                "TruthfulQA MC1" => Sign::Orbit,
+                "Custom multiple choice" => Sign::Letters,
+                "ARC-Challenge" | "ARC-Easy" => Sign::Table,
+                _ => Sign::Tree,
+            };
+            (kind, t.palette[3])
+        }
+        _ => (if test == "Perplexity" { Sign::Letters } else { Sign::Dots }, t.series),
+    }
+}
+
 fn short_score(run: &Run) -> Option<String> {
     let m = read::main_metric(run)?;
     Some(match m.unit.as_str() {

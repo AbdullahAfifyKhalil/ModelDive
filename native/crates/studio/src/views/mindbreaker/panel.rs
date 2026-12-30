@@ -173,7 +173,10 @@ impl Mindbreaker {
         let looks_w = crate::components::segmented_width(ui, &LOOKS).min(r.w);
         let bw: Vec<f32> = [&undo, &redo, &all].iter().map(|s| ui.button_width(s)).collect();
         let all_w = bw.iter().sum::<f32>() + 8.0;
-        let slide_w = (r.w - all_w - 8.0).clamp(130.0, 170.0);
+        // The slider keeps its 60 whatever the word before it needs, so no button lies on it.
+        let word = tr("Explode");
+        let ww = ui.text_width(&word, 12.0, Font::Medium) + 18.0;
+        let slide_w = (r.w - all_w - 8.0).clamp(130.0, 170.0).max(ww + 60.0);
         let one_row = looks_w + slide_w + bw.iter().sum::<f32>() + 40.0 <= r.w;
         modeldive_ui::audit::bind("look");
         let at = ui.at(r, 0.0, looks_w, r.y, 28.0);
@@ -184,10 +187,8 @@ impl Mindbreaker {
         let start = if one_row { looks_w + 14.0 } else { 0.0 };
         // Long words get a row of their own, so that none of the three is left out.
         let apart = !one_row && slide_w + all_w > r.w;
-        let word = tr("Explode");
-        let ww = ui.text_width(&word, 12.0, Font::Medium) + 18.0;
         ui.label(ui.at(r, start, ww, row, 28.0), &word, 12.0, Font::Medium, t.ink2);
-        let at = ui.at(r, start + ww, (slide_w - ww).max(60.0), row + 4.0, 20.0);
+        let at = ui.at(r, start + ww, slide_w - ww, row + 4.0, 20.0);
         act::slider(ui, "look", id("mindbreaker-explode"), at, &mut self.explode, 0.0, 1.0);
         let mut x = r.w;
         for (k, (label, action, on)) in [(&all, "reset", self.touched()), (&redo, "redo", !self.undone.is_empty()), (&undo, "undo", !self.done.is_empty())].into_iter().enumerate() {

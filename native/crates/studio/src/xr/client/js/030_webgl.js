@@ -104,7 +104,7 @@
   // light pulses flowing from source to target.
   const tubeProg = compile(
     `layout(location=0) in vec3 aA; layout(location=1) in vec3 aB; layout(location=2) in vec4 aCol; layout(location=3) in vec3 aSide; layout(location=4) in vec4 aNodes;
-     uniform mat4 uProj, uView, uModel; uniform float uWidth; uniform highp sampler2D uOffTex; vec4 offOf(float i) { int k = int(i + 0.5); return texelFetch(uOffTex, ivec2(k % 1024, k / 1024), 0); } out vec4 vCol; out float vU; out float vAcross; out float vDist; out vec3 vWorld;
+     uniform mat4 uProj, uView, uModel; uniform float uWidth, uCap; uniform highp sampler2D uOffTex; vec4 offOf(float i) { int k = int(i + 0.5); return texelFetch(uOffTex, ivec2(k % 1024, k / 1024), 0); } out vec4 vCol; out float vU; out float vAcross; out float vDist; out vec3 vWorld;
      void main() {
        // Arc offsets are linear in t for a quadratic Bezier whose ends move: mix(oa, ob, t).
        vec3 oa = offOf(aNodes.x).xyz, ob = offOf(aNodes.y).xyz;
@@ -112,19 +112,19 @@
        vec4 p = aSide.y < 0.5 ? a : b;
        vec2 d = normalize((b.xy / max(-b.z, 1e-3)) - (a.xy / max(-a.z, 1e-3)) + vec2(1e-6));
        vec2 n = vec2(-d.y, d.x);
-       p.xy += n * aSide.x * max(aSide.z * uWidth, -p.z * 0.0009);
+       p.xy += n * aSide.x * (uCap > 0.0 ? clamp(aSide.z * uWidth, -p.z * 0.0007, -p.z * uCap) : max(aSide.z * uWidth, -p.z * 0.0009));
        vCol = aCol; vU = aSide.y; vAcross = aSide.x; vDist = -p.z; vWorld = (inverse(uView) * p).xyz;
        gl_Position = uProj * p;
      }`,
-    `in vec4 vCol; in float vU; in float vAcross; in float vDist; in vec3 vWorld; uniform float uTime; uniform vec4 uFog; uniform float uTone; uniform float uInk; uniform float uGain; uniform float uMax, uFlow; out vec4 o;
+    `in vec4 vCol; in float vU; in float vAcross; in float vDist; in vec3 vWorld; uniform float uTime; uniform vec4 uFog; uniform float uTone; uniform float uInk; uniform float uGain; uniform float uMax, uFlow, uSheer; out vec4 o;
      vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
      void main() {
        float core = 1.0 - vAcross * vAcross;
        if (uMax > 0.5) {
-         // In a headset: a round cable with an edge, not a haze; it does not dissolve when you come near.
+         // In a headset: a thin glass thread. What is behind it stays in view, and the strong ones stand out.
          if (vDist < 0.05) discard; float r = sqrt(max(0.0, core)), run = uFlow * smoothstep(0.90, 1.0, sin((vCol.a * 7.0 + vU) * 6.2832 - uTime * 4.0));
          vec3 k = vCol.rgb * uGain * (0.35 + 0.9 * vCol.a) * (0.25 + 1.15 * r) + vec3(0.16) * pow(r, 18.0) * vCol.a + vCol.rgb * run * 0.7 * r;
-         k = mix(k, uFog.rgb, clamp((vDist - uFog.w * 0.6) / (uFog.w * 1.6), 0.0, 0.85)); o = vec4(uTone > 0.5 ? aces(k) : k, 1.0); return; }
+         float fade = 1.0 - clamp((vDist - uFog.w * 0.6) / (uFog.w * 1.6), 0.0, 0.85); o = vec4(uTone > 0.5 ? aces(k) : k, min(0.85, (0.20 + 0.52 * vCol.a) * uSheer + 0.4 * run) * smoothstep(0.0, 0.6, r) * fade * smoothstep(0.05, 0.3, vDist)); return; }
        float flow = pow(0.5 + 0.5 * sin((vCol.a * 7.0 + vU) * 6.2832 - uTime * 4.0), 6.0);
        vec3 c = (vCol.rgb * (0.35 + 0.9 * core) + vCol.rgb * flow * 1.8 * core) * uGain;
        float f = clamp((vDist - uFog.w * 0.6) / (uFog.w * 1.6), 0.0, 0.85);

@@ -23,17 +23,18 @@
   // the stronger the link, with the signal running through them from one layer to the next.
   const threadProg = compile(
     `layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aCol; layout(location=3) in vec4 aRise;
-     uniform mat4 uProj, uView, uModel; out vec3 vNor; out vec4 vCol; out float vAt, vDist; out vec3 vWorld;
-     void main() { vec4 w = uModel * vec4(aPos, 1.0), v = uView * w; vNor = mat3(uModel) * aNor; vCol = aCol; vAt = aRise.w; vDist = -v.z; vWorld = w.xyz; gl_Position = uProj * v; }`,
-    `in vec3 vNor; in vec4 vCol; in float vAt, vDist; in vec3 vWorld; uniform vec3 uEye; uniform vec4 uFog; uniform float uFront, uTime, uIdle, uInk; out vec4 o;
+     uniform mat4 uProj, uView, uModel; uniform float uCap; out vec3 vNor; out vec4 vCol; out float vAt, vDist; out vec3 vWorld;
+     // (aRise.x is how thick it was made: from near, or enlarged, it is drawn thinner than that.)
+     void main() { vec4 w = uModel * vec4(aPos, 1.0), v = uView * w; float R = aRise.x * length(uModel[0].xyz), lim = max(0.0, -v.z) * uCap; if (uCap > 0.0 && R > lim) { w = uModel * vec4(aPos - aNor * aRise.x * (1.0 - lim / R), 1.0); v = uView * w; } vNor = mat3(uModel) * aNor; vCol = aCol; vAt = aRise.w; vDist = -v.z; vWorld = w.xyz; gl_Position = uProj * v; }`,
+    `in vec3 vNor; in vec4 vCol; in float vAt, vDist; in vec3 vWorld; uniform vec3 uEye; uniform vec4 uFog; uniform float uFront, uTime, uIdle, uInk, uCap; out vec4 o;
      void main() {
        if (vDist < 0.03) discard;
-       vec3 N = normalize(vNor), E = normalize(uEye - vWorld); float n = abs(dot(N, E)), up = 0.5 + 0.5 * N.y;
+       vec3 N = normalize(vNor), E = normalize(uEye - vWorld); float n = dot(N, E); if (uCap > 0.0 && n < 0.0) discard; n = abs(n); float up = 0.5 + 0.5 * N.y;
        float t = uFront - vAt, seen = smoothstep(-0.05, 0.2, t), head = t < 0.0 ? 0.0 : exp(-t * 4.0);
        // A solid cable: lit from above, round from near, its colour as strong as the link.
        vec3 c = vCol.rgb * (0.40 + 0.60 * vCol.a) * (0.30 + 0.45 * n + 0.35 * up) + vec3(0.30) * pow(n, 26.0);
        c = mix(c * 0.30, c, seen) + vec3(1.0, 0.95, 0.80) * head * 0.75; c = mix(c, c * 0.55, uInk);
-       o = vec4(mix(c, uFog.rgb, clamp((vDist - uFog.w * 0.6) / (uFog.w * 1.6), 0.0, 0.8)), 1.0); }`
+       o = vec4(mix(c, uFog.rgb, clamp((vDist - uFog.w * 0.6) / (uFog.w * 1.6), 0.0, 0.8)), uCap > 0.0 ? min(0.9, 0.20 + 0.45 * vCol.a + 0.4 * head) : 1.0); }`
   );
   // One law of colour for every network: coral above zero, sea blue below, lighter the stronger.
   // Each runs through colours of the same family, so that a weak value is a quiet one, not a muddy one.
@@ -41,7 +42,7 @@
   const WARM = [[0.05, 0.07, 0.15], [0.50, 0.07, 0.38], [1.0, 0.20, 0.22], [1.0, 0.72, 0.16]], COOL = [[0.05, 0.07, 0.15], [0.04, 0.22, 0.78], [0.0, 0.58, 1.0], [0.25, 0.96, 1.0]];
   const ramp = (P, t) => { const x = Math.max(0, Math.min(0.9999, t)) * (P.length - 1), i = Math.floor(x); return mix3(P[i], P[i + 1], x - i); };
   const signed = (t) => ramp(t < 0 ? COOL : WARM, Math.pow(Math.min(1, Math.abs(t)), 0.75));
-  function netKit() {
+  function netKit(threads) {
     let d = new Float32Array(1 << 16), n = 0; const O = [0, 0, 0];
     const v = (p, q, c, g, r, s) => { if (n + 14 > d.length) { const e = new Float32Array(d.length * 2); e.set(d); d = e; } d[n] = p[0]; d[n + 1] = p[1]; d[n + 2] = p[2]; d[n + 3] = q[0]; d[n + 4] = q[1]; d[n + 5] = q[2]; d[n + 6] = c[0]; d[n + 7] = c[1]; d[n + 8] = c[2]; d[n + 9] = g; d[n + 10] = r[0]; d[n + 11] = r[1]; d[n + 12] = r[2]; d[n + 13] = s; n += 14; };
     const K = {
@@ -59,11 +60,11 @@
       },
       // A tube along points; the signal reaches its points one after the other, s0 to s1.
       tube(P, r, col, g, s0, s1, m = 6, colours) {
-        let u = null, last = null; const n = P.length;
+        let u = null, last = null; const n = P.length, rise = threads ? [r, 0, 0] : O;
         for (let i = 0; i < n; i++) {
           const t = norm(sub(P[Math.min(n - 1, i + 1)], P[Math.max(0, i - 1)])); u = u ? norm(u.map((x, j) => x - t[j] * dot(u, t))) : norm(cross(t, Math.abs(t[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])); const w = cross(t, u), R = [], c = colours ? colours[i] : col, s = s0 + (s1 - s0) * i / (n - 1);
           for (let k = 0; k <= m; k++) { const a = k / m * TAU, q = [0, 1, 2].map((j) => u[j] * Math.cos(a) + w[j] * Math.sin(a)); R.push([P[i].map((x, j) => x + q[j] * r), q]); }
-          if (last) for (let k = 0; k < m; k++) { const A = last.R[k], B = last.R[k + 1], C = R[k + 1], D = R[k]; v(A[0], A[1], last.c, g, O, last.s); v(B[0], B[1], last.c, g, O, last.s); v(C[0], C[1], c, g, O, s); v(A[0], A[1], last.c, g, O, last.s); v(C[0], C[1], c, g, O, s); v(D[0], D[1], c, g, O, s); }
+          if (last) for (let k = 0; k < m; k++) { const A = last.R[k], B = last.R[k + 1], C = R[k + 1], D = R[k]; v(A[0], A[1], last.c, g, rise, last.s); v(B[0], B[1], last.c, g, rise, last.s); v(C[0], C[1], c, g, rise, s); v(A[0], A[1], last.c, g, rise, last.s); v(C[0], C[1], c, g, rise, s); v(D[0], D[1], c, g, rise, s); }
           last = { R, c, s };
         }
       },
@@ -98,7 +99,7 @@
   }
   const netCurve = (a, b, bend = 0.5, m = 8) => { const P = []; for (let i = 0; i <= m; i++) { const t = i / m, u = t * t * (3 - 2 * t), e = t + (u - t) * bend; P.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * e]); } return P; };
   function netBuild() {
-    const N = [...S.nodes.values()].filter((n) => !n.local), byStage = new Map(), into = [], out = [], K = netKit(), W = netKit(), steps = [];
+    const N = [...S.nodes.values()].filter((n) => !n.local), byStage = new Map(), into = [], out = [], K = netKit(), W = netKit(true), steps = [];
     for (const n of N) { const m = /^([CU])(\d+)\.(\d+)$/.exec(n.id); if (m) { const i = +m[2]; if (!byStage.has(i)) byStage.set(i, []); byStage.get(i).push(n); } else if (/^I\d+$/.test(n.id)) into.push(n); else if (/^K\d+$/.test(n.id)) out.push(n); }
     const ids = [...byStage.keys()].sort((a, b) => a - b), shown = (n) => !S.isolate || S.isolate.has(n.id); net.n = ids.length; net.stages = ids.map((i) => { const L = byStage.get(i), n = L.find((q) => q.l) || L[0], d = String(n.d || '').split(' · '); let top = 0; for (const q of L) for (const x of q.v || []) if (Math.abs(x) > Math.abs(top)) top = x; return { say: d[0], op: d[1] || '', name: n.l || d[1] || '', top, x: n.p[0] }; });
     net.words = into.length > 1 || (into[0] && !into[0].v) ? into.map((n, i) => (i && into.every((q) => (q.l || '').length <= 1) && Math.abs(n.p[1] - into[i - 1].p[1]) > 1e-3 ? ' ' : '') + (n.l === '␣' ? ' ' : n.l)).join(into.every((n) => (n.l || '').length <= 1) ? '' : ' ').replace(/\s+/g, ' ') : ''; net.best = out[0] || null; net.b = modelBox(); net.wordsAt = into.length > 1 ? [into.reduce((a, n) => a + n.p[0], 0) / into.length, Math.max(...into.map((n) => n.p[1] + (n.b ? n.b[1] : 0))) + 0.13, 0.05] : null;
@@ -128,7 +129,7 @@
   }
   // A network of who knows whom: a counter for each member on every floor, joined by who it is told by.
   function graphBuild() {
-    const K = netKit(), W = netKit(), G = [...S.nodes.values()].filter((n) => /^n\d+(\.\d+)?$/.test(n.id)), F = [...S.nodes.values()].filter((n) => /^L\d+$/.test(n.id)); net.stages = F.map((n) => ({ say: T('Each one listens to its neighbours'), op: n.l || '', top: null, x: n.p[0], y: n.p[1] })); net.n = F.length; net.best = null; { const t = / — ([^·(]+).*?\((\d+ [^·)]+)/.exec(S.title || ''); net.words = t ? t[1].trim() + ' · ' + t[2].trim() : ''; } net.b = modelBox(); const floor = (n) => { const m = /\.(\d+)$/.exec(n.id); return m ? +m[1] : -1; };
+    const K = netKit(), W = netKit(true), G = [...S.nodes.values()].filter((n) => /^n\d+(\.\d+)?$/.test(n.id)), F = [...S.nodes.values()].filter((n) => /^L\d+$/.test(n.id)); net.stages = F.map((n) => ({ say: T('Each one listens to its neighbours'), op: n.l || '', top: null, x: n.p[0], y: n.p[1] })); net.n = F.length; net.best = null; { const t = / — ([^·(]+).*?\((\d+ [^·)]+)/.exec(S.title || ''); net.words = t ? t[1].trim() + ' · ' + t[2].trim() : ''; } net.b = modelBox(); const floor = (n) => { const m = /\.(\d+)$/.exec(n.id); return m ? +m[1] : -1; };
     return { K, W, steps: [function* () { for (const n of G) { const r = n.s * 1.35, s = floor(n) - 0.05, c = calm(hex(n.c)); K.turn([n.p[0], n.p[1], n.p[2]], 1, Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 8 - 0.5); return [Math.max(0.0001, r * Math.cos(a)), r * Math.sin(a), 1]; }), r, c, 0.14, s, 14); yield; } },
       function* () { for (const e of S.edges.values()) { const a = S.nodes.get(e.a), b = S.nodes.get(e.b); if (!a || !b) continue; if (/^e\d/.test(e.id)) { W.tube([a.p, b.p], 0.010, [0.70, 0.76, 0.98], 0.75, -0.9, -0.2, 8); } else if (/^u\d/.test(e.id)) { const s = floor(b); W.tube(netCurve(a.p, b.p, 0, 14).map((p, i) => { const t = i / 14, u = t * t * (3 - 2 * t); return [a.p[0] + (b.p[0] - a.p[0]) * t, a.p[1] + (b.p[1] - a.p[1]) * u, a.p[2] + (b.p[2] - a.p[2]) * u - 0.12 * Math.sin(Math.PI * t)]; }), 0.004, calm(hex(e.c)), 0.6, s - 0.85, s - 0.1, 8); } yield; } },
       function* () { for (const n of F) if (n.b) { const [x, y, z] = n.p, w = n.b[0], h = n.b[1], P = [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x + p * w, y + q * h, z]); K.tube(P, 0.006, STEEL, 0.1, floorOf(n) - 0.4, floorOf(n), 6); } }] };
@@ -168,8 +169,8 @@
   }
   function drawThreads(proj, view, model, fog, eye, time) {
     if (!(rich.kind === 'network' || rich.kind === 'graph') || !net.threads || !net.threads.n || net.job && net.front < 0) return;
-    const u = threadProg.u; gl.useProgram(threadProg.p); gl.uniformMatrix4fv(u.uProj, false, proj); gl.uniformMatrix4fv(u.uView, false, view); gl.uniformMatrix4fv(u.uModel, false, model); gl.uniform4fv(u.uFog, fog); gl.uniform3fv(u.uEye, eye); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uFront, net.front); gl.uniform1f(u.uIdle, 0); gl.uniform1f(u.uInk, S.lightTheme ? 1 : 0);
-    gl.disable(gl.BLEND); gl.bindVertexArray(net.threads.vao); gl.drawArrays(gl.TRIANGLES, 0, net.threads.n); gl.enable(gl.BLEND);
+    const u = threadProg.u; gl.useProgram(threadProg.p); gl.uniformMatrix4fv(u.uProj, false, proj); gl.uniformMatrix4fv(u.uView, false, view); gl.uniformMatrix4fv(u.uModel, false, model); gl.uniform4fv(u.uFog, fog); gl.uniform3fv(u.uEye, eye); gl.uniform1f(u.uTime, time); gl.uniform1f(u.uFront, net.front); gl.uniform1f(u.uIdle, 0); gl.uniform1f(u.uInk, S.lightTheme ? 1 : 0); gl.uniform1f(u.uCap, S.session ? 0.002 : 0);
+    if (S.session) gl.depthMask(false); else gl.disable(gl.BLEND); gl.bindVertexArray(net.threads.vao); gl.drawArrays(gl.TRIANGLES, 0, net.threads.n); gl.enable(gl.BLEND); gl.depthMask(true);
   }
   const netAt = () => Math.max(-1, Math.min(net.n, Math.floor(net.front + 0.15)));
   // What is happening at the place the signal has reached, with its number running up.

@@ -283,9 +283,12 @@
     } else if (h && moving && !ar.lockMe) {
       if (inside.ride && inside.ride.walk) inside.ride = null;
       // Towards the model when it is in front of you, else where you look; sideways goes round it.
+      // Pointed up (or looking well up), forwards is also upwards, straight up when you point there;
+      // pointed steeply down, it is downwards.
+      const tip = walk[1] ? steep(h, frame) : 0, along = walk[1] * Math.sqrt(1 - tip * tip); if (tip) { const d = -walk[1] * tip * 1.8 * dt; if (!inside.on) rise(d); else { S.floors = (S.floors || 0) + d; if (Math.abs(S.floors) > 0.9 && layerCount() > 1) { elevator(Math.sign(S.floors)); S.floors = 0; } } }
       const m = toModel(), ahead = !inside.on && m && dot(m.dir, h.fw) > 0.35, v = (inside.on ? Math.max(1.8, Math.min(6, 0.3 * place.scale)) : 1.8) * dt;
-      if (ahead) { closer(-walk[1] * v, m); if (walk[0] && !dive.on) rigOrbit(walk[0] * dt * 1.1, toModel()); }
-      else rigMove([(-h.fw[2] * walk[0] - h.fw[0] * walk[1]) * v, 0, (h.fw[0] * walk[0] - h.fw[2] * walk[1]) * v]);
+      if (ahead) { closer(-along * v, m, Math.abs(tip) > 0.35); if (walk[0] && !dive.on) rigOrbit(walk[0] * dt * 1.1, toModel()); }
+      else rigMove([(-h.fw[2] * walk[0] - h.fw[0] * along) * v, 0, (h.fw[0] * walk[0] - h.fw[2] * along) * v]);
     }
     if (h && !inside.on && !ar.lockMe) stayNear(h); if (h && inside.on && !dive.on) walkedOut(h);
     if (S.spin && !ar.lockModel && !grabs.size && !inside.on) place.yaw += 0.28 * dt;
@@ -300,12 +303,20 @@
   }
   // Walk round it, still facing it.
   function rigOrbit(a, m) { const h = S.lastHeadPose; if (!h || !m || !a) return; const q = turned([h.p[0] - m.c[0], 0, h.p[2] - m.c[2]], a); rigMove([m.c[0] + q[0] - h.p[0], 0, m.c[2] + q[2] - h.p[2]]); rigTurn(a); }
-  function rise(d) { const y = Math.max(-2.2, Math.min(2.6, rig.pos[1] + d)); if (y !== rig.pos[1]) rigMove([0, y - rig.pos[1], 0]); }
+  // Up to the top of what stands there, however tall it is.
+  function rise(d) { const b = hall.on || S.nodes.size ? modelBox() : null, top = b && Number.isFinite(b.hi) ? place.pos[1] + b.hi * place.scale : 0, y = Math.max(-2.2, Math.min(Math.max(2.6, Math.min(30, top)), rig.pos[1] + d)); if (y !== rig.pos[1]) rigMove([0, y - rig.pos[1], 0]); }
+  // How far up (1) or down (-1) the hand that pushes its stick points; a resting hand is neither.
+  function steep(h, frame) {
+    let up = h.look && h.look[1] > 0.45 ? h.look[1] : 0;
+    for (const src of frame.session.inputSources) { const gp = src.gamepad; if (!gp || src.hand || Math.abs(stickOf(gp)[1]) < 0.2) continue; const r = rayOf(src, frame); if (!r) continue; const y = r.d[1]; if (y > 0.25 && y > up) up = y; else if (y < -0.7 && !up) up = y; }
+    return Math.abs(up) > 0.93 ? Math.sign(up) : up;
+  }
   // Closer (or away); close enough to touch it, you go in.
-  function closer(d, m) {
+  function closer(d, m, rising) {
     if (!m || !d) return;
     if (d > 0 && hall.on && !dive.on && m.far - d < m.r * 0.8) {
-      // At its wall: only if you keep on do you go in.
+      // At its wall: only if you keep on do you go in; on your way up beside it, you stay outside.
+      if (rising) return;
       const now = performance.now(); if (now - (S.wallAt || 0) > 2500) { S.wall = 0; toast(T('Keep going to enter'), 2000); } S.wallAt = now; S.wall += d;
       if (S.wall > 0.7) { S.wallAt = 0; goDive(); air.v = [0, 0, 0]; } return;
     }

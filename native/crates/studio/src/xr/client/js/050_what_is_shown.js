@@ -455,9 +455,11 @@
       for (const [k, v] of [['uProj', proj], ['uView', view], ['uModel', model]]) gl.uniformMatrix4fv(tubeProg.u[k], false, v);
       gl.uniform1f(tubeProg.u.uWidth, (S.lightTheme ? 0.0017 : 0.0012) * modelScale()); gl.uniform1f(tubeProg.u.uInk, S.lightTheme ? 1 : 0); gl.uniform1f(tubeProg.u.uGain, hall.on && !S.lightTheme ? (S.session ? (inside.on ? 0.42 : 0.55) : inside.on ? 0.4 : 0.28) * (S.session ? 1 : Math.max(0.3, Math.min(1, 2.2 / orbit.dist))) : S.session ? 0.6 : 1); gl.uniform1f(tubeProg.u.uMax, S.session && !S.lightTheme ? 1 : 0); gl.uniform1i(tubeProg.u.uOffTex, 3); gl.uniform1f(tubeProg.u.uTime, time); gl.uniform4fv(tubeProg.u.uFog, fog); gl.uniform1f(tubeProg.u.uTone, tone);
       const firm = S.session && !S.lightTheme; gl.uniform1f(tubeProg.u.uFlow, S.swell || 0);
-      if (firm) gl.disable(gl.BLEND); else { gl.blendFunc(gl.SRC_ALPHA, S.lightTheme ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE); gl.depthMask(false); }
+      // Never wider than a sixth of a degree, near or enlarged; the more there are, the fainter each.
+      gl.uniform1f(tubeProg.u.uCap, S.session ? 0.0015 : 0); gl.uniform1f(tubeProg.u.uSheer, Math.max(0.55, Math.min(1, Math.sqrt(24000 / tubes.n))));
+      gl.blendFunc(gl.SRC_ALPHA, firm || S.lightTheme ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE); gl.depthMask(false);
       gl.bindVertexArray(tubes.vao);
-      gl.drawArrays(gl.TRIANGLES, 0, tubes.n); gl.enable(gl.BLEND);
+      gl.drawArrays(gl.TRIANGLES, 0, tubes.n);
       gl.depthMask(true); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     }
     if (points.n) {

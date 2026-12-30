@@ -101,7 +101,7 @@
       const B = solid(), c = [(lo[0] + hi[0]) / 2, 0, (lo[2] + hi[2]) / 2], w = (hi[0] - lo[0]) / 2 + 0.22, z = Math.max(0.35, (hi[2] - lo[2]) / 2 + 0.22), y = Math.min(0, lo[1]);
       B.box([c[0], y - 0.09, c[2]], [w, 0.07, z], [0.05, 0.075, 0.13], -1); B.box([c[0], y - 0.015, c[2]], [w - 0.05, 0.01, z - 0.05], [0.08, 0.13, 0.23], -1);
       for (const q of [-1, 1]) { B.box([c[0], y - 0.012, c[2] + q * (z - 0.02)], [w, 0.012, 0.012], [0.25, 0.65, 1], 1.3); B.box([c[0] + q * (w - 0.02), y - 0.012, c[2]], [0.012, 0.012, z], [0.25, 0.65, 1], 1.3); }
-      for (const e of S.edges.values()) if (e.id[0] !== '~') { const a = N.get(e.a), b = N.get(e.b); if (a && b) { const on = (e.w || 0) > 0.8; B.rod(a.p, b.p, on ? 0.035 : 0.016, on ? hex(e.c) : [0.24, 0.36, 0.55], on ? 1.1 : 0.12, 8); } }
+      for (const e of S.edges.values()) if (e.id[0] !== '~') { const a = N.get(e.a), b = N.get(e.b); if (a && b) { const on = (e.w || 0) > 0.8; B.rod(a.p, b.p, on ? 0.014 : 0.006, on ? hex(e.c) : [0.24, 0.36, 0.55], on ? 1.1 : 0.12, 8); } }
       add(B.done());
     } else if (rich.kind === 'life') {
       let h = 0; for (const n of N.values()) if (!n.local && n.p) h = (h * 31 + Math.round((n.p[0] * 7 + n.p[1] * 131 + n.p[2] * 17 + n.s) * 1000) + parseInt((n.c || '#0').slice(1), 16)) | 0;
